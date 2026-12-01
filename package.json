@@ -1,0 +1,23 @@
+{
+  "name": "arixlariel-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portafolio interactivo de arixlariel sincronizado automáticamente con GitHub (Astro 5, Tailwind CSS 4 y Web Components)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "node scripts/generate-og-images.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "astro": "^5.7.13",
+    "tailwindcss": "^4.1.7"
+  },
+  "devDependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2"
+  }
+}

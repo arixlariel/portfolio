@@ -1,0 +1,345 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Plus Jakarta Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    border-color: var(--border-subtle, currentColor);
+  }
+}
+
+@font-face {
+  font-family: "Plus Jakarta Fallback";
+  src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+  size-adjust: 101%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+/* ==========================================================================
+   DUAL THEME TOKENS (Dark Obsidian Aurora default · Crisp Alabaster Light)
+   ========================================================================== */
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #05070f;
+  --bg-elevated: rgba(13, 18, 34, 0.74);
+  --bg-elevated-hover: rgba(17, 24, 45, 0.88);
+  --bg-pill: rgba(15, 23, 42, 0.72);
+  --bg-pill-hover: rgba(30, 41, 59, 0.9);
+  --bg-input: rgba(10, 15, 29, 0.82);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --grid-line: rgba(148, 163, 184, 0.065);
+  --shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
+  --spotlight-fill: rgba(255, 255, 255, 0.045);
+  --aurora-opacity: 1;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-elevated: rgba(255, 255, 255, 0.86);
+  --bg-elevated-hover: rgba(255, 255, 255, 0.98);
+  --bg-pill: rgba(255, 255, 255, 0.88);
+  --bg-pill-hover: rgba(241, 245, 249, 0.98);
+  --bg-input: rgba(255, 255, 255, 0.92);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --grid-line: rgba(15, 23, 42, 0.045);
+  --shadow-card: 0 16px 38px -16px rgba(15, 23, 42, 0.1);
+  --spotlight-fill: rgba(99, 102, 241, 0.055);
+  --aurora-opacity: 0.55;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 0.35s ease, color 0.3s ease;
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   GPU BACKGROUND AURORA & ARCHITECTURAL DOT/LINE GRID
+   ========================================================================== */
+@keyframes auroraDrift1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+}
+
+@keyframes auroraDrift2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5vw, 4vh, 0) scale(1.1); }
+}
+
+@keyframes auroraDrift3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3vw, -4vh, 0) scale(1.06); }
+}
+
+@keyframes gradientShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bg-aurora-stage {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  opacity: var(--aurora-opacity);
+  transition: opacity 0.4s ease;
+}
+
+.aurora-orb-1 {
+  position: absolute;
+  top: -14%;
+  left: -8%;
+  width: min(56vw, 680px);
+  height: min(56vw, 680px);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.19) 0%, rgba(34, 211, 238, 0) 70%);
+  animation: auroraDrift1 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-orb-2 {
+  position: absolute;
+  top: -10%;
+  right: -10%;
+  width: min(60vw, 740px);
+  height: min(60vw, 740px);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(99, 102, 241, 0) 70%);
+  animation: auroraDrift2 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-orb-3 {
+  position: absolute;
+  bottom: -18%;
+  left: 24%;
+  width: min(58vw, 700px);
+  height: min(58vw, 700px);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, rgba(168, 85, 247, 0) 70%);
+  animation: auroraDrift3 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bg-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 24%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 24%, #000 35%, transparent 100%);
+}
+
+/* ==========================================================================
+   SURFACE & TYPOGRAPHY UTILITIES
+   ========================================================================== */
+.glass-dock {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.surface-pill {
+  background: var(--bg-pill);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-pill:hover {
+  background: var(--bg-pill-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.surface-pill[data-active="true"] {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(99, 102, 241, 0.24));
+  border-color: rgba(99, 102, 241, 0.6);
+  color: var(--text-primary);
+  box-shadow: 0 4px 18px -4px rgba(99, 102, 241, 0.35);
+}
+
+.hero-gradient-text {
+  background: linear-gradient(110deg, #22d3ee 0%, #818cf8 38%, #c084fc 68%, #34d399 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShimmer 9s ease infinite;
+}
+
+/* ==========================================================================
+   REPO WIDGET CARD: CURSOR SPOTLIGHT, BORDER BEAM & SUBTLE 3D TILT
+   ========================================================================== */
+.repo-card {
+  --mouse-x: 50%;
+  --mouse-y: 0%;
+  --repo-accent: #6366f1;
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.35rem;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+  animation: cardEnter 0.58s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--idx, 0) * 55ms);
+  contain: layout style;
+}
+
+.repo-card.is-tilting {
+  transition:
+    transform 0.09s ease-out,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+  will-change: transform;
+}
+
+.repo-card:hover {
+  background: var(--bg-elevated-hover);
+  border-color: color-mix(in srgb, var(--repo-accent) 48%, var(--border-strong));
+  box-shadow:
+    var(--shadow-card),
+    0 0 36px -12px color-mix(in srgb, var(--repo-accent) 36%, transparent);
+}
+
+/* Interior cursor-following specular spotlight */
+.repo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    color-mix(in srgb, var(--repo-accent) 13%, var(--spotlight-fill)),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+.repo-card:hover::after {
+  opacity: 1;
+}
+
+/* Primary Live Website CTA Button with animated sheen */
+.cta-live-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #0ea5e9 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px -6px rgba(99, 102, 241, 0.6);
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.cta-live-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px -5px rgba(56, 189, 248, 0.65);
+  filter: brightness(1.07);
+}
+
+.cta-live-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+}
+
+.cta-live-btn:hover::before {
+  left: 145%;
+}
+
+.cta-repo-btn {
+  background: var(--bg-pill);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta-repo-btn:hover {
+  background: var(--bg-pill-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1.5px);
+}
+
+@media (max-width: 768px) {
+  .glass-dock {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .repo-card {
+    transform: none !important;
+  }
+}

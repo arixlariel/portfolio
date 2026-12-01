@@ -1,0 +1,20 @@
+# Build output
+dist/
+.astro/
+
+# Generated build assets
+public/og.png
+public/avatar.webp
+public/favicon-32x32.png
+public/apple-touch-icon.png
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db

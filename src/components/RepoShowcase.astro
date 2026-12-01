@@ -1,0 +1,499 @@
+---
+import RepoCard from '@/components/RepoCard.astro';
+import { LANGUAGE_COLORS, siteConfig } from '@/config/site';
+import type { PortfolioRepo } from '@/utils/github';
+
+interface Props {
+  repos: PortfolioRepo[];
+}
+
+const { repos } = Astro.props;
+
+const totalCount = repos.length;
+const webCount = repos.filter((r) => Boolean(r.homepage)).length;
+const codeOnlyCount = totalCount - webCount;
+
+// Collect unique languages sorted by frequency across repos
+const langFreq = new Map<string, number>();
+for (const r of repos) {
+  for (const l of r.languages) {
+    langFreq.set(l.name, (langFreq.get(l.name) || 0) + 1);
+  }
+}
+const topLanguages = [...langFreq.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 6)
+  .map(([name]) => name);
+---
+
+<repo-showcase
+  class="block w-full"
+  data-api-url={siteConfig.githubApiRepos}
+  data-username={siteConfig.username}
+  data-lang-colors={JSON.stringify(LANGUAGE_COLORS)}
+>
+  <!-- Interactive Filter & Instant Search Bar -->
+  <div class="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar repositorios">
+      <button
+        type="button"
+        data-filter-mode="all"
+        data-active="true"
+        class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+      >
+        <span>Todos</span>
+        <span data-count-all class="font-mono text-[11px] opacity-75">{totalCount}</span>
+      </button>
+
+      <button
+        type="button"
+        data-filter-mode="web"
+        data-active="false"
+        class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>Con web</span>
+        <span data-count-web class="font-mono text-[11px] opacity-75">{webCount}</span>
+      </button>
+
+      <button
+        type="button"
+        data-filter-mode="code"
+        data-active="false"
+        class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+      >
+        <span>Solo repo</span>
+        <span data-count-code class="font-mono text-[11px] opacity-75">{codeOnlyCount}</span>
+      </button>
+
+      <span class="hidden sm:inline-block h-4 w-px bg-[var(--border-subtle)] mx-1" aria-hidden="true"></span>
+
+      {topLanguages.map((lang) => (
+        <button
+          type="button"
+          data-filter-lang={lang}
+          data-active="false"
+          class="surface-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-medium cursor-pointer"
+        >
+          <span
+            class="w-2 h-2 rounded-full shrink-0"
+            style={`background-color: ${LANGUAGE_COLORS[lang] || '#8B5CF6'};`}
+          />
+          <span>{lang}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Instant Search Box ('/' shortcut) -->
+    <div class="relative w-full lg:w-72 shrink-0">
+      <svg
+        class="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input
+        type="search"
+        data-repo-search
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Buscar repositorio por nombre, descripción o tecnología"
+        placeholder="Buscar repo o tecnología…"
+        class="w-full h-10 pl-10 pr-10 rounded-full text-xs sm:text-[13px] bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-indigo-500/70 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
+      />
+      <kbd
+        data-kbd-hint
+        class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)] border border-[var(--border-subtle)] rounded bg-[var(--bg-pill)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+      >
+        /
+      </kbd>
+    </div>
+  </div>
+
+  <!-- Repository Widgets Bento Grid -->
+  <div data-repo-grid class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+    {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
+  </div>
+
+  <!-- Empty Filter State -->
+  <div
+    data-empty-state
+    class="hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-10 text-center my-4"
+  >
+    <p class="font-display text-base font-bold text-[var(--text-primary)]">
+      Ningún repositorio coincide con ese filtro
+    </p>
+    <p class="text-xs text-[var(--text-secondary)] mt-1">
+      Prueba con otro término o restablece los filtros activos.
+    </p>
+    <button
+      type="button"
+      data-reset-filters
+      class="mt-4 surface-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+    >
+      <span>Mostrar todos los repositorios</span>
+    </button>
+  </div>
+</repo-showcase>
+
+<script>
+  interface GitHubApiRepo {
+    id?: number;
+    name?: string;
+    full_name?: string;
+    description?: string | null;
+    html_url?: string;
+    homepage?: string | null;
+    fork?: boolean;
+    archived?: boolean;
+    disabled?: boolean;
+    stargazers_count?: number;
+    language?: string | null;
+    topics?: string[];
+    pushed_at?: string;
+    updated_at?: string;
+  }
+
+  function normalizeUrl(raw?: string | null): string | null {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return null;
+    const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      const u = new URL(withProto);
+      return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function hostLabel(url: string | null): string | null {
+    if (!url) return null;
+    try {
+      const u = new URL(url);
+      const p = u.pathname.replace(/\/+$/, '');
+      const full = `${u.hostname.replace(/^www\./, '')}${p}`;
+      return full.length > 32 ? `${full.slice(0, 30)}…` : full;
+    } catch {
+      return null;
+    }
+  }
+
+  function relativeTimeEs(iso?: string): string {
+    if (!iso) return '';
+    const ts = Date.parse(iso);
+    if (Number.isNaN(ts)) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 90) return 'hace un momento';
+    const mins = Math.floor(diffSec / 60);
+    if (mins < 60) return `hace ${mins} min`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `hace ${hours} h`;
+    const days = Math.floor(hours / 24);
+    if (days === 1) return 'ayer';
+    if (days < 30) return `hace ${days} días`;
+    return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ts));
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  class RepoShowcaseElement extends HTMLElement {
+    private activeMode: 'all' | 'web' | 'code' = 'all';
+    private activeLang: string | null = null;
+    private query = '';
+    private bound = false;
+
+    private onKeyDown = (e: KeyboardEvent) => {
+      const input = this.querySelector<HTMLInputElement>('[data-repo-search]');
+      if (!input) return;
+      if (e.key === '/' && document.activeElement !== input && !['INPUT', 'TEXTAREA'].includes((document.activeElement as HTMLElement)?.tagName || '')) {
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === 'Escape' && document.activeElement === input) {
+        input.value = '';
+        this.query = '';
+        input.blur();
+        this.applyFilters();
+      }
+    };
+
+    connectedCallback() {
+      this.refreshRelativeTimestamps();
+
+      if (!this.bound) {
+        this.bound = true;
+
+        this.querySelectorAll<HTMLButtonElement>('[data-filter-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = (btn.getAttribute('data-filter-mode') || 'all') as 'all' | 'web' | 'code';
+            this.activeMode = mode;
+            if (mode === 'all') {
+              this.activeLang = null;
+            }
+            this.applyFilters();
+          });
+        });
+
+        this.querySelectorAll<HTMLButtonElement>('[data-filter-lang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lang = btn.getAttribute('data-filter-lang') || '';
+            this.activeLang = this.activeLang === lang ? null : lang;
+            this.applyFilters();
+          });
+        });
+
+        const searchInput = this.querySelector<HTMLInputElement>('[data-repo-search]');
+        const kbdHint = this.querySelector<HTMLElement>('[data-kbd-hint]');
+        searchInput?.addEventListener('input', () => {
+          this.query = searchInput.value.trim().toLowerCase();
+          kbdHint?.classList.toggle('opacity-0', Boolean(this.query));
+          this.applyFilters();
+        });
+
+        this.querySelector<HTMLButtonElement>('[data-reset-filters]')?.addEventListener('click', () => {
+          this.activeMode = 'all';
+          this.activeLang = null;
+          this.query = '';
+          if (searchInput) searchInput.value = '';
+          kbdHint?.classList.remove('opacity-0');
+          this.applyFilters();
+        });
+
+        this.syncLiveFromGitHub();
+      }
+
+      document.addEventListener('keydown', this.onKeyDown);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('keydown', this.onKeyDown);
+    }
+
+    private refreshRelativeTimestamps() {
+      this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
+        const iso = card.getAttribute('data-pushed-at') || '';
+        const label = card.querySelector<HTMLElement>('[data-updated-label]');
+        const rel = relativeTimeEs(iso);
+        if (label && rel) label.textContent = rel;
+      });
+    }
+
+    private applyFilters() {
+      this.querySelectorAll<HTMLButtonElement>('[data-filter-mode]').forEach((btn) => {
+        btn.setAttribute('data-active', String(btn.getAttribute('data-filter-mode') === this.activeMode));
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-filter-lang]').forEach((btn) => {
+        btn.setAttribute('data-active', String(btn.getAttribute('data-filter-lang') === this.activeLang));
+      });
+
+      let visibleCount = 0;
+      this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
+        const hasWeb = card.getAttribute('data-has-web') === 'true';
+        const langs = (card.getAttribute('data-languages') || '').split(',').filter(Boolean);
+        const searchBlob = card.getAttribute('data-search') || '';
+
+        const matchMode =
+          this.activeMode === 'all' ||
+          (this.activeMode === 'web' && hasWeb) ||
+          (this.activeMode === 'code' && !hasWeb);
+        const matchLang = !this.activeLang || langs.includes(this.activeLang);
+        const matchQuery = !this.query || searchBlob.includes(this.query);
+
+        const show = matchMode && matchLang && matchQuery;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+
+      this.querySelector<HTMLElement>('[data-empty-state]')?.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    private updateCounters() {
+      const cards = Array.from(this.querySelectorAll<HTMLElement>('[data-repo-card]'));
+      const total = cards.length;
+      const web = cards.filter((c) => c.getAttribute('data-has-web') === 'true').length;
+      const code = total - web;
+
+      const allEl = this.querySelector('[data-count-all]');
+      const webEl = this.querySelector('[data-count-web]');
+      const codeEl = this.querySelector('[data-count-code]');
+      if (allEl) allEl.textContent = String(total);
+      if (webEl) webEl.textContent = String(web);
+      if (codeEl) codeEl.textContent = String(code);
+
+      document.querySelectorAll('[data-stat-repos],[data-header-repo-count]').forEach((el) => {
+        el.textContent = String(total);
+      });
+      document.querySelectorAll('[data-stat-webs]').forEach((el) => {
+        el.textContent = String(web);
+      });
+    }
+
+    private async syncLiveFromGitHub() {
+      const apiUrl = this.getAttribute('data-api-url');
+      if (!apiUrl) return;
+
+      const cacheKey = 'arixlariel-gh-repos-cache-v1';
+      let repos: GitHubApiRepo[] | null = null;
+
+      try {
+        const cachedRaw = sessionStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw) as { ts: number; data: GitHubApiRepo[] };
+          if (parsed && Array.isArray(parsed.data) && Date.now() - parsed.ts < 10 * 60 * 1000) {
+            repos = parsed.data;
+          }
+        }
+      } catch {}
+
+      if (!repos) {
+        try {
+          const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+          if (!res.ok) return;
+          const json = await res.json();
+          if (!Array.isArray(json)) return;
+          repos = json;
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: repos }));
+          } catch {}
+        } catch {
+          return;
+        }
+      }
+
+      const grid = this.querySelector<HTMLElement>('[data-repo-grid]');
+      if (!grid || !repos) return;
+
+      let langColors: Record<string, string> = {};
+      try {
+        langColors = JSON.parse(this.getAttribute('data-lang-colors') || '{}');
+      } catch {}
+
+      const existingMap = new Map<string, HTMLElement>();
+      grid.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
+        const name = (card.getAttribute('data-repo-name') || '').toLowerCase();
+        if (name) existingMap.set(name, card);
+      });
+
+      const activeRepos = repos.filter((r) => r && r.name && !r.archived && !r.disabled);
+
+      for (const r of activeRepos) {
+        const key = String(r.name).toLowerCase();
+        const homepage = normalizeUrl(r.homepage);
+        const host = hostLabel(homepage);
+        const desc = String(r.description || '').trim();
+        const stars = Number(r.stargazers_count) || 0;
+        const pushed = String(r.pushed_at || r.updated_at || '');
+
+        const existing = existingMap.get(key);
+        if (existing) {
+          existing.setAttribute('data-has-web', homepage ? 'true' : 'false');
+          if (pushed) existing.setAttribute('data-pushed-at', pushed);
+
+          const descEl = existing.querySelector<HTMLElement>('[data-card-desc]');
+          if (descEl) {
+            descEl.textContent =
+              desc || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.';
+            descEl.classList.toggle('italic', !desc);
+          }
+
+          const hostEl = existing.querySelector<HTMLElement>('[data-card-host]');
+          if (hostEl) {
+            hostEl.textContent = host || `github.com/${r.full_name || r.name}`;
+          }
+
+          const liveBadge = existing.querySelector<HTMLElement>('[data-live-badge]');
+          liveBadge?.classList.toggle('hidden', !homepage);
+
+          const noWebHint = existing.querySelector<HTMLElement>('[data-no-web-hint]');
+          noWebHint?.classList.toggle('hidden', Boolean(homepage));
+
+          const webBtn = existing.querySelector<HTMLAnchorElement>('[data-web-btn]');
+          const repoBtn = existing.querySelector<HTMLAnchorElement>('[data-repo-btn]');
+          if (webBtn) {
+            webBtn.setAttribute('href', homepage || '#');
+            webBtn.classList.toggle('hidden', !homepage);
+          }
+          if (repoBtn) {
+            repoBtn.classList.toggle('flex-1', !homepage);
+            repoBtn.classList.toggle('shrink-0', Boolean(homepage));
+          }
+
+          const starBadge = existing.querySelector<HTMLElement>('[data-star-badge]');
+          const starCount = existing.querySelector<HTMLElement>('[data-star-count]');
+          if (starCount) starCount.textContent = String(stars);
+          starBadge?.classList.toggle('hidden', stars === 0);
+        } else {
+          // Brand-new repository created after build: render card dynamically!
+          const lang = r.language ? String(r.language) : '';
+          const color = (lang && langColors[lang]) || '#6366F1';
+          const safeName = escapeHtml(String(r.name));
+          const safeUrl = escapeHtml(String(r.html_url || `https://github.com/arixlariel/${r.name}`));
+          const safeHome = homepage ? escapeHtml(homepage) : '';
+          const safeHost = escapeHtml(host || `github.com/${r.full_name || r.name}`);
+          const safeDesc = escapeHtml(
+            desc || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
+          );
+          const initials = escapeHtml(String(r.name).slice(0, 2).toUpperCase());
+
+          const article = document.createElement('article');
+          article.className = 'repo-card group flex flex-col justify-between overflow-hidden';
+          article.style.setProperty('--repo-accent', color);
+          article.setAttribute('data-repo-card', '');
+          article.setAttribute('data-repo-name', String(r.name));
+          article.setAttribute('data-has-web', homepage ? 'true' : 'false');
+          article.setAttribute('data-is-fork', r.fork ? 'true' : 'false');
+          article.setAttribute('data-languages', lang);
+          article.setAttribute('data-search', `${r.name} ${desc} ${lang} ${host || ''}`.toLowerCase());
+          if (pushed) article.setAttribute('data-pushed-at', pushed);
+
+          article.innerHTML = `
+            <div class="relative z-10 h-[3px] w-full flex overflow-hidden"><div style="width:100%;background:${color}"></div></div>
+            <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
+              <div class="space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-display font-bold text-sm shrink-0 border" style="background:color-mix(in srgb,${color} 15%,transparent);border-color:color-mix(in srgb,${color} 38%,transparent);color:${color}">${initials}</div>
+                    <div class="min-w-0">
+                      <h2 class="font-display font-bold text-lg leading-snug text-[var(--text-primary)] truncate"><a href="${safeHome || safeUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline">${safeName}</a></h2>
+                      <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-0.5">${safeHost}</p>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">Nuevo</span>
+                </div>
+                <p data-card-desc class="text-sm leading-relaxed line-clamp-4 ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
+              </div>
+              <div class="space-y-4 pt-1">
+                ${lang ? `<div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"><span class="w-2 h-2 rounded-full" style="background:${color}"></span><span>${escapeHtml(lang)}</span></span></div>` : ''}
+                <div class="pt-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+                  <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]"><span data-updated-label>${escapeHtml(relativeTimeEs(pushed))}</span></div>
+                  <div class="flex items-center gap-2.5">
+                    ${homepage ? `<a href="${safeHome}" target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-bold"><span>Abrir web</span><span>↗</span></a>` : ''}
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-semibold"><span>${homepage ? 'Repositorio' : 'Ver repositorio'}</span><span>↗</span></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          grid.prepend(article);
+        }
+      }
+
+      this.refreshRelativeTimestamps();
+      this.updateCounters();
+      this.applyFilters();
+    }
+  }
+
+  if (!customElements.get('repo-showcase')) {
+    customElements.define('repo-showcase', RepoShowcaseElement);
+  }
+</script>

@@ -1,0 +1,72 @@
+name: Deploy Portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Recompilación diaria automática (04:00 UTC) para indexar nuevos repositorios en el HTML estático y sitemap.xml
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages-portfolio'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Astro 5 + OG Assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Open Graph card, favicons, and static Astro 5 site
+        env:
+          SITE_URL: "https://arixlariel.github.io"
+          BASE_PATH: "/portfolio"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run build
+
+      - name: Verify build output (HTML, OG 1200x630, Sitemap, Robots)
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/og.png
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
+          echo "OK: Artefactos estáticos y SEO verificados"
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

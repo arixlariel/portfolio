@@ -1,0 +1,133 @@
+---
+import RepoShowcase from '@/components/RepoShowcase.astro';
+import { getFullUrl, siteConfig, withBase } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { fetchPortfolioData } from '@/utils/github';
+
+const { profile, repos } = await fetchPortfolioData();
+
+const liveWebsCount = repos.filter((r) => Boolean(r.homepage)).length;
+const uniqueLanguages = new Set<string>();
+for (const r of repos) {
+  for (const l of r.languages) uniqueLanguages.add(l.name);
+}
+
+const schemaData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': `${getFullUrl('/') }#profile`,
+      name: siteConfig.title,
+      description: siteConfig.description,
+      url: getFullUrl('/'),
+      inLanguage: 'es-ES',
+      mainEntity: { '@id': `${getFullUrl('/')}#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${getFullUrl('/')}#person`,
+      name: profile.name,
+      identifier: profile.login,
+      image: profile.avatarUrl,
+      url: getFullUrl('/'),
+      sameAs: [profile.htmlUrl],
+    },
+    {
+      '@type': 'ItemList',
+      name: `Repositorios públicos de ${profile.login}`,
+      numberOfItems: repos.length,
+      itemListElement: repos.map((r, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'SoftwareSourceCode',
+          name: r.name,
+          description: r.description || `Repositorio ${r.name} de ${profile.login}`,
+          codeRepository: r.htmlUrl,
+          programmingLanguage: r.primaryLanguage || undefined,
+          url: r.homepage || r.htmlUrl,
+          dateModified: r.pushedAt,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout title={siteConfig.title} description={siteConfig.description} repoCount={repos.length} schemaData={schemaData}>
+  <!-- Hero Section -->
+  <section class="pt-10 pb-10 sm:pt-16 sm:pb-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div class="space-y-5 max-w-2xl">
+          <!-- Sync Status Pill -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            <span>GitHub Sync · Actualizado en vivo</span>
+          </div>
+
+          <!-- Display Heading -->
+          <div class="flex items-center gap-4 sm:gap-5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl p-[2px] bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-500 shadow-lg shadow-indigo-500/20 shrink-0">
+              <img
+                src={withBase('/avatar.webp')}
+                onerror={`this.onerror=null;this.src='${profile.avatarUrl}';`}
+                alt={`Foto de perfil de ${profile.login}`}
+                width="80"
+                height="80"
+                fetchpriority="high"
+                decoding="sync"
+                class="w-full h-full rounded-[22px] object-cover bg-slate-900"
+              />
+            </div>
+
+            <div>
+              <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06]">
+                <span class="text-[var(--text-primary)]">Hola, soy </span>
+                <span class="hero-gradient-text">{profile.login}</span>
+              </h1>
+              <p class="mt-1.5 text-sm sm:text-base text-[var(--text-secondary)]">
+                {profile.bio || 'Software, plataformas web interactivas, herramientas y experimentos en código abierto.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Metrics Strip -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 self-stretch md:self-auto shrink-0">
+          <div class="rounded-2xl px-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center min-w-[92px]">
+            <div data-stat-repos class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums">
+              {repos.length}
+            </div>
+            <div class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">Repos</div>
+          </div>
+
+          <div class="rounded-2xl px-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center min-w-[92px]">
+            <div data-stat-webs class="font-display text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
+              {liveWebsCount}
+            </div>
+            <div class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">Webs vivas</div>
+          </div>
+
+          <div class="rounded-2xl px-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center min-w-[92px]">
+            <div class="font-display text-xl sm:text-2xl font-bold text-cyan-400 tabular-nums">
+              {uniqueLanguages.size}
+            </div>
+            <div class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">Lenguajes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Grid Section -->
+  <section class="pb-20 px-4 sm:px-6" aria-label="Listado de repositorios">
+    <div class="max-w-6xl mx-auto">
+      <RepoShowcase repos={repos} />
+    </div>
+  </section>
+</BaseLayout>

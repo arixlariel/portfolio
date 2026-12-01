@@ -1,0 +1,26 @@
+---
+import { withBase } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 · Ruta no encontrada | arixlariel" noIndex={true}>
+  <section class="flex-1 flex items-center justify-center px-4 py-20">
+    <div class="repo-card max-w-md w-full p-8 sm:p-10 text-center space-y-4">
+      <div class="font-display text-6xl font-bold hero-gradient-text leading-none">404</div>
+      <h1 class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+        Página no encontrada
+      </h1>
+      <p class="text-sm text-[var(--text-secondary)]">
+        Esta ruta no existe en el portafolio. Vuelve al inicio para explorar todos los proyectos y repositorios.
+      </p>
+      <div class="pt-2">
+        <a
+          href={withBase('/')}
+          class="cta-live-btn inline-flex items-center justify-center gap-2 h-10 px-6 rounded-full text-xs sm:text-sm font-bold"
+        >
+          <span>← Volver al portafolio</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

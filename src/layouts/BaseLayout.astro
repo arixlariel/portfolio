@@ -1,0 +1,232 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import { getFullUrl, siteConfig, withBase } from '@/config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  repoCount?: number;
+  schemaData?: Record<string, unknown>;
+  noIndex?: boolean;
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  repoCount,
+  schemaData,
+  noIndex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).href;
+const ogImageUrl = getFullUrl('/og.png');
+
+const defaultSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: title,
+  description,
+  url: canonicalUrl,
+  mainEntity: {
+    '@type': 'Person',
+    name: siteConfig.displayName,
+    identifier: siteConfig.username,
+    url: getFullUrl('/'),
+    sameAs: [siteConfig.githubUrl],
+  },
+};
+---
+
+<!doctype html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070F" id="meta-theme-color" />
+    <meta
+      name="robots"
+      content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
+    <meta name="author" content={siteConfig.username} />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Preload local optimized avatar for instant LCP -->
+    <link rel="preload" as="image" type="image/webp" href={withBase('/avatar.webp')} fetchpriority="high" />
+
+    <!-- Icons & Sitemap -->
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32x32.png')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
+
+    <!-- Primary SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph (1200x630) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`@${siteConfig.username}`} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(schemaData || defaultSchema)} />
+
+    <!-- Non-Render-Blocking Google Fonts (0ms FCP block, 0 CLS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      />
+    </noscript>
+
+    <!-- Synchronous Anti-FOUC Theme Init -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('arixlariel-portfolio-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#05070F');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <!-- Living GPU Aurora & Architectural Grid -->
+    <div class="bg-aurora-stage" aria-hidden="true">
+      <div class="aurora-orb-1"></div>
+      <div class="aurora-orb-2"></div>
+      <div class="aurora-orb-3"></div>
+      <div class="bg-grid-pattern"></div>
+    </div>
+
+    <Header repoCount={repoCount} />
+
+    <main class="relative z-10 flex-1 flex flex-col">
+      <slot />
+    </main>
+
+    <footer class="relative z-10 mt-auto border-t border-[var(--border-subtle)] py-8 text-xs text-[var(--text-muted)]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>
+            Sincronizado automáticamente con <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-[var(--text-primary)] hover:underline">github.com/{siteConfig.username}</a
+            >
+          </span>
+        </div>
+        <div class="font-mono text-[11px] flex items-center gap-3">
+          <span>Astro 5 · Tailwind CSS 4 · Web Components</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Delegated 60fps Spotlight & Magnetic 3D Tilt Engine -->
+    <script is:inline>
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var activeCard = null;
+        var rafId = null;
+        var lastX = 0;
+        var lastY = 0;
+        var scrollingUntil = 0;
+
+        function resetCard(card) {
+          if (!card) return;
+          card.classList.remove('is-tilting');
+          card.style.transform = '';
+        }
+
+        function clearActive() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (activeCard) {
+            resetCard(activeCard);
+            activeCard = null;
+          }
+        }
+
+        function renderFrame() {
+          rafId = null;
+          if (!activeCard || !activeCard.isConnected || performance.now() < scrollingUntil) return;
+          var rect = activeCard.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var relX = lastX - rect.left;
+          var relY = lastY - rect.top;
+          var pctX = Math.max(0, Math.min(1, relX / rect.width));
+          var pctY = Math.max(0, Math.min(1, relY / rect.height));
+          var rotY = (pctX - 0.5) * 3.0;
+          var rotX = (0.5 - pctY) * 2.6;
+
+          activeCard.style.setProperty('--mouse-x', relX.toFixed(0) + 'px');
+          activeCard.style.setProperty('--mouse-y', relY.toFixed(0) + 'px');
+          activeCard.classList.add('is-tilting');
+          activeCard.style.transform =
+            'perspective(1100px) rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) translateY(-2px)';
+        }
+
+        document.addEventListener(
+          'pointermove',
+          function (e) {
+            if (window.innerWidth < 768 || e.pointerType === 'touch') return;
+            if (performance.now() < scrollingUntil) return;
+            var target = e.target && e.target.closest ? e.target.closest('.repo-card') : null;
+            if (target !== activeCard) {
+              resetCard(activeCard);
+              activeCard = target;
+            }
+            if (!activeCard) return;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (rafId === null) rafId = requestAnimationFrame(renderFrame);
+          },
+          { passive: true },
+        );
+
+        document.addEventListener('pointerleave', clearActive);
+        window.addEventListener('blur', clearActive);
+        window.addEventListener(
+          'scroll',
+          function () {
+            scrollingUntil = performance.now() + 140;
+            if (activeCard) clearActive();
+          },
+          { passive: true },
+        );
+      })();
+    </script>
+  </body>
+</html>

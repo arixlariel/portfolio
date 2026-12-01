@@ -1,0 +1,224 @@
+---
+import type { PortfolioRepo } from '@/utils/github';
+
+interface Props {
+  repo: PortfolioRepo;
+  index: number;
+}
+
+const { repo, index } = Astro.props;
+
+const langNames = repo.languages.map((l) => l.name);
+const searchBlob = [repo.name, repo.description, ...langNames, ...repo.topics, repo.homepageHost || '']
+  .join(' ')
+  .toLowerCase();
+
+const updatedDateFormatted = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+}).format(new Date(repo.pushedAt));
+
+const monogram = repo.name
+  .replace(/[^a-zA-Z0-9]+/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((w) => w[0]?.toUpperCase() || '')
+  .join('') || repo.name.slice(0, 2).toUpperCase();
+---
+
+<article
+  class="repo-card group flex flex-col justify-between overflow-hidden"
+  style={`--idx: ${index}; --repo-accent: ${repo.primaryColor};`}
+  data-repo-card
+  data-repo-name={repo.name}
+  data-has-web={repo.homepage ? 'true' : 'false'}
+  data-is-fork={repo.fork ? 'true' : 'false'}
+  data-languages={langNames.join(',')}
+  data-search={searchBlob}
+  data-pushed-at={repo.pushedAt}
+>
+  <!-- Top Multi-Language Spectrum Bar -->
+  <div class="relative z-10 h-[3px] w-full flex overflow-hidden opacity-90 group-hover:opacity-100 transition-opacity">
+    {repo.languages.length > 0 ? (
+      repo.languages.map((lang) => (
+        <div
+          style={`width: ${lang.percent}%; background-color: ${lang.color};`}
+          title={`${lang.name}: ${lang.percent}%`}
+        />
+      ))
+    ) : (
+      <div class="w-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-purple-500" />
+    )}
+  </div>
+
+  <!-- Main Card Content -->
+  <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
+    <div class="space-y-4">
+      <!-- Card Header: Monogram + Title + Status Pills -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div
+            class="w-11 h-11 rounded-2xl flex items-center justify-center font-display font-bold text-sm tracking-tight shrink-0 border transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+            style={`background: color-mix(in srgb, ${repo.primaryColor} 15%, transparent); border-color: color-mix(in srgb, ${repo.primaryColor} 38%, transparent); color: ${repo.primaryColor};`}
+            aria-hidden="true"
+          >
+            {monogram}
+          </div>
+
+          <div class="min-w-0">
+            <h2 class="font-display font-bold text-lg sm:text-[1.15rem] leading-snug tracking-tight text-[var(--text-primary)] truncate">
+              <a
+                href={repo.homepage || repo.htmlUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:underline decoration-indigo-400/60 underline-offset-4"
+              >
+                {repo.name}
+              </a>
+            </h2>
+            {repo.homepageHost ? (
+              <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                {repo.homepageHost}
+              </p>
+            ) : (
+              <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                github.com/{repo.fullName}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <!-- Status Badges -->
+        <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+          {repo.isSelfPortfolio && (
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+              <span>✦</span>
+              <span>Este sitio</span>
+            </span>
+          )}
+
+          <span
+            data-live-badge
+            class:list={[
+              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30',
+              !repo.homepage && 'hidden',
+            ]}
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Web</span>
+          </span>
+
+          {repo.fork && (
+            <span
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-400 border border-purple-500/30"
+              title="Fork de repositorio comunitario"
+            >
+              <span>⑂</span>
+              <span>Fork</span>
+            </span>
+          )}
+
+          <span
+            data-star-badge
+            class:list={[
+              'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30',
+              repo.stars === 0 && 'hidden',
+            ]}
+          >
+            <span>★</span>
+            <span data-star-count>{repo.stars}</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <p
+        data-card-desc
+        class:list={[
+          'text-sm leading-relaxed line-clamp-4',
+          repo.description ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic',
+        ]}
+      >
+        {repo.description || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.'}
+      </p>
+    </div>
+
+    <!-- Bottom Block: Tech Stack Chips + Dual Action Buttons -->
+    <div class="space-y-4 pt-1">
+      <!-- Languages & Topics -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        {repo.languages.map((lang) => (
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+            <span class="w-2 h-2 rounded-full shrink-0" style={`background-color: ${lang.color};`} />
+            <span>{lang.name}</span>
+            <span class="font-mono text-[10px] opacity-65">{Math.round(lang.percent)}%</span>
+          </span>
+        ))}
+
+        {repo.topics.slice(0, 3).map((topic) => (
+          <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-mono text-cyan-400/90 bg-cyan-500/10 border border-cyan-500/20">
+            #{topic}
+          </span>
+        ))}
+      </div>
+
+      <!-- Divider + Timestamp + Action Buttons -->
+      <div class="pt-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+        <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span data-updated-label>{updatedDateFormatted}</span>
+          </span>
+
+          {!repo.homepage && (
+            <span data-no-web-hint class="text-[10px] uppercase tracking-wider opacity-75">Solo repositorio</span>
+          )}
+        </div>
+
+        <div data-actions-row class="flex items-center gap-2.5">
+          <a
+            data-web-btn
+            href={repo.homepage || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={[
+              'cta-live-btn group/btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap',
+              !repo.homepage && 'hidden',
+            ]}
+          >
+            <svg class="w-3.5 h-3.5 shrink-0 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+            <span>Abrir web</span>
+            <span class="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            data-repo-btn
+            href={repo.htmlUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={[
+              'cta-repo-btn group/repo inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap',
+              repo.homepage ? 'shrink-0' : 'flex-1',
+            ]}
+          >
+            <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              ></path>
+            </svg>
+            <span>{repo.homepage ? 'Repositorio' : 'Ver repositorio'}</span>
+            <span class="text-[11px] opacity-60 transition-transform duration-200 group-hover/repo:translate-x-0.5 group-hover/repo:-translate-y-0.5" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
