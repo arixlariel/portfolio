@@ -37,18 +37,18 @@ html[data-theme="aurora"] {
   color-scheme: dark;
   --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
   --bg-canvas: #03050c;
-  --bg-elevated: rgba(10, 16, 32, 0.74);
-  --bg-elevated-hover: rgba(14, 23, 46, 0.9);
-  --bg-popover: rgba(9, 14, 28, 0.94);
+  --bg-elevated: rgba(9, 15, 30, 0.71);
+  --bg-elevated-hover: rgba(14, 23, 46, 0.88);
+  --bg-popover: rgba(9, 14, 28, 0.95);
   --bg-pill: rgba(15, 23, 42, 0.74);
   --bg-pill-hover: rgba(28, 40, 68, 0.92);
-  --bg-input: rgba(9, 14, 28, 0.86);
+  --bg-input: rgba(9, 14, 28, 0.84);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(56, 189, 248, 0.36);
-  --grid-line: rgba(148, 163, 184, 0.055);
+  --border-subtle: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(56, 189, 248, 0.38);
+  --grid-line: rgba(148, 163, 184, 0.065);
   --shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.72);
   --theme-accent: #22d3ee;
   --theme-accent-2: #34d399;
@@ -58,7 +58,7 @@ html[data-theme="aurora"] {
   --cta-text: #ffffff;
   --cta-shadow: 0 6px 22px -6px rgba(34, 211, 238, 0.55);
   --cta-shadow-hover: 0 12px 28px -5px rgba(52, 211, 153, 0.65);
-  --aura-color: rgba(34, 211, 238, 0.09);
+  --aura-color: rgba(34, 211, 238, 0.1);
 }
 
 /* ==========================================================================
@@ -68,18 +68,18 @@ html[data-theme="cyberpunk"] {
   color-scheme: dark;
   --font-display: "Orbitron", "Space Grotesk", system-ui, sans-serif;
   --bg-canvas: #07050a;
-  --bg-elevated: rgba(15, 10, 22, 0.84);
-  --bg-elevated-hover: rgba(22, 13, 32, 0.94);
+  --bg-elevated: rgba(14, 9, 21, 0.76);
+  --bg-elevated-hover: rgba(22, 13, 32, 0.91);
   --bg-popover: rgba(12, 8, 18, 0.96);
   --bg-pill: rgba(23, 15, 34, 0.84);
   --bg-pill-hover: rgba(38, 20, 52, 0.95);
-  --bg-input: rgba(12, 8, 19, 0.9);
+  --bg-input: rgba(12, 8, 19, 0.88);
   --text-primary: #f7f7fb;
   --text-secondary: #b9b2cc;
   --text-muted: #7e7596;
-  --border-subtle: rgba(0, 240, 255, 0.2);
+  --border-subtle: rgba(0, 240, 255, 0.22);
   --border-strong: rgba(252, 238, 10, 0.65);
-  --grid-line: rgba(255, 0, 60, 0.08);
+  --grid-line: rgba(255, 0, 60, 0.085);
   --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.85);
   --theme-accent: #00f0ff;
   --theme-accent-2: #fcee0a;
@@ -89,7 +89,7 @@ html[data-theme="cyberpunk"] {
   --cta-text: #07050a;
   --cta-shadow: 0 6px 22px -6px rgba(252, 238, 10, 0.55);
   --cta-shadow-hover: 0 0 26px -2px rgba(0, 240, 255, 0.65);
-  --aura-color: rgba(255, 0, 60, 0.11);
+  --aura-color: rgba(255, 0, 60, 0.12);
 }
 
 /* ==========================================================================
@@ -99,18 +99,18 @@ html[data-theme="voynich"] {
   color-scheme: dark;
   --font-display: "Cinzel", "Space Grotesk", Georgia, serif;
   --bg-canvas: #100c09;
-  --bg-elevated: rgba(26, 19, 14, 0.82);
-  --bg-elevated-hover: rgba(35, 26, 19, 0.93);
+  --bg-elevated: rgba(25, 18, 13, 0.75);
+  --bg-elevated-hover: rgba(35, 26, 19, 0.9);
   --bg-popover: rgba(22, 16, 12, 0.96);
   --bg-pill: rgba(34, 25, 18, 0.82);
   --bg-pill-hover: rgba(48, 36, 26, 0.94);
-  --bg-input: rgba(19, 14, 10, 0.9);
+  --bg-input: rgba(19, 14, 10, 0.88);
   --text-primary: #f1e6d2;
   --text-secondary: #c2ae8e;
   --text-muted: #8b7759;
-  --border-subtle: rgba(212, 175, 55, 0.2);
-  --border-strong: rgba(212, 175, 55, 0.52);
-  --grid-line: rgba(212, 175, 55, 0.06);
+  --border-subtle: rgba(212, 175, 55, 0.22);
+  --border-strong: rgba(212, 175, 55, 0.54);
+  --grid-line: rgba(212, 175, 55, 0.065);
   --shadow-card: 0 20px 48px -16px rgba(0, 0, 0, 0.82);
   --theme-accent: #d4af37;
   --theme-accent-2: #3e9e89;
@@ -120,7 +120,7 @@ html[data-theme="voynich"] {
   --cta-text: #fdf8ee;
   --cta-shadow: 0 8px 24px -6px rgba(184, 59, 74, 0.55);
   --cta-shadow-hover: 0 12px 28px -5px rgba(212, 175, 55, 0.6);
-  --aura-color: rgba(212, 175, 55, 0.11);
+  --aura-color: rgba(212, 175, 55, 0.12);
 }
 
 /* ==========================================================================
@@ -130,18 +130,18 @@ html[data-theme="antiguo"] {
   color-scheme: dark;
   --font-display: "Cinzel", "Space Grotesk", Georgia, serif;
   --bg-canvas: #071222;
-  --bg-elevated: rgba(12, 27, 50, 0.8);
-  --bg-elevated-hover: rgba(17, 36, 66, 0.92);
+  --bg-elevated: rgba(11, 25, 47, 0.74);
+  --bg-elevated-hover: rgba(17, 36, 66, 0.9);
   --bg-popover: rgba(9, 21, 39, 0.96);
   --bg-pill: rgba(16, 35, 64, 0.8);
   --bg-pill-hover: rgba(24, 50, 88, 0.94);
-  --bg-input: rgba(9, 21, 40, 0.88);
+  --bg-input: rgba(9, 21, 40, 0.86);
   --text-primary: #f7eedb;
   --text-secondary: #c5b699;
   --text-muted: #8492a6;
-  --border-subtle: rgba(232, 185, 73, 0.22);
+  --border-subtle: rgba(232, 185, 73, 0.24);
   --border-strong: rgba(232, 185, 73, 0.58);
-  --grid-line: rgba(232, 185, 73, 0.06);
+  --grid-line: rgba(232, 185, 73, 0.065);
   --shadow-card: 0 20px 46px -16px rgba(2, 6, 15, 0.82);
   --theme-accent: #e8b949;
   --theme-accent-2: #2ec4b6;
@@ -151,7 +151,7 @@ html[data-theme="antiguo"] {
   --cta-text: #071222;
   --cta-shadow: 0 8px 22px -6px rgba(232, 185, 73, 0.52);
   --cta-shadow-hover: 0 12px 28px -5px rgba(46, 196, 182, 0.58);
-  --aura-color: rgba(232, 185, 73, 0.1);
+  --aura-color: rgba(232, 185, 73, 0.11);
 }
 
 /* ==========================================================================
@@ -161,18 +161,18 @@ html[data-theme="japon"] {
   color-scheme: dark;
   --font-display: "Shippori Mincho", "Space Grotesk", Georgia, serif;
   --bg-canvas: #0c0a0e;
-  --bg-elevated: rgba(22, 17, 25, 0.8);
-  --bg-elevated-hover: rgba(31, 23, 35, 0.92);
+  --bg-elevated: rgba(21, 16, 24, 0.74);
+  --bg-elevated-hover: rgba(31, 23, 35, 0.9);
   --bg-popover: rgba(17, 13, 20, 0.96);
   --bg-pill: rgba(29, 22, 33, 0.8);
   --bg-pill-hover: rgba(43, 31, 48, 0.94);
-  --bg-input: rgba(16, 12, 19, 0.88);
+  --bg-input: rgba(16, 12, 19, 0.86);
   --text-primary: #f7efe6;
   --text-secondary: #c7b6c0;
   --text-muted: #8c7b86;
-  --border-subtle: rgba(246, 184, 198, 0.16);
-  --border-strong: rgba(224, 60, 49, 0.52);
-  --grid-line: rgba(221, 164, 72, 0.05);
+  --border-subtle: rgba(246, 184, 198, 0.18);
+  --border-strong: rgba(224, 60, 49, 0.54);
+  --grid-line: rgba(221, 164, 72, 0.055);
   --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.8);
   --theme-accent: #f6b8c6;
   --theme-accent-2: #e03c31;
@@ -182,7 +182,7 @@ html[data-theme="japon"] {
   --cta-text: #fffaf5;
   --cta-shadow: 0 8px 22px -6px rgba(224, 60, 49, 0.55);
   --cta-shadow-hover: 0 12px 28px -5px rgba(246, 184, 198, 0.55);
-  --aura-color: rgba(224, 60, 49, 0.1);
+  --aura-color: rgba(224, 60, 49, 0.11);
 }
 
 /* ==========================================================================
@@ -192,18 +192,18 @@ html[data-theme="mixteca"] {
   color-scheme: dark;
   --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
   --bg-canvas: #06100d;
-  --bg-elevated: rgba(10, 26, 21, 0.82);
-  --bg-elevated-hover: rgba(14, 36, 29, 0.93);
+  --bg-elevated: rgba(9, 24, 19, 0.74);
+  --bg-elevated-hover: rgba(14, 36, 29, 0.9);
   --bg-popover: rgba(8, 20, 16, 0.96);
   --bg-pill: rgba(13, 34, 27, 0.82);
   --bg-pill-hover: rgba(20, 49, 39, 0.94);
-  --bg-input: rgba(8, 21, 17, 0.9);
+  --bg-input: rgba(8, 21, 17, 0.88);
   --text-primary: #f4f2e8;
   --text-secondary: #a8c2b7;
   --text-muted: #6c8c80;
-  --border-subtle: rgba(0, 200, 150, 0.2);
+  --border-subtle: rgba(0, 200, 150, 0.22);
   --border-strong: rgba(245, 158, 11, 0.58);
-  --grid-line: rgba(0, 200, 150, 0.06);
+  --grid-line: rgba(0, 200, 150, 0.065);
   --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.82);
   --theme-accent: #00c896;
   --theme-accent-2: #f59e0b;
@@ -213,7 +213,7 @@ html[data-theme="mixteca"] {
   --cta-text: #ffffff;
   --cta-shadow: 0 8px 22px -6px rgba(0, 200, 150, 0.52);
   --cta-shadow-hover: 0 12px 28px -5px rgba(245, 158, 11, 0.6);
-  --aura-color: rgba(0, 200, 150, 0.1);
+  --aura-color: rgba(0, 200, 150, 0.11);
 }
 
 /* ==========================================================================
@@ -271,6 +271,7 @@ html.is-switching-theme .stat-box {
   overflow: hidden;
   contain: strict;
   --scroll-y: 0;
+  --scroll-shift: 0;
   --cursor-x: 50vw;
   --cursor-y: 30vh;
 }
@@ -314,15 +315,15 @@ html[data-theme="mixteca"] .fx-mixteca {
 
 /* Scroll-Linked Parallax & Wheel Rotations inside isolated #fx-stage */
 .fx-parallax-slow {
-  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.05px), 0);
+  transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.045px), 0);
   will-change: transform;
 }
 .fx-parallax-mid {
-  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.1px), 0);
+  transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.08px), 0);
   will-change: transform;
 }
 .fx-parallax-fast {
-  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.16px), 0);
+  transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.12px), 0);
   will-change: transform;
 }
 .fx-scroll-spin-cw {
@@ -408,7 +409,14 @@ html[data-theme="mixteca"] .fx-mixteca {
   left: 22%;
   width: min(60vw, 800px);
   height: min(60vw, 800px);
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.13) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+}
+.au-nebula-4 {
+  top: 34%;
+  left: 34%;
+  width: min(64vw, 880px);
+  height: min(54vw, 720px);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.12) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%);
 }
 
 .au-ribbon-1 {
@@ -439,14 +447,24 @@ html[data-theme="mixteca"] .fx-mixteca {
   opacity: 0;
 }
 .au-meteor-1 {
-  top: 12%;
-  right: 18%;
-  animation: meteorShoot 9s ease-out infinite 2s;
+  top: 10%;
+  right: 16%;
+  animation: meteorShoot 9s ease-out infinite 1.5s;
 }
 .au-meteor-2 {
-  top: 24%;
-  right: 46%;
-  animation: meteorShoot 13s ease-out infinite 7.5s;
+  top: 28%;
+  right: 48%;
+  animation: meteorShoot 13s ease-out infinite 6.5s;
+}
+.au-meteor-3 {
+  top: 52%;
+  right: 12%;
+  animation: meteorShoot 11s ease-out infinite 4.2s;
+}
+.au-meteor-4 {
+  top: 72%;
+  right: 38%;
+  animation: meteorShoot 15s ease-out infinite 9.8s;
 }
 
 .bg-grid-pattern {
@@ -456,8 +474,8 @@ html[data-theme="mixteca"] .fx-mixteca {
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse 85% 68% at 50% 24%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 68% at 50% 24%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 92% at 50% 50%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 92% at 50% 50%, #000 55%, transparent 100%);
 }
 
 /* --- 2. CYBERPUNK ANIMATIONS --- */
@@ -484,6 +502,10 @@ html[data-theme="mixteca"] .fx-mixteca {
   0%, 100% { transform: skewX(-8deg); opacity: 0.5; }
   50% { transform: skewX(10deg); opacity: 0.85; }
 }
+@keyframes cpPulseFlow {
+  from { stroke-dashoffset: 360; }
+  to { stroke-dashoffset: 0; }
+}
 
 .cp-glow {
   position: absolute;
@@ -501,14 +523,30 @@ html[data-theme="mixteca"] .fx-mixteca {
   right: 4%;
   width: 52vw;
   height: 44vw;
-  background: radial-gradient(circle, rgba(0, 240, 255, 0.14) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 70%);
 }
 .cp-glow-yellow {
   top: 18%;
   right: 26%;
   width: 36vw;
   height: 36vw;
-  background: radial-gradient(circle, rgba(252, 238, 10, 0.07) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(252, 238, 10, 0.08) 0%, transparent 70%);
+}
+.cp-glow-mid {
+  top: 42%;
+  left: 28%;
+  width: 48vw;
+  height: 42vw;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.09) 0%, rgba(255, 0, 60, 0.06) 50%, transparent 72%);
+}
+
+.cp-circuit-pulse {
+  stroke-dasharray: 34 326;
+  animation: cpPulseFlow 5.5s linear infinite;
+}
+.cp-circuit-pulse-rev {
+  stroke-dasharray: 34 326;
+  animation: cpPulseFlow 6.5s linear infinite reverse;
 }
 
 .cp-perspective-grid {
@@ -563,6 +601,20 @@ html[data-theme="mixteca"] .fx-mixteca {
   background: linear-gradient(270deg, transparent, #fcee0a, #ff003c);
   animation: cpStreak 7.4s linear infinite reverse 1.2s;
 }
+.cp-streak-4 {
+  top: 41%;
+  width: 165px;
+  background: linear-gradient(90deg, transparent, #00f0ff, #fcee0a);
+  box-shadow: 0 0 10px #00f0ff;
+  animation: cpStreak 9.2s linear infinite 4.1s;
+}
+.cp-streak-5 {
+  top: 58%;
+  width: 140px;
+  background: linear-gradient(270deg, transparent, #ff003c, #00f0ff);
+  box-shadow: 0 0 10px #ff003c;
+  animation: cpStreak 8.1s linear infinite reverse 3.4s;
+}
 
 .cp-holo-sign {
   display: flex;
@@ -582,6 +634,10 @@ html[data-theme="mixteca"] .fx-mixteca {
 .cp-holo-cyan {
   color: #00f0ff;
   box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 10px rgba(0, 240, 255, 0.15);
+}
+.cp-holo-crimson {
+  color: #ff003c;
+  box-shadow: 0 0 18px rgba(255, 0, 60, 0.24), inset 0 0 10px rgba(255, 0, 60, 0.18);
 }
 .cp-holo-jp {
   writing-mode: vertical-rl;
@@ -654,7 +710,15 @@ html[data-theme="mixteca"] .fx-mixteca {
   top: 0;
   inset-inline: 0;
   height: 26px;
-  opacity: 0.68;
+  opacity: 0.72;
+}
+.an-knossos-frieze-bottom {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 26px;
+  opacity: 0.62;
+  transform: scaleY(-1);
 }
 
 /* --- 5. JAPÓN ANIMATIONS --- */
@@ -673,13 +737,21 @@ html[data-theme="mixteca"] .fx-mixteca {
   0%, 100% { transform: translateX(-12px); opacity: 0.45; }
   50% { transform: translateX(18px); opacity: 0.75; }
 }
+@keyframes jpLanternSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.8deg); }
+}
 
 .jp-seigaiha-pattern {
   position: absolute;
   inset: 0;
-  opacity: 0.08;
+  opacity: 0.13;
   background-image: radial-gradient(circle at 50% 100%, transparent 18px, #dda448 19px, transparent 20px, transparent 28px, #dda448 29px, transparent 30px);
   background-size: 64px 32px;
+}
+
+.jp-lantern-sway {
+  animation: jpLanternSway 6.5s ease-in-out infinite;
 }
 
 .jp-moon {
@@ -717,13 +789,19 @@ html[data-theme="mixteca"] .fx-mixteca {
 }
 
 /* --- 6. MIXTECA ANIMATIONS --- */
+@keyframes mxSparkPulse {
+  0%, 100% { opacity: 0.15; transform: translateY(0) scale(0.8); }
+  50% { opacity: 0.72; transform: translateY(-10px) scale(1.25); }
+}
+
 .mx-cenote-glow {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 65% 48% at 22% 16%, rgba(0, 200, 150, 0.13), transparent 70%),
-    radial-gradient(ellipse 58% 48% at 84% 28%, rgba(245, 158, 11, 0.11), transparent 70%),
-    radial-gradient(ellipse 50% 42% at 50% 92%, rgba(45, 212, 191, 0.09), transparent 70%);
+    radial-gradient(ellipse 65% 48% at 22% 16%, rgba(0, 200, 150, 0.14), transparent 70%),
+    radial-gradient(ellipse 58% 48% at 84% 28%, rgba(245, 158, 11, 0.12), transparent 70%),
+    radial-gradient(ellipse 62% 52% at 48% 58%, rgba(0, 200, 150, 0.09), transparent 72%),
+    radial-gradient(ellipse 50% 42% at 50% 92%, rgba(45, 212, 191, 0.1), transparent 70%);
 }
 
 .mx-grecas-top {
@@ -731,7 +809,26 @@ html[data-theme="mixteca"] .fx-mixteca {
   top: 0;
   inset-inline: 0;
   height: 30px;
-  opacity: 0.68;
+  opacity: 0.72;
+}
+.mx-grecas-bottom {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 30px;
+  opacity: 0.62;
+  transform: scaleY(-1);
+}
+
+.mx-jade-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  box-shadow: 0 0 8px currentColor;
+  animation-name: mxSparkPulse;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
 /* ==========================================================================

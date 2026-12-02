@@ -148,6 +148,7 @@ const defaultSchema = {
           }
           if (stage && !reducedMotion) {
             stage.style.setProperty('--scroll-y', sy.toFixed(1));
+            stage.style.setProperty('--scroll-shift', Math.min(sy, 1800).toFixed(1));
           }
         }
 
