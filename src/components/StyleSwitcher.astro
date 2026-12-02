@@ -1,0 +1,249 @@
+---
+import { DEFAULT_THEME_ID, PORTFOLIO_THEMES, THEME_STORAGE_KEY } from '@/config/themes';
+
+const defaultTheme = PORTFOLIO_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ?? PORTFOLIO_THEMES[0];
+---
+
+<style-switcher
+  class="relative inline-block"
+  data-storage-key={THEME_STORAGE_KEY}
+  data-themes={JSON.stringify(
+    PORTFOLIO_THEMES.map((t) => ({
+      id: t.id,
+      label: t.label,
+      themeColor: t.themeColor,
+      iconSvg: t.iconSvg,
+    })),
+  )}
+>
+  <button
+    type="button"
+    data-style-trigger
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label="Cambiar estilo visual"
+    title="Cambiar estilo visual"
+    class="surface-pill style-trigger-btn inline-flex items-center gap-2 h-10 px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer select-none"
+  >
+    <svg
+      data-active-icon
+      class="w-4 h-4 shrink-0 text-[var(--theme-accent)] transition-transform duration-300"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      set:html={defaultTheme.iconSvg}
+    />
+    <span data-active-label class="tracking-tight">{defaultTheme.label}</span>
+    <svg
+      data-chevron
+      class="w-3.5 h-3.5 opacity-60 transition-transform duration-200"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.5 7.75L10 12.25l4.5-4.5" />
+    </svg>
+  </button>
+
+  <div
+    data-style-popover
+    hidden
+    role="listbox"
+    aria-label="Estilos visuales"
+    class="style-popover absolute left-0 top-[calc(100%+0.55rem)] z-50 w-[256px] sm:w-[272px] p-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] shadow-2xl backdrop-blur-xl origin-top-left"
+  >
+    <div class="px-2.5 pt-1.5 pb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
+      <span>Universo visual</span>
+      <span>6 estilos</span>
+    </div>
+
+    <div class="space-y-0.5">
+      {PORTFOLIO_THEMES.map((theme) => (
+        <button
+          type="button"
+          role="option"
+          data-theme-option={theme.id}
+          aria-selected={theme.id === DEFAULT_THEME_ID ? 'true' : 'false'}
+          class="style-option-btn group/opt w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-left transition-all duration-150 cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span
+              class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-transform duration-200 group-hover/opt:scale-105"
+              style={`color: ${theme.swatches[0]};`}
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
+            </span>
+            <span class="flex flex-col min-w-0 leading-tight">
+              <span class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
+              <span class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
+            </span>
+          </span>
+
+          <span class="flex items-center gap-1 shrink-0">
+            {theme.swatches.map((hex) => (
+              <span
+                class="w-2 h-2 rounded-full ring-1 ring-white/15"
+                style={`background-color: ${hex};`}
+                aria-hidden="true"
+              />
+            ))}
+            <span
+              data-active-dot
+              hidden={theme.id !== DEFAULT_THEME_ID}
+              class="ml-1 text-[11px] font-mono font-bold text-[var(--theme-accent)]"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+</style-switcher>
+
+<script>
+  interface ThemeMetaItem {
+    id: string;
+    label: string;
+    themeColor: string;
+    iconSvg: string;
+  }
+
+  class StyleSwitcherElement extends HTMLElement {
+    private isOpen = false;
+    private themes: ThemeMetaItem[] = [];
+    private storageKey = 'arixlariel-portfolio-style';
+
+    private onDocPointerDown = (e: PointerEvent) => {
+      if (!this.isOpen) return;
+      if (!this.contains(e.target as Node)) {
+        this.closeMenu();
+      }
+    };
+
+    private onDocKeyDown = (e: KeyboardEvent) => {
+      if (!this.isOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.closeMenu();
+        this.querySelector<HTMLButtonElement>('[data-style-trigger]')?.focus();
+      }
+    };
+
+    private onResize = () => {
+      if (this.isOpen) this.clampPopoverToViewport();
+    };
+
+    connectedCallback() {
+      this.storageKey = this.getAttribute('data-storage-key') || 'arixlariel-portfolio-style';
+      try {
+        this.themes = JSON.parse(this.getAttribute('data-themes') || '[]');
+      } catch {
+        this.themes = [];
+      }
+
+      const current = document.documentElement.getAttribute('data-theme') || 'aurora';
+      this.syncUi(current);
+
+      const trigger = this.querySelector<HTMLButtonElement>('[data-style-trigger]');
+      trigger?.addEventListener('click', () => {
+        if (this.isOpen) this.closeMenu();
+        else this.openMenu();
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-theme-option');
+          if (id) this.applyTheme(id);
+          this.closeMenu();
+        });
+      });
+
+      document.addEventListener('pointerdown', this.onDocPointerDown);
+      document.addEventListener('keydown', this.onDocKeyDown);
+      window.addEventListener('resize', this.onResize, { passive: true });
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('pointerdown', this.onDocPointerDown);
+      document.removeEventListener('keydown', this.onDocKeyDown);
+      window.removeEventListener('resize', this.onResize);
+    }
+
+    private clampPopoverToViewport() {
+      const popover = this.querySelector<HTMLElement>('[data-style-popover]');
+      if (!popover) return;
+      popover.style.left = '0px';
+      popover.style.right = 'auto';
+      const rect = popover.getBoundingClientRect();
+      const vw = window.innerWidth;
+      if (rect.right > vw - 12) {
+        const shift = Math.min(rect.left - 12, rect.right - (vw - 12));
+        popover.style.left = `${-Math.max(0, shift)}px`;
+      }
+    }
+
+    private openMenu() {
+      const popover = this.querySelector<HTMLElement>('[data-style-popover]');
+      const trigger = this.querySelector<HTMLButtonElement>('[data-style-trigger]');
+      const chevron = this.querySelector<HTMLElement>('[data-chevron]');
+      if (!popover || !trigger) return;
+      this.isOpen = true;
+      popover.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      if (chevron) chevron.style.transform = 'rotate(180deg)';
+      this.clampPopoverToViewport();
+    }
+
+    private closeMenu() {
+      const popover = this.querySelector<HTMLElement>('[data-style-popover]');
+      const trigger = this.querySelector<HTMLButtonElement>('[data-style-trigger]');
+      const chevron = this.querySelector<HTMLElement>('[data-chevron]');
+      if (!popover || !trigger) return;
+      this.isOpen = false;
+      popover.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.style.transform = '';
+    }
+
+    private applyTheme(id: string) {
+      const root = document.documentElement;
+      root.classList.add('is-switching-theme');
+      root.setAttribute('data-theme', id);
+      try {
+        localStorage.setItem(this.storageKey, id);
+      } catch {}
+      this.syncUi(id);
+      window.setTimeout(() => {
+        root.classList.remove('is-switching-theme');
+      }, 360);
+    }
+
+    private syncUi(activeId: string) {
+      const meta = this.themes.find((t) => t.id === activeId) || this.themes[0];
+      if (meta) {
+        const iconEl = this.querySelector<SVGElement>('[data-active-icon]');
+        const labelEl = this.querySelector<HTMLElement>('[data-active-label]');
+        if (iconEl) iconEl.innerHTML = meta.iconSvg;
+        if (labelEl) labelEl.textContent = meta.label;
+        const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', meta.themeColor);
+      }
+
+      this.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((btn) => {
+        const id = btn.getAttribute('data-theme-option');
+        const active = id === activeId;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.classList.toggle('is-active', active);
+        const dot = btn.querySelector<HTMLElement>('[data-active-dot]');
+        if (dot) dot.hidden = !active;
+      });
+    }
+  }
+
+  if (!customElements.get('style-switcher')) {
+    customElements.define('style-switcher', StyleSwitcherElement);
+  }
+</script>

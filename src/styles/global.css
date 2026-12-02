@@ -30,26 +30,195 @@
 }
 
 /* ==========================================================================
-   DARK OBSIDIAN AURORA THEME TOKENS
+   1. AURORA · ESPACIO PROFUNDO & AURORA BOREAL (DEFAULT)
    ========================================================================== */
-:root {
+:root,
+html[data-theme="aurora"] {
   color-scheme: dark;
-  --bg-canvas: #05070f;
-  --bg-elevated: rgba(13, 18, 34, 0.74);
-  --bg-elevated-hover: rgba(17, 25, 48, 0.9);
-  --bg-pill: rgba(15, 23, 42, 0.72);
-  --bg-pill-hover: rgba(30, 41, 59, 0.92);
-  --bg-input: rgba(10, 15, 29, 0.84);
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --bg-canvas: #03050c;
+  --bg-elevated: rgba(10, 16, 32, 0.74);
+  --bg-elevated-hover: rgba(14, 23, 46, 0.9);
+  --bg-popover: rgba(9, 14, 28, 0.94);
+  --bg-pill: rgba(15, 23, 42, 0.74);
+  --bg-pill-hover: rgba(28, 40, 68, 0.92);
+  --bg-input: rgba(9, 14, 28, 0.86);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --grid-line: rgba(148, 163, 184, 0.065);
-  --shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
-  --spotlight-fill: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(56, 189, 248, 0.36);
+  --grid-line: rgba(148, 163, 184, 0.055);
+  --shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.72);
+  --theme-accent: #22d3ee;
+  --theme-accent-2: #34d399;
+  --theme-accent-3: #a855f7;
+  --hero-gradient: linear-gradient(110deg, #34d399 0%, #22d3ee 34%, #818cf8 68%, #c084fc 100%);
+  --cta-bg: linear-gradient(135deg, #059669 0%, #0ea5e9 52%, #6366f1 100%);
+  --cta-text: #ffffff;
+  --cta-shadow: 0 6px 22px -6px rgba(34, 211, 238, 0.55);
+  --cta-shadow-hover: 0 12px 28px -5px rgba(52, 211, 153, 0.65);
+  --aura-color: rgba(34, 211, 238, 0.09);
 }
 
+/* ==========================================================================
+   2. CYBERPUNK · NIGHT CITY HUD (2077 / EDGERUNNERS / AKIRA)
+   ========================================================================== */
+html[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --font-display: "Orbitron", "Space Grotesk", system-ui, sans-serif;
+  --bg-canvas: #07050a;
+  --bg-elevated: rgba(15, 10, 22, 0.84);
+  --bg-elevated-hover: rgba(22, 13, 32, 0.94);
+  --bg-popover: rgba(12, 8, 18, 0.96);
+  --bg-pill: rgba(23, 15, 34, 0.84);
+  --bg-pill-hover: rgba(38, 20, 52, 0.95);
+  --bg-input: rgba(12, 8, 19, 0.9);
+  --text-primary: #f7f7fb;
+  --text-secondary: #b9b2cc;
+  --text-muted: #7e7596;
+  --border-subtle: rgba(0, 240, 255, 0.2);
+  --border-strong: rgba(252, 238, 10, 0.65);
+  --grid-line: rgba(255, 0, 60, 0.08);
+  --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.85);
+  --theme-accent: #00f0ff;
+  --theme-accent-2: #fcee0a;
+  --theme-accent-3: #ff003c;
+  --hero-gradient: linear-gradient(105deg, #fcee0a 0%, #ff003c 48%, #00f0ff 100%);
+  --cta-bg: linear-gradient(135deg, #fcee0a 0%, #ffe600 68%, #ffbe0b 100%);
+  --cta-text: #07050a;
+  --cta-shadow: 0 6px 22px -6px rgba(252, 238, 10, 0.55);
+  --cta-shadow-hover: 0 0 26px -2px rgba(0, 240, 255, 0.65);
+  --aura-color: rgba(255, 0, 60, 0.11);
+}
+
+/* ==========================================================================
+   3. VOYNICH · CÓDICE ARCANO & ALQUIMIA NOCTURNA
+   ========================================================================== */
+html[data-theme="voynich"] {
+  color-scheme: dark;
+  --font-display: "Cinzel", "Space Grotesk", Georgia, serif;
+  --bg-canvas: #100c09;
+  --bg-elevated: rgba(26, 19, 14, 0.82);
+  --bg-elevated-hover: rgba(35, 26, 19, 0.93);
+  --bg-popover: rgba(22, 16, 12, 0.96);
+  --bg-pill: rgba(34, 25, 18, 0.82);
+  --bg-pill-hover: rgba(48, 36, 26, 0.94);
+  --bg-input: rgba(19, 14, 10, 0.9);
+  --text-primary: #f1e6d2;
+  --text-secondary: #c2ae8e;
+  --text-muted: #8b7759;
+  --border-subtle: rgba(212, 175, 55, 0.2);
+  --border-strong: rgba(212, 175, 55, 0.52);
+  --grid-line: rgba(212, 175, 55, 0.06);
+  --shadow-card: 0 20px 48px -16px rgba(0, 0, 0, 0.82);
+  --theme-accent: #d4af37;
+  --theme-accent-2: #3e9e89;
+  --theme-accent-3: #c94a59;
+  --hero-gradient: linear-gradient(110deg, #f3d579 0%, #d4af37 38%, #3e9e89 74%, #d96b78 100%);
+  --cta-bg: linear-gradient(135deg, #8f2837 0%, #b83b4a 48%, #c59b27 100%);
+  --cta-text: #fdf8ee;
+  --cta-shadow: 0 8px 24px -6px rgba(184, 59, 74, 0.55);
+  --cta-shadow-hover: 0 12px 28px -5px rgba(212, 175, 55, 0.6);
+  --aura-color: rgba(212, 175, 55, 0.11);
+}
+
+/* ==========================================================================
+   4. ANTIGUO · EGIPTO FARAÓNICO & CRETA MINOICA
+   ========================================================================== */
+html[data-theme="antiguo"] {
+  color-scheme: dark;
+  --font-display: "Cinzel", "Space Grotesk", Georgia, serif;
+  --bg-canvas: #071222;
+  --bg-elevated: rgba(12, 27, 50, 0.8);
+  --bg-elevated-hover: rgba(17, 36, 66, 0.92);
+  --bg-popover: rgba(9, 21, 39, 0.96);
+  --bg-pill: rgba(16, 35, 64, 0.8);
+  --bg-pill-hover: rgba(24, 50, 88, 0.94);
+  --bg-input: rgba(9, 21, 40, 0.88);
+  --text-primary: #f7eedb;
+  --text-secondary: #c5b699;
+  --text-muted: #8492a6;
+  --border-subtle: rgba(232, 185, 73, 0.22);
+  --border-strong: rgba(232, 185, 73, 0.58);
+  --grid-line: rgba(232, 185, 73, 0.06);
+  --shadow-card: 0 20px 46px -16px rgba(2, 6, 15, 0.82);
+  --theme-accent: #e8b949;
+  --theme-accent-2: #2ec4b6;
+  --theme-accent-3: #e05a44;
+  --hero-gradient: linear-gradient(110deg, #fae094 0%, #e8b949 38%, #2ec4b6 74%, #e05a44 100%);
+  --cta-bg: linear-gradient(135deg, #c99222 0%, #e8b949 52%, #f4cf72 100%);
+  --cta-text: #071222;
+  --cta-shadow: 0 8px 22px -6px rgba(232, 185, 73, 0.52);
+  --cta-shadow-hover: 0 12px 28px -5px rgba(46, 196, 182, 0.58);
+  --aura-color: rgba(232, 185, 73, 0.1);
+}
+
+/* ==========================================================================
+   5. JAPÓN · URUSHI, TORII CARMESÍ, MONTE FUJI & SAKURA
+   ========================================================================== */
+html[data-theme="japon"] {
+  color-scheme: dark;
+  --font-display: "Shippori Mincho", "Space Grotesk", Georgia, serif;
+  --bg-canvas: #0c0a0e;
+  --bg-elevated: rgba(22, 17, 25, 0.8);
+  --bg-elevated-hover: rgba(31, 23, 35, 0.92);
+  --bg-popover: rgba(17, 13, 20, 0.96);
+  --bg-pill: rgba(29, 22, 33, 0.8);
+  --bg-pill-hover: rgba(43, 31, 48, 0.94);
+  --bg-input: rgba(16, 12, 19, 0.88);
+  --text-primary: #f7efe6;
+  --text-secondary: #c7b6c0;
+  --text-muted: #8c7b86;
+  --border-subtle: rgba(246, 184, 198, 0.16);
+  --border-strong: rgba(224, 60, 49, 0.52);
+  --grid-line: rgba(221, 164, 72, 0.05);
+  --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.8);
+  --theme-accent: #f6b8c6;
+  --theme-accent-2: #e03c31;
+  --theme-accent-3: #dda448;
+  --hero-gradient: linear-gradient(110deg, #f6b8c6 0%, #e03c31 44%, #dda448 88%, #fce1e8 100%);
+  --cta-bg: linear-gradient(135deg, #b82920 0%, #e03c31 56%, #dda448 100%);
+  --cta-text: #fffaf5;
+  --cta-shadow: 0 8px 22px -6px rgba(224, 60, 49, 0.55);
+  --cta-shadow-hover: 0 12px 28px -5px rgba(246, 184, 198, 0.55);
+  --aura-color: rgba(224, 60, 49, 0.1);
+}
+
+/* ==========================================================================
+   6. MIXTECA · CÓDICE, JADE IMPERIAL & PIEDRA SOLAR
+   ========================================================================== */
+html[data-theme="mixteca"] {
+  color-scheme: dark;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --bg-canvas: #06100d;
+  --bg-elevated: rgba(10, 26, 21, 0.82);
+  --bg-elevated-hover: rgba(14, 36, 29, 0.93);
+  --bg-popover: rgba(8, 20, 16, 0.96);
+  --bg-pill: rgba(13, 34, 27, 0.82);
+  --bg-pill-hover: rgba(20, 49, 39, 0.94);
+  --bg-input: rgba(8, 21, 17, 0.9);
+  --text-primary: #f4f2e8;
+  --text-secondary: #a8c2b7;
+  --text-muted: #6c8c80;
+  --border-subtle: rgba(0, 200, 150, 0.2);
+  --border-strong: rgba(245, 158, 11, 0.58);
+  --grid-line: rgba(0, 200, 150, 0.06);
+  --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.82);
+  --theme-accent: #00c896;
+  --theme-accent-2: #f59e0b;
+  --theme-accent-3: #2dd4bf;
+  --hero-gradient: linear-gradient(110deg, #00c896 0%, #2dd4bf 34%, #f59e0b 70%, #ef5350 100%);
+  --cta-bg: linear-gradient(135deg, #009e75 0%, #00c896 52%, #d97706 100%);
+  --cta-text: #ffffff;
+  --cta-shadow: 0 8px 22px -6px rgba(0, 200, 150, 0.52);
+  --cta-shadow-hover: 0 12px 28px -5px rgba(245, 158, 11, 0.6);
+  --aura-color: rgba(0, 200, 150, 0.1);
+}
+
+/* ==========================================================================
+   BASE DOCUMENT & SMOOTH THEME CROSSFADE
+   ========================================================================== */
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
@@ -64,24 +233,110 @@ body {
   overflow-x: clip;
 }
 
+html.is-switching-theme,
+html.is-switching-theme body,
+html.is-switching-theme .repo-card,
+html.is-switching-theme .surface-pill,
+html.is-switching-theme .stat-box {
+  transition:
+    background-color 0.32s ease,
+    border-color 0.32s ease,
+    color 0.28s ease !important;
+}
+
 /* ==========================================================================
-   GPU BACKGROUND AURORA & ARCHITECTURAL GRID
+   TOP SCROLL PROGRESS BAR & ISOLATED 60FPS STAGE
    ========================================================================== */
-@keyframes auroraDrift1 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--hero-gradient);
+  box-shadow: 0 0 12px var(--theme-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  will-change: transform;
 }
 
-@keyframes auroraDrift2 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-5vw, 4vh, 0) scale(1.1); }
+.fx-stage {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  --scroll-y: 0;
+  --cursor-x: 50vw;
+  --cursor-y: 30vh;
 }
 
-@keyframes auroraDrift3 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(3vw, -4vh, 0) scale(1.06); }
+.fx-cursor-aura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    560px circle at var(--cursor-x, 50vw) var(--cursor-y, 30vh),
+    var(--aura-color),
+    transparent 70%
+  );
 }
 
+.fx-layer {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+html:not([data-theme]) .fx-aurora,
+html[data-theme="aurora"] .fx-aurora {
+  display: block;
+}
+html[data-theme="cyberpunk"] .fx-cyberpunk {
+  display: block;
+}
+html[data-theme="voynich"] .fx-voynich {
+  display: block;
+}
+html[data-theme="antiguo"] .fx-antiguo {
+  display: block;
+}
+html[data-theme="japon"] .fx-japon {
+  display: block;
+}
+html[data-theme="mixteca"] .fx-mixteca {
+  display: block;
+}
+
+/* Scroll-Linked Parallax & Wheel Rotations inside isolated #fx-stage */
+.fx-parallax-slow {
+  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.05px), 0);
+  will-change: transform;
+}
+.fx-parallax-mid {
+  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.1px), 0);
+  will-change: transform;
+}
+.fx-parallax-fast {
+  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.16px), 0);
+  will-change: transform;
+}
+.fx-scroll-spin-cw {
+  transform: rotate(calc(var(--scroll-y, 0) * 0.12deg));
+  will-change: transform;
+}
+.fx-scroll-spin-ccw {
+  transform: rotate(calc(var(--scroll-y, 0) * -0.18deg));
+  will-change: transform;
+}
+
+/* ==========================================================================
+   WORLD-SPECIFIC BACKGROUND ANIMATIONS
+   ========================================================================== */
 @keyframes gradientShimmer {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -91,7 +346,7 @@ body {
 @keyframes cardEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.985);
+    transform: translate3d(0, 18px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -99,50 +354,99 @@ body {
   }
 }
 
-.bg-aurora-stage {
-  position: fixed;
-  inset: 0;
-  height: 100lvh;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-  contain: strict;
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.aurora-orb-1 {
+/* --- 1. AURORA ANIMATIONS --- */
+@keyframes borealisWave1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  50% { transform: translate3d(-2.5%, 14px, 0) scaleY(1.09); }
+}
+@keyframes borealisWave2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  50% { transform: translate3d(3%, -16px, 0) scaleY(1.12); }
+}
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.82); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+@keyframes meteorShoot {
+  0% { transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.4); opacity: 0; }
+  6% { opacity: 0.9; }
+  18% { transform: translate3d(-420px, 260px, 0) rotate(-32deg) scaleX(1.1); opacity: 0; }
+  100% { transform: translate3d(-420px, 260px, 0) rotate(-32deg) scaleX(1); opacity: 0; }
+}
+
+.au-nebula {
   position: absolute;
-  top: -14%;
+  border-radius: 9999px;
+}
+.au-nebula-1 {
+  top: -16%;
   left: -8%;
-  width: min(56vw, 760px);
-  height: min(56vw, 760px);
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.19) 0%, rgba(34, 211, 238, 0) 70%);
-  animation: auroraDrift1 16s ease-in-out infinite;
-  will-change: transform;
-}
-
-.aurora-orb-2 {
-  position: absolute;
-  top: -10%;
-  right: -10%;
-  width: min(60vw, 820px);
-  height: min(60vw, 820px);
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(99, 102, 241, 0) 70%);
-  animation: auroraDrift2 19s ease-in-out infinite;
-  will-change: transform;
-}
-
-.aurora-orb-3 {
-  position: absolute;
-  bottom: -18%;
-  left: 24%;
   width: min(58vw, 780px);
   height: min(58vw, 780px);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, transparent 70%);
+}
+.au-nebula-2 {
+  top: -12%;
+  right: -10%;
+  width: min(62vw, 840px);
+  height: min(62vw, 840px);
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 70%);
+}
+.au-nebula-3 {
+  bottom: -22%;
+  left: 22%;
+  width: min(60vw, 800px);
+  height: min(60vw, 800px);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.13) 0%, transparent 70%);
+}
+
+.au-ribbon-1 {
+  transform-origin: center;
+  animation: borealisWave1 15s ease-in-out infinite;
+}
+.au-ribbon-2 {
+  transform-origin: center;
+  animation: borealisWave2 19s ease-in-out infinite;
+}
+.au-ribbon-3 {
+  transform-origin: center;
+  animation: borealisWave1 23s ease-in-out infinite reverse;
+}
+.au-twinkle-1 {
+  animation: starTwinkle 4.5s ease-in-out infinite;
+}
+.au-twinkle-2 {
+  animation: starTwinkle 6s ease-in-out infinite 1.8s;
+}
+
+.au-meteor {
+  position: absolute;
+  width: 130px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #6ee7b7, #22d3ee, transparent);
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, rgba(168, 85, 247, 0) 70%);
-  animation: auroraDrift3 22s ease-in-out infinite;
-  will-change: transform;
+  opacity: 0;
+}
+.au-meteor-1 {
+  top: 12%;
+  right: 18%;
+  animation: meteorShoot 9s ease-out infinite 2s;
+}
+.au-meteor-2 {
+  top: 24%;
+  right: 46%;
+  animation: meteorShoot 13s ease-out infinite 7.5s;
 }
 
 .bg-grid-pattern {
@@ -156,9 +460,312 @@ body {
   -webkit-mask-image: radial-gradient(ellipse 85% 68% at 50% 24%, #000 35%, transparent 100%);
 }
 
+/* --- 2. CYBERPUNK ANIMATIONS --- */
+@keyframes cpGridScroll {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 48px, 0 0; }
+}
+@keyframes cpStreak {
+  0% { transform: translate3d(-25vw, 0, 0); opacity: 0; }
+  10% { opacity: 0.85; }
+  90% { opacity: 0.85; }
+  100% { transform: translate3d(125vw, 0, 0); opacity: 0; }
+}
+@keyframes cpBeaconPulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes cpNeonFlicker {
+  0%, 19%, 21%, 23%, 80%, 100% { opacity: 0.85; }
+  20%, 22% { opacity: 0.38; }
+  81% { opacity: 0.55; }
+}
+@keyframes cpBeamSweep {
+  0%, 100% { transform: skewX(-8deg); opacity: 0.5; }
+  50% { transform: skewX(10deg); opacity: 0.85; }
+}
+
+.cp-glow {
+  position: absolute;
+  border-radius: 9999px;
+}
+.cp-glow-crimson {
+  top: -15%;
+  left: 8%;
+  width: 54vw;
+  height: 46vw;
+  background: radial-gradient(circle, rgba(255, 0, 60, 0.16) 0%, transparent 70%);
+}
+.cp-glow-cyan {
+  bottom: -12%;
+  right: 4%;
+  width: 52vw;
+  height: 44vw;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.14) 0%, transparent 70%);
+}
+.cp-glow-yellow {
+  top: 18%;
+  right: 26%;
+  width: 36vw;
+  height: 36vw;
+  background: radial-gradient(circle, rgba(252, 238, 10, 0.07) 0%, transparent 70%);
+}
+
+.cp-perspective-grid {
+  position: absolute;
+  inset-inline: -25%;
+  bottom: -18%;
+  height: 54vh;
+  background-image:
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 0, 60, 0.16) 1px, transparent 1px);
+  background-size: 56px 48px;
+  transform: perspective(460px) rotateX(68deg);
+  mask-image: linear-gradient(to top, #000 18%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to top, #000 18%, transparent 92%);
+  animation: cpGridScroll 3.2s linear infinite;
+}
+
+.cp-beacon {
+  animation: cpBeaconPulse 1.8s ease-in-out infinite;
+}
+.cp-searchlight-1 {
+  transform-origin: bottom center;
+  animation: cpBeamSweep 11s ease-in-out infinite;
+}
+.cp-searchlight-2 {
+  transform-origin: bottom center;
+  animation: cpBeamSweep 14s ease-in-out infinite reverse;
+}
+
+.cp-traffic-streak {
+  position: absolute;
+  height: 2px;
+  border-radius: 9999px;
+}
+.cp-streak-1 {
+  bottom: 24%;
+  width: 150px;
+  background: linear-gradient(90deg, transparent, #ff003c, #fcee0a);
+  box-shadow: 0 0 10px #ff003c;
+  animation: cpStreak 6.5s linear infinite;
+}
+.cp-streak-2 {
+  bottom: 31%;
+  width: 190px;
+  background: linear-gradient(90deg, transparent, #00f0ff, #ffffff);
+  box-shadow: 0 0 10px #00f0ff;
+  animation: cpStreak 8.5s linear infinite 2.8s;
+}
+.cp-streak-3 {
+  bottom: 18%;
+  width: 120px;
+  background: linear-gradient(270deg, transparent, #fcee0a, #ff003c);
+  animation: cpStreak 7.4s linear infinite reverse 1.2s;
+}
+
+.cp-holo-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid currentColor;
+  background: rgba(7, 5, 10, 0.65);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  animation: cpNeonFlicker 7s infinite;
+}
+.cp-holo-yellow {
+  color: #fcee0a;
+  box-shadow: 0 0 18px rgba(252, 238, 10, 0.2), inset 0 0 10px rgba(255, 0, 60, 0.18);
+}
+.cp-holo-cyan {
+  color: #00f0ff;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 10px rgba(0, 240, 255, 0.15);
+}
+.cp-holo-jp {
+  writing-mode: vertical-rl;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 10px currentColor;
+}
+.cp-holo-sub {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
+}
+
+.cp-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+  opacity: 0.45;
+}
+
+/* --- 3. VOYNICH ANIMATIONS --- */
+@keyframes vyPlantSway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+.vy-vellum-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 18%, rgba(212, 175, 55, 0.09), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 15% 82%, rgba(62, 158, 137, 0.09), transparent 70%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 45%, rgba(6, 4, 2, 0.72) 100%);
+}
+
+.vy-folio-frame {
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  outline: 1px solid rgba(212, 175, 55, 0.07);
+  outline-offset: -5px;
+  border-radius: 6px;
+}
+
+.vy-botanical-sway {
+  transform-origin: bottom center;
+  animation: vyPlantSway 11s ease-in-out infinite;
+}
+
+/* --- 4. ANTIGUO ANIMATIONS --- */
+.an-temple-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 8%, rgba(232, 185, 73, 0.12), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 82% 80%, rgba(46, 196, 182, 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 14% 78%, rgba(209, 73, 54, 0.09), transparent 70%);
+}
+
+.an-knossos-frieze-top {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 26px;
+  opacity: 0.68;
+}
+
+/* --- 5. JAPÓN ANIMATIONS --- */
+@keyframes jpSakuraFall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: translate3d(-45px, 50vh, 0) rotate(170deg) rotateY(180deg);
+  }
+  100% {
+    transform: translate3d(-95px, 112vh, 0) rotate(340deg) rotateY(360deg);
+  }
+}
+@keyframes jpMistFloat {
+  0%, 100% { transform: translateX(-12px); opacity: 0.45; }
+  50% { transform: translateX(18px); opacity: 0.75; }
+}
+
+.jp-seigaiha-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: radial-gradient(circle at 50% 100%, transparent 18px, #dda448 19px, transparent 20px, transparent 28px, #dda448 29px, transparent 30px);
+  background-size: 64px 32px;
+}
+
+.jp-moon {
+  background: radial-gradient(circle at 38% 38%, #fde8e8 0%, #e03c31 58%, rgba(224, 60, 49, 0.08) 100%);
+  box-shadow: 0 0 80px rgba(224, 60, 49, 0.28);
+  opacity: 0.34;
+}
+
+.jp-mist {
+  position: absolute;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgba(247, 239, 230, 0.22), transparent);
+}
+.jp-mist-1 {
+  width: 140%;
+  left: -20%;
+  top: 58%;
+  animation: jpMistFloat 9s ease-in-out infinite;
+}
+.jp-mist-2 {
+  width: 120%;
+  left: -10%;
+  top: 74%;
+  animation: jpMistFloat 12s ease-in-out infinite reverse;
+}
+
+.jp-sakura-petal {
+  position: absolute;
+  top: -8vh;
+  animation-name: jpSakuraFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* --- 6. MIXTECA ANIMATIONS --- */
+.mx-cenote-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 48% at 22% 16%, rgba(0, 200, 150, 0.13), transparent 70%),
+    radial-gradient(ellipse 58% 48% at 84% 28%, rgba(245, 158, 11, 0.11), transparent 70%),
+    radial-gradient(ellipse 50% 42% at 50% 92%, rgba(45, 212, 191, 0.09), transparent 70%);
+}
+
+.mx-grecas-top {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 30px;
+  opacity: 0.68;
+}
+
 /* ==========================================================================
-   SURFACE & TYPOGRAPHY UTILITIES
+   DISCREET STYLE SWITCHER POPOVER & HERO TOKENS
    ========================================================================== */
+.style-popover {
+  animation: popoverEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.style-option-btn:hover {
+  background: var(--bg-pill-hover);
+}
+
+.style-option-btn.is-active {
+  background: color-mix(in srgb, var(--theme-accent) 13%, var(--bg-pill));
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 34%, transparent);
+}
+
+.hero-avatar-frame {
+  background: var(--hero-gradient);
+  background-size: 200% 200%;
+  animation: gradientShimmer 9s ease infinite;
+  box-shadow: 0 16px 38px -10px color-mix(in srgb, var(--theme-accent) 34%, transparent);
+}
+
+.hero-gradient-text {
+  background: var(--hero-gradient);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShimmer 9s ease infinite;
+}
+
 .surface-pill {
   background: var(--bg-pill);
   border: 1px solid var(--border-subtle);
@@ -173,17 +780,29 @@ body {
   transform: translateY(-1px);
 }
 
-.hero-gradient-text {
-  background: linear-gradient(110deg, #22d3ee 0%, #818cf8 38%, #c084fc 68%, #34d399 100%);
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradientShimmer 9s ease infinite;
+.repo-search-input:focus {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 16%, transparent);
+}
+
+.topic-chip {
+  color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 26%, transparent);
+}
+
+.badge-self {
+  color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, transparent);
+}
+
+.cv-progress-fill {
+  background: var(--hero-gradient);
 }
 
 /* ==========================================================================
-   3D PERSPECTIVE TILT CARDS & SPECULAR GLARE
+   3D PERSPECTIVE TILT CARDS & BESPOKE PER-THEME HOVERS
    ========================================================================== */
 .repo-card {
   --repo-accent: #6366f1;
@@ -195,6 +814,25 @@ body {
   contain: layout style;
   animation: cardEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(var(--idx, 0) * 50ms);
+}
+
+/* Top luminous accent filament on cards */
+.repo-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 14%;
+  height: 2px;
+  z-index: 25;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--theme-accent), var(--theme-accent-2), transparent);
+  opacity: 0;
+  transition: opacity 0.28s ease, inset-inline 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.repo-card:hover::before {
+  opacity: 0.95;
+  inset-inline: 4%;
 }
 
 .tilt-card {
@@ -217,16 +855,16 @@ body {
 
 .repo-card:hover {
   background: var(--bg-elevated-hover);
-  border-color: color-mix(in srgb, var(--repo-accent) 52%, var(--border-strong));
+  border-color: color-mix(in srgb, var(--theme-accent) 56%, var(--border-strong));
   box-shadow:
     var(--shadow-card),
-    0 18px 44px -14px color-mix(in srgb, var(--repo-accent) 42%, transparent);
+    0 18px 44px -14px color-mix(in srgb, var(--theme-accent) 36%, transparent);
 }
 
 .tilt-glare {
   background: radial-gradient(
-    340px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-    color-mix(in srgb, var(--repo-accent, #6366f1) 15%, rgba(255, 255, 255, 0.08)),
+    350px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    color-mix(in srgb, var(--theme-accent) 18%, rgba(255, 255, 255, 0.07)),
     transparent 70%
   );
   opacity: 0;
@@ -237,13 +875,168 @@ body {
   opacity: 1;
 }
 
-/* Primary Live Website CTA Button with animated sheen */
+/* --- CYBERPUNK CHAMFERED HUD GEOMETRY & CHROMATIC HOVER --- */
+html[data-theme="cyberpunk"] .repo-card {
+  border-radius: 3px;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+html[data-theme="cyberpunk"] .repo-card::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 25;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #fcee0a 2px, transparent 2px) 0 0 / 12px 12px no-repeat,
+    linear-gradient(to bottom, #fcee0a 2px, transparent 2px) 0 0 / 12px 12px no-repeat,
+    linear-gradient(to left, #00f0ff 2px, transparent 2px) 100% 100% / 12px 12px no-repeat,
+    linear-gradient(to top, #00f0ff 2px, transparent 2px) 100% 100% / 12px 12px no-repeat;
+  opacity: 0.32;
+  transition: opacity 0.2s ease, inset 0.22s ease;
+}
+
+html[data-theme="cyberpunk"] .repo-card:hover {
+  border-color: #fcee0a;
+  box-shadow:
+    inset 0 0 0 1px rgba(252, 238, 10, 0.55),
+    inset 0 0 32px rgba(255, 0, 60, 0.16);
+}
+
+html[data-theme="cyberpunk"] .repo-card:hover::after {
+  opacity: 1;
+  inset: 4px;
+}
+
+html[data-theme="cyberpunk"] .repo-card:hover [data-title-link] {
+  text-shadow: -1.4px 0 rgba(255, 0, 60, 0.85), 1.4px 0 rgba(0, 240, 255, 0.85);
+}
+
+html[data-theme="cyberpunk"] .cta-live-btn,
+html[data-theme="cyberpunk"] .cta-repo-btn,
+html[data-theme="cyberpunk"] .surface-pill,
+html[data-theme="cyberpunk"] .stat-box,
+html[data-theme="cyberpunk"] .repo-search-input {
+  border-radius: 3px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+html[data-theme="cyberpunk"] .hero-avatar-frame {
+  border-radius: 4px;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+}
+
+html[data-theme="cyberpunk"] .hero-avatar-img {
+  border-radius: 3px;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+/* --- VOYNICH DOUBLE-RULED FOLIO & ARCANE SIGIL HOVER --- */
+html[data-theme="voynich"] .repo-card {
+  border-radius: 0.85rem;
+  outline: 1px solid rgba(212, 175, 55, 0.12);
+  outline-offset: -5px;
+}
+
+html[data-theme="voynich"] .repo-card::after {
+  content: "✧";
+  position: absolute;
+  bottom: 10px;
+  right: 13px;
+  z-index: 25;
+  pointer-events: none;
+  font-size: 13px;
+  color: #d4af37;
+  opacity: 0.24;
+  transition: opacity 0.28s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="voynich"] .repo-card:hover {
+  outline-color: rgba(212, 175, 55, 0.36);
+}
+
+html[data-theme="voynich"] .repo-card:hover::after {
+  opacity: 0.9;
+  transform: rotate(90deg) scale(1.18);
+}
+
+/* --- ANTIGUO PHARAONIC CARTOUCHE & MINOAN GOLD HOVER --- */
+html[data-theme="antiguo"] .repo-card {
+  border-radius: 1.15rem;
+}
+
+html[data-theme="antiguo"] .repo-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 0.9rem;
+  z-index: 25;
+  pointer-events: none;
+  border: 1px solid rgba(232, 185, 73, 0.14);
+  transition: border-color 0.28s ease;
+}
+
+html[data-theme="antiguo"] .repo-card:hover::after {
+  border-color: rgba(46, 196, 182, 0.42);
+}
+
+/* --- JAPÓN URUSHI LACQUER & KINTSUGI GOLD HOVER --- */
+html[data-theme="japon"] .repo-card {
+  border-radius: 0.95rem;
+}
+
+html[data-theme="japon"] .repo-card::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 25;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #dda448 1.5px, transparent 1.5px) 0 0 / 14px 14px no-repeat,
+    linear-gradient(to bottom, #dda448 1.5px, transparent 1.5px) 0 0 / 14px 14px no-repeat,
+    linear-gradient(to left, #e03c31 1.5px, transparent 1.5px) 100% 100% / 14px 14px no-repeat,
+    linear-gradient(to top, #e03c31 1.5px, transparent 1.5px) 100% 100% / 14px 14px no-repeat;
+  opacity: 0.22;
+  transition: opacity 0.28s ease;
+}
+
+html[data-theme="japon"] .repo-card:hover::after {
+  opacity: 0.85;
+}
+
+/* --- MIXTECA STEPPED CODEX & IMPERIAL JADE HOVER --- */
+html[data-theme="mixteca"] .repo-card {
+  border-radius: 0.65rem;
+}
+
+html[data-theme="mixteca"] .repo-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 25;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #f59e0b 2px, transparent 2px) 0 0 / 10px 10px no-repeat,
+    linear-gradient(to bottom, #f59e0b 2px, transparent 2px) 0 0 / 10px 10px no-repeat,
+    linear-gradient(to left, #00c896 2px, transparent 2px) 100% 0 / 10px 10px no-repeat,
+    linear-gradient(to bottom, #00c896 2px, transparent 2px) 100% 0 / 10px 10px no-repeat;
+  opacity: 0.28;
+  transition: opacity 0.25s ease;
+}
+
+html[data-theme="mixteca"] .repo-card:hover::after {
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   PRIMARY & SECONDARY CTA BUTTONS
+   ========================================================================== */
 .cta-live-btn {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #0ea5e9 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 20px -6px rgba(99, 102, 241, 0.6);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  box-shadow: var(--cta-shadow);
   transition:
     transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.25s ease,
@@ -252,8 +1045,8 @@ body {
 
 .cta-live-btn:hover {
   transform: translateY(-1.5px);
-  box-shadow: 0 10px 26px -5px rgba(56, 189, 248, 0.65);
-  filter: brightness(1.07);
+  box-shadow: var(--cta-shadow-hover);
+  filter: brightness(1.06);
 }
 
 .cta-live-btn::before {
@@ -263,7 +1056,7 @@ body {
   left: -100%;
   width: 65%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
   transform: skewX(-20deg);
   transition: left 0.55s ease;
 }
@@ -294,7 +1087,12 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .tilt-card {
+  .tilt-card,
+  .fx-parallax-slow,
+  .fx-parallax-mid,
+  .fx-parallax-fast,
+  .fx-scroll-spin-cw,
+  .fx-scroll-spin-ccw {
     transform: none !important;
   }
   .tilt-glare {

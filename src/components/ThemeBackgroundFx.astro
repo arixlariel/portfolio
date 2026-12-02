@@ -1,0 +1,728 @@
+---
+const sakuraPetals = [
+  { left: '6%', delay: '0s', dur: '13s', size: 15, op: 0.72 },
+  { left: '15%', delay: '-4.2s', dur: '16s', size: 11, op: 0.5 },
+  { left: '24%', delay: '-8.5s', dur: '14.5s', size: 17, op: 0.78 },
+  { left: '35%', delay: '-2.1s', dur: '18s', size: 12, op: 0.48 },
+  { left: '46%', delay: '-11s', dur: '15s', size: 14, op: 0.65 },
+  { left: '57%', delay: '-6.3s', dur: '13.5s', size: 18, op: 0.8 },
+  { left: '68%', delay: '-1.4s', dur: '17s', size: 11, op: 0.52 },
+  { left: '77%', delay: '-9.7s', dur: '14s', size: 16, op: 0.74 },
+  { left: '86%', delay: '-5.0s', dur: '16.5s', size: 13, op: 0.58 },
+  { left: '93%', delay: '-12.4s', dur: '15.5s', size: 15, op: 0.68 },
+];
+
+const starsFar = [
+  { x: 7, y: 9, r: 1.1 }, { x: 14, y: 22, r: 0.9 }, { x: 21, y: 12, r: 1.3 },
+  { x: 29, y: 31, r: 0.8 }, { x: 36, y: 8, r: 1.2 }, { x: 43, y: 19, r: 1.0 },
+  { x: 52, y: 11, r: 1.4 }, { x: 59, y: 28, r: 0.9 }, { x: 66, y: 14, r: 1.1 },
+  { x: 74, y: 7, r: 1.3 }, { x: 82, y: 24, r: 1.0 }, { x: 91, y: 13, r: 1.2 },
+  { x: 11, y: 48, r: 0.9 }, { x: 25, y: 58, r: 1.1 }, { x: 48, y: 44, r: 0.8 },
+  { x: 69, y: 52, r: 1.2 }, { x: 85, y: 46, r: 0.9 }, { x: 94, y: 63, r: 1.1 },
+  { x: 18, y: 76, r: 1.0 }, { x: 41, y: 81, r: 0.9 }, { x: 63, y: 74, r: 1.1 },
+  { x: 79, y: 84, r: 1.0 },
+];
+
+const astroTicks = Array.from({ length: 36 }, (_, i) => i * 10);
+const solarRays = Array.from({ length: 20 }, (_, i) => i * 18);
+---
+
+<!-- Top 2.5px Scroll Progress Filament (Pure GPU scaleX) -->
+<div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+<!-- Isolated 60fps Background Stage (contain: strict prevents main-thread recalc on document) -->
+<div id="fx-stage" class="fx-stage" aria-hidden="true">
+  <!-- Ambient Cursor Spotlight / Lantern Aura -->
+  <div class="fx-cursor-aura"></div>
+
+  <!-- ========================================================================
+       1. AURORA · ESPACIO PROFUNDO & AURORA BOREAL REAL
+       ======================================================================== -->
+  <div class="fx-layer fx-aurora">
+    <!-- Deep Space Nebula Glows -->
+    <div class="au-nebula au-nebula-1"></div>
+    <div class="au-nebula au-nebula-2"></div>
+    <div class="au-nebula au-nebula-3"></div>
+
+    <!-- Far Starfield Layer (Slow Scroll Parallax) -->
+    <div class="fx-parallax-slow absolute inset-0">
+      <svg class="w-full h-[120%]" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {starsFar.map((s) => (
+          <circle cx={s.x} cy={s.y} r={s.r * 0.16} fill="#E2E8F0" opacity="0.55" />
+        ))}
+      </svg>
+    </div>
+
+    <!-- Near Constellations Layer (Cassiopeia & Cygnus + Twinkling Stars) -->
+    <div class="fx-parallax-mid absolute inset-0">
+      <svg class="w-full h-full" viewBox="0 0 1600 900" fill="none" preserveAspectRatio="xMidYMid slice">
+        <!-- Cassiopeia Constellation (Upper Left) -->
+        <g opacity="0.55" class="au-constellation">
+          <polyline
+            points="160,135 215,185 275,152 330,208 395,168"
+            stroke="#38BDF8"
+            stroke-width="0.9"
+            stroke-dasharray="3 4"
+            opacity="0.55"
+          />
+          <circle cx="160" cy="135" r="2.6" fill="#F8FAFC" />
+          <circle cx="215" cy="185" r="2.2" fill="#BAE6FD" />
+          <circle cx="275" cy="152" r="3" fill="#34D399" />
+          <circle cx="330" cy="208" r="2.2" fill="#BAE6FD" />
+          <circle cx="395" cy="168" r="2.6" fill="#F8FAFC" />
+        </g>
+
+        <!-- Cygnus / Northern Cross (Upper Right) -->
+        <g opacity="0.5" class="au-constellation">
+          <line x1="1210" y1="120" x2="1395" y2="255" stroke="#A78BFA" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.5" />
+          <line x1="1245" y1="235" x2="1365" y2="140" stroke="#38BDF8" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.5" />
+          <circle cx="1210" cy="120" r="2.8" fill="#F8FAFC" />
+          <circle cx="1303" cy="188" r="3.2" fill="#22D3EE" />
+          <circle cx="1395" cy="255" r="2.3" fill="#DDD6FE" />
+          <circle cx="1245" cy="235" r="2.2" fill="#BAE6FD" />
+          <circle cx="1365" cy="140" r="2.4" fill="#BAE6FD" />
+        </g>
+
+        <!-- Bright 4-point Twinkling Star Flares -->
+        <g class="au-twinkle-1" transform="translate(470, 110)">
+          <path d="M0 -8 L1.6 -1.6 L8 0 L1.6 1.6 L0 8 L-1.6 1.6 L-8 0 L-1.6 -1.6 Z" fill="#6EE7B7" opacity="0.75" />
+        </g>
+        <g class="au-twinkle-2" transform="translate(1090, 95)">
+          <path d="M0 -7 L1.4 -1.4 L7 0 L1.4 1.4 L0 7 L-1.4 1.4 L-7 0 L-1.4 -1.4 Z" fill="#67E8F9" opacity="0.7" />
+        </g>
+        <g class="au-twinkle-1" transform="translate(860, 210)">
+          <path d="M0 -6 L1.2 -1.2 L6 0 L1.2 1.2 L0 6 L-1.2 1.2 L-6 0 L-1.2 -1.2 Z" fill="#C4B5FD" opacity="0.65" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Real Shimmering Aurora Borealis Curtains (Swaying + Scroll Parallax) -->
+    <div class="fx-parallax-fast absolute inset-x-0 -top-12 h-[72vh] min-h-[460px]">
+      <svg class="w-full h-full overflow-visible" viewBox="0 0 1600 640" fill="none" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="au-curtain-emerald" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#10B981" stop-opacity="0" />
+            <stop offset="16%" stop-color="#34D399" stop-opacity="0.44" />
+            <stop offset="48%" stop-color="#22D3EE" stop-opacity="0.22" />
+            <stop offset="82%" stop-color="#6366F1" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#A855F7" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="au-curtain-cyan" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
+            <stop offset="18%" stop-color="#22D3EE" stop-opacity="0.38" />
+            <stop offset="55%" stop-color="#818CF8" stop-opacity="0.2" />
+            <stop offset="90%" stop-color="#C084FC" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#C084FC" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="au-curtain-violet" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#34D399" stop-opacity="0" />
+            <stop offset="14%" stop-color="#10B981" stop-opacity="0.3" />
+            <stop offset="50%" stop-color="#A855F7" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#EC4899" stop-opacity="0" />
+          </linearGradient>
+          <filter id="au-soft" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="16" />
+          </filter>
+        </defs>
+
+        <g filter="url(#au-soft)">
+          <!-- Borealis Ribbon 1 (Primary Emerald-Cyan Arc) -->
+          <path
+            class="au-ribbon-1"
+            d="M-120 390 C 180 230, 430 460, 760 290 C 1080 120, 1340 360, 1720 210 L 1720 20 C 1340 150, 1080 -40, 760 95 C 430 240, 180 40, -120 185 Z"
+            fill="url(#au-curtain-emerald)"
+          />
+          <!-- Borealis Ribbon 2 (Secondary Cyan-Indigo Curtain) -->
+          <path
+            class="au-ribbon-2"
+            d="M-100 470 C 240 350, 560 220, 910 375 C 1210 505, 1430 280, 1700 340 L 1700 120 C 1430 70, 1210 265, 910 150 C 560 15, 240 145, -100 260 Z"
+            fill="url(#au-curtain-cyan)"
+          />
+          <!-- Borealis Ribbon 3 (High Altitude Violet-Emerald Crown) -->
+          <path
+            class="au-ribbon-3"
+            d="M80 320 C 390 165, 690 345, 1030 195 C 1310 75, 1510 245, 1740 160 L 1740 -20 C 1510 55, 1310 -80, 1030 35 C 690 165, 390 10, 80 140 Z"
+            fill="url(#au-curtain-violet)"
+          />
+        </g>
+
+        <!-- Crisp Luminous Lower Borealis Edge Filament -->
+        <path
+          class="au-ribbon-1"
+          d="M-120 368 C 180 212, 430 438, 760 272 C 1080 105, 1340 340, 1720 195"
+          stroke="#6EE7B7"
+          stroke-width="2"
+          stroke-opacity="0.32"
+          fill="none"
+        />
+      </svg>
+    </div>
+
+    <!-- Diagonal Shooting Stars -->
+    <div class="au-meteor au-meteor-1"></div>
+    <div class="au-meteor au-meteor-2"></div>
+    <div class="bg-grid-pattern opacity-60"></div>
+  </div>
+
+  <!-- ========================================================================
+       2. CYBERPUNK · NIGHT CITY MEGACITY HUD (2077 / EDGERUNNERS / AKIRA)
+       ======================================================================== -->
+  <div class="fx-layer fx-cyberpunk">
+    <!-- Atmospheric Smog Glows (Trauma Crimson, Cyber Yellow, Kiroshi Cyan) -->
+    <div class="cp-glow cp-glow-crimson"></div>
+    <div class="cp-glow cp-glow-cyan"></div>
+    <div class="cp-glow cp-glow-yellow"></div>
+
+    <!-- Perspective 3D Synth-Highway Grid at Bottom -->
+    <div class="cp-perspective-grid"></div>
+
+    <!-- Night City Megastructure Skyline (Scroll Parallax) -->
+    <div class="fx-parallax-slow absolute inset-x-0 bottom-0 h-[44vh] min-h-[300px]">
+      <svg class="w-full h-full" viewBox="0 0 1600 420" fill="none" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="cp-bldg-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#130E1D" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#07050A" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="cp-beam" x1="0" y1="1" x2="0.3" y2="0">
+            <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#00F0FF" stop-opacity="0" />
+          </linearGradient>
+          <pattern id="cp-windows-cyan" width="14" height="18" patternUnits="userSpaceOnUse">
+            <rect x="2" y="3" width="6" height="3" fill="#00F0FF" fill-opacity="0.32" />
+            <rect x="2" y="10" width="4" height="3" fill="#FCEE0A" fill-opacity="0.26" />
+          </pattern>
+          <pattern id="cp-windows-crimson" width="16" height="20" patternUnits="userSpaceOnUse">
+            <rect x="3" y="4" width="7" height="3" fill="#FF003C" fill-opacity="0.34" />
+            <rect x="3" y="12" width="5" height="3" fill="#00F0FF" fill-opacity="0.22" />
+          </pattern>
+        </defs>
+
+        <!-- Sweeping Megacity Searchlights -->
+        <polygon class="cp-searchlight-1" points="280,380 150,0 245,0" fill="url(#cp-beam)" />
+        <polygon class="cp-searchlight-2" points="1260,380 1370,0 1465,0" fill="url(#cp-beam)" />
+
+        <!-- Brutalist Corporate Arcologies & Megabuildings -->
+        <path
+          d="M0 420 V250 L45 225 H95 V150 L130 120 H195 V265 H235 V175 L265 175 L295 95 H370 L395 145 V290 H445 V205 H535 V320 H610 V165 L650 130 H735 V300 H855 V220 L895 190 H965 V315 H1045 V135 L1105 90 H1190 L1215 155 V275 H1275 V180 H1365 V295 H1420 V140 L1470 110 H1545 V240 H1600 V420 Z"
+          fill="url(#cp-bldg-fill)"
+          stroke="#FF003C"
+          stroke-opacity="0.22"
+          stroke-width="1"
+        />
+
+        <!-- Lit Corporate Tower Window Matrices -->
+        <rect x="108" y="140" width="74" height="140" fill="url(#cp-windows-cyan)" opacity="0.65" />
+        <rect x="302" y="115" width="62" height="185" fill="url(#cp-windows-crimson)" opacity="0.65" />
+        <rect x="656" y="150" width="68" height="150" fill="url(#cp-windows-cyan)" opacity="0.55" />
+        <rect x="1108" y="112" width="76" height="175" fill="url(#cp-windows-crimson)" opacity="0.65" />
+        <rect x="1474" y="130" width="60" height="140" fill="url(#cp-windows-cyan)" opacity="0.6" />
+
+        <!-- Rooftop Spires & Pulsing Red Aviation Beacons -->
+        <line x1="150" y1="120" x2="150" y2="68" stroke="#00F0FF" stroke-width="1.5" stroke-opacity="0.45" />
+        <circle cx="150" cy="66" r="3" fill="#FF003C" class="cp-beacon" />
+        <line x1="332" y1="95" x2="332" y2="38" stroke="#FCEE0A" stroke-width="1.5" stroke-opacity="0.5" />
+        <circle cx="332" cy="36" r="3.5" fill="#FF003C" class="cp-beacon" />
+        <line x1="1146" y1="90" x2="1146" y2="32" stroke="#00F0FF" stroke-width="1.5" stroke-opacity="0.5" />
+        <circle cx="1146" cy="30" r="3.5" fill="#FF003C" class="cp-beacon" />
+      </svg>
+    </div>
+
+    <!-- High-Speed AV / Akira Tail-Light Streaks -->
+    <div class="cp-traffic-streak cp-streak-1"></div>
+    <div class="cp-traffic-streak cp-streak-2"></div>
+    <div class="cp-traffic-streak cp-streak-3"></div>
+
+    <!-- Holographic Neon Kanji / Katakana Signs (Left & Right Flanks + Scroll Parallax) -->
+    <div class="fx-parallax-fast hidden xl:flex flex-col items-center gap-3 absolute left-5 top-[22%] select-none">
+      <div class="cp-holo-sign cp-holo-yellow">
+        <span class="cp-holo-jp">夜の街</span>
+        <span class="cp-holo-sub">NC // 2077</span>
+      </div>
+      <div class="h-20 w-px bg-gradient-to-b from-[#FCEE0A]/50 via-[#FF003C]/40 to-transparent"></div>
+    </div>
+
+    <div class="fx-parallax-mid hidden xl:flex flex-col items-center gap-3 absolute right-5 top-[50%] select-none">
+      <div class="cp-holo-sign cp-holo-cyan">
+        <span class="cp-holo-jp">超駆動</span>
+        <span class="cp-holo-sub">KIROSHI // V5</span>
+      </div>
+      <div class="h-20 w-px bg-gradient-to-b from-[#00F0FF]/50 via-[#FF003C]/40 to-transparent"></div>
+    </div>
+
+    <!-- Scroll-Driven Kiroshi Optics Targeting HUD Reticle (Upper Right) -->
+    <div class="absolute -right-24 -top-24 sm:right-6 sm:top-8 w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] opacity-40">
+      <svg viewBox="0 0 300 300" class="w-full h-full overflow-visible" fill="none">
+        <g class="fx-scroll-spin-cw" style="transform-origin: 150px 150px;">
+          <circle cx="150" cy="150" r="126" stroke="#00F0FF" stroke-width="1" stroke-dasharray="28 12 6 12" stroke-opacity="0.65" />
+          <circle cx="150" cy="150" r="114" stroke="#FCEE0A" stroke-width="1.5" stroke-dasharray="4 14" stroke-opacity="0.55" />
+          <path d="M150 14 V32 M150 268 V286 M14 150 H32 M268 150 H286" stroke="#FF003C" stroke-width="2" />
+        </g>
+        <g class="fx-scroll-spin-ccw" style="transform-origin: 150px 150px;">
+          <circle cx="150" cy="150" r="84" stroke="#FF003C" stroke-width="1.2" stroke-dasharray="42 20" stroke-opacity="0.6" />
+          <polygon points="150,58 156,68 144,68" fill="#FCEE0A" fill-opacity="0.75" />
+          <polygon points="150,242 156,232 144,232" fill="#00F0FF" fill-opacity="0.75" />
+        </g>
+        <circle cx="150" cy="150" r="36" stroke="#00F0FF" stroke-width="0.8" stroke-opacity="0.45" />
+        <path d="M142 150 H158 M150 142 V158" stroke="#FCEE0A" stroke-width="1.2" stroke-opacity="0.8" />
+      </svg>
+    </div>
+
+    <!-- Subtle CRT Scanline & Diagonal Cyber Rain Overlay -->
+    <div class="cp-scanlines"></div>
+  </div>
+
+  <!-- ========================================================================
+       3. VOYNICH · CÓDICE ARCANO, ASTROLABIO & FLORA QUIMÉRICA
+       ======================================================================== -->
+  <div class="fx-layer fx-voynich">
+    <!-- Aged Nocturnal Vellum & Alchemical Candlelight Vignette -->
+    <div class="vy-vellum-glow"></div>
+    <div class="vy-folio-frame"></div>
+
+    <!-- Dual Scroll-Rotating Astronomical / Zodiacal Astrolabe (Folio 67r Inspired) -->
+    <div class="absolute -right-28 top-[6%] sm:-right-16 lg:right-4 w-[380px] h-[380px] sm:w-[490px] sm:h-[490px] opacity-42">
+      <svg viewBox="0 0 400 400" class="w-full h-full overflow-visible" fill="none">
+        <!-- Outer Scroll-Driven Zodiacal Degree Ring -->
+        <g class="fx-scroll-spin-cw" style="transform-origin: 200px 200px;">
+          <circle cx="200" cy="200" r="184" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.55" />
+          <circle cx="200" cy="200" r="172" stroke="#D4AF37" stroke-width="0.8" stroke-dasharray="3 5" stroke-opacity="0.5" />
+          <circle cx="200" cy="200" r="148" stroke="#3E9E89" stroke-width="1" stroke-opacity="0.45" />
+          {astroTicks.map((deg) => (
+            <line
+              x1="200"
+              y1="16"
+              x2="200"
+              y2={deg % 30 === 0 ? '36' : '25'}
+              stroke={deg % 30 === 0 ? '#D4AF37' : '#BDA988'}
+              stroke-width={deg % 30 === 0 ? '1.5' : '0.8'}
+              stroke-opacity="0.6"
+              transform={`rotate(${deg} 200 200)`}
+            />
+          ))}
+          <!-- Orbital Planetary Nodes -->
+          <circle cx="200" cy="52" r="5.5" fill="#100C09" stroke="#D4AF37" stroke-width="1.6" />
+          <circle cx="348" cy="200" r="4.5" fill="#3E9E89" />
+          <circle cx="200" cy="348" r="5.5" fill="#B83B4A" stroke="#D4AF37" stroke-width="1.2" />
+          <circle cx="52" cy="200" r="4.5" fill="#D4AF37" />
+        </g>
+
+        <!-- Inner Counter-Rotating Alchemical Hexagram & Esoteric Chords -->
+        <g class="fx-scroll-spin-ccw" style="transform-origin: 200px 200px;">
+          <circle cx="200" cy="200" r="116" stroke="#B83B4A" stroke-width="1" stroke-dasharray="8 6" stroke-opacity="0.55" />
+          <polygon
+            points="200,86 298,256 102,256"
+            stroke="#D4AF37"
+            stroke-width="1"
+            stroke-opacity="0.42"
+          />
+          <polygon
+            points="200,314 298,144 102,144"
+            stroke="#3E9E89"
+            stroke-width="1"
+            stroke-opacity="0.42"
+          />
+          <circle cx="200" cy="200" r="68" stroke="#D4AF37" stroke-width="1.1" stroke-opacity="0.5" />
+        </g>
+
+        <!-- Central Arcane Sun-Eye Sigil -->
+        <path
+          d="M168 200 C180 182, 220 182, 232 200 C220 218, 180 218, 168 200 Z"
+          stroke="#D4AF37"
+          stroke-width="1.5"
+          fill="#1A130E"
+          fill-opacity="0.8"
+        />
+        <circle cx="200" cy="200" r="8" fill="#D4AF37" fill-opacity="0.85" />
+        <circle cx="200" cy="200" r="3" fill="#100C09" />
+      </svg>
+    </div>
+
+    <!-- Uncanny Voynich Chimeric Botanical Specimen (Bottom-Left Folio Illustration) -->
+    <div class="fx-parallax-mid absolute -left-10 bottom-0 w-[290px] sm:w-[360px] h-[430px] opacity-38">
+      <svg viewBox="0 0 320 420" class="w-full h-full vy-botanical-sway" fill="none">
+        <!-- Bulbous Intertwined Voynich Roots (Oxblood & Sepia) -->
+        <path
+          d="M135 415 C115 385, 90 385, 82 355 C75 330, 118 320, 138 300 C158 320, 195 332, 188 362 C182 388, 155 390, 148 415"
+          stroke="#B83B4A"
+          stroke-width="2.2"
+          fill="#B83B4A"
+          fill-opacity="0.14"
+        />
+        <!-- Serpentine Main Stem -->
+        <path
+          d="M138 302 C125 245, 168 195, 142 135 C132 110, 145 88, 152 68"
+          stroke="#3E9E89"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+        <!-- Strange Asymmetrical Verdigris Lobed Leaves -->
+        <path
+          d="M142 248 C98 242, 68 212, 74 188 C95 184, 122 208, 144 232"
+          stroke="#3E9E89"
+          stroke-width="1.8"
+          fill="#3E9E89"
+          fill-opacity="0.18"
+        />
+        <path
+          d="M149 205 C192 194, 224 166, 216 142 C194 138, 168 164, 148 188"
+          stroke="#3E9E89"
+          stroke-width="1.8"
+          fill="#3E9E89"
+          fill-opacity="0.18"
+        />
+        <path
+          d="M140 156 C102 146, 82 118, 92 98 C112 98, 130 122, 142 144"
+          stroke="#D4AF37"
+          stroke-width="1.5"
+          fill="#3E9E89"
+          fill-opacity="0.15"
+        />
+        <!-- Eerie Voynich "Star-Pod" Chimera Blossom -->
+        <g transform="translate(152, 62)">
+          <circle cx="0" cy="0" r="32" stroke="#D4AF37" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
+          <path
+            d="M0 -28 C8 -12, 24 -12, 26 0 C24 12, 8 12, 0 28 C-8 12, -24 12, -26 0 C-24 -12, -8 -12, 0 -28 Z"
+            fill="#B83B4A"
+            fill-opacity="0.26"
+            stroke="#D4AF37"
+            stroke-width="1.6"
+          />
+          <circle cx="0" cy="0" r="10" fill="#3E9E89" fill-opacity="0.45" stroke="#EFE4CE" stroke-width="1.2" />
+          <circle cx="0" cy="0" r="3.5" fill="#D4AF37" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Margin Columns of Untranslated Esoteric & Alchemical Glyphs (Scroll Parallax) -->
+    <div class="fx-parallax-fast hidden lg:flex flex-col gap-5 absolute left-6 top-[14%] text-[17px] leading-none text-[#D4AF37]/30 select-none font-serif">
+      <span>☉</span><span>☿</span><span>🜂</span><span>⚚</span><span>☽</span><span>🜄</span><span>♄</span><span>✧</span><span>🜁</span><span>♃</span><span>⚕</span><span>🜃</span>
+    </div>
+    <div class="fx-parallax-slow hidden xl:block absolute left-14 top-[18%] opacity-25 select-none font-serif italic text-xs tracking-[0.28em] text-[#BDA988] [writing-mode:vertical-rl]">
+      qokedy · daiin · chedy · shedy · qokeey · otdar · chol · daiin · qokain
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. ANTIGUO · EGIPTO FARAÓNICO & CRETA MINOICA (LINEAL A & KNOSSOS)
+       ======================================================================== -->
+  <div class="fx-layer fx-antiguo">
+    <!-- Sacred Lapis Lazuli & Golden Temple Horizon Glow -->
+    <div class="an-temple-glow"></div>
+
+    <!-- Top Minoan Knossos Running-Spiral & Terracotta Frieze -->
+    <div class="an-knossos-frieze-top">
+      <svg class="w-full h-full" viewBox="0 0 1200 28" preserveAspectRatio="none">
+        <defs>
+          <pattern id="an-spiral-pattern" width="60" height="28" patternUnits="userSpaceOnUse">
+            <rect width="60" height="3" y="0" fill="#D14936" fill-opacity="0.55" />
+            <path
+              d="M0 16 C10 6, 22 6, 30 14 C36 20, 26 23, 23 17 C21 13, 27 11, 30 14 C38 22, 50 22, 60 12"
+              fill="none"
+              stroke="#E8B949"
+              stroke-width="1.5"
+              stroke-opacity="0.5"
+            />
+            <circle cx="15" cy="14" r="2" fill="#2EC4B6" fill-opacity="0.55" />
+            <rect width="60" height="2" y="25" fill="#E8B949" fill-opacity="0.35" />
+          </pattern>
+        </defs>
+        <rect width="1200" height="28" fill="url(#an-spiral-pattern)" />
+      </svg>
+    </div>
+
+    <!-- Upper Sacred Winged Solar Disk of Horus (Behedeti) + Eye of Ra -->
+    <div class="fx-parallax-slow absolute left-1/2 -translate-x-1/2 top-7 w-[540px] sm:w-[760px] h-[140px] opacity-28">
+      <svg viewBox="0 0 760 140" class="w-full h-full" fill="none">
+        <!-- Left & Right Layered Falcon Wings -->
+        <path
+          d="M342 56 C265 26, 145 22, 28 46 C95 62, 205 68, 336 68 Z"
+          fill="#E8B949"
+          fill-opacity="0.18"
+          stroke="#E8B949"
+          stroke-width="1.5"
+        />
+        <path
+          d="M346 68 C270 68, 165 76, 68 92 C142 98, 242 92, 342 78 Z"
+          fill="#2EC4B6"
+          fill-opacity="0.16"
+          stroke="#2EC4B6"
+          stroke-width="1.2"
+        />
+        <path
+          d="M418 56 C495 26, 615 22, 732 46 C665 62, 555 68, 424 68 Z"
+          fill="#E8B949"
+          fill-opacity="0.18"
+          stroke="#E8B949"
+          stroke-width="1.5"
+        />
+        <path
+          d="M414 68 C490 68, 595 76, 692 92 C618 98, 518 92, 418 78 Z"
+          fill="#2EC4B6"
+          fill-opacity="0.16"
+          stroke="#2EC4B6"
+          stroke-width="1.2"
+        />
+        <!-- Solar Disk + Twin Uraeus Cobras -->
+        <circle cx="380" cy="64" r="24" fill="#D14936" fill-opacity="0.45" stroke="#E8B949" stroke-width="2.4" />
+        <circle cx="380" cy="64" r="32" stroke="#E8B949" stroke-width="0.9" stroke-dasharray="3 4" />
+        <path d="M352 72 C344 88, 348 102, 358 104 M408 72 C416 88, 412 102, 402 104" stroke="#E8B949" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <!-- Left Royal Cartouche Stele: Authentic Unicode Egyptian Hieroglyphs (Scroll Parallax) -->
+    <div class="fx-parallax-fast hidden lg:flex flex-col items-center absolute left-5 top-[15%] px-3 py-5 rounded-full border border-[#E8B949]/30 bg-[#0A1930]/45 select-none">
+      <div class="flex flex-col items-center gap-2.5 text-[21px] leading-none text-[#E8B949]/55">
+        <span>𓋹</span>
+        <span>𓂀</span>
+        <span>𓆣</span>
+        <span>𓇳</span>
+        <span>𓅃</span>
+        <span>𓊽</span>
+        <span>𓏏</span>
+        <span>𓆗</span>
+        <span>𓇯</span>
+        <span>𓊵</span>
+        <span>𓇼</span>
+      </div>
+      <div class="w-6 h-1 mt-3 rounded-full bg-[#E8B949]/50"></div>
+    </div>
+
+    <!-- Right Minoan Stele: Authentic Unicode Linear A Script + Scroll-Rotating Phaistos Disc & Double Labrys -->
+    <div class="fx-parallax-mid hidden lg:flex flex-col items-center gap-4 absolute right-5 top-[16%] select-none">
+      <div class="flex flex-col items-center gap-2.5 px-3 py-5 rounded-2xl border border-[#2EC4B6]/30 bg-[#0A1930]/45 text-[19px] leading-none text-[#2EC4B6]/60">
+        <span>𐘀</span>
+        <span>𐘁</span>
+        <span>𐘂</span>
+        <span>𐘃</span>
+        <span>𐘄</span>
+        <span>𐘅</span>
+        <span>𐘆</span>
+        <span>𐘚</span>
+        <span>𐀀</span>
+        <span>𐀁</span>
+      </div>
+
+      <!-- Scroll-Rotating Minoan Phaistos Disc & Double Labrys Emblem -->
+      <div class="w-28 h-28 opacity-55">
+        <svg viewBox="0 0 120 120" class="w-full h-full" fill="none">
+          <g class="fx-scroll-spin-ccw" style="transform-origin: 60px 60px;">
+            <circle cx="60" cy="60" r="52" stroke="#D14936" stroke-width="1.8" stroke-opacity="0.7" fill="#12233E" fill-opacity="0.4" />
+            <circle cx="60" cy="60" r="40" stroke="#E8B949" stroke-width="1.1" stroke-dasharray="5 4" />
+            <circle cx="60" cy="60" r="26" stroke="#2EC4B6" stroke-width="1" stroke-dasharray="3 3" />
+          </g>
+          <!-- Minoan Double Labrys (Sacred Double Axe of Knossos) -->
+          <path
+            d="M60 30 V90 M60 56 C44 42, 34 44, 34 58 C34 72, 44 74, 60 60 C76 46, 86 48, 86 58 C86 72, 76 74, 60 60 Z"
+            stroke="#E8B949"
+            stroke-width="1.8"
+            fill="#E8B949"
+            fill-opacity="0.2"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       5. JAPÓN · URUSHI, TORII CARMESÍ, MONTE FUJI & SAKURA EN VUELO
+       ======================================================================== -->
+  <div class="fx-layer fx-japon">
+    <!-- Subtle Traditional Seigaiha (Concentric Ocean Wave) Lattice -->
+    <div class="jp-seigaiha-pattern"></div>
+
+    <!-- Giant Crimson-Ivory Akatsuki Moon & Traditional Red Hanko Artist Stamp -->
+    <div class="fx-parallax-slow absolute right-[7%] top-[8%] w-52 h-52 sm:w-72 sm:h-72">
+      <div class="jp-moon w-full h-full rounded-full"></div>
+      <!-- Drifting Sumi-e Mist Bands across Moon -->
+      <div class="jp-mist jp-mist-1"></div>
+      <div class="jp-mist jp-mist-2"></div>
+    </div>
+
+    <!-- Traditional Vermilion Hanko Seal (雅 - Elegance/Refinement) -->
+    <div class="hidden xl:flex items-center justify-center absolute left-7 top-9 w-11 h-11 rounded-md border-2 border-[#E03C31]/55 text-[#E03C31]/65 font-serif text-lg font-bold select-none rotate-[-3deg]">
+      雅
+    </div>
+
+    <!-- Multi-Layer Scroll-Parallax Ukiyo-e Horizon (Mount Fuji + Pagoda + Waterfront Torii) -->
+    <div class="fx-parallax-slow absolute inset-x-0 bottom-0 h-[38vh] min-h-[260px] opacity-55">
+      <svg class="w-full h-full" viewBox="0 0 1600 380" fill="none" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="jp-fuji-body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2A1F2D" />
+            <stop offset="100%" stop-color="#0C0A0E" />
+          </linearGradient>
+        </defs>
+
+        <!-- Distant Mount Fuji Silhouette + Snow Crown -->
+        <path
+          d="M180 380 C430 335, 595 220, 725 92 L795 92 C925 220, 1090 335, 1340 380 Z"
+          fill="url(#jp-fuji-body)"
+          stroke="#DDA448"
+          stroke-opacity="0.28"
+          stroke-width="1.2"
+        />
+        <!-- Fuji Snowcap -->
+        <path
+          d="M725 92 L795 92 L842 146 L810 136 L786 158 L760 134 L735 156 L712 136 L678 146 Z"
+          fill="#F7EFE6"
+          fill-opacity="0.72"
+        />
+
+        <!-- Midground Misty Hills & 5-Tier Pagoda Silhouette (Left) -->
+        <path d="M0 380 Q280 285 620 355 T1280 340 L1600 365 V380 Z" fill="#140F18" />
+        <g fill="#1B1320" stroke="#DDA448" stroke-opacity="0.25" stroke-width="0.9" transform="translate(155, 195)">
+          <line x1="40" y1="0" x2="40" y2="24" stroke="#DDA448" stroke-width="1.5" />
+          <polygon points="16,34 40,22 64,34" />
+          <polygon points="12,54 40,40 68,54" />
+          <polygon points="8,76 40,60 72,76" />
+          <polygon points="4,100 40,82 76,100" />
+          <rect x="26" y="34" width="28" height="86" stroke="none" />
+        </g>
+
+        <!-- Foreground Vermilion Waterfront Shinto Torii Gate (Right) -->
+        <g transform="translate(1210, 185)">
+          <!-- Kasagi (Curved Top Lintel) -->
+          <path d="M8 24 Q90 38 172 24 L166 34 Q90 46 14 34 Z" fill="#E03C31" fill-opacity="0.82" />
+          <!-- Nuki (Crossbeam) -->
+          <rect x="22" y="52" width="136" height="9" rx="2" fill="#E03C31" fill-opacity="0.78" />
+          <!--gakuzuka (Center Plaque) -->
+          <rect x="84" y="35" width="12" height="19" fill="#DDA448" fill-opacity="0.75" />
+          <!-- Hashira (Twin Pillars) -->
+          <path d="M44 34 L38 185 H50 L54 34 Z" fill="#E03C31" fill-opacity="0.8" />
+          <path d="M126 34 L130 185 H142 L136 34 Z" fill="#E03C31" fill-opacity="0.8" />
+          <!-- Shimmering Water Ripples -->
+          <line x1="18" y1="190" x2="162" y2="190" stroke="#DDA448" stroke-width="1.2" stroke-opacity="0.45" />
+          <line x1="36" y1="197" x2="144" y2="197" stroke="#E03C31" stroke-width="1" stroke-opacity="0.35" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 3D Tumbling Notched Sakura Cherry-Blossom Petals -->
+    {sakuraPetals.map((p) => (
+      <div
+        class="jp-sakura-petal"
+        style={`left: ${p.left}; width: ${p.size}px; height: ${p.size}px; animation-delay: ${p.delay}; animation-duration: ${p.dur}; opacity: ${p.op};`}
+      >
+        <svg viewBox="0 0 24 24" class="w-full h-full" fill="none">
+          <path
+            d="M12 2 C16.5 5.5, 20 10.5, 18.5 16.5 C17.2 21, 13.5 22, 12 19 C10.5 22, 6.8 21, 5.5 16.5 C4 10.5, 7.5 5.5, 12 2 Z"
+            fill="#F6B8C6"
+          />
+        </svg>
+      </div>
+    ))}
+  </div>
+
+  <!-- ========================================================================
+       6. MIXTECA · CÓDICE ZOUCHE-NUTTALL, GRECAS DE MITLA, JADE & PIEDRA SOLAR
+       ======================================================================== -->
+  <div class="fx-layer fx-mixteca">
+    <!-- Deep Cenote Jade & Tonatiuh Solar Gold Glows -->
+    <div class="mx-cenote-glow"></div>
+
+    <!-- Top & Bottom Mitla Xicalcoliuhqui Stepped-Fretwork (Grecas Escalonadas) -->
+    <div class="mx-grecas-top">
+      <svg class="w-full h-full" viewBox="0 0 1200 32" preserveAspectRatio="none">
+        <defs>
+          <pattern id="mx-greca-unit" width="64" height="32" patternUnits="userSpaceOnUse">
+            <rect width="64" height="2" y="0" fill="#F59E0B" fill-opacity="0.5" />
+            <path
+              d="M0 26 H16 V20 H24 V14 H32 V8 H48 V20 H38 V14 H42"
+              fill="none"
+              stroke="#F59E0B"
+              stroke-width="2"
+              stroke-opacity="0.52"
+              stroke-linecap="square"
+            />
+            <rect x="6" y="10" width="6" height="6" fill="#00C896" fill-opacity="0.5" />
+            <rect x="52" y="20" width="6" height="6" fill="#E04646" fill-opacity="0.48" />
+            <rect width="64" height="2" y="30" fill="#00C896" fill-opacity="0.4" />
+          </pattern>
+        </defs>
+        <rect width="1200" height="32" fill="url(#mx-greca-unit)" />
+      </svg>
+    </div>
+
+    <!-- Monumental Scroll-Driven Solar Calendar & Mixtec Tonalpohualli Stone Disc (Right Flank) -->
+    <div class="absolute -right-28 top-[10%] sm:-right-16 lg:right-4 w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] opacity-42">
+      <svg viewBox="0 0 400 400" class="w-full h-full overflow-visible" fill="none">
+        <!-- Outer Solar Crown & 20 Tonalpohualli Day Compartments (Rotates with Scroll!) -->
+        <g class="fx-scroll-spin-cw" style="transform-origin: 200px 200px;">
+          <!-- 8 Cardinal & Intercardinal Solar Ray Pointers -->
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <polygon
+              points="200,8 214,42 186,42"
+              fill={deg % 90 === 0 ? '#F59E0B' : '#E04646'}
+              fill-opacity="0.45"
+              stroke="#F59E0B"
+              stroke-width="1.2"
+              transform={`rotate(${deg} 200 200)`}
+            />
+          ))}
+          <circle cx="200" cy="200" r="160" stroke="#F59E0B" stroke-width="2" stroke-opacity="0.6" fill="#081612" fill-opacity="0.45" />
+          <circle cx="200" cy="200" r="144" stroke="#00C896" stroke-width="1.5" stroke-opacity="0.55" />
+          <circle cx="200" cy="200" r="118" stroke="#2DD4BF" stroke-width="1.2" stroke-opacity="0.5" />
+          <!-- 20 Day-Sign Spokes & Jade Mosaic Beads -->
+          {solarRays.map((deg) => (
+            <g transform={`rotate(${deg} 200 200)`}>
+              <line x1="200" y1="40" x2="200" y2="56" stroke="#F59E0B" stroke-width="1.2" stroke-opacity="0.55" />
+              <rect x="196" y="64" width="8" height="8" rx="1.5" fill="#00C896" fill-opacity="0.55" />
+            </g>
+          ))}
+        </g>
+
+        <!-- Inner Counter-Rotating Nahui Ollin Motion Ring -->
+        <g class="fx-scroll-spin-ccw" style="transform-origin: 200px 200px;">
+          <circle cx="200" cy="200" r="88" stroke="#E04646" stroke-width="1.6" stroke-dasharray="18 8" stroke-opacity="0.6" />
+          <rect x="150" y="150" width="100" height="100" stroke="#F59E0B" stroke-width="1.3" stroke-opacity="0.5" transform="rotate(45 200 200)" />
+          <rect x="150" y="150" width="100" height="100" stroke="#00C896" stroke-width="1.3" stroke-opacity="0.5" />
+        </g>
+
+        <!-- Central Tonatiuh Jade-Gold Disc -->
+        <circle cx="200" cy="200" r="34" fill="#0B1F19" stroke="#F59E0B" stroke-width="2.2" />
+        <circle cx="200" cy="200" r="16" fill="#00C896" fill-opacity="0.6" stroke="#F59E0B" stroke-width="1.4" />
+        <circle cx="200" cy="200" r="5" fill="#F59E0B" />
+      </svg>
+    </div>
+
+    <!-- Polychrome Codex Quetzalcoatl (Feathered Serpent) & Stepped Pyramid (Left Flank + Scroll Parallax) -->
+    <div class="fx-parallax-mid hidden lg:block absolute left-4 bottom-8 w-[240px] h-[340px] opacity-42">
+      <svg viewBox="0 0 240 340" class="w-full h-full" fill="none">
+        <!-- Stepped Mixtec Teocalli Platform Base -->
+        <path
+          d="M20 325 H220 V302 H196 V278 H172 V254 H68 V278 H44 V302 H20 Z"
+          fill="#0B1E18"
+          stroke="#F59E0B"
+          stroke-width="1.6"
+          stroke-opacity="0.6"
+        />
+        <path d="M104 325 V254 H136 V325" stroke="#00C896" stroke-width="1.4" stroke-opacity="0.6" />
+
+        <!-- Coiled Geometric Plumed Serpent (Jade, Turquoise, Gold & Carmine) -->
+        <path
+          d="M78 238 V178 H162 V118 H92 V74 H146"
+          stroke="#00C896"
+          stroke-width="14"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+          stroke-opacity="0.38"
+        />
+        <path
+          d="M78 238 V178 H162 V118 H92 V74 H146"
+          stroke="#F59E0B"
+          stroke-width="2"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+          stroke-opacity="0.7"
+        />
+        <!-- Quetzal Plume Crest & Serpent Jaws -->
+        <path d="M126 52 L142 32 M140 54 L164 36 M148 64 L176 54" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" />
+        <rect x="142" y="60" width="28" height="24" rx="2" fill="#00C896" fill-opacity="0.65" stroke="#F59E0B" stroke-width="1.6" />
+        <circle cx="154" cy="70" r="3.5" fill="#F59E0B" />
+        <!-- Bifurcated Cochineal Carmine Serpent Tongue -->
+        <path d="M170 74 H192 L202 66 M192 74 L202 82" stroke="#E04646" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+    </div>
+  </div>
+</div>

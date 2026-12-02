@@ -83,7 +83,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
         <span
           data-self-badge
           hidden={!repo.isSelfPortfolio}
-          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+          class="badge-self inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
         >
           Este sitio
         </span>
@@ -142,7 +142,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
             href={repo.htmlUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:underline decoration-indigo-400/60 underline-offset-4"
+            class="hover:underline decoration-[var(--theme-accent)]/60 underline-offset-4"
           >
             {repo.name}
           </a>
@@ -183,7 +183,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
         ))}
 
         {repo.topics.slice(0, 3).map((topic) => (
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-mono text-cyan-400/90 bg-cyan-500/10 border border-cyan-500/20">
+          <span class="topic-chip inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-mono">
             #{topic}
           </span>
         ))}

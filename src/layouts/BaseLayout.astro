@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import ThemeBackgroundFx from '@/components/ThemeBackgroundFx.astro';
 import { getFullUrl, siteConfig, withBase } from '@/config/site';
 
 interface Props {
@@ -19,6 +20,9 @@ const {
 const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).href;
 const ogImageUrl = getFullUrl('/og.png');
 
+const googleFontsUrl =
+  'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Orbitron:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Shippori+Mincho:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap';
+
 const defaultSchema = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -36,11 +40,34 @@ const defaultSchema = {
 ---
 
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="aurora">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05070F" />
+    <meta name="theme-color" content="#03050C" />
+
+    <!-- Synchronous Anti-FOUC Theme Restorer -->
+    <script is:inline>
+      (function () {
+        var colors = {
+          aurora: '#03050C',
+          cyberpunk: '#07050A',
+          voynich: '#100C09',
+          antiguo: '#071222',
+          japon: '#0C0A0E',
+          mixteca: '#06100D',
+        };
+        var saved = 'aurora';
+        try {
+          var raw = localStorage.getItem('arixlariel-portfolio-style');
+          if (raw && Object.prototype.hasOwnProperty.call(colors, raw)) saved = raw;
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', saved);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', colors[saved]);
+      })();
+    </script>
+
     <meta
       name="robots"
       content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
@@ -88,39 +115,63 @@ const defaultSchema = {
     <!-- Non-Render-Blocking Google Fonts (0ms FCP block, 0 CLS) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
+    <link rel="stylesheet" href={googleFontsUrl} media="print" onload="this.media='all'" />
     <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
-      />
+      <link rel="stylesheet" href={googleFontsUrl} />
     </noscript>
   </head>
 
-  <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-    <!-- Living GPU Aurora & Architectural Grid -->
-    <div class="bg-aurora-stage" aria-hidden="true">
-      <div class="aurora-orb-1"></div>
-      <div class="aurora-orb-2"></div>
-      <div class="aurora-orb-3"></div>
-      <div class="bg-grid-pattern"></div>
-    </div>
+  <body class="min-h-screen flex flex-col antialiased selection:bg-[var(--theme-accent)]/25 selection:text-[var(--text-primary)]">
+    <!-- 6-World Scroll-Reactive Animated Background Stage -->
+    <ThemeBackgroundFx />
 
     <main class="relative z-10 flex-1 flex flex-col">
       <slot />
     </main>
 
-    <!-- Delegated 60fps 3D Perspective Tilt & Specular Glare Engine -->
+    <!-- Delegated 60fps Scroll Stage Driver + 3D Perspective Tilt & Specular Glare Engine -->
     <script is:inline>
       (function () {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var stage = document.getElementById('fx-stage');
+        var progressBar = document.getElementById('scroll-progress-bar');
+
+        var scrollRaf = null;
+        function syncScrollStage() {
+          scrollRaf = null;
+          var sy = window.scrollY || window.pageYOffset || 0;
+          var docEl = document.documentElement;
+          var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+          var progress = Math.max(0, Math.min(1, sy / maxScroll));
+          if (progressBar) {
+            progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
+          }
+          if (stage && !reducedMotion) {
+            stage.style.setProperty('--scroll-y', sy.toFixed(1));
+          }
+        }
+
+        syncScrollStage();
+        window.addEventListener(
+          'scroll',
+          function () {
+            if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
+          },
+          { passive: true },
+        );
+        window.addEventListener(
+          'resize',
+          function () {
+            if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
+          },
+          { passive: true },
+        );
+
+        if (reducedMotion) return;
+
         var activeCard = null;
-        var rafId = null;
+        var tiltRaf = null;
+        var auraRaf = null;
         var lastX = 0;
         var lastY = 0;
         var scrollGuardUntil = 0;
@@ -132,9 +183,9 @@ const defaultSchema = {
         }
 
         function clearActive() {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
+          if (tiltRaf !== null) {
+            cancelAnimationFrame(tiltRaf);
+            tiltRaf = null;
           }
           if (activeCard) {
             resetCard(activeCard);
@@ -144,11 +195,18 @@ const defaultSchema = {
 
         function onScrollActivity() {
           scrollGuardUntil = performance.now() + 160;
-          if (activeCard || rafId !== null) clearActive();
+          if (activeCard || tiltRaf !== null) clearActive();
+        }
+
+        function applyAura() {
+          auraRaf = null;
+          if (!stage) return;
+          stage.style.setProperty('--cursor-x', lastX + 'px');
+          stage.style.setProperty('--cursor-y', lastY + 'px');
         }
 
         function applyTilt() {
-          rafId = null;
+          tiltRaf = null;
           if (performance.now() < scrollGuardUntil) return;
           var card = activeCard;
           if (!card || !card.isConnected) return;
@@ -178,6 +236,10 @@ const defaultSchema = {
           'pointermove',
           function (e) {
             if (window.innerWidth < 768 || e.pointerType === 'touch') return;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (auraRaf === null) auraRaf = requestAnimationFrame(applyAura);
+
             if (performance.now() < scrollGuardUntil) return;
             var card = e.target && e.target.closest ? e.target.closest('.tilt-card') : null;
             if (card !== activeCard) {
@@ -185,9 +247,7 @@ const defaultSchema = {
               activeCard = card;
             }
             if (!activeCard) return;
-            lastX = e.clientX;
-            lastY = e.clientY;
-            if (rafId === null) rafId = requestAnimationFrame(applyTilt);
+            if (tiltRaf === null) tiltRaf = requestAnimationFrame(applyTilt);
           },
           { passive: true },
         );
