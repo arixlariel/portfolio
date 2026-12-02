@@ -406,7 +406,7 @@ for (const r of repos) {
       const login = user?.login || fallbackOwner?.login;
       const avatarUrl = user?.avatar_url || fallbackOwner?.avatar_url;
       const githubUrl = user?.html_url || fallbackOwner?.html_url || (login ? `https://github.com/${login}` : null);
-      const defaultBio = this.getAttribute('data-default-bio') || 'Software, plataformas web y herramientas de código abierto.';
+      const defaultBio = this.getAttribute('data-default-bio') || 'Software, plataformas web y herramientas de código abierto';
 
       if (login) {
         document.title = login;

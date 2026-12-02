@@ -10,7 +10,7 @@ export const siteConfig = {
   username: 'arixlariel',
   displayName: 'arixlariel',
   title: 'arixlariel',
-  defaultBio: 'Software, plataformas web y herramientas de código abierto.',
+  defaultBio: 'Software, plataformas web y herramientas de código abierto',
   description:
     'Portafolio interactivo de software, plataformas web y herramientas de código abierto de arixlariel en GitHub.',
   siteUrl: rawSite,

@@ -135,10 +135,10 @@ async function prepareAvatarAndFavicons(avatarUrl) {
         .toBuffer();
       fs.writeFileSync(path.join(publicDir, 'avatar.webp'), webpBuf);
 
-      // Browser tab favicons built directly from the user's real GitHub profile photo
-      const fav32 = await makeMaskedAvatarIcon(sharp, rawBuf, 32, 16);
-      const fav192 = await makeMaskedAvatarIcon(sharp, rawBuf, 192, 96);
-      const apple180 = await makeMaskedAvatarIcon(sharp, rawBuf, 180, 38);
+      // Browser tab favicons built directly from the user's real GitHub profile photo (rounded square)
+      const fav32 = await makeMaskedAvatarIcon(sharp, rawBuf, 32, 7);
+      const fav192 = await makeMaskedAvatarIcon(sharp, rawBuf, 192, 42);
+      const apple180 = await makeMaskedAvatarIcon(sharp, rawBuf, 180, 40);
       fs.writeFileSync(path.join(publicDir, 'favicon-32x32.png'), fav32);
       fs.writeFileSync(path.join(publicDir, 'favicon-192x192.png'), fav192);
       fs.writeFileSync(path.join(publicDir, 'apple-touch-icon.png'), apple180);
@@ -266,7 +266,7 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
               color: '#CBD5E1',
             },
           },
-          'Software, plataformas web y herramientas de código abierto.',
+          'Software, plataformas web y herramientas de código abierto',
         ),
       ),
       avatarDataUri
