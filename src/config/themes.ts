@@ -4,6 +4,7 @@ export interface PortfolioTheme {
   id: ThemeId;
   label: string;
   subtitle: string;
+  selectable: boolean;
   themeColor: string;
   swatches: [string, string, string];
   iconSvg: string;
@@ -17,6 +18,7 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
     id: 'aurora',
     label: 'Aurora',
     subtitle: 'Espacio & Boreal',
+    selectable: true,
     themeColor: '#03050C',
     swatches: ['#10B981', '#22D3EE', '#A855F7'],
     iconSvg:
@@ -25,7 +27,8 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
   {
     id: 'cyberpunk',
     label: 'Cyberpunk',
-    subtitle: 'Night City HUD',
+    subtitle: 'Night City',
+    selectable: true,
     themeColor: '#07050A',
     swatches: ['#FCEE0A', '#FF003C', '#00F0FF'],
     iconSvg:
@@ -35,6 +38,7 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
     id: 'voynich',
     label: 'Voynich',
     subtitle: 'Códice Arcano',
+    selectable: false,
     themeColor: '#100C09',
     swatches: ['#D4AF37', '#3E9E89', '#B83B4A'],
     iconSvg:
@@ -44,6 +48,7 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
     id: 'antiguo',
     label: 'Antiguo',
     subtitle: 'Egipto & Creta',
+    selectable: false,
     themeColor: '#071222',
     swatches: ['#E8B949', '#2EC4B6', '#D14936'],
     iconSvg:
@@ -52,7 +57,8 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
   {
     id: 'japon',
     label: 'Japón',
-    subtitle: 'Washi & Sakura',
+    subtitle: 'Fuji & Sakura',
+    selectable: true,
     themeColor: '#0C0A0E',
     swatches: ['#E03C31', '#F6B8C6', '#DDA448'],
     iconSvg:
@@ -61,10 +67,13 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
   {
     id: 'mixteca',
     label: 'Mixteca',
-    subtitle: 'Jade & Sol',
+    subtitle: 'Bronze & Sol',
+    selectable: true,
     themeColor: '#06100D',
     swatches: ['#00C896', '#F59E0B', '#E04646'],
     iconSvg:
       '<path d="M3.5 19.5h17v-3h-3v-4h-3v-4h-5v4h-3v4h-3v3z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="12" cy="5" r="2" fill="currentColor"/>',
   },
 ] as const;
+
+export const SELECTABLE_THEMES: readonly PortfolioTheme[] = PORTFOLIO_THEMES.filter((t) => t.selectable);

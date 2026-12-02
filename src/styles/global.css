@@ -832,19 +832,117 @@ html[data-theme="mixteca"] .fx-mixteca {
 }
 
 /* ==========================================================================
-   DISCREET STYLE SWITCHER POPOVER & HERO TOKENS
+   DISCREET STYLE SWITCHER POPOVER, ANIMATED PRISM SWATCHES & HERO TOKENS
    ========================================================================== */
+@keyframes palBeamSweep {
+  0%, 18% {
+    transform: translateX(0);
+  }
+  58%, 100% {
+    transform: translateX(98px);
+  }
+}
+
+@keyframes palPipPulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
 .style-popover {
   animation: popoverEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+html[data-theme="cyberpunk"] .style-popover {
+  border-radius: 4px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+html[data-theme="voynich"] .style-popover {
+  border-radius: 0.85rem;
+  outline: 1px solid rgba(212, 175, 55, 0.18);
+  outline-offset: -4px;
+}
+
+html[data-theme="antiguo"] .style-popover {
+  border-radius: 1rem;
+  box-shadow: 0 24px 48px -12px rgba(2, 6, 15, 0.9), inset 0 0 0 1px rgba(232, 185, 73, 0.15);
+}
+
+.style-option-btn {
+  border: 1px solid transparent;
+}
+
 .style-option-btn:hover {
   background: var(--bg-pill-hover);
+  border-color: color-mix(in srgb, var(--sw-1, var(--theme-accent)) 28%, transparent);
 }
 
 .style-option-btn.is-active {
-  background: color-mix(in srgb, var(--theme-accent) 13%, var(--bg-pill));
-  border: 1px solid color-mix(in srgb, var(--theme-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--sw-1, var(--theme-accent)) 13%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--sw-1, var(--theme-accent)) 38%, transparent);
+}
+
+.style-opt-icon-box {
+  color: var(--sw-1, var(--theme-accent));
+  background: radial-gradient(
+    circle at 30% 25%,
+    color-mix(in srgb, var(--sw-1, var(--theme-accent)) 18%, var(--bg-pill)),
+    var(--bg-pill) 75%
+  );
+}
+
+.style-option-btn:hover .style-opt-icon-box,
+.style-option-btn.is-active .style-opt-icon-box {
+  border-color: color-mix(in srgb, var(--sw-1, var(--theme-accent)) 45%, transparent);
+  box-shadow: 0 0 14px -3px color-mix(in srgb, var(--sw-1, var(--theme-accent)) 42%, transparent);
+}
+
+.pal-active-pip {
+  background-color: var(--sw-1, var(--theme-accent));
+  box-shadow: 0 0 8px var(--sw-1, var(--theme-accent));
+  animation: palPipPulse 2.4s ease-in-out infinite;
+}
+
+.palette-prism {
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.24s ease;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.style-option-btn:hover .palette-prism,
+.style-option-btn.is-active .palette-prism {
+  transform: translateY(-0.5px) scale(1.06);
+  filter: drop-shadow(0 3px 10px color-mix(in srgb, var(--sw-1, var(--theme-accent)) 44%, rgba(0, 0, 0, 0.5)));
+}
+
+.pal-sheen-beam {
+  animation: palBeamSweep 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: var(--pal-delay, 0s);
+}
+
+.style-option-btn:hover .pal-sheen-beam {
+  animation-duration: 1.6s;
+  animation-delay: 0s;
+}
+
+.pal-shard {
+  transition: filter 0.22s ease;
+}
+
+.style-option-btn:hover .pal-shard {
+  filter: saturate(1.18) brightness(1.08);
+}
+
+.style-option-btn:hover .pal-frame-stroke,
+.style-option-btn.is-active .pal-frame-stroke {
+  stroke: color-mix(in srgb, var(--sw-1, #ffffff) 65%, rgba(255, 255, 255, 0.45));
 }
 
 .hero-avatar-frame {

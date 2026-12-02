@@ -46,25 +46,25 @@ const defaultSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#03050C" />
 
-    <!-- Synchronous Anti-FOUC Theme Restorer -->
+    <!-- Synchronous Anti-FOUC Theme Restorer (Restores selectable styles; Voynich & Antiguo remain preserved in repo) -->
     <script is:inline>
       (function () {
-        var colors = {
+        var selectableColors = {
           aurora: '#03050C',
           cyberpunk: '#07050A',
-          voynich: '#100C09',
-          antiguo: '#071222',
           japon: '#0C0A0E',
           mixteca: '#06100D',
         };
         var saved = 'aurora';
         try {
           var raw = localStorage.getItem('arixlariel-portfolio-style');
-          if (raw && Object.prototype.hasOwnProperty.call(colors, raw)) saved = raw;
+          if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
+            saved = raw;
+          }
         } catch (e) {}
         document.documentElement.setAttribute('data-theme', saved);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', colors[saved]);
+        if (meta) meta.setAttribute('content', selectableColors[saved]);
       })();
     </script>
 
