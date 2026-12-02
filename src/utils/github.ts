@@ -77,8 +77,7 @@ export function formatHomepageHost(url: string | null): string | null {
   try {
     const u = new URL(url);
     const cleanPath = u.pathname.replace(/\/+$/, '');
-    const full = `${u.hostname.replace(/^www\./, '')}${cleanPath}`;
-    return full.length > 32 ? `${full.slice(0, 30)}…` : full;
+    return `${u.hostname.replace(/^www\./, '')}${cleanPath}`;
   } catch {
     return null;
   }

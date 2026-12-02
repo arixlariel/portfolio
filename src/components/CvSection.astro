@@ -1,0 +1,145 @@
+---
+import { cvConfig } from '@/config/cv';
+import { withBase } from '@/config/site';
+---
+
+<section id="sobre-mi" class="pb-20 px-4 sm:px-8 lg:px-12" aria-labelledby="cv-heading">
+  <div class="max-w-[1600px] mx-auto space-y-6">
+    <!-- Section Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-[var(--border-subtle)] pt-12">
+      <div>
+        <h2 id="cv-heading" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+          Sobre mí y trayectoria
+        </h2>
+        <p class="text-sm text-[var(--text-secondary)] mt-1">
+          {cvConfig.fullName} · {cvConfig.degreeTitle}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a
+          href={`mailto:${cvConfig.email}`}
+          class="cta-repo-btn inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"
+        >
+          <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>{cvConfig.email}</span>
+        </a>
+
+        <a
+          href={withBase('/cv.pdf')}
+          download={cvConfig.pdfDownloadFilename}
+          class="cta-live-btn inline-flex items-center gap-2 h-10 px-5 rounded-xl text-xs sm:text-[13px] font-bold"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Descargar CV (PDF)</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bento Grid: About + Languages (top), Experience + Education (bottom) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+      <!-- About Card -->
+      <div
+        data-tilt-max="1.6"
+        class="tilt-card repo-card lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5 overflow-hidden"
+        style="--repo-accent: #6366F1;"
+      >
+        <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
+        <div class="relative z-10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold text-[var(--text-primary)]">Perfil</h3>
+            <span class="font-mono text-[11px] text-[var(--text-muted)]">{cvConfig.location}</span>
+          </div>
+          <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+            {cvConfig.about}
+          </p>
+        </div>
+
+        <div class="relative z-10 flex flex-wrap gap-2 pt-3 border-t border-[var(--border-subtle)]">
+          {cvConfig.highlights.map((item) => (
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- Languages Card -->
+      <div
+        data-tilt-max="1.6"
+        class="tilt-card repo-card lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-4 overflow-hidden"
+        style="--repo-accent: #22D3EE;"
+      >
+        <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
+        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">Idiomas</h3>
+        <div class="relative z-10 space-y-4">
+          {cvConfig.languages.map((lang) => (
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-semibold text-sm text-[var(--text-primary)]">{lang.name}</span>
+                <span class="font-mono text-xs font-semibold text-cyan-400">{lang.level}</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-800/90 overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400"
+                  style={`width: ${lang.percent}%;`}
+                />
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)]">{lang.details}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Experience & Projects Card -->
+      <div
+        data-tilt-max="1.5"
+        class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 space-y-5 overflow-hidden"
+        style="--repo-accent: #10B981;"
+      >
+        <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
+        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">
+          Experiencia y proyectos
+        </h3>
+        <ul class="relative z-10 space-y-3.5">
+          {cvConfig.experience.map((item) => (
+            <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
+                <div class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
+              </div>
+              <span class="font-mono text-[11px] text-emerald-400/90 shrink-0">{item.period}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Education & Certifications Card -->
+      <div
+        data-tilt-max="1.5"
+        class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 space-y-5 overflow-hidden"
+        style="--repo-accent: #A855F7;"
+      >
+        <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
+        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">
+          Formación y certificaciones
+        </h3>
+        <ul class="relative z-10 space-y-3.5">
+          {cvConfig.education.map((item) => (
+            <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
+                <div class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
+              </div>
+              <span class="font-mono text-[11px] text-purple-300/90 shrink-0">{item.period}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

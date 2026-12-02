@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Generador offline determinista de activos visuales en cada build:
- *  - public/avatar.webp            (Avatar optimizado 160x160 < 10 KB para LCP instantáneo)
- *  - public/favicon-32x32.png      (Favicon PNG 32x32)
- *  - public/apple-touch-icon.png   (Apple Touch Icon 180x180)
+ * Generador automático de activos visuales y CV en cada build:
+ *  - public/avatar.webp            (Avatar optimizado 240x240 WebP para LCP instantáneo)
+ *  - public/favicon-32x32.png      (Favicon circular con la foto real de GitHub)
+ *  - public/favicon-192x192.png    (Icono circular 192x192 con la foto real de GitHub)
+ *  - public/apple-touch-icon.png   (Icono redondeado 180x180 con la foto real de GitHub)
  *  - public/og.png                 (Tarjeta Open Graph 1200x630 PNG < 110 KB con Satori + Resvg + Sharp)
+ *  - public/cv.pdf                 (Copia automática del archivo CV*.pdf más reciente de la raíz del repo)
  */
 
 import fs from 'node:fs';
@@ -56,6 +58,22 @@ async function loadSharp() {
   return sharpModule;
 }
 
+function copyLatestCvPdf() {
+  const pdfFiles = fs
+    .readdirSync(rootDir)
+    .filter((f) => /^cv.*\.pdf$/i.test(f))
+    .map((name) => {
+      const abs = path.join(rootDir, name);
+      return { name, abs, mtime: fs.statSync(abs).mtimeMs };
+    })
+    .sort((a, b) => b.mtime - a.mtime);
+
+  if (pdfFiles.length > 0) {
+    fs.copyFileSync(pdfFiles[0].abs, path.join(publicDir, 'cv.pdf'));
+    console.log(`[cv] Copiado "${pdfFiles[0].name}" -> public/cv.pdf`);
+  }
+}
+
 async function fetchGitHubSummary() {
   const headers = {
     Accept: 'application/vnd.github+json',
@@ -91,7 +109,18 @@ async function fetchGitHubSummary() {
   }
 }
 
-async function prepareAvatarAssets(avatarUrl) {
+async function makeMaskedAvatarIcon(sharp, rawBuf, size, radius) {
+  const maskSvg = Buffer.from(
+    `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${size}" height="${size}" rx="${radius}" ry="${radius}" fill="#fff"/></svg>`,
+  );
+  return sharp(rawBuf)
+    .resize(size, size, { fit: 'cover' })
+    .composite([{ input: maskSvg, blend: 'dest-in' }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+async function prepareAvatarAndFavicons(avatarUrl) {
   const sharp = await loadSharp();
   try {
     const res = await fetch(avatarUrl);
@@ -99,11 +128,20 @@ async function prepareAvatarAssets(avatarUrl) {
     const rawBuf = Buffer.from(await res.arrayBuffer());
 
     if (sharp) {
+      // Optimized Hero avatar WebP (240x240 retina-sharp)
       const webpBuf = await sharp(rawBuf)
-        .resize(160, 160, { fit: 'cover' })
-        .webp({ quality: 86 })
+        .resize(240, 240, { fit: 'cover' })
+        .webp({ quality: 88 })
         .toBuffer();
       fs.writeFileSync(path.join(publicDir, 'avatar.webp'), webpBuf);
+
+      // Browser tab favicons built directly from the user's real GitHub profile photo
+      const fav32 = await makeMaskedAvatarIcon(sharp, rawBuf, 32, 16);
+      const fav192 = await makeMaskedAvatarIcon(sharp, rawBuf, 192, 96);
+      const apple180 = await makeMaskedAvatarIcon(sharp, rawBuf, 180, 38);
+      fs.writeFileSync(path.join(publicDir, 'favicon-32x32.png'), fav32);
+      fs.writeFileSync(path.join(publicDir, 'favicon-192x192.png'), fav192);
+      fs.writeFileSync(path.join(publicDir, 'apple-touch-icon.png'), apple180);
 
       const ogPngBuf = await sharp(rawBuf)
         .resize(180, 180, { fit: 'cover' })
@@ -114,25 +152,6 @@ async function prepareAvatarAssets(avatarUrl) {
     return `data:image/png;base64,${rawBuf.toString('base64')}`;
   } catch {
     return null;
-  }
-}
-
-async function generateFavicons() {
-  const svgPath = path.join(publicDir, 'favicon.svg');
-  if (!fs.existsSync(svgPath)) return;
-  const svg = fs.readFileSync(svgPath, 'utf8');
-  const sharp = await loadSharp();
-
-  for (const [filename, size] of [
-    ['favicon-32x32.png', 32],
-    ['apple-touch-icon.png', 180],
-  ]) {
-    const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: size } });
-    let png = resvg.render().asPng();
-    if (sharp) {
-      png = await sharp(png).png({ compressionLevel: 9 }).toBuffer();
-    }
-    fs.writeFileSync(path.join(publicDir, filename), png);
   }
 }
 
@@ -159,7 +178,6 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
         position: 'relative',
       },
     },
-    // Header Row
     h(
       'div',
       {
@@ -202,7 +220,6 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
         `${username}.github.io/portfolio`,
       ),
     ),
-    // Main Center Block
     h(
       'div',
       {
@@ -275,7 +292,6 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
           )
         : null,
     ),
-    // Bottom Stats & Stack Pills
     h(
       'div',
       {
@@ -338,10 +354,11 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
 
 async function main() {
   fs.mkdirSync(publicDir, { recursive: true });
+  copyLatestCvPdf();
+
   const fonts = loadFonts();
   const summary = await fetchGitHubSummary();
-  const avatarDataUri = await prepareAvatarAssets(summary.avatarUrl);
-  await generateFavicons();
+  const avatarDataUri = await prepareAvatarAndFavicons(summary.avatarUrl);
 
   const vnode = buildPortfolioOgCard({ ...summary, avatarDataUri });
   const svg = await satori(vnode, { width: OG_WIDTH, height: OG_HEIGHT, fonts });
@@ -357,7 +374,7 @@ async function main() {
 
   const outPath = path.join(publicDir, 'og.png');
   fs.writeFileSync(outPath, pngBuffer);
-  console.log(`[og] Generado public/og.png (${Math.round(pngBuffer.length / 1024)} KB) + iconos + avatar.webp`);
+  console.log(`[og] Generado public/og.png (${Math.round(pngBuffer.length / 1024)} KB) + favicons de avatar + avatar.webp`);
 }
 
 main().catch((err) => {

@@ -1,16 +1,12 @@
 ---
+import CvSection from '@/components/CvSection.astro';
 import RepoShowcase from '@/components/RepoShowcase.astro';
-import { getFullUrl, siteConfig, withBase } from '@/config/site';
+import { cvConfig } from '@/config/cv';
+import { getFullUrl, siteConfig } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { fetchPortfolioData } from '@/utils/github';
 
 const { profile, repos } = await fetchPortfolioData();
-
-const liveWebsCount = repos.filter((r) => Boolean(r.homepage)).length;
-const uniqueLanguages = new Set<string>();
-for (const r of repos) {
-  for (const l of r.languages) uniqueLanguages.add(l.name);
-}
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -27,8 +23,10 @@ const schemaData = {
     {
       '@type': 'Person',
       '@id': `${getFullUrl('/')}#person`,
-      name: profile.name,
+      name: cvConfig.fullName,
+      alternateName: profile.login,
       identifier: profile.login,
+      email: `mailto:${cvConfig.email}`,
       image: profile.avatarUrl,
       url: getFullUrl('/'),
       sameAs: [profile.htmlUrl],
@@ -55,75 +53,7 @@ const schemaData = {
 };
 ---
 
-<BaseLayout
-  title={profile.login}
-  description={siteConfig.description}
-  repoCount={repos.length}
-  avatarUrl={profile.avatarUrl}
-  schemaData={schemaData}
->
-  <!-- Hero Section -->
-  <section class="pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-8 lg:px-12">
-    <div class="max-w-[1600px] mx-auto">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
-        <div class="flex items-center gap-4 sm:gap-5 max-w-2xl">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl p-[2px] bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-500 shadow-lg shadow-indigo-500/20 shrink-0">
-            <img
-              data-profile-avatar
-              data-initial-avatar={profile.avatarUrl}
-              src={withBase('/avatar.webp')}
-              onerror={`this.onerror=null;this.src='${profile.avatarUrl}';`}
-              alt={`Foto de perfil de ${profile.login}`}
-              width="80"
-              height="80"
-              fetchpriority="high"
-              decoding="sync"
-              class="w-full h-full rounded-[22px] object-cover bg-slate-900"
-            />
-          </div>
-
-          <div>
-            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06]">
-              <span class="text-[var(--text-primary)]">Hola, soy </span>
-              <span data-profile-username class="hero-gradient-text">{profile.login}</span>
-            </h1>
-            <p data-profile-bio class="mt-1.5 text-sm sm:text-base text-[var(--text-secondary)]">
-              {profile.bio || siteConfig.defaultBio}
-            </p>
-          </div>
-        </div>
-
-        <!-- Live Metrics Strip -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 self-stretch md:self-auto shrink-0">
-          <div class="rounded-2xl px-3 sm:px-5 py-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center min-w-[96px] sm:min-w-[116px]">
-            <div data-stat-repos class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums">
-              {repos.length}
-            </div>
-            <div class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">Repositorios</div>
-          </div>
-
-          <div class="rounded-2xl px-3 sm:px-5 py-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center min-w-[96px] sm:min-w-[116px]">
-            <div data-stat-webs class="font-display text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
-              {liveWebsCount}
-            </div>
-            <div class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">Webs</div>
-          </div>
-
-          <div class="rounded-2xl px-3 sm:px-5 py-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center min-w-[96px] sm:min-w-[116px]">
-            <div data-stat-langs class="font-display text-xl sm:text-2xl font-bold text-cyan-400 tabular-nums">
-              {uniqueLanguages.size}
-            </div>
-            <div class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">Lenguajes</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Projects Grid Section -->
-  <section class="pb-16 sm:pb-20 px-4 sm:px-8 lg:px-12" aria-label="Listado de repositorios">
-    <div class="max-w-[1600px] mx-auto">
-      <RepoShowcase repos={repos} />
-    </div>
-  </section>
+<BaseLayout title={profile.login} description={siteConfig.description} schemaData={schemaData}>
+  <RepoShowcase profile={profile} repos={repos} />
+  <CvSection />
 </BaseLayout>

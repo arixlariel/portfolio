@@ -7,11 +7,12 @@ Portafolio web interactivo y ultrarrápido sincronizado automáticamente con la 
 ## Tecnologías y arquitectura
 
 - **Astro 5 + Tailwind CSS 4 (`@tailwindcss/vite`)**: HTML estático pre-renderizado en modo oscuro con hojas de estilo inline (`inlineStylesheets: 'always'`), cuadrícula panorámica de hasta 4 columnas (`max-w-[1600px]`) y *Zero CLS*
-- **Reconciliación completa en tiempo real (`<repo-showcase>`)**: Vinculado al ID numérico inmutable de GitHub (`252066933`) para sincronizar al vuelo foto de perfil, nombre de usuario, biografía, repos añadidos/eliminados/renombrados, enlaces, descripciones, ordenamiento y porcentajes de lenguajes
+- **Reconciliación completa en tiempo real (`<repo-showcase>`)**: Vinculado al ID numérico inmutable de GitHub (`252066933`) para sincronizar foto de perfil, favicon de pestaña, nombre de usuario, biografía, repos añadidos/eliminados/renombrados, enlaces, descripciones, ordenamiento, forks recibidos, estrellas y porcentajes de lenguajes
+- **CV integrado y descarga directa (`CV1 [ENG].pdf`)**: Sección Bento con perfil, idiomas, experiencia y formación ([`src/config/cv.ts`](src/config/cv.ts)), más copia automática del archivo `CV*.pdf` más reciente de la raíz a `/cv.pdf` para descarga directa
 - **Miniaturas `16:9` automáticas (`scripts/generate-repo-thumbs.mjs`)**: Captura real en vivo con Chromium headless (**Playwright**) optimizada en WebP (`640×360`, `< 30 KB`) para cada repo con web activa, y carátula estilo terminal con **Satori + Resvg + Sharp** para repositorios solo de código
-- **Física fluida y ondulación en hover (60 fps)**: Simulación de oscilador armónico amortiguado (inercia líquida + filtro SVG `feTurbulence` / `feDisplacementMap` dinámico sobre la miniatura activa) que se suspende a `0% CPU/GPU` en reposo
-- **SEO y Open Graph automatizado (`1200×630`)**: Tarjeta `og.png`, `avatar.webp` e iconos generados en cada build, junto con **Schema.org JSON-LD** (`ProfilePage` + `Person` + `ItemList`), `canonical`, `sitemap.xml` y `robots.txt`
-- **GitHub Actions + GitHub Pages**: Despliegue automático en cada `push` a `main` y recompilación diaria a las `02:00 CET` para regenerar capturas y HTML estático
+- **Inclinación 3D a 60 fps**: Efecto 3D con brillo especular delegado en un único `requestAnimationFrame`
+- **SEO y Open Graph automatizado (`1200×630`)**: Tarjeta `og.png`, `avatar.webp` y favicons generados a partir de tu foto de perfil de GitHub, junto con **Schema.org JSON-LD**, `canonical`, `sitemap.xml` y `robots.txt`
+- **GitHub Actions + GitHub Pages**: Despliegue automático en cada `push` a `main` y recompilación diaria a las `02:00 CET`
 
 ---
 

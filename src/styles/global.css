@@ -15,6 +15,11 @@
   }
 }
 
+/* Guarantee HTML [hidden] always overrides Tailwind v4 display utilities (inline-flex, flex, grid) */
+[hidden] {
+  display: none !important;
+}
+
 @font-face {
   font-family: "Plus Jakarta Fallback";
   src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial");
@@ -60,7 +65,7 @@ body {
 }
 
 /* ==========================================================================
-   GPU BACKGROUND AURORA & ARCHITECTURAL DOT/LINE GRID
+   GPU BACKGROUND AURORA & ARCHITECTURAL GRID
    ========================================================================== */
 @keyframes auroraDrift1 {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
@@ -86,7 +91,7 @@ body {
 @keyframes cardEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0) scale(0.985);
+    transform: translate3d(0, 20px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -154,14 +159,6 @@ body {
 /* ==========================================================================
    SURFACE & TYPOGRAPHY UTILITIES
    ========================================================================== */
-.glass-dock {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
 .surface-pill {
   background: var(--bg-pill);
   border: 1px solid var(--border-subtle);
@@ -186,30 +183,35 @@ body {
 }
 
 /* ==========================================================================
-   REPO WIDGET CARD: FLUID SLOSH CAUSTICS & SILK-CLOTH WAVE PHYSICS
+   3D PERSPECTIVE TILT CARDS & SPECULAR GLARE
    ========================================================================== */
 .repo-card {
-  --slosh-x: 50%;
-  --slosh-y: 25%;
-  --slosh-angle: 0deg;
-  --wave-intensity: 0;
   --repo-accent: #6366f1;
   position: relative;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: 1.35rem;
   box-shadow: var(--shadow-card);
-  transform-origin: 50% 0%;
-  transition:
-    background-color 0.28s ease,
-    border-color 0.28s ease,
-    box-shadow 0.32s ease;
+  contain: layout style;
   animation: cardEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(var(--idx, 0) * 50ms);
-  contain: layout style;
 }
 
-.repo-card.is-fluid-active {
+.tilt-card {
+  transform-origin: center center;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.28s ease,
+    box-shadow 0.3s ease;
+}
+
+.tilt-card.is-tilting {
+  transition:
+    transform 0.08s ease-out,
+    background-color 0.25s ease,
+    border-color 0.28s ease,
+    box-shadow 0.3s ease;
   will-change: transform;
 }
 
@@ -218,47 +220,21 @@ body {
   border-color: color-mix(in srgb, var(--repo-accent) 52%, var(--border-strong));
   box-shadow:
     var(--shadow-card),
-    0 16px 42px -14px color-mix(in srgb, var(--repo-accent) 40%, transparent);
+    0 18px 44px -14px color-mix(in srgb, var(--repo-accent) 42%, transparent);
 }
 
-/* Sloshing liquid meniscus / caustic wave layer (moves with spring inertia) */
-.repo-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      360px 220px ellipse at var(--slosh-x) var(--slosh-y),
-      color-mix(in srgb, var(--repo-accent) 20%, rgba(56, 189, 248, 0.14)),
-      transparent 68%
-    ),
-    linear-gradient(
-      calc(115deg + var(--slosh-angle)),
-      transparent 28%,
-      color-mix(in srgb, var(--repo-accent) 11%, rgba(255, 255, 255, 0.06)) 48%,
-      transparent 68%
-    );
+.tilt-glare {
+  background: radial-gradient(
+    340px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    color-mix(in srgb, var(--repo-accent, #6366f1) 15%, rgba(255, 255, 255, 0.08)),
+    transparent 70%
+  );
   opacity: 0;
-  transition: opacity 0.35s ease;
-  z-index: 1;
+  transition: opacity 0.25s ease;
 }
 
-.repo-card:hover::before,
-.repo-card.is-fluid-active::before {
+.tilt-card:hover .tilt-glare {
   opacity: 1;
-}
-
-/* Thumbnail silk/water wave canvas (oversized slightly to absorb edge displacement cleanly) */
-.thumb-wave-media {
-  transform: scale(1.045);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, filter;
-}
-
-.repo-card:hover .thumb-wave-media {
-  transform: scale(1.08);
 }
 
 /* Primary Live Website CTA Button with animated sheen */
@@ -309,13 +285,6 @@ body {
   transform: translateY(-1.5px);
 }
 
-@media (max-width: 768px) {
-  .glass-dock {
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -325,10 +294,10 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .repo-card {
+  .tilt-card {
     transform: none !important;
   }
-  .thumb-wave-media {
-    filter: none !important;
+  .tilt-glare {
+    display: none !important;
   }
 }
