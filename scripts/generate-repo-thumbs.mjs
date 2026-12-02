@@ -1,0 +1,395 @@
+#!/usr/bin/env node
+/**
+ * Generador automático de miniaturas 16:9 (640x360 WebP ~15-30 KB) para cada repositorio:
+ *  - Si el repo tiene `homepage` activa -> Captura real en vivo con Chromium headless (Playwright)
+ *  - Si el repo no tiene `homepage` (o si la web falla al cargar) -> Carátula oscura estilo terminal con Satori + Resvg
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import satori from 'satori';
+import { Resvg } from '@resvg/resvg-js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+const thumbsDir = path.join(rootDir, 'public', 'thumbs');
+
+const USERNAME = 'arixlariel';
+const VIEWPORT_W = 1280;
+const VIEWPORT_H = 720;
+const OUT_W = 640;
+const OUT_H = 360;
+const CONCURRENCY = 4;
+
+const LANGUAGE_COLORS = {
+  Astro: '#FF5D01',
+  TypeScript: '#3178C6',
+  JavaScript: '#F7DF1E',
+  Python: '#3572A5',
+  HTML: '#E34C26',
+  CSS: '#663399',
+  SCSS: '#C6538C',
+  Shell: '#89E051',
+  Rust: '#DEA584',
+  Go: '#00ADD8',
+  C: '#555555',
+  'C++': '#F34B7D',
+  Java: '#B07219',
+  VHDL: '#ADB2CB',
+};
+
+function getLangColor(lang) {
+  return (lang && LANGUAGE_COLORS[lang]) || '#6366F1';
+}
+
+function repoThumbSlug(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'repo';
+}
+
+function normalizeHomepage(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withProto);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+function h(type, props, ...children) {
+  const flat = children.flat().filter((c) => c !== null && c !== undefined && c !== false);
+  return {
+    type,
+    props: {
+      ...(props || {}),
+      ...(flat.length === 1 ? { children: flat[0] } : flat.length > 1 ? { children: flat } : {}),
+    },
+  };
+}
+
+function loadFonts() {
+  const fontDir = path.join(rootDir, 'node_modules', '@fontsource', 'plus-jakarta-sans', 'files');
+  return [400, 600, 700, 800].map((weight) => ({
+    name: 'Plus Jakarta Sans',
+    data: fs.readFileSync(path.join(fontDir, `plus-jakarta-sans-latin-${weight}-normal.woff`)),
+    weight,
+    style: 'normal',
+  }));
+}
+
+let sharpModule = null;
+async function loadSharp() {
+  if (sharpModule !== null) return sharpModule;
+  const mod = await import('sharp');
+  sharpModule = mod.default || mod;
+  return sharpModule;
+}
+
+async function fetchRepos() {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'arixlariel-portfolio-thumbs',
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN.trim()}`;
+  }
+  const res = await fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=pushed`, { headers });
+  if (!res.ok) {
+    throw new Error(`GitHub API HTTP ${res.status}`);
+  }
+  const json = await res.json();
+  return Array.isArray(json) ? json.filter((r) => r && r.name && !r.archived && !r.disabled) : [];
+}
+
+function buildTerminalCoverVnode(repo) {
+  const name = String(repo.name || 'repository');
+  const lang = repo.language ? String(repo.language) : 'Source';
+  const accent = getLangColor(lang);
+  const isFork = Boolean(repo.fork);
+  const shortDesc = String(repo.description || 'Código fuente disponible en GitHub.').slice(0, 110);
+
+  return h(
+    'div',
+    {
+      style: {
+        width: VIEWPORT_W,
+        height: VIEWPORT_H,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 56,
+        backgroundColor: '#05070F',
+        backgroundImage:
+          `radial-gradient(circle at 18% 20%, ${accent}38 0%, rgba(5, 7, 15, 0) 52%), ` +
+          'radial-gradient(circle at 85% 82%, rgba(99, 102, 241, 0.25) 0%, rgba(5, 7, 15, 0) 50%)',
+        fontFamily: 'Plus Jakarta Sans',
+      },
+    },
+    h(
+      'div',
+      {
+        style: {
+          width: 1120,
+          height: 590,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          backgroundColor: '#0B1020',
+          borderRadius: 28,
+          border: '2px solid rgba(148, 163, 184, 0.2)',
+          overflow: 'hidden',
+        },
+      },
+      // Window Title Bar
+      h(
+        'div',
+        {
+          style: {
+            height: 64,
+            padding: '0 28px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: '#0F172A',
+            borderBottom: '1.5px solid rgba(148, 163, 184, 0.14)',
+          },
+        },
+        h(
+          'div',
+          { style: { display: 'flex', alignItems: 'center', gap: 12 } },
+          h('div', { style: { width: 15, height: 15, borderRadius: 999, backgroundColor: '#EF4444', display: 'flex' } }),
+          h('div', { style: { width: 15, height: 15, borderRadius: 999, backgroundColor: '#F59E0B', display: 'flex' } }),
+          h('div', { style: { width: 15, height: 15, borderRadius: 999, backgroundColor: '#10B981', display: 'flex' } }),
+        ),
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              fontSize: 21,
+              fontWeight: 600,
+              color: '#94A3B8',
+            },
+          },
+          `github.com/${USERNAME}/${name}`,
+        ),
+      ),
+      // Terminal Content
+      h(
+        'div',
+        {
+          style: {
+            flex: 1,
+            padding: '44px 52px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          },
+        },
+        h(
+          'div',
+          { style: { display: 'flex', flexDirection: 'column', gap: 18 } },
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+                fontSize: 24,
+                fontWeight: 700,
+                color: '#38BDF8',
+              },
+            },
+            h('div', { style: { display: 'flex', color: '#10B981' } }, '$'),
+            h('div', { style: { display: 'flex' } }, `git clone https://github.com/${USERNAME}/${name}.git`),
+          ),
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                fontSize: 64,
+                fontWeight: 800,
+                letterSpacing: '-0.025em',
+                color: '#F8FAFC',
+                marginTop: 12,
+              },
+            },
+            name,
+          ),
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                fontSize: 26,
+                fontWeight: 500,
+                lineHeight: 1.4,
+                color: '#94A3B8',
+                maxWidth: 960,
+              },
+            },
+            shortDesc,
+          ),
+        ),
+        // Bottom Status Strip
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingTop: 24,
+              borderTop: '1.5px solid rgba(148, 163, 184, 0.14)',
+            },
+          },
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+                padding: '10px 22px',
+                borderRadius: 999,
+                backgroundColor: 'rgba(30, 41, 59, 0.85)',
+                border: '1.5px solid rgba(148, 163, 184, 0.25)',
+                color: '#F1F5F9',
+                fontSize: 22,
+                fontWeight: 700,
+              },
+            },
+            h('div', {
+              style: {
+                width: 14,
+                height: 14,
+                borderRadius: 999,
+                backgroundColor: accent,
+                display: 'flex',
+              },
+            }),
+            h('div', { style: { display: 'flex' } }, lang),
+          ),
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                fontSize: 21,
+                fontWeight: 700,
+                color: isFork ? '#C084FC' : '#64748B',
+              },
+            },
+            isFork ? 'FORK · CÓDIGO FUENTE' : 'REPOSITORIO DE CÓDIGO',
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+async function renderTerminalFallback(repo, fonts, outPath) {
+  const sharp = await loadSharp();
+  const vnode = buildTerminalCoverVnode(repo);
+  const svg = await satori(vnode, { width: VIEWPORT_W, height: VIEWPORT_H, fonts });
+  const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: VIEWPORT_W } });
+  const pngBuf = resvg.render().asPng();
+
+  const webpBuf = await sharp(pngBuf)
+    .resize(OUT_W, OUT_H, { fit: 'cover' })
+    .webp({ quality: 84, effort: 6 })
+    .toBuffer();
+
+  fs.writeFileSync(outPath, webpBuf);
+  return webpBuf.length;
+}
+
+async function captureWebScreenshot(browser, url, outPath) {
+  const sharp = await loadSharp();
+  const context = await browser.newContext({
+    viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
+    deviceScaleFactor: 1,
+    colorScheme: 'dark',
+    locale: 'es-ES',
+    ignoreHTTPSErrors: true,
+  });
+  const page = await context.newPage();
+
+  try {
+    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    if (!resp || resp.status() >= 400) {
+      throw new Error(`HTTP ${resp ? resp.status() : 'NO_RESPONSE'}`);
+    }
+    await page.waitForLoadState('load', { timeout: 7000 }).catch(() => {});
+    await page.waitForTimeout(900);
+
+    const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
+    const webpBuf = await sharp(pngBuf)
+      .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' })
+      .webp({ quality: 82, effort: 6 })
+      .toBuffer();
+
+    fs.writeFileSync(outPath, webpBuf);
+    return webpBuf.length;
+  } finally {
+    await context.close();
+  }
+}
+
+async function main() {
+  fs.mkdirSync(thumbsDir, { recursive: true });
+  const fonts = loadFonts();
+  const repos = await fetchRepos();
+
+  let browser = null;
+  try {
+    const pw = await import('playwright');
+    browser = await pw.chromium.launch({ headless: true });
+  } catch (err) {
+    console.warn('[thumbs] Playwright no disponible, usando carátulas Satori de respaldo:', err?.message || err);
+  }
+
+  let cursor = 0;
+  async function worker() {
+    while (cursor < repos.length) {
+      const repo = repos[cursor++];
+      const slug = repoThumbSlug(repo.name);
+      const outPath = path.join(thumbsDir, `${slug}.webp`);
+      const homepage = normalizeHomepage(repo.homepage);
+
+      if (homepage && browser) {
+        try {
+          const bytes = await captureWebScreenshot(browser, homepage, outPath);
+          console.log(`[thumbs] LIVE  ${repo.name} (${homepage}) -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
+          continue;
+        } catch (err) {
+          console.warn(`[thumbs] WARN  ${repo.name} falló captura en vivo (${err?.message || err}), generando carátula terminal`);
+        }
+      }
+
+      const bytes = await renderTerminalFallback(repo, fonts, outPath);
+      console.log(`[thumbs] CODE  ${repo.name} -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, repos.length || 1) }, () => worker()));
+
+  if (browser) {
+    await browser.close();
+  }
+  console.log(`[thumbs] OK: ${repos.length} miniaturas WebP generadas en public/thumbs/`);
+}
+
+main().catch((err) => {
+  console.error('[thumbs] Error fatal generando miniaturas:', err);
+  process.exit(1);
+});

@@ -1,4 +1,4 @@
-import { getLanguageColor, siteConfig } from '@/config/site';
+import { getLanguageColor, siteConfig, withBase } from '@/config/site';
 
 export interface LanguageShare {
   name: string;
@@ -11,6 +11,7 @@ export interface PortfolioRepo {
   id: number;
   name: string;
   fullName: string;
+  thumbUrl: string;
   description: string;
   htmlUrl: string;
   homepage: string | null;
@@ -47,6 +48,15 @@ function getAuthHeaders(): Record<string, string> {
     headers.Authorization = `Bearer ${token}`;
   }
   return headers;
+}
+
+export function getRepoThumbSlug(name: string): string {
+  return (
+    String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'repo'
+  );
 }
 
 export function normalizeHomepage(raw?: string | null): string | null {
@@ -157,10 +167,14 @@ export async function fetchPortfolioData(): Promise<{
       const homepage = normalizeHomepage(r.homepage);
       const isSelfPortfolio = String(r.name || '').toLowerCase() === 'portfolio';
 
+      const nameStr = String(r.name || '');
+      const slug = getRepoThumbSlug(nameStr);
+
       return {
         id: Number(r.id) || 0,
-        name: String(r.name || ''),
-        fullName: String(r.full_name || `${siteConfig.username}/${r.name}`),
+        name: nameStr,
+        fullName: String(r.full_name || `${siteConfig.username}/${nameStr}`),
+        thumbUrl: withBase(`/thumbs/${slug}.webp`),
         description: String(r.description || '').trim(),
         htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${r.name}`),
         homepage,

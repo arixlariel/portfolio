@@ -18,14 +18,6 @@ const updatedDateFormatted = new Intl.DateTimeFormat('es-ES', {
   month: 'short',
   year: 'numeric',
 }).format(new Date(repo.pushedAt));
-
-const monogram = repo.name
-  .replace(/[^a-zA-Z0-9]+/g, ' ')
-  .trim()
-  .split(/\s+/)
-  .slice(0, 2)
-  .map((w) => w[0]?.toUpperCase() || '')
-  .join('') || repo.name.slice(0, 2).toUpperCase();
 ---
 
 <article
@@ -39,61 +31,93 @@ const monogram = repo.name
   data-search={searchBlob}
   data-pushed-at={repo.pushedAt}
 >
-  <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
-    <div class="space-y-4">
-      <!-- Top Row: Monogram Emblem + Status Badges (separated from title so repo name gets 100% width) -->
-      <div class="flex items-center justify-between gap-2">
-        <div
-          class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-xs tracking-tight shrink-0 border transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
-          style={`background: color-mix(in srgb, ${repo.primaryColor} 15%, transparent); border-color: color-mix(in srgb, ${repo.primaryColor} 38%, transparent); color: ${repo.primaryColor};`}
-          aria-hidden="true"
+  <!-- 16:9 Live Screenshot / Terminal Cover Preview -->
+  <a
+    href={repo.homepage || repo.htmlUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    tabindex="-1"
+    aria-hidden="true"
+    class="relative z-10 block aspect-[16/9] w-full overflow-hidden bg-[#070B16] border-b border-[var(--border-subtle)]"
+  >
+    <img
+      src={repo.thumbUrl}
+      alt={`Vista previa de ${repo.name}`}
+      width="640"
+      height="360"
+      loading={index < 3 ? 'eager' : 'lazy'}
+      decoding="async"
+      onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
+      class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+    />
+
+    <!-- Instant CSS fallback if a brand-new repo hasn't been screenshotted yet -->
+    <div class="hidden absolute inset-0 flex flex-col justify-between p-5 bg-[#090E1D]">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+        <span class="ml-2 font-mono text-[11px] text-slate-400 truncate">github.com/{repo.fullName}</span>
+      </div>
+      <div class="font-mono text-xs text-cyan-400 truncate">$ git clone {repo.name}</div>
+    </div>
+
+    <!-- Subtle bottom gradient for seamless depth transition -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#05070F]/45 to-transparent"></div>
+  </a>
+
+  <!-- Card Body -->
+  <div class="relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
+    <div class="space-y-3">
+      <!-- Status Badges Row -->
+      <div class="flex flex-wrap items-center gap-1.5 min-h-[24px]">
+        {repo.isSelfPortfolio && (
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            Este sitio
+          </span>
+        )}
+
+        <span
+          data-live-badge
+          class:list={[
+            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30',
+            !repo.homepage && 'hidden',
+          ]}
         >
-          {monogram}
-        </div>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Web</span>
+        </span>
 
-        <div class="flex flex-wrap items-center justify-end gap-1.5">
-          {repo.isSelfPortfolio && (
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-              Este sitio
-            </span>
-          )}
-
+        {repo.fork && (
           <span
-            data-live-badge
-            class:list={[
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30',
-              !repo.homepage && 'hidden',
-            ]}
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"
+            title="Fork de repositorio comunitario"
           >
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Web</span>
+            <span>⑂</span>
+            <span>Fork</span>
           </span>
+        )}
 
-          {repo.fork && (
-            <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"
-              title="Fork de repositorio comunitario"
-            >
-              <span>⑂</span>
-              <span>Fork</span>
-            </span>
-          )}
-
-          <span
-            data-star-badge
-            title="Estrellas en GitHub"
-            class:list={[
-              'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30',
-              repo.stars === 0 && 'hidden',
-            ]}
-          >
-            <span>★</span>
-            <span data-star-count>{repo.stars}</span>
+        {!repo.homepage && !repo.fork && (
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/12 text-slate-300 border border-slate-500/25">
+            Código
           </span>
-        </div>
+        )}
+
+        <span
+          data-star-badge
+          title="Estrellas en GitHub"
+          class:list={[
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30 ml-auto',
+            repo.stars === 0 && 'hidden',
+          ]}
+        >
+          <span>★</span>
+          <span data-star-count>{repo.stars}</span>
+        </span>
       </div>
 
-      <!-- Dedicated Full-Width Title & Domain/Repo Subtitle -->
+      <!-- Full-Width Repo Title & Domain/Path -->
       <div>
         <h2 class="font-display font-bold text-lg sm:text-[1.2rem] leading-snug tracking-tight text-[var(--text-primary)] break-words">
           <a
@@ -120,7 +144,7 @@ const monogram = repo.name
       <p
         data-card-desc
         class:list={[
-          'text-sm leading-relaxed line-clamp-4',
+          'text-sm leading-relaxed line-clamp-3',
           repo.description ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic',
         ]}
       >
@@ -128,7 +152,7 @@ const monogram = repo.name
       </p>
     </div>
 
-    <!-- Bottom Block: Tech Stack Chips + Dual Action Buttons -->
+    <!-- Tech Stack Chips + Dual Action Buttons -->
     <div class="space-y-4 pt-1">
       <div class="flex flex-wrap items-center gap-1.5">
         {repo.languages.map((lang) => (
@@ -146,7 +170,7 @@ const monogram = repo.name
         ))}
       </div>
 
-      <!-- Divider + Timestamp + Action Buttons -->
+      <!-- Timestamp + Action Buttons -->
       <div class="pt-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-3">
         <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
           <span class="inline-flex items-center gap-1.5">

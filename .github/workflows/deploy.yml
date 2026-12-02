@@ -33,21 +33,26 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Open Graph card, favicons, and static Astro 5 site
+      - name: Install Chromium for live repository screenshots
+        run: npx playwright install --with-deps chromium
+
+      - name: Build Open Graph card, live screenshots, and static Astro 5 site
         env:
           SITE_URL: "https://arixlariel.github.io"
           BASE_PATH: "/portfolio"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
-      - name: Verify build output (HTML, OG 1200x630, Sitemap, Robots)
+      - name: Verify build output (HTML, OG 1200x630, Thumbnails, Sitemap, Robots)
         run: |
           test -f dist/index.html
           test -f dist/404.html
           test -f dist/og.png
           test -f dist/sitemap.xml
           test -f dist/robots.txt
-          echo "OK: Artefactos estáticos y SEO verificados"
+          FIRST_THUMB=$(ls dist/thumbs/*.webp | head -n 1)
+          test -n "$FIRST_THUMB"
+          echo "OK: Artefactos estáticos, miniaturas ($FIRST_THUMB) y SEO verificados"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node scripts/generate-og-images.mjs && astro build",
+    "build": "node scripts/generate-og-images.mjs && node scripts/generate-repo-thumbs.mjs && astro build",
     "preview": "astro preview"
   },
   "dependencies": {
@@ -18,6 +18,7 @@
   "devDependencies": {
     "@fontsource/plus-jakarta-sans": "^5.2.5",
     "@resvg/resvg-js": "^2.6.2",
+    "playwright": "^1.52.0",
     "satori": "^0.63.2"
   }
 }
