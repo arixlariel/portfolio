@@ -103,19 +103,6 @@ const defaultSchema = {
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
       />
     </noscript>
-
-    <!-- Synchronous Anti-FOUC Theme Init -->
-    <script is:inline>
-      (function () {
-        try {
-          var saved = localStorage.getItem('arixlariel-portfolio-theme');
-          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-          document.documentElement.setAttribute('data-theme', theme);
-          var meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#05070F');
-        } catch (e) {}
-      })();
-    </script>
   </head>
 
   <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
@@ -132,25 +119,6 @@ const defaultSchema = {
     <main class="relative z-10 flex-1 flex flex-col">
       <slot />
     </main>
-
-    <footer class="relative z-10 mt-auto border-t border-[var(--border-subtle)] py-8 text-xs text-[var(--text-muted)]">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>
-            Sincronizado automáticamente con <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-semibold text-[var(--text-primary)] hover:underline">github.com/{siteConfig.username}</a
-            >
-          </span>
-        </div>
-        <div class="font-mono text-[11px] flex items-center gap-3">
-          <span>Astro 5 · Tailwind CSS 4 · Web Components</span>
-        </div>
-      </div>
-    </footer>
 
     <!-- Delegated 60fps Spotlight & Magnetic 3D Tilt Engine -->
     <script is:inline>

@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Recompilación diaria automática (04:00 UTC) para indexar nuevos repositorios en el HTML estático y sitemap.xml
-    - cron: '0 4 * * *'
+    # Recompilación diaria automática a las 02:00 AM hora local (01:00 UTC / CET)
+    - cron: '0 1 * * *'
   workflow_dispatch:
 
 permissions:

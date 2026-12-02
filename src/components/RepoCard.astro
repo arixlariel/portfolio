@@ -39,63 +39,22 @@ const monogram = repo.name
   data-search={searchBlob}
   data-pushed-at={repo.pushedAt}
 >
-  <!-- Top Multi-Language Spectrum Bar -->
-  <div class="relative z-10 h-[3px] w-full flex overflow-hidden opacity-90 group-hover:opacity-100 transition-opacity">
-    {repo.languages.length > 0 ? (
-      repo.languages.map((lang) => (
-        <div
-          style={`width: ${lang.percent}%; background-color: ${lang.color};`}
-          title={`${lang.name}: ${lang.percent}%`}
-        />
-      ))
-    ) : (
-      <div class="w-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-purple-500" />
-    )}
-  </div>
-
-  <!-- Main Card Content -->
   <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
     <div class="space-y-4">
-      <!-- Card Header: Monogram + Title + Status Pills -->
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div
-            class="w-11 h-11 rounded-2xl flex items-center justify-center font-display font-bold text-sm tracking-tight shrink-0 border transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
-            style={`background: color-mix(in srgb, ${repo.primaryColor} 15%, transparent); border-color: color-mix(in srgb, ${repo.primaryColor} 38%, transparent); color: ${repo.primaryColor};`}
-            aria-hidden="true"
-          >
-            {monogram}
-          </div>
-
-          <div class="min-w-0">
-            <h2 class="font-display font-bold text-lg sm:text-[1.15rem] leading-snug tracking-tight text-[var(--text-primary)] truncate">
-              <a
-                href={repo.homepage || repo.htmlUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:underline decoration-indigo-400/60 underline-offset-4"
-              >
-                {repo.name}
-              </a>
-            </h2>
-            {repo.homepageHost ? (
-              <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-0.5">
-                {repo.homepageHost}
-              </p>
-            ) : (
-              <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-0.5">
-                github.com/{repo.fullName}
-              </p>
-            )}
-          </div>
+      <!-- Top Row: Monogram Emblem + Status Badges (separated from title so repo name gets 100% width) -->
+      <div class="flex items-center justify-between gap-2">
+        <div
+          class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-xs tracking-tight shrink-0 border transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+          style={`background: color-mix(in srgb, ${repo.primaryColor} 15%, transparent); border-color: color-mix(in srgb, ${repo.primaryColor} 38%, transparent); color: ${repo.primaryColor};`}
+          aria-hidden="true"
+        >
+          {monogram}
         </div>
 
-        <!-- Status Badges -->
-        <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+        <div class="flex flex-wrap items-center justify-end gap-1.5">
           {repo.isSelfPortfolio && (
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-              <span>✦</span>
-              <span>Este sitio</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              Este sitio
             </span>
           )}
 
@@ -112,7 +71,7 @@ const monogram = repo.name
 
           {repo.fork && (
             <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-400 border border-purple-500/30"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"
               title="Fork de repositorio comunitario"
             >
               <span>⑂</span>
@@ -122,6 +81,7 @@ const monogram = repo.name
 
           <span
             data-star-badge
+            title="Estrellas en GitHub"
             class:list={[
               'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30',
               repo.stars === 0 && 'hidden',
@@ -131,6 +91,29 @@ const monogram = repo.name
             <span data-star-count>{repo.stars}</span>
           </span>
         </div>
+      </div>
+
+      <!-- Dedicated Full-Width Title & Domain/Repo Subtitle -->
+      <div>
+        <h2 class="font-display font-bold text-lg sm:text-[1.2rem] leading-snug tracking-tight text-[var(--text-primary)] break-words">
+          <a
+            href={repo.homepage || repo.htmlUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:underline decoration-indigo-400/60 underline-offset-4"
+          >
+            {repo.name}
+          </a>
+        </h2>
+        {repo.homepageHost ? (
+          <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-1">
+            {repo.homepageHost}
+          </p>
+        ) : (
+          <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-1">
+            github.com/{repo.fullName}
+          </p>
+        )}
       </div>
 
       <!-- Description -->
@@ -147,7 +130,6 @@ const monogram = repo.name
 
     <!-- Bottom Block: Tech Stack Chips + Dual Action Buttons -->
     <div class="space-y-4 pt-1">
-      <!-- Languages & Topics -->
       <div class="flex flex-wrap items-center gap-1.5">
         {repo.languages.map((lang) => (
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
@@ -193,7 +175,7 @@ const monogram = repo.name
             <svg class="w-3.5 h-3.5 shrink-0 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
             </svg>
-            <span>Abrir web</span>
+            <span>Web</span>
             <span class="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">↗</span>
           </a>
 

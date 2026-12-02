@@ -8,7 +8,7 @@ const normalizedBase =
 export const siteConfig = {
   username: 'arixlariel',
   displayName: 'arixlariel',
-  title: 'arixlariel — Portafolio & Proyectos',
+  title: 'arixlariel',
   description:
     'Portafolio interactivo de proyectos, webs, experimentos y herramientas de código abierto de arixlariel en GitHub.',
   siteUrl: rawSite,

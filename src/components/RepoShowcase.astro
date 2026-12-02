@@ -8,22 +8,6 @@ interface Props {
 }
 
 const { repos } = Astro.props;
-
-const totalCount = repos.length;
-const webCount = repos.filter((r) => Boolean(r.homepage)).length;
-const codeOnlyCount = totalCount - webCount;
-
-// Collect unique languages sorted by frequency across repos
-const langFreq = new Map<string, number>();
-for (const r of repos) {
-  for (const l of r.languages) {
-    langFreq.set(l.name, (langFreq.get(l.name) || 0) + 1);
-  }
-}
-const topLanguages = [...langFreq.entries()]
-  .sort((a, b) => b[1] - a[1])
-  .slice(0, 6)
-  .map(([name]) => name);
 ---
 
 <repo-showcase
@@ -32,60 +16,9 @@ const topLanguages = [...langFreq.entries()]
   data-username={siteConfig.username}
   data-lang-colors={JSON.stringify(LANGUAGE_COLORS)}
 >
-  <!-- Interactive Filter & Instant Search Bar -->
-  <div class="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar repositorios">
-      <button
-        type="button"
-        data-filter-mode="all"
-        data-active="true"
-        class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
-      >
-        <span>Todos</span>
-        <span data-count-all class="font-mono text-[11px] opacity-75">{totalCount}</span>
-      </button>
-
-      <button
-        type="button"
-        data-filter-mode="web"
-        data-active="false"
-        class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
-      >
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>Con web</span>
-        <span data-count-web class="font-mono text-[11px] opacity-75">{webCount}</span>
-      </button>
-
-      <button
-        type="button"
-        data-filter-mode="code"
-        data-active="false"
-        class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
-      >
-        <span>Solo repo</span>
-        <span data-count-code class="font-mono text-[11px] opacity-75">{codeOnlyCount}</span>
-      </button>
-
-      <span class="hidden sm:inline-block h-4 w-px bg-[var(--border-subtle)] mx-1" aria-hidden="true"></span>
-
-      {topLanguages.map((lang) => (
-        <button
-          type="button"
-          data-filter-lang={lang}
-          data-active="false"
-          class="surface-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-medium cursor-pointer"
-        >
-          <span
-            class="w-2 h-2 rounded-full shrink-0"
-            style={`background-color: ${LANGUAGE_COLORS[lang] || '#8B5CF6'};`}
-          />
-          <span>{lang}</span>
-        </button>
-      ))}
-    </div>
-
-    <!-- Instant Search Box ('/' shortcut) -->
-    <div class="relative w-full lg:w-72 shrink-0">
+  <!-- Instant Search Bar ('/' shortcut) -->
+  <div class="mb-7 flex justify-end">
+    <div class="relative w-full sm:w-80">
       <svg
         class="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
         fill="none"
@@ -100,8 +33,8 @@ const topLanguages = [...langFreq.entries()]
         data-repo-search
         autocomplete="off"
         spellcheck="false"
-        aria-label="Buscar repositorio por nombre, descripción o tecnología"
-        placeholder="Buscar repo o tecnología…"
+        aria-label="Buscar repositorio"
+        placeholder="Buscar repositorio"
         class="w-full h-10 pl-10 pr-10 rounded-full text-xs sm:text-[13px] bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-indigo-500/70 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
       />
       <kbd
@@ -118,23 +51,20 @@ const topLanguages = [...langFreq.entries()]
     {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
   </div>
 
-  <!-- Empty Filter State -->
+  <!-- Empty Search State -->
   <div
     data-empty-state
     class="hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-10 text-center my-4"
   >
     <p class="font-display text-base font-bold text-[var(--text-primary)]">
-      Ningún repositorio coincide con ese filtro
-    </p>
-    <p class="text-xs text-[var(--text-secondary)] mt-1">
-      Prueba con otro término o restablece los filtros activos.
+      Ningún repositorio coincide con esa búsqueda
     </p>
     <button
       type="button"
-      data-reset-filters
+      data-reset-search
       class="mt-4 surface-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
     >
-      <span>Mostrar todos los repositorios</span>
+      <span>Mostrar todos</span>
     </button>
   </div>
 </repo-showcase>
@@ -207,22 +137,24 @@ const topLanguages = [...langFreq.entries()]
   }
 
   class RepoShowcaseElement extends HTMLElement {
-    private activeMode: 'all' | 'web' | 'code' = 'all';
-    private activeLang: string | null = null;
     private query = '';
     private bound = false;
 
     private onKeyDown = (e: KeyboardEvent) => {
       const input = this.querySelector<HTMLInputElement>('[data-repo-search]');
       if (!input) return;
-      if (e.key === '/' && document.activeElement !== input && !['INPUT', 'TEXTAREA'].includes((document.activeElement as HTMLElement)?.tagName || '')) {
+      if (
+        e.key === '/' &&
+        document.activeElement !== input &&
+        !['INPUT', 'TEXTAREA'].includes((document.activeElement as HTMLElement)?.tagName || '')
+      ) {
         e.preventDefault();
         input.focus();
       } else if (e.key === 'Escape' && document.activeElement === input) {
         input.value = '';
         this.query = '';
         input.blur();
-        this.applyFilters();
+        this.applySearch();
       }
     };
 
@@ -232,40 +164,19 @@ const topLanguages = [...langFreq.entries()]
       if (!this.bound) {
         this.bound = true;
 
-        this.querySelectorAll<HTMLButtonElement>('[data-filter-mode]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const mode = (btn.getAttribute('data-filter-mode') || 'all') as 'all' | 'web' | 'code';
-            this.activeMode = mode;
-            if (mode === 'all') {
-              this.activeLang = null;
-            }
-            this.applyFilters();
-          });
-        });
-
-        this.querySelectorAll<HTMLButtonElement>('[data-filter-lang]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const lang = btn.getAttribute('data-filter-lang') || '';
-            this.activeLang = this.activeLang === lang ? null : lang;
-            this.applyFilters();
-          });
-        });
-
         const searchInput = this.querySelector<HTMLInputElement>('[data-repo-search]');
         const kbdHint = this.querySelector<HTMLElement>('[data-kbd-hint]');
         searchInput?.addEventListener('input', () => {
           this.query = searchInput.value.trim().toLowerCase();
           kbdHint?.classList.toggle('opacity-0', Boolean(this.query));
-          this.applyFilters();
+          this.applySearch();
         });
 
-        this.querySelector<HTMLButtonElement>('[data-reset-filters]')?.addEventListener('click', () => {
-          this.activeMode = 'all';
-          this.activeLang = null;
+        this.querySelector<HTMLButtonElement>('[data-reset-search]')?.addEventListener('click', () => {
           this.query = '';
           if (searchInput) searchInput.value = '';
           kbdHint?.classList.remove('opacity-0');
-          this.applyFilters();
+          this.applySearch();
         });
 
         this.syncLiveFromGitHub();
@@ -287,28 +198,11 @@ const topLanguages = [...langFreq.entries()]
       });
     }
 
-    private applyFilters() {
-      this.querySelectorAll<HTMLButtonElement>('[data-filter-mode]').forEach((btn) => {
-        btn.setAttribute('data-active', String(btn.getAttribute('data-filter-mode') === this.activeMode));
-      });
-      this.querySelectorAll<HTMLButtonElement>('[data-filter-lang]').forEach((btn) => {
-        btn.setAttribute('data-active', String(btn.getAttribute('data-filter-lang') === this.activeLang));
-      });
-
+    private applySearch() {
       let visibleCount = 0;
       this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
-        const hasWeb = card.getAttribute('data-has-web') === 'true';
-        const langs = (card.getAttribute('data-languages') || '').split(',').filter(Boolean);
         const searchBlob = card.getAttribute('data-search') || '';
-
-        const matchMode =
-          this.activeMode === 'all' ||
-          (this.activeMode === 'web' && hasWeb) ||
-          (this.activeMode === 'code' && !hasWeb);
-        const matchLang = !this.activeLang || langs.includes(this.activeLang);
-        const matchQuery = !this.query || searchBlob.includes(this.query);
-
-        const show = matchMode && matchLang && matchQuery;
+        const show = !this.query || searchBlob.includes(this.query);
         card.classList.toggle('hidden', !show);
         if (show) visibleCount++;
       });
@@ -320,14 +214,6 @@ const topLanguages = [...langFreq.entries()]
       const cards = Array.from(this.querySelectorAll<HTMLElement>('[data-repo-card]'));
       const total = cards.length;
       const web = cards.filter((c) => c.getAttribute('data-has-web') === 'true').length;
-      const code = total - web;
-
-      const allEl = this.querySelector('[data-count-all]');
-      const webEl = this.querySelector('[data-count-web]');
-      const codeEl = this.querySelector('[data-count-code]');
-      if (allEl) allEl.textContent = String(total);
-      if (webEl) webEl.textContent = String(web);
-      if (codeEl) codeEl.textContent = String(code);
 
       document.querySelectorAll('[data-stat-repos],[data-header-repo-count]').forEach((el) => {
         el.textContent = String(total);
@@ -341,7 +227,7 @@ const topLanguages = [...langFreq.entries()]
       const apiUrl = this.getAttribute('data-api-url');
       if (!apiUrl) return;
 
-      const cacheKey = 'arixlariel-gh-repos-cache-v1';
+      const cacheKey = 'arixlariel-gh-repos-cache-v2';
       let repos: GitHubApiRepo[] | null = null;
 
       try {
@@ -432,7 +318,6 @@ const topLanguages = [...langFreq.entries()]
           if (starCount) starCount.textContent = String(stars);
           starBadge?.classList.toggle('hidden', stars === 0);
         } else {
-          // Brand-new repository created after build: render card dynamically!
           const lang = r.language ? String(r.language) : '';
           const color = (lang && langColors[lang]) || '#6366F1';
           const safeName = escapeHtml(String(r.name));
@@ -456,18 +341,18 @@ const topLanguages = [...langFreq.entries()]
           if (pushed) article.setAttribute('data-pushed-at', pushed);
 
           article.innerHTML = `
-            <div class="relative z-10 h-[3px] w-full flex overflow-hidden"><div style="width:100%;background:${color}"></div></div>
             <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
               <div class="space-y-4">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-display font-bold text-sm shrink-0 border" style="background:color-mix(in srgb,${color} 15%,transparent);border-color:color-mix(in srgb,${color} 38%,transparent);color:${color}">${initials}</div>
-                    <div class="min-w-0">
-                      <h2 class="font-display font-bold text-lg leading-snug text-[var(--text-primary)] truncate"><a href="${safeHome || safeUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline">${safeName}</a></h2>
-                      <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-0.5">${safeHost}</p>
-                    </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-xs shrink-0 border" style="background:color-mix(in srgb,${color} 15%,transparent);border-color:color-mix(in srgb,${color} 38%,transparent);color:${color}">${initials}</div>
+                  <div class="flex flex-wrap items-center justify-end gap-1.5">
+                    ${homepage ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Web</span></span>` : ''}
+                    ${r.fork ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"><span>⑂</span><span>Fork</span></span>` : ''}
                   </div>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">Nuevo</span>
+                </div>
+                <div>
+                  <h2 class="font-display font-bold text-lg sm:text-[1.2rem] leading-snug text-[var(--text-primary)] break-words"><a href="${safeHome || safeUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline">${safeName}</a></h2>
+                  <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-1">${safeHost}</p>
                 </div>
                 <p data-card-desc class="text-sm leading-relaxed line-clamp-4 ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
               </div>
@@ -476,7 +361,7 @@ const topLanguages = [...langFreq.entries()]
                 <div class="pt-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-3">
                   <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]"><span data-updated-label>${escapeHtml(relativeTimeEs(pushed))}</span></div>
                   <div class="flex items-center gap-2.5">
-                    ${homepage ? `<a href="${safeHome}" target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-bold"><span>Abrir web</span><span>↗</span></a>` : ''}
+                    ${homepage ? `<a href="${safeHome}" target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-bold"><span>Web</span><span>↗</span></a>` : ''}
                     <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-semibold"><span>${homepage ? 'Repositorio' : 'Ver repositorio'}</span><span>↗</span></a>
                   </div>
                 </div>
@@ -489,7 +374,7 @@ const topLanguages = [...langFreq.entries()]
 
       this.refreshRelativeTimestamps();
       this.updateCounters();
-      this.applyFilters();
+      this.applySearch();
     }
   }
 

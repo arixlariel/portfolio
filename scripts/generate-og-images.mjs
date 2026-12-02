@@ -152,21 +152,6 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
         position: 'relative',
       },
     },
-    // Top Accent Bar
-    h(
-      'div',
-      {
-        style: {
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 6,
-          display: 'flex',
-          backgroundImage: 'linear-gradient(90deg, #22D3EE 0%, #6366F1 50%, #A855F7 80%, #10B981 100%)',
-        },
-      },
-    ),
     // Header Row
     h(
       'div',
@@ -184,26 +169,17 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
           style: {
             display: 'flex',
             alignItems: 'center',
-            gap: 12,
+            gap: 10,
             padding: '10px 20px',
             borderRadius: 999,
-            backgroundColor: 'rgba(16, 185, 129, 0.12)',
-            border: '1.5px solid rgba(16, 185, 129, 0.4)',
-            color: '#6EE7B7',
+            backgroundColor: 'rgba(99, 102, 241, 0.14)',
+            border: '1.5px solid rgba(99, 102, 241, 0.4)',
+            color: '#C7D2FE',
             fontSize: 20,
             fontWeight: 700,
           },
         },
-        h('div', {
-          style: {
-            width: 11,
-            height: 11,
-            borderRadius: 999,
-            backgroundColor: '#10B981',
-            display: 'flex',
-          },
-        }),
-        h('div', { style: { display: 'flex' } }, 'GitHub Sync · Portafolio Interactivo'),
+        h('div', { style: { display: 'flex' } }, 'github.com/arixlariel'),
       ),
       h(
         'div',
@@ -347,7 +323,7 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
         },
         h('div', { style: { display: 'flex' } }, `${repoCount} repositorios`),
         h('div', { style: { color: '#475569', display: 'flex' } }, '·'),
-        h('div', { style: { color: '#34D399', display: 'flex' } }, `${liveCount} webs activas`),
+        h('div', { style: { color: '#34D399', display: 'flex' } }, `${liveCount} webs`),
       ),
     ),
   );
