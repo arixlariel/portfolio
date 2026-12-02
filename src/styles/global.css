@@ -31,10 +31,10 @@
   color-scheme: dark;
   --bg-canvas: #05070f;
   --bg-elevated: rgba(13, 18, 34, 0.74);
-  --bg-elevated-hover: rgba(17, 24, 45, 0.88);
+  --bg-elevated-hover: rgba(17, 25, 48, 0.9);
   --bg-pill: rgba(15, 23, 42, 0.72);
-  --bg-pill-hover: rgba(30, 41, 59, 0.9);
-  --bg-input: rgba(10, 15, 29, 0.82);
+  --bg-pill-hover: rgba(30, 41, 59, 0.92);
+  --bg-input: rgba(10, 15, 29, 0.84);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
@@ -42,8 +42,7 @@
   --border-strong: rgba(148, 163, 184, 0.28);
   --grid-line: rgba(148, 163, 184, 0.065);
   --shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
-  --spotlight-fill: rgba(255, 255, 255, 0.045);
-  --aurora-opacity: 1;
+  --spotlight-fill: rgba(255, 255, 255, 0.05);
 }
 
 html {
@@ -57,7 +56,6 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  transition: background-color 0.35s ease, color 0.3s ease;
   overflow-x: clip;
 }
 
@@ -104,16 +102,14 @@ body {
   z-index: 0;
   overflow: hidden;
   contain: strict;
-  opacity: var(--aurora-opacity);
-  transition: opacity 0.4s ease;
 }
 
 .aurora-orb-1 {
   position: absolute;
   top: -14%;
   left: -8%;
-  width: min(56vw, 680px);
-  height: min(56vw, 680px);
+  width: min(56vw, 760px);
+  height: min(56vw, 760px);
   border-radius: 9999px;
   background: radial-gradient(circle, rgba(34, 211, 238, 0.19) 0%, rgba(34, 211, 238, 0) 70%);
   animation: auroraDrift1 16s ease-in-out infinite;
@@ -124,8 +120,8 @@ body {
   position: absolute;
   top: -10%;
   right: -10%;
-  width: min(60vw, 740px);
-  height: min(60vw, 740px);
+  width: min(60vw, 820px);
+  height: min(60vw, 820px);
   border-radius: 9999px;
   background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(99, 102, 241, 0) 70%);
   animation: auroraDrift2 19s ease-in-out infinite;
@@ -136,8 +132,8 @@ body {
   position: absolute;
   bottom: -18%;
   left: 24%;
-  width: min(58vw, 700px);
-  height: min(58vw, 700px);
+  width: min(58vw, 780px);
+  height: min(58vw, 780px);
   border-radius: 9999px;
   background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, rgba(168, 85, 247, 0) 70%);
   animation: auroraDrift3 22s ease-in-out infinite;
@@ -150,9 +146,9 @@ body {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 80% 65% at 50% 24%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 24%, #000 35%, transparent 100%);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 85% 68% at 50% 24%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 68% at 50% 24%, #000 35%, transparent 100%);
 }
 
 /* ==========================================================================
@@ -161,7 +157,7 @@ body {
 .glass-dock {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -180,13 +176,6 @@ body {
   transform: translateY(-1px);
 }
 
-.surface-pill[data-active="true"] {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(99, 102, 241, 0.24));
-  border-color: rgba(99, 102, 241, 0.6);
-  color: var(--text-primary);
-  box-shadow: 0 4px 18px -4px rgba(99, 102, 241, 0.35);
-}
-
 .hero-gradient-text {
   background: linear-gradient(110deg, #22d3ee 0%, #818cf8 38%, #c084fc 68%, #34d399 100%);
   background-size: 220% auto;
@@ -197,62 +186,79 @@ body {
 }
 
 /* ==========================================================================
-   REPO WIDGET CARD: CURSOR SPOTLIGHT, BORDER BEAM & SUBTLE 3D TILT
+   REPO WIDGET CARD: FLUID SLOSH CAUSTICS & SILK-CLOTH WAVE PHYSICS
    ========================================================================== */
 .repo-card {
-  --mouse-x: 50%;
-  --mouse-y: 0%;
+  --slosh-x: 50%;
+  --slosh-y: 25%;
+  --slosh-angle: 0deg;
+  --wave-intensity: 0;
   --repo-accent: #6366f1;
   position: relative;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: 1.35rem;
   box-shadow: var(--shadow-card);
+  transform-origin: 50% 0%;
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.3s ease;
-  animation: cardEnter 0.58s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--idx, 0) * 55ms);
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.32s ease;
+  animation: cardEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--idx, 0) * 50ms);
   contain: layout style;
 }
 
-.repo-card.is-tilting {
-  transition:
-    transform 0.09s ease-out,
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+.repo-card.is-fluid-active {
   will-change: transform;
 }
 
 .repo-card:hover {
   background: var(--bg-elevated-hover);
-  border-color: color-mix(in srgb, var(--repo-accent) 48%, var(--border-strong));
+  border-color: color-mix(in srgb, var(--repo-accent) 52%, var(--border-strong));
   box-shadow:
     var(--shadow-card),
-    0 0 36px -12px color-mix(in srgb, var(--repo-accent) 36%, transparent);
+    0 16px 42px -14px color-mix(in srgb, var(--repo-accent) 40%, transparent);
 }
 
-/* Interior cursor-following specular spotlight */
-.repo-card::after {
+/* Sloshing liquid meniscus / caustic wave layer (moves with spring inertia) */
+.repo-card::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(
-    420px circle at var(--mouse-x) var(--mouse-y),
-    color-mix(in srgb, var(--repo-accent) 13%, var(--spotlight-fill)),
-    transparent 65%
-  );
+  background:
+    radial-gradient(
+      360px 220px ellipse at var(--slosh-x) var(--slosh-y),
+      color-mix(in srgb, var(--repo-accent) 20%, rgba(56, 189, 248, 0.14)),
+      transparent 68%
+    ),
+    linear-gradient(
+      calc(115deg + var(--slosh-angle)),
+      transparent 28%,
+      color-mix(in srgb, var(--repo-accent) 11%, rgba(255, 255, 255, 0.06)) 48%,
+      transparent 68%
+    );
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
   z-index: 1;
 }
 
-.repo-card:hover::after {
+.repo-card:hover::before,
+.repo-card.is-fluid-active::before {
   opacity: 1;
+}
+
+/* Thumbnail silk/water wave canvas (oversized slightly to absorb edge displacement cleanly) */
+.thumb-wave-media {
+  transform: scale(1.045);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, filter;
+}
+
+.repo-card:hover .thumb-wave-media {
+  transform: scale(1.08);
 }
 
 /* Primary Live Website CTA Button with animated sheen */
@@ -321,5 +327,8 @@ body {
   }
   .repo-card {
     transform: none !important;
+  }
+  .thumb-wave-media {
+    filter: none !important;
   }
 }

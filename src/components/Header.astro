@@ -3,25 +3,28 @@ import { siteConfig, withBase } from '@/config/site';
 
 interface Props {
   repoCount?: number;
+  avatarUrl?: string;
 }
 
-const { repoCount } = Astro.props;
+const { repoCount, avatarUrl = siteConfig.fallbackAvatarUrl } = Astro.props;
 ---
 
-<header class="sticky top-3 sm:top-4 z-40 px-4 sm:px-6 pt-2">
-  <div class="max-w-6xl mx-auto">
+<header class="sticky top-3 sm:top-4 z-40 px-4 sm:px-8 lg:px-12 pt-2">
+  <div class="max-w-[1600px] mx-auto">
     <div class="glass-dock rounded-full px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3">
       <!-- Brand Identity -->
       <a
         href={withBase('/')}
         class="flex items-center gap-2.5 group min-w-0"
-        aria-label="Inicio de arixlariel"
+        aria-label="Inicio"
       >
         <div class="relative shrink-0">
           <div class="w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 transition-transform duration-300 group-hover:scale-105">
             <img
+              data-profile-avatar
+              data-initial-avatar={avatarUrl}
               src={withBase('/avatar.webp')}
-              onerror={`this.onerror=null;this.src='${siteConfig.fallbackAvatarUrl}';`}
+              onerror={`this.onerror=null;this.src='${avatarUrl}';`}
               alt={`Avatar de ${siteConfig.username}`}
               width="36"
               height="36"
@@ -35,31 +38,35 @@ const { repoCount } = Astro.props;
         </div>
 
         <div class="truncate">
-          <span class="font-display font-bold text-sm sm:text-[0.95rem] tracking-tight text-[var(--text-primary)]">
+          <span
+            data-profile-handle
+            class="font-display font-bold text-sm sm:text-[0.95rem] tracking-tight text-[var(--text-primary)]"
+          >
             @{siteConfig.username}
           </span>
         </div>
       </a>
 
-      <!-- Actions (identical h-9 height & px-3.5 sizing across pills) -->
+      <!-- Actions: Static repo counter (no hover) + Interactive GitHub link (same h-9 px-3.5 size) -->
       <nav class="flex items-center gap-2 shrink-0" aria-label="Acciones principales">
         {typeof repoCount === 'number' && (
           <span
             id="header-repo-pill"
-            class="surface-pill hidden sm:inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] select-none"
+            class="hidden sm:inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-pill)] border border-[var(--border-subtle)] cursor-default select-none"
           >
             <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
-            <span data-header-repo-count class="font-mono">{repoCount}</span>
+            <span data-header-repo-count class="font-mono text-[var(--text-primary)]">{repoCount}</span>
             <span>repos</span>
           </span>
         )}
 
         <a
+          data-profile-github-link
           href={siteConfig.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="surface-pill inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold text-[var(--text-primary)]"
-          title="Abrir perfil de GitHub (@arixlariel)"
+          title="Abrir perfil de GitHub"
         >
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path

@@ -15,7 +15,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const thumbsDir = path.join(rootDir, 'public', 'thumbs');
 
-const USERNAME = 'arixlariel';
+const GITHUB_USER_ID = 252066933;
+const FALLBACK_USERNAME = 'arixlariel';
 const VIEWPORT_W = 1280;
 const VIEWPORT_H = 720;
 const OUT_W = 640;
@@ -100,7 +101,7 @@ async function fetchRepos() {
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN.trim()}`;
   }
-  const res = await fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=pushed`, { headers });
+  const res = await fetch(`https://api.github.com/user/${GITHUB_USER_ID}/repos?per_page=100&sort=pushed`, { headers });
   if (!res.ok) {
     throw new Error(`GitHub API HTTP ${res.status}`);
   }
@@ -110,6 +111,7 @@ async function fetchRepos() {
 
 function buildTerminalCoverVnode(repo) {
   const name = String(repo.name || 'repository');
+  const owner = String(repo.owner?.login || FALLBACK_USERNAME);
   const lang = repo.language ? String(repo.language) : 'Source';
   const accent = getLangColor(lang);
   const isFork = Boolean(repo.fork);
@@ -178,7 +180,7 @@ function buildTerminalCoverVnode(repo) {
               color: '#94A3B8',
             },
           },
-          `github.com/${USERNAME}/${name}`,
+          `github.com/${owner}/${name}`,
         ),
       ),
       // Terminal Content
@@ -209,7 +211,7 @@ function buildTerminalCoverVnode(repo) {
               },
             },
             h('div', { style: { display: 'flex', color: '#10B981' } }, '$'),
-            h('div', { style: { display: 'flex' } }, `git clone https://github.com/${USERNAME}/${name}.git`),
+            h('div', { style: { display: 'flex' } }, `git clone https://github.com/${owner}/${name}.git`),
           ),
           h(
             'div',

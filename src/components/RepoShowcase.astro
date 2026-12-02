@@ -1,6 +1,6 @@
 ---
 import RepoCard from '@/components/RepoCard.astro';
-import { LANGUAGE_COLORS, siteConfig } from '@/config/site';
+import { LANGUAGE_COLORS, siteConfig, withBase } from '@/config/site';
 import type { PortfolioRepo } from '@/utils/github';
 
 interface Props {
@@ -12,8 +12,10 @@ const { repos } = Astro.props;
 
 <repo-showcase
   class="block w-full"
-  data-api-url={siteConfig.githubApiRepos}
-  data-username={siteConfig.username}
+  data-user-api={siteConfig.githubApiUser}
+  data-repos-api={siteConfig.githubApiRepos}
+  data-default-bio={siteConfig.defaultBio}
+  data-base-thumbs={withBase('/thumbs/')}
   data-lang-colors={JSON.stringify(LANGUAGE_COLORS)}
 >
   <!-- Instant Search Bar ('/' shortcut) -->
@@ -46,8 +48,8 @@ const { repos } = Astro.props;
     </div>
   </div>
 
-  <!-- Repository Widgets Bento Grid -->
-  <div data-repo-grid class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+  <!-- Wide Responsive Bento Grid (4 columns on xl screens) -->
+  <div data-repo-grid class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
     {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
   </div>
 
@@ -70,9 +72,24 @@ const { repos } = Astro.props;
 </repo-showcase>
 
 <script>
+  interface LangShare {
+    name: string;
+    bytes: number;
+    percent: number;
+    color: string;
+  }
+
+  interface GitHubApiUser {
+    login?: string;
+    name?: string | null;
+    bio?: string | null;
+    avatar_url?: string;
+    html_url?: string;
+  }
+
   interface GitHubApiRepo {
-    id?: number;
-    name?: string;
+    id: number;
+    name: string;
     full_name?: string;
     description?: string | null;
     html_url?: string;
@@ -80,11 +97,18 @@ const { repos } = Astro.props;
     fork?: boolean;
     archived?: boolean;
     disabled?: boolean;
+    private?: boolean;
     stargazers_count?: number;
     language?: string | null;
+    languages_url?: string;
     topics?: string[];
     pushed_at?: string;
     updated_at?: string;
+    owner?: {
+      login?: string;
+      avatar_url?: string;
+      html_url?: string;
+    };
   }
 
   function normalizeUrl(raw?: string | null): string | null {
@@ -105,10 +129,19 @@ const { repos } = Astro.props;
       const u = new URL(url);
       const p = u.pathname.replace(/\/+$/, '');
       const full = `${u.hostname.replace(/^www\./, '')}${p}`;
-      return full.length > 32 ? `${full.slice(0, 30)}…` : full;
+      return full.length > 34 ? `${full.slice(0, 32)}…` : full;
     } catch {
       return null;
     }
+  }
+
+  function thumbSlug(name: string): string {
+    return (
+      String(name || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'repo'
+    );
   }
 
   function relativeTimeEs(iso?: string): string {
@@ -134,6 +167,50 @@ const { repos } = Astro.props;
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function computeShares(
+    rawMap: Record<string, number> | null,
+    fallbackLang: string | null,
+    colors: Record<string, string>,
+  ): LangShare[] {
+    const colorOf = (l: string) => colors[l] || '#8B5CF6';
+    if (rawMap && typeof rawMap === 'object') {
+      const entries = Object.entries(rawMap).filter(([, b]) => typeof b === 'number' && b > 0);
+      const total = entries.reduce((s, [, b]) => s + b, 0);
+      if (total > 0) {
+        return entries
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 4)
+          .map(([name, bytes]) => ({
+            name,
+            bytes,
+            percent: Math.max(1, Math.round((bytes / total) * 1000) / 10),
+            color: colorOf(name),
+          }));
+      }
+    }
+    if (fallbackLang) {
+      return [{ name: fallbackLang, bytes: 1, percent: 100, color: colorOf(fallbackLang) }];
+    }
+    return [];
+  }
+
+  function renderStackChipsHtml(languages: LangShare[], topics: string[]): string {
+    const langHtml = languages
+      .map(
+        (l) =>
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${escapeHtml(l.color)};"></span><span>${escapeHtml(l.name)}</span><span class="font-mono text-[10px] opacity-65">${Math.round(l.percent)}%</span></span>`,
+      )
+      .join('');
+    const topicHtml = topics
+      .slice(0, 3)
+      .map(
+        (t) =>
+          `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-mono text-cyan-400/90 bg-cyan-500/10 border border-cyan-500/20">#${escapeHtml(t)}</span>`,
+      )
+      .join('');
+    return langHtml + topicHtml;
   }
 
   class RepoShowcaseElement extends HTMLElement {
@@ -179,7 +256,7 @@ const { repos } = Astro.props;
           this.applySearch();
         });
 
-        this.syncLiveFromGitHub();
+        this.reconcileWithGitHub();
       }
 
       document.addEventListener('keydown', this.onKeyDown);
@@ -210,45 +287,85 @@ const { repos } = Astro.props;
       this.querySelector<HTMLElement>('[data-empty-state]')?.classList.toggle('hidden', visibleCount > 0);
     }
 
-    private updateCounters() {
-      const cards = Array.from(this.querySelectorAll<HTMLElement>('[data-repo-card]'));
-      const total = cards.length;
-      const web = cards.filter((c) => c.getAttribute('data-has-web') === 'true').length;
+    private updateProfileDom(user: GitHubApiUser | null, fallbackOwner?: GitHubApiRepo['owner']) {
+      const login = user?.login || fallbackOwner?.login;
+      const avatarUrl = user?.avatar_url || fallbackOwner?.avatar_url;
+      const githubUrl = user?.html_url || fallbackOwner?.html_url || (login ? `https://github.com/${login}` : null);
+      const defaultBio = this.getAttribute('data-default-bio') || 'Software, plataformas web y herramientas de código abierto.';
 
-      document.querySelectorAll('[data-stat-repos],[data-header-repo-count]').forEach((el) => {
-        el.textContent = String(total);
-      });
-      document.querySelectorAll('[data-stat-webs]').forEach((el) => {
-        el.textContent = String(web);
-      });
+      if (login) {
+        document.title = login;
+        document.querySelectorAll<HTMLElement>('[data-profile-username]').forEach((el) => {
+          el.textContent = login;
+        });
+        document.querySelectorAll<HTMLElement>('[data-profile-handle]').forEach((el) => {
+          el.textContent = `@${login}`;
+        });
+      }
+
+      if (githubUrl) {
+        document.querySelectorAll<HTMLAnchorElement>('[data-profile-github-link]').forEach((el) => {
+          el.setAttribute('href', githubUrl);
+        });
+      }
+
+      if (user) {
+        const bioText = user.bio && user.bio.trim() ? user.bio.trim() : defaultBio;
+        document.querySelectorAll<HTMLElement>('[data-profile-bio]').forEach((el) => {
+          el.textContent = bioText;
+        });
+      }
+
+      if (avatarUrl) {
+        document.querySelectorAll<HTMLImageElement>('[data-profile-avatar]').forEach((img) => {
+          const initialAvatar = img.getAttribute('data-initial-avatar') || '';
+          if (initialAvatar !== avatarUrl) {
+            img.src = avatarUrl;
+            img.setAttribute('data-initial-avatar', avatarUrl);
+          }
+        });
+      }
     }
 
-    private async syncLiveFromGitHub() {
-      const apiUrl = this.getAttribute('data-api-url');
-      if (!apiUrl) return;
+    private async reconcileWithGitHub() {
+      const userApi = this.getAttribute('data-user-api');
+      const reposApi = this.getAttribute('data-repos-api');
+      if (!reposApi) return;
 
-      const cacheKey = 'arixlariel-gh-repos-cache-v2';
-      let repos: GitHubApiRepo[] | null = null;
+      const navEntry = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
+      const isManualReload = navEntry?.type === 'reload';
+      const sessionKey = 'arixlariel-gh-sync-v3';
+      const langStoreKey = 'arixlariel-gh-langs-v1';
 
-      try {
-        const cachedRaw = sessionStorage.getItem(cacheKey);
-        if (cachedRaw) {
-          const parsed = JSON.parse(cachedRaw) as { ts: number; data: GitHubApiRepo[] };
-          if (parsed && Array.isArray(parsed.data) && Date.now() - parsed.ts < 10 * 60 * 1000) {
-            repos = parsed.data;
-          }
-        }
-      } catch {}
+      let userPayload: GitHubApiUser | null = null;
+      let reposPayload: GitHubApiRepo[] | null = null;
 
-      if (!repos) {
+      if (!isManualReload) {
         try {
-          const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
-          if (!res.ok) return;
-          const json = await res.json();
-          if (!Array.isArray(json)) return;
-          repos = json;
+          const raw = sessionStorage.getItem(sessionKey);
+          if (raw) {
+            const parsed = JSON.parse(raw) as { ts: number; user: GitHubApiUser | null; repos: GitHubApiRepo[] };
+            if (parsed && Array.isArray(parsed.repos) && Date.now() - parsed.ts < 60 * 1000) {
+              userPayload = parsed.user;
+              reposPayload = parsed.repos;
+            }
+          }
+        } catch {}
+      }
+
+      if (!reposPayload) {
+        try {
+          const [uRes, rRes] = await Promise.all([
+            userApi ? fetch(userApi, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }) : Promise.resolve(null),
+            fetch(reposApi, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }),
+          ]);
+          if (!rRes.ok) return;
+          const rJson = await rRes.json();
+          if (!Array.isArray(rJson)) return;
+          reposPayload = rJson;
+          userPayload = uRes && uRes.ok ? await uRes.json() : null;
           try {
-            sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: repos }));
+            sessionStorage.setItem(sessionKey, JSON.stringify({ ts: Date.now(), user: userPayload, repos: reposPayload }));
           } catch {}
         } catch {
           return;
@@ -256,130 +373,266 @@ const { repos } = Astro.props;
       }
 
       const grid = this.querySelector<HTMLElement>('[data-repo-grid]');
-      if (!grid || !repos) return;
+      if (!grid || !reposPayload) return;
 
       let langColors: Record<string, string> = {};
       try {
         langColors = JSON.parse(this.getAttribute('data-lang-colors') || '{}');
       } catch {}
 
-      const existingMap = new Map<string, HTMLElement>();
+      let cachedLangs: Record<string, { pushedAt: string; languages: LangShare[] }> = {};
+      try {
+        cachedLangs = JSON.parse(localStorage.getItem(langStoreKey) || '{}') || {};
+      } catch {}
+      let langCacheDirty = false;
+
+      const activeRepos = reposPayload
+        .filter((r) => r && r.id && r.name && !r.archived && !r.disabled && !r.private)
+        .sort((a, b) => {
+          if (Boolean(a.fork) !== Boolean(b.fork)) return a.fork ? 1 : -1;
+          return Date.parse(b.pushed_at || b.updated_at || '') - Date.parse(a.pushed_at || a.updated_at || '');
+        });
+
+      this.updateProfileDom(userPayload, activeRepos[0]?.owner);
+
+      // Map existing DOM cards by immutable GitHub repository ID
+      const domById = new Map<string, HTMLElement>();
       grid.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
-        const name = (card.getAttribute('data-repo-name') || '').toLowerCase();
-        if (name) existingMap.set(name, card);
+        const id = card.getAttribute('data-repo-id');
+        if (id) domById.set(id, card);
       });
 
-      const activeRepos = repos.filter((r) => r && r.name && !r.archived && !r.disabled);
+      const liveIds = new Set(activeRepos.map((r) => String(r.id)));
 
+      // 1. Delete cards for repos removed, archived, or made private on GitHub
+      for (const [id, card] of domById.entries()) {
+        if (!liveIds.has(id)) {
+          card.remove();
+          domById.delete(id);
+        }
+      }
+
+      const baseThumbs = this.getAttribute('data-base-thumbs') || '/portfolio/thumbs/';
+      const allUniqueLangs = new Set<string>();
+      const orderedCards: HTMLElement[] = [];
+
+      // 2. Resolve languages (incrementally only when new or pushed_at changed) & update/create cards
       for (const r of activeRepos) {
-        const key = String(r.name).toLowerCase();
-        const homepage = normalizeUrl(r.homepage);
-        const host = hostLabel(homepage);
-        const desc = String(r.description || '').trim();
-        const stars = Number(r.stargazers_count) || 0;
+        const idStr = String(r.id);
+        const existing = domById.get(idStr);
         const pushed = String(r.pushed_at || r.updated_at || '');
+        const fallbackLang = r.language ? String(r.language) : null;
 
-        const existing = existingMap.get(key);
+        let languages: LangShare[] = [];
+        const domPushed = existing?.getAttribute('data-pushed-at') || '';
+
+        if (existing && domPushed === pushed) {
+          try {
+            languages = JSON.parse(existing.getAttribute('data-languages-json') || '[]');
+          } catch {}
+        } else if (cachedLangs[idStr] && cachedLangs[idStr].pushedAt === pushed) {
+          languages = cachedLangs[idStr].languages;
+        } else if (r.languages_url) {
+          try {
+            const lRes = await fetch(r.languages_url, { headers: { Accept: 'application/vnd.github+json' } });
+            if (lRes.ok) {
+              const rawMap = (await lRes.json()) as Record<string, number>;
+              languages = computeShares(rawMap, fallbackLang, langColors);
+              cachedLangs[idStr] = { pushedAt: pushed, languages };
+              langCacheDirty = true;
+            }
+          } catch {}
+        }
+
+        if (languages.length === 0) {
+          languages = computeShares(null, fallbackLang, langColors);
+        }
+        for (const l of languages) allUniqueLangs.add(l.name);
+
+        const primaryColor = languages[0]?.color || (fallbackLang && langColors[fallbackLang]) || '#6366F1';
+        const homepage = normalizeUrl(r.homepage);
+        const fullName = String(r.full_name || `${r.owner?.login || 'arixlariel'}/${r.name}`);
+        const htmlUrl = String(r.html_url || `https://github.com/${fullName}`);
+        const host = hostLabel(homepage) || `github.com/${fullName}`;
+        const primaryTarget = homepage || htmlUrl;
+        const desc = String(r.description || '').trim();
+        const topics = Array.isArray(r.topics) ? r.topics.map((t) => String(t)).filter(Boolean) : [];
+        const stars = Number(r.stargazers_count) || 0;
+        const isFork = Boolean(r.fork);
+        const isSelf = r.name.toLowerCase() === 'portfolio';
+        const searchBlob = [r.name, desc, ...languages.map((l) => l.name), ...topics, host].join(' ').toLowerCase();
+
         if (existing) {
+          existing.style.setProperty('--repo-accent', primaryColor);
+          existing.setAttribute('data-repo-name', r.name);
           existing.setAttribute('data-has-web', homepage ? 'true' : 'false');
+          existing.setAttribute('data-is-fork', isFork ? 'true' : 'false');
+          existing.setAttribute('data-languages-json', JSON.stringify(languages));
+          existing.setAttribute('data-search', searchBlob);
           if (pushed) existing.setAttribute('data-pushed-at', pushed);
+
+          const thumbLink = existing.querySelector<HTMLAnchorElement>('[data-thumb-link]');
+          if (thumbLink) thumbLink.setAttribute('href', primaryTarget);
+
+          const titleLink = existing.querySelector<HTMLAnchorElement>('[data-title-link]');
+          if (titleLink) {
+            titleLink.textContent = r.name;
+            titleLink.setAttribute('href', htmlUrl);
+          }
+
+          const hostLink = existing.querySelector<HTMLAnchorElement>('[data-host-link]');
+          if (hostLink) {
+            hostLink.textContent = host;
+            hostLink.setAttribute('href', primaryTarget);
+          }
+
+          const fbHost = existing.querySelector<HTMLElement>('[data-fallback-host]');
+          if (fbHost) fbHost.textContent = host;
+          const fbCmd = existing.querySelector<HTMLElement>('[data-fallback-cmd]');
+          if (fbCmd) fbCmd.textContent = `$ git clone ${r.name}`;
 
           const descEl = existing.querySelector<HTMLElement>('[data-card-desc]');
           if (descEl) {
             descEl.textContent =
               desc || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.';
             descEl.classList.toggle('italic', !desc);
+            descEl.classList.toggle('text-[var(--text-muted)]', !desc);
+            descEl.classList.toggle('text-[var(--text-secondary)]', Boolean(desc));
           }
 
-          const hostEl = existing.querySelector<HTMLElement>('[data-card-host]');
-          if (hostEl) {
-            hostEl.textContent = host || `github.com/${r.full_name || r.name}`;
-          }
-
-          const liveBadge = existing.querySelector<HTMLElement>('[data-live-badge]');
-          liveBadge?.classList.toggle('hidden', !homepage);
-
-          const noWebHint = existing.querySelector<HTMLElement>('[data-no-web-hint]');
-          noWebHint?.classList.toggle('hidden', Boolean(homepage));
-
-          const webBtn = existing.querySelector<HTMLAnchorElement>('[data-web-btn]');
-          const repoBtn = existing.querySelector<HTMLAnchorElement>('[data-repo-btn]');
-          if (webBtn) {
-            webBtn.setAttribute('href', homepage || '#');
-            webBtn.classList.toggle('hidden', !homepage);
-          }
-          if (repoBtn) {
-            repoBtn.classList.toggle('flex-1', !homepage);
-            repoBtn.classList.toggle('shrink-0', Boolean(homepage));
-          }
+          existing.querySelector<HTMLElement>('[data-self-badge]')?.classList.toggle('hidden', !isSelf);
+          existing.querySelector<HTMLElement>('[data-live-badge]')?.classList.toggle('hidden', !homepage);
+          existing.querySelector<HTMLElement>('[data-fork-badge]')?.classList.toggle('hidden', !isFork);
 
           const starBadge = existing.querySelector<HTMLElement>('[data-star-badge]');
           const starCount = existing.querySelector<HTMLElement>('[data-star-count]');
           if (starCount) starCount.textContent = String(stars);
           starBadge?.classList.toggle('hidden', stars === 0);
+
+          const badgesRow = existing.querySelector<HTMLElement>('[data-badges-row]');
+          badgesRow?.classList.toggle('hidden', !isSelf && !homepage && !isFork && stars === 0);
+
+          const stackRow = existing.querySelector<HTMLElement>('[data-stack-row]');
+          if (stackRow) {
+            stackRow.innerHTML = renderStackChipsHtml(languages, topics);
+          }
+
+          const webBtn = existing.querySelector<HTMLAnchorElement>('[data-web-btn]');
+          const repoBtn = existing.querySelector<HTMLAnchorElement>('[data-repo-btn]');
+          const repoBtnLabel = existing.querySelector<HTMLElement>('[data-repo-btn-label]');
+          if (webBtn) {
+            if (homepage) {
+              webBtn.setAttribute('href', homepage);
+              webBtn.classList.remove('hidden');
+            } else {
+              webBtn.removeAttribute('href');
+              webBtn.classList.add('hidden');
+            }
+          }
+          if (repoBtn) {
+            repoBtn.setAttribute('href', htmlUrl);
+            repoBtn.classList.toggle('flex-1', !homepage);
+            repoBtn.classList.toggle('shrink-0', Boolean(homepage));
+          }
+          if (repoBtnLabel) {
+            repoBtnLabel.textContent = homepage ? 'Repositorio' : 'Ver repositorio';
+          }
+
+          orderedCards.push(existing);
         } else {
-          const lang = r.language ? String(r.language) : '';
-          const color = (lang && langColors[lang]) || '#6366F1';
-          const safeName = escapeHtml(String(r.name));
-          const safeUrl = escapeHtml(String(r.html_url || `https://github.com/arixlariel/${r.name}`));
+          // Brand-new repository created after build
+          const safeName = escapeHtml(r.name);
+          const safeRepoUrl = escapeHtml(htmlUrl);
+          const safeTarget = escapeHtml(primaryTarget);
           const safeHome = homepage ? escapeHtml(homepage) : '';
-          const safeHost = escapeHtml(host || `github.com/${r.full_name || r.name}`);
+          const safeHost = escapeHtml(host);
           const safeDesc = escapeHtml(
             desc || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
           );
+          const thumbSrc = escapeHtml(`${baseThumbs}${thumbSlug(r.name)}.webp`);
 
           const article = document.createElement('article');
           article.className = 'repo-card group flex flex-col justify-between overflow-hidden';
-          article.style.setProperty('--repo-accent', color);
+          article.style.setProperty('--repo-accent', primaryColor);
           article.setAttribute('data-repo-card', '');
-          article.setAttribute('data-repo-name', String(r.name));
+          article.setAttribute('data-repo-id', idStr);
+          article.setAttribute('data-repo-name', r.name);
           article.setAttribute('data-has-web', homepage ? 'true' : 'false');
-          article.setAttribute('data-is-fork', r.fork ? 'true' : 'false');
-          article.setAttribute('data-languages', lang);
-          article.setAttribute('data-search', `${r.name} ${desc} ${lang} ${host || ''}`.toLowerCase());
+          article.setAttribute('data-is-fork', isFork ? 'true' : 'false');
+          article.setAttribute('data-languages-json', JSON.stringify(languages));
+          article.setAttribute('data-search', searchBlob);
           if (pushed) article.setAttribute('data-pushed-at', pushed);
 
           article.innerHTML = `
-            <a href="${safeHome || safeUrl}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" class="relative z-10 block aspect-[16/9] w-full overflow-hidden bg-[#090E1D] border-b border-[var(--border-subtle)] p-5 flex flex-col justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-                <span class="ml-2 font-mono text-[11px] text-slate-400 truncate">${safeHost}</span>
+            <a data-thumb-link href="${safeTarget}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" class="relative z-10 block aspect-[16/9] w-full overflow-hidden bg-[#070B16] border-b border-[var(--border-subtle)]">
+              <img data-thumb-media src="${thumbSrc}" alt="Vista previa de ${safeName}" width="640" height="360" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" class="thumb-wave-media w-full h-full object-cover object-top" />
+              <div data-thumb-fallback class="hidden absolute inset-0 flex flex-col justify-between p-5 bg-[#090E1D]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                  <span data-fallback-host class="ml-2 font-mono text-[11px] text-slate-400 truncate">${safeHost}</span>
+                </div>
+                <div data-fallback-cmd class="font-mono text-xs text-cyan-400 truncate">$ git clone ${safeName}</div>
               </div>
-              <div class="font-display text-xl font-bold text-slate-100 truncate">${safeName}</div>
-              <div class="font-mono text-xs text-cyan-400 truncate">$ git clone ${safeName}</div>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#05070F]/45 to-transparent"></div>
             </a>
             <div class="relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
               <div class="space-y-3">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${homepage ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Web</span></span>` : ''}
-                  ${r.fork ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"><span>⑂</span><span>Fork</span></span>` : ''}
+                <div data-badges-row class="flex flex-wrap items-center gap-1.5 ${!isSelf && !homepage && !isFork && stars === 0 ? 'hidden' : ''}">
+                  ${isSelf ? `<span data-self-badge class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Este sitio</span>` : ''}
+                  ${homepage ? `<span data-live-badge class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Web</span></span>` : ''}
+                  ${isFork ? `<span data-fork-badge class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"><span>⑂</span><span>Fork</span></span>` : ''}
+                  ${stars > 0 ? `<span data-star-badge class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30 ml-auto"><span>★</span><span data-star-count>${stars}</span></span>` : ''}
                 </div>
                 <div>
-                  <h2 class="font-display font-bold text-lg sm:text-[1.2rem] leading-snug text-[var(--text-primary)] break-words"><a href="${safeHome || safeUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline">${safeName}</a></h2>
-                  <p data-card-host class="font-mono text-[11px] text-[var(--text-muted)] truncate mt-1">${safeHost}</p>
+                  <h2 class="font-display font-bold text-lg sm:text-[1.18rem] leading-snug tracking-tight text-[var(--text-primary)] break-words"><a data-title-link href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline decoration-indigo-400/60 underline-offset-4">${safeName}</a></h2>
+                  <a data-host-link href="${safeTarget}" target="_blank" rel="noopener noreferrer" class="block font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] truncate mt-1 transition-colors">${safeHost}</a>
                 </div>
                 <p data-card-desc class="text-sm leading-relaxed line-clamp-3 ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
               </div>
               <div class="space-y-4 pt-1">
-                ${lang ? `<div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"><span class="w-2 h-2 rounded-full" style="background:${color}"></span><span>${escapeHtml(lang)}</span></span></div>` : ''}
+                <div data-stack-row class="flex flex-wrap items-center gap-1.5">${renderStackChipsHtml(languages, topics)}</div>
                 <div class="pt-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-3">
-                  <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]"><span data-updated-label>${escapeHtml(relativeTimeEs(pushed))}</span></div>
+                  <div class="flex items-center text-[11px] font-mono text-[var(--text-muted)]"><span data-updated-label>${escapeHtml(relativeTimeEs(pushed))}</span></div>
                   <div class="flex items-center gap-2.5">
-                    ${homepage ? `<a href="${safeHome}" target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-bold"><span>Web</span><span>↗</span></a>` : ''}
-                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs font-semibold"><span>${homepage ? 'Repositorio' : 'Ver repositorio'}</span><span>↗</span></a>
+                    ${homepage ? `<a data-web-btn href="${safeHome}" target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span>Web</span><span>↗</span></a>` : ''}
+                    <a data-repo-btn href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label>${homepage ? 'Repositorio' : 'Ver repositorio'}</span><span>↗</span></a>
                   </div>
                 </div>
               </div>
             </div>
           `;
-          grid.prepend(article);
+          orderedCards.push(article);
         }
       }
 
+      if (langCacheDirty) {
+        try {
+          localStorage.setItem(langStoreKey, JSON.stringify(cachedLangs));
+        } catch {}
+      }
+
+      // 3. Apply live sorted order to the DOM
+      orderedCards.forEach((card, idx) => {
+        card.style.setProperty('--idx', String(idx));
+        grid.appendChild(card);
+      });
+
+      // 4. Update all live counters (Repositorios, Webs, Lenguajes, Header pill)
+      const totalCount = orderedCards.length;
+      const websCount = orderedCards.filter((c) => c.getAttribute('data-has-web') === 'true').length;
+      document.querySelectorAll('[data-stat-repos],[data-header-repo-count]').forEach((el) => {
+        el.textContent = String(totalCount);
+      });
+      document.querySelectorAll('[data-stat-webs]').forEach((el) => {
+        el.textContent = String(websCount);
+      });
+      document.querySelectorAll('[data-stat-langs]').forEach((el) => {
+        el.textContent = String(allUniqueLangs.size);
+      });
+
       this.refreshRelativeTimestamps();
-      this.updateCounters();
       this.applySearch();
     }
   }

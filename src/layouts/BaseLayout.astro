@@ -7,6 +7,7 @@ interface Props {
   title?: string;
   description?: string;
   repoCount?: number;
+  avatarUrl?: string;
   schemaData?: Record<string, unknown>;
   noIndex?: boolean;
 }
@@ -15,6 +16,7 @@ const {
   title = siteConfig.title,
   description = siteConfig.description,
   repoCount,
+  avatarUrl,
   schemaData,
   noIndex = false,
 } = Astro.props;
@@ -43,7 +45,7 @@ const defaultSchema = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05070F" id="meta-theme-color" />
+    <meta name="theme-color" content="#05070F" />
     <meta
       name="robots"
       content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
@@ -67,7 +69,7 @@ const defaultSchema = {
 
     <!-- Open Graph (1200x630) -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={`@${siteConfig.username}`} />
+    <meta property="og:site_name" content={siteConfig.username} />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
@@ -114,56 +116,164 @@ const defaultSchema = {
       <div class="bg-grid-pattern"></div>
     </div>
 
-    <Header repoCount={repoCount} />
+    <!-- Shared SVG Fluid / Silk-Cloth Displacement Filter (0% cost when idle; bound only to active hovered thumbnail) -->
+    <svg width="0" height="0" class="fixed pointer-events-none opacity-0" aria-hidden="true">
+      <defs>
+        <filter id="fluid-silk-filter" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+          <feTurbulence
+            id="fluid-turbulence"
+            type="fractalNoise"
+            baseFrequency="0.012 0.022"
+            numOctaves="2"
+            seed="7"
+            result="waveNoise"
+          />
+          <feDisplacementMap
+            id="fluid-displacement"
+            in="SourceGraphic"
+            in2="waveNoise"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <Header repoCount={repoCount} avatarUrl={avatarUrl} />
 
     <main class="relative z-10 flex-1 flex flex-col">
       <slot />
     </main>
 
-    <!-- Delegated 60fps Spotlight & Magnetic 3D Tilt Engine -->
+    <!-- Fluid-Slosh & Silk-Wave Physics Hover Engine (60fps spring-damped inertia, auto-sleeps when idle) -->
     <script is:inline>
       (function () {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var turbEl = document.getElementById('fluid-turbulence');
+        var dispEl = document.getElementById('fluid-displacement');
+
         var activeCard = null;
+        var activeThumb = null;
+        var isHovered = false;
         var rafId = null;
-        var lastX = 0;
-        var lastY = 0;
         var scrollingUntil = 0;
 
-        function resetCard(card) {
-          if (!card) return;
-          card.classList.remove('is-tilting');
-          card.style.transform = '';
+        // Target normalized cursor coordinates (0..1) and previous pointer position
+        var targetX = 0.5;
+        var targetY = 0.35;
+        var prevClientX = null;
+        var prevClientY = null;
+
+        // 2D Spring-Pendulum Slosh State (simulates water in a glass / silk fabric inertia)
+        var sloshX = 0.5;
+        var sloshY = 0.35;
+        var velX = 0;
+        var velY = 0;
+        var rippleEnergy = 0;
+        var phase = 0;
+
+        function detachCard(card, thumb) {
+          if (thumb) {
+            thumb.style.filter = '';
+          }
+          if (card) {
+            card.classList.remove('is-fluid-active');
+            card.style.transform = '';
+          }
+          if (dispEl) dispEl.setAttribute('scale', '0');
         }
 
-        function clearActive() {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-          if (activeCard) {
-            resetCard(activeCard);
+        function tick() {
+          if (!activeCard || !activeCard.isConnected || performance.now() < scrollingUntil) {
+            detachCard(activeCard, activeThumb);
             activeCard = null;
+            activeThumb = null;
+            rafId = null;
+            return;
+          }
+
+          phase += 0.075;
+
+          // Harmonic spring-slosh toward target (or back to center 0.5 / 0.35 when cursor leaves)
+          var goalX = isHovered ? targetX : 0.5;
+          var goalY = isHovered ? targetY : 0.35;
+          var stiffness = isHovered ? 0.085 : 0.065;
+          var damping = isHovered ? 0.83 : 0.8;
+
+          velX = (velX + (goalX - sloshX) * stiffness) * damping;
+          velY = (velY + (goalY - sloshY) * stiffness) * damping;
+          sloshX += velX;
+          sloshY += velY;
+
+          // Gentle ambient breeze ripple while hovered + kinetic impulse decay
+          var ambientWave = isHovered ? 2.6 : 0;
+          rippleEnergy = rippleEnergy * 0.91 + ambientWave * 0.09;
+
+          // Elastic cloth-breeze deformation on the card (anchored subtly at top like a banner/cloth)
+          var swayAngle = velX * 42 + Math.sin(phase) * (isHovered ? 0.55 : 0) * (rippleEnergy / 8);
+          var skewX = Math.max(-1.6, Math.min(1.6, swayAngle));
+          var skewY = Math.max(-1.1, Math.min(1.1, velY * 28));
+          var liftY = isHovered ? -4 : 0;
+          var rotX = (0.5 - sloshY) * (isHovered ? 2.8 : 0.8) + Math.cos(phase * 0.9) * (isHovered ? 0.45 : 0);
+          var rotY = (sloshX - 0.5) * (isHovered ? 3.4 : 0.8) + Math.sin(phase * 1.1) * (isHovered ? 0.55 : 0);
+
+          activeCard.classList.add('is-fluid-active');
+          activeCard.style.setProperty('--slosh-x', (sloshX * 100).toFixed(1) + '%');
+          activeCard.style.setProperty('--slosh-y', (sloshY * 100).toFixed(1) + '%');
+          activeCard.style.setProperty('--slosh-angle', (velX * 260).toFixed(1) + 'deg');
+          activeCard.style.transform =
+            'perspective(1200px) translate3d(0,' +
+            liftY.toFixed(1) +
+            'px,0) rotateX(' +
+            rotX.toFixed(2) +
+            'deg) rotateY(' +
+            rotY.toFixed(2) +
+            'deg) skew(' +
+            skewX.toFixed(2) +
+            'deg,' +
+            skewY.toFixed(2) +
+            'deg)';
+
+          // Apply fluid/silk wave displacement to the 16:9 thumbnail image
+          if (activeThumb && turbEl && dispEl) {
+            if (rippleEnergy > 0.25) {
+              var freqX = (0.011 + Math.sin(phase * 0.7) * 0.0025).toFixed(4);
+              var freqY = (0.021 + Math.cos(phase * 0.85) * 0.004).toFixed(4);
+              turbEl.setAttribute('baseFrequency', freqX + ' ' + freqY);
+              dispEl.setAttribute('scale', Math.min(20, rippleEnergy).toFixed(2));
+              if (!activeThumb.style.filter) {
+                activeThumb.style.filter = 'url(#fluid-silk-filter)';
+              }
+            } else if (activeThumb.style.filter) {
+              activeThumb.style.filter = '';
+              dispEl.setAttribute('scale', '0');
+            }
+          }
+
+          var settled =
+            !isHovered &&
+            Math.abs(velX) < 0.0008 &&
+            Math.abs(velY) < 0.0008 &&
+            Math.abs(sloshX - 0.5) < 0.004 &&
+            Math.abs(sloshY - 0.35) < 0.004 &&
+            rippleEnergy < 0.22;
+
+          if (settled) {
+            detachCard(activeCard, activeThumb);
+            activeCard = null;
+            activeThumb = null;
+            rafId = null;
+          } else {
+            rafId = requestAnimationFrame(tick);
           }
         }
 
-        function renderFrame() {
-          rafId = null;
-          if (!activeCard || !activeCard.isConnected || performance.now() < scrollingUntil) return;
-          var rect = activeCard.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          var relX = lastX - rect.left;
-          var relY = lastY - rect.top;
-          var pctX = Math.max(0, Math.min(1, relX / rect.width));
-          var pctY = Math.max(0, Math.min(1, relY / rect.height));
-          var rotY = (pctX - 0.5) * 3.0;
-          var rotX = (0.5 - pctY) * 2.6;
-
-          activeCard.style.setProperty('--mouse-x', relX.toFixed(0) + 'px');
-          activeCard.style.setProperty('--mouse-y', relY.toFixed(0) + 'px');
-          activeCard.classList.add('is-tilting');
-          activeCard.style.transform =
-            'perspective(1100px) rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) translateY(-2px)';
+        function ensureLoop() {
+          if (rafId === null) {
+            rafId = requestAnimationFrame(tick);
+          }
         }
 
         document.addEventListener(
@@ -171,26 +281,87 @@ const defaultSchema = {
           function (e) {
             if (window.innerWidth < 768 || e.pointerType === 'touch') return;
             if (performance.now() < scrollingUntil) return;
-            var target = e.target && e.target.closest ? e.target.closest('.repo-card') : null;
-            if (target !== activeCard) {
-              resetCard(activeCard);
-              activeCard = target;
+
+            var card = e.target && e.target.closest ? e.target.closest('.repo-card') : null;
+            if (card !== activeCard) {
+              if (activeCard) {
+                detachCard(activeCard, activeThumb);
+              }
+              activeCard = card;
+              activeThumb = card ? card.querySelector('[data-thumb-media]') : null;
+              prevClientX = e.clientX;
+              prevClientY = e.clientY;
+              if (card) {
+                isHovered = true;
+                // Initial entry wave splash
+                rippleEnergy = Math.max(rippleEnergy, 9.5);
+              } else {
+                isHovered = false;
+                return;
+              }
             }
+
             if (!activeCard) return;
-            lastX = e.clientX;
-            lastY = e.clientY;
-            if (rafId === null) rafId = requestAnimationFrame(renderFrame);
+            isHovered = true;
+
+            var rect = activeCard.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            var dx = prevClientX !== null ? e.clientX - prevClientX : 0;
+            var dy = prevClientY !== null ? e.clientY - prevClientY : 0;
+            prevClientX = e.clientX;
+            prevClientY = e.clientY;
+
+            // Inject kinetic energy proportional to cursor velocity (sloshing water / wind gust)
+            var speed = Math.hypot(dx, dy);
+            rippleEnergy = Math.min(20, rippleEnergy + speed * 0.34);
+            velX += (dx / rect.width) * 0.22;
+            velY += (dy / rect.height) * 0.22;
+
+            targetX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            targetY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+            ensureLoop();
           },
           { passive: true },
         );
 
-        document.addEventListener('pointerleave', clearActive);
-        window.addEventListener('blur', clearActive);
+        document.addEventListener(
+          'pointerover',
+          function (e) {
+            if (!activeCard) return;
+            var card = e.target && e.target.closest ? e.target.closest('.repo-card') : null;
+            if (card !== activeCard) {
+              isHovered = false;
+              prevClientX = null;
+              prevClientY = null;
+              ensureLoop();
+            }
+          },
+          { passive: true },
+        );
+
+        document.addEventListener('pointerleave', function () {
+          isHovered = false;
+          prevClientX = null;
+          prevClientY = null;
+          if (activeCard) ensureLoop();
+        });
+
         window.addEventListener(
           'scroll',
           function () {
             scrollingUntil = performance.now() + 140;
-            if (activeCard) clearActive();
+            if (activeCard) {
+              detachCard(activeCard, activeThumb);
+              activeCard = null;
+              activeThumb = null;
+              isHovered = false;
+              if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+              }
+            }
           },
           { passive: true },
         );

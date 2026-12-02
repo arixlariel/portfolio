@@ -194,10 +194,9 @@ export async function fetchPortfolioData(): Promise<{
     }),
   );
 
-  // Orden: Proyectos propios primero (más recientes arriba), luego forks (más recientes arriba)
+  // Orden automático: Repos propios primero (último push arriba), después forks (último push arriba)
   enriched.sort((a, b) => {
     if (a.fork !== b.fork) return a.fork ? 1 : -1;
-    if (a.isSelfPortfolio !== b.isSelfPortfolio) return a.isSelfPortfolio ? 1 : -1;
     return Date.parse(b.pushedAt) - Date.parse(a.pushedAt);
   });
 

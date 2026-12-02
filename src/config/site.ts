@@ -6,16 +6,18 @@ const normalizedBase =
     : `/${rawBase.replace(/^\/+|\/+$/, '')}`;
 
 export const siteConfig = {
+  githubUserId: 252066933,
   username: 'arixlariel',
   displayName: 'arixlariel',
   title: 'arixlariel',
+  defaultBio: 'Software, plataformas web y herramientas de código abierto.',
   description:
-    'Portafolio interactivo de proyectos, webs, experimentos y herramientas de código abierto de arixlariel en GitHub.',
+    'Portafolio interactivo de software, plataformas web y herramientas de código abierto de arixlariel en GitHub.',
   siteUrl: rawSite,
   basePath: normalizedBase,
   githubUrl: 'https://github.com/arixlariel',
-  githubApiUser: 'https://api.github.com/users/arixlariel',
-  githubApiRepos: 'https://api.github.com/users/arixlariel/repos?per_page=100&sort=pushed',
+  githubApiUser: 'https://api.github.com/user/252066933',
+  githubApiRepos: 'https://api.github.com/user/252066933/repos?per_page=100&sort=pushed',
   fallbackAvatarUrl: 'https://avatars.githubusercontent.com/u/252066933?v=4',
 };
 

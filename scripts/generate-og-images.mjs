@@ -19,7 +19,8 @@ const publicDir = path.join(rootDir, 'public');
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
-const USERNAME = 'arixlariel';
+const GITHUB_USER_ID = 252066933;
+const FALLBACK_USERNAME = 'arixlariel';
 const FALLBACK_AVATAR = 'https://avatars.githubusercontent.com/u/252066933?v=4';
 
 function h(type, props, ...children) {
@@ -65,19 +66,25 @@ async function fetchGitHubSummary() {
   }
 
   try {
-    const res = await fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=pushed`, { headers });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const repos = await res.json();
+    const [uRes, rRes] = await Promise.all([
+      fetch(`https://api.github.com/user/${GITHUB_USER_ID}`, { headers }),
+      fetch(`https://api.github.com/user/${GITHUB_USER_ID}/repos?per_page=100&sort=pushed`, { headers }),
+    ]);
+    if (!rRes.ok) throw new Error(`HTTP ${rRes.status}`);
+    const user = uRes.ok ? await uRes.json() : null;
+    const repos = await rRes.json();
     if (!Array.isArray(repos)) throw new Error('Invalid payload');
     const active = repos.filter((r) => r && !r.archived && !r.disabled);
     const liveCount = active.filter((r) => r.homepage && String(r.homepage).trim()).length;
     const langs = [...new Set(active.map((r) => r.language).filter(Boolean))].slice(0, 5);
-    const avatarUrl = active[0]?.owner?.avatar_url || FALLBACK_AVATAR;
-    return { repoCount: active.length, liveCount, langs, avatarUrl };
+    const username = user?.login || active[0]?.owner?.login || FALLBACK_USERNAME;
+    const avatarUrl = user?.avatar_url || active[0]?.owner?.avatar_url || FALLBACK_AVATAR;
+    return { username, repoCount: active.length, liveCount, langs, avatarUrl };
   } catch {
     return {
-      repoCount: 7,
-      liveCount: 6,
+      username: FALLBACK_USERNAME,
+      repoCount: 8,
+      liveCount: 7,
       langs: ['TypeScript', 'Astro', 'JavaScript', 'Python'],
       avatarUrl: FALLBACK_AVATAR,
     };
@@ -129,7 +136,7 @@ async function generateFavicons() {
   }
 }
 
-function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
+function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDataUri }) {
   const pillLangs = langs.length ? langs : ['TypeScript', 'Astro', 'JavaScript', 'Python'];
 
   return h(
@@ -179,7 +186,7 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
             fontWeight: 700,
           },
         },
-        h('div', { style: { display: 'flex' } }, 'github.com/arixlariel'),
+        h('div', { style: { display: 'flex' } }, `github.com/${username}`),
       ),
       h(
         'div',
@@ -192,7 +199,7 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
             fontWeight: 600,
           },
         },
-        'arixlariel.github.io/portfolio',
+        `${username}.github.io/portfolio`,
       ),
     ),
     // Main Center Block
@@ -229,7 +236,7 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
               color: '#FFFFFF',
             },
           },
-          '@arixlariel',
+          `@${username}`,
         ),
         h(
           'div',
@@ -242,7 +249,7 @@ function buildPortfolioOgCard({ repoCount, liveCount, langs, avatarDataUri }) {
               color: '#CBD5E1',
             },
           },
-          'Proyectos web, herramientas y repositorios de código abierto sincronizados en tiempo real.',
+          'Software, plataformas web y herramientas de código abierto.',
         ),
       ),
       avatarDataUri
