@@ -345,7 +345,7 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
           },
         },
         h('div', { style: { display: 'flex' } }, `${repoCount} repositorios`),
-        h('div', { style: { color: '#475569', display: 'flex', fontSize: 26, fontWeight: 800 } }, '•'),
+        h('div', { style: { color: '#475569', display: 'flex' } }, '·'),
         h('div', { style: { color: '#34D399', display: 'flex' } }, `${liveCount} webs`),
       ),
     ),

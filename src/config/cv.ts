@@ -13,7 +13,7 @@ export interface CvLanguageItem {
 
 export const cvConfig = {
   fullName: 'Ariel Bustillo León',
-  degreeTitle: 'Ingeniería Informática • Universidad de Huelva',
+  degreeTitle: 'Ingeniería Informática',
   location: 'Jerez de la Frontera / Huelva, España',
   email: 'arielbustilloleon@gmail.com',
   pdfDownloadFilename: 'Ariel_Bustillo_Leon_CV.pdf',
@@ -22,7 +22,7 @@ export const cvConfig = {
   highlights: [
     'Idiomas',
     'Permiso B',
-    'Automóvil propio',
+    'Coche propio',
     'Don de gentes',
     'Deportista',
     'Disponibilidad completa',
@@ -64,7 +64,7 @@ export const cvConfig = {
     {
       period: '2026 – Presente',
       title: 'Desarrollo Web',
-      institution: 'Proyectos personales y plataformas open source',
+      institution: 'Soluciones ad hoc con IA Agéntica',
     },
     {
       period: '2025',
@@ -72,12 +72,12 @@ export const cvConfig = {
       institution: 'Marca personal',
     },
     {
-      period: '2024 – Presente',
-      title: 'Edición de Foto y Vídeo • Traducción Español ↔ Inglés',
+      period: '2024 – 2025',
+      title: 'Edición de Foto y Vídeo · Traducción Español ↔ Inglés',
       institution: 'Creador de contenido en YouTube',
     },
     {
-      period: '2021 – Presente',
+      period: '2021 – 2026',
       title: 'Diseño, Montaje y Mantenimiento de PCs Gaming',
       institution: 'Marca personal',
     },
@@ -97,14 +97,14 @@ export const cvConfig = {
     {
       name: 'Inglés',
       level: 'C1 APTIS',
-      details: 'Máxima puntuación • Examen C2 Cambridge en Enero 2027',
+      details: 'Máxima puntuación · Examen C2 Cambridge en Enero 2027',
       percent: 90,
     },
     {
       name: 'Francés',
-      level: 'A2',
+      level: 'B1',
       details: 'Cursando actualmente en la universidad',
-      percent: 42,
+      percent: 58,
     },
   ] as CvLanguageItem[],
 };

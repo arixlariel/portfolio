@@ -944,16 +944,6 @@ html[data-theme="antiguo"] .style-popover {
   animation: gradientShimmer 9s ease infinite;
 }
 
-.sep-dot {
-  display: inline-block;
-  font-size: 1.22em;
-  font-weight: 800;
-  line-height: 0;
-  vertical-align: -0.04em;
-  margin-inline: 0.14em;
-  opacity: 0.85;
-}
-
 .surface-pill {
   background: var(--bg-pill);
   border: 1px solid var(--border-subtle);
@@ -1050,6 +1040,7 @@ html[data-theme="antiguo"] .style-popover {
 }
 
 .tilt-glare {
+  margin: 0 !important;
   background: radial-gradient(
     350px circle at var(--glare-x, 50%) var(--glare-y, 50%),
     color-mix(in srgb, var(--theme-accent) 18%, rgba(255, 255, 255, 0.07)),

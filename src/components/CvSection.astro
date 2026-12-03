@@ -1,12 +1,6 @@
 ---
 import { cvConfig } from '@/config/cv';
 import { withBase } from '@/config/site';
-
-function splitByDot(text: string): string[] {
-  return text.split(/\s*[·•]\s*/).filter(Boolean);
-}
-
-const headerSegments = [...splitByDot(cvConfig.fullName), ...splitByDot(cvConfig.degreeTitle)];
 ---
 
 <section id="sobre-mi" class="relative z-10 pb-20 px-4 sm:px-6 lg:px-10" aria-labelledby="cv-heading">
@@ -18,12 +12,7 @@ const headerSegments = [...splitByDot(cvConfig.fullName), ...splitByDot(cvConfig
           Sobre mí
         </h2>
         <p class="text-sm text-[var(--text-secondary)] mt-1">
-          {headerSegments.map((seg, idx) => (
-            <>
-              {idx > 0 && <>{' '}<span class="sep-dot" aria-hidden="true">•</span>{' '}</>}
-              <span>{seg}</span>
-            </>
-          ))}
+          {cvConfig.fullName} · {cvConfig.degreeTitle}
         </p>
       </div>
 
@@ -98,23 +87,16 @@ const headerSegments = [...splitByDot(cvConfig.fullName), ...splitByDot(cvConfig
                   style={`width: ${lang.percent}%;`}
                 />
               </div>
-              <p class="text-[11px] text-[var(--text-muted)]">
-                {splitByDot(lang.details).map((seg, idx) => (
-                  <>
-                    {idx > 0 && <>{' '}<span class="sep-dot" aria-hidden="true">•</span>{' '}</>}
-                    <span>{seg}</span>
-                  </>
-                ))}
-              </p>
+              <p class="text-[11px] text-[var(--text-muted)]">{lang.details}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <!-- Experience & Projects Card -->
+      <!-- Experience & Projects Card (flex gap prevents space-y margin on absolute tilt-glare) -->
       <div
         data-tilt-max="1.5"
-        class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 space-y-5 overflow-hidden"
+        class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 flex flex-col gap-5 overflow-hidden"
       >
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
         <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">
@@ -124,14 +106,7 @@ const headerSegments = [...splitByDot(cvConfig.fullName), ...splitByDot(cvConfig
           {cvConfig.experience.map((item) => (
             <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0">
               <div class="min-w-0">
-                <div class="font-semibold text-sm text-[var(--text-primary)]">
-                  {splitByDot(item.title).map((seg, idx) => (
-                    <>
-                      {idx > 0 && <>{' '}<span class="sep-dot" aria-hidden="true">•</span>{' '}</>}
-                      <span>{seg}</span>
-                    </>
-                  ))}
-                </div>
+                <div class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
                 <div class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
               </div>
               <span class="font-mono text-[11px] text-[var(--theme-accent-2)] shrink-0">{item.period}</span>
@@ -140,10 +115,10 @@ const headerSegments = [...splitByDot(cvConfig.fullName), ...splitByDot(cvConfig
         </ul>
       </div>
 
-      <!-- Education & Certifications Card -->
+      <!-- Education & Certifications Card (flex gap prevents space-y margin on absolute tilt-glare) -->
       <div
         data-tilt-max="1.5"
-        class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 space-y-5 overflow-hidden"
+        class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 flex flex-col gap-5 overflow-hidden"
       >
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
         <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">
