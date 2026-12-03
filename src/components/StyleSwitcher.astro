@@ -68,15 +68,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
             </span>
             <span class="flex flex-col min-w-0 leading-tight">
-              <span class="flex items-center gap-1.5">
-                <span class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
-                <span
-                  data-active-dot
-                  hidden={theme.id !== DEFAULT_THEME_ID}
-                  class="pal-active-pip w-1.5 h-1.5 rounded-full shrink-0"
-                  aria-hidden="true"
-                />
-              </span>
+              <span class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
               <span class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
             </span>
           </span>
@@ -266,8 +258,6 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
         const active = id === activeId;
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.classList.toggle('is-active', active);
-        const dot = btn.querySelector<HTMLElement>('[data-active-dot]');
-        if (dot) dot.hidden = !active;
       });
     }
   }

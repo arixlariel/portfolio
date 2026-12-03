@@ -10,9 +10,9 @@ export const siteConfig = {
   username: 'arixlariel',
   displayName: 'arixlariel',
   title: 'arixlariel',
-  defaultBio: 'Software, plataformas web y herramientas de código abierto',
+  defaultBio: 'Ingeniería, plataformas web y herramientas de código abierto',
   description:
-    'Portafolio interactivo de software, plataformas web y herramientas de código abierto de arixlariel en GitHub.',
+    'Portafolio interactivo de ingeniería, plataformas web y herramientas de código abierto de arixlariel en GitHub.',
   siteUrl: rawSite,
   basePath: normalizedBase,
   githubUrl: 'https://github.com/arixlariel',

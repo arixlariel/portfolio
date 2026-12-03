@@ -46,14 +46,16 @@ const defaultSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#03050C" />
 
-    <!-- Synchronous Anti-FOUC Theme Restorer (Restores selectable styles; Voynich & Antiguo remain preserved in repo) -->
+    <!-- Synchronous Anti-FOUC Theme Restorer (Restores selectable styles; Voynich, Antiguo & Mixteca remain preserved in repo) -->
     <script is:inline>
       (function () {
+        if (window.location.hash === '#sobre-mi' && window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
         var selectableColors = {
           aurora: '#03050C',
           cyberpunk: '#07050A',
           japon: '#0C0A0E',
-          mixteca: '#06100D',
         };
         var saved = 'aurora';
         try {

@@ -68,7 +68,7 @@ export const PORTFOLIO_THEMES: readonly PortfolioTheme[] = [
     id: 'mixteca',
     label: 'Mixteca',
     subtitle: 'Bronze & Sol',
-    selectable: true,
+    selectable: false,
     themeColor: '#06100D',
     swatches: ['#00C896', '#F59E0B', '#E04646'],
     iconSvg:

@@ -1,10 +1,16 @@
 ---
 import { cvConfig } from '@/config/cv';
 import { withBase } from '@/config/site';
+
+function splitByDot(text: string): string[] {
+  return text.split(/\s*[·•]\s*/).filter(Boolean);
+}
+
+const headerSegments = [...splitByDot(cvConfig.fullName), ...splitByDot(cvConfig.degreeTitle)];
 ---
 
-<section id="sobre-mi" class="relative z-10 pb-20 px-4 sm:px-8 lg:px-12" aria-labelledby="cv-heading">
-  <div class="max-w-[1600px] mx-auto space-y-6">
+<section id="sobre-mi" class="relative z-10 pb-20 px-4 sm:px-6 lg:px-10" aria-labelledby="cv-heading">
+  <div class="max-w-[1680px] mx-auto space-y-6">
     <!-- Section Header -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-[var(--border-subtle)] pt-12">
       <div>
@@ -12,7 +18,12 @@ import { withBase } from '@/config/site';
           Sobre mí
         </h2>
         <p class="text-sm text-[var(--text-secondary)] mt-1">
-          {cvConfig.fullName} · {cvConfig.degreeTitle}
+          {headerSegments.map((seg, idx) => (
+            <>
+              {idx > 0 && <>{' '}<span class="sep-dot" aria-hidden="true">•</span>{' '}</>}
+              <span>{seg}</span>
+            </>
+          ))}
         </p>
       </div>
 
@@ -35,13 +46,13 @@ import { withBase } from '@/config/site';
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>Descargar CV (PDF)</span>
+          <span>Descargar CV</span>
         </a>
       </div>
     </div>
 
     <!-- Bento Grid: About + Languages (top), Experience + Education (bottom) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
       <!-- About Card -->
       <div
         data-tilt-max="1.6"
@@ -87,7 +98,14 @@ import { withBase } from '@/config/site';
                   style={`width: ${lang.percent}%;`}
                 />
               </div>
-              <p class="text-[11px] text-[var(--text-muted)]">{lang.details}</p>
+              <p class="text-[11px] text-[var(--text-muted)]">
+                {splitByDot(lang.details).map((seg, idx) => (
+                  <>
+                    {idx > 0 && <>{' '}<span class="sep-dot" aria-hidden="true">•</span>{' '}</>}
+                    <span>{seg}</span>
+                  </>
+                ))}
+              </p>
             </div>
           ))}
         </div>
@@ -106,7 +124,14 @@ import { withBase } from '@/config/site';
           {cvConfig.experience.map((item) => (
             <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0">
               <div class="min-w-0">
-                <div class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
+                <div class="font-semibold text-sm text-[var(--text-primary)]">
+                  {splitByDot(item.title).map((seg, idx) => (
+                    <>
+                      {idx > 0 && <>{' '}<span class="sep-dot" aria-hidden="true">•</span>{' '}</>}
+                      <span>{seg}</span>
+                    </>
+                  ))}
+                </div>
                 <div class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
               </div>
               <span class="font-mono text-[11px] text-[var(--theme-accent-2)] shrink-0">{item.period}</span>

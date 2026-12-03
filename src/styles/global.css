@@ -843,17 +843,6 @@ html[data-theme="mixteca"] .fx-mixteca {
   }
 }
 
-@keyframes palPipPulse {
-  0%, 100% {
-    transform: scale(0.92);
-    opacity: 0.78;
-  }
-  50% {
-    transform: scale(1.22);
-    opacity: 1;
-  }
-}
-
 .style-popover {
   animation: popoverEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -901,12 +890,6 @@ html[data-theme="antiguo"] .style-popover {
 .style-option-btn.is-active .style-opt-icon-box {
   border-color: color-mix(in srgb, var(--sw-1, var(--theme-accent)) 45%, transparent);
   box-shadow: 0 0 14px -3px color-mix(in srgb, var(--sw-1, var(--theme-accent)) 42%, transparent);
-}
-
-.pal-active-pip {
-  background-color: var(--sw-1, var(--theme-accent));
-  box-shadow: 0 0 8px var(--sw-1, var(--theme-accent));
-  animation: palPipPulse 2.4s ease-in-out infinite;
 }
 
 .palette-prism {
@@ -959,6 +942,16 @@ html[data-theme="antiguo"] .style-popover {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: gradientShimmer 9s ease infinite;
+}
+
+.sep-dot {
+  display: inline-block;
+  font-size: 1.22em;
+  font-weight: 800;
+  line-height: 0;
+  vertical-align: -0.04em;
+  margin-inline: 0.14em;
+  opacity: 0.85;
 }
 
 .surface-pill {

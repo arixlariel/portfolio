@@ -291,7 +291,7 @@ function buildTerminalCoverVnode(repo) {
                 color: isFork ? '#C084FC' : '#64748B',
               },
             },
-            isFork ? 'FORK · CÓDIGO FUENTE' : 'REPOSITORIO DE CÓDIGO',
+            isFork ? 'FORK • CÓDIGO FUENTE' : 'REPOSITORIO DE CÓDIGO',
           ),
         ),
       ),
