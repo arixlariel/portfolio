@@ -67,12 +67,12 @@ export const cvConfig = {
       institution: 'Proyecto personal',
     },
     {
-      period: '2024 – 2025',
+      period: '2024 – 2026',
       title: 'Edición de Foto y Vídeo, Traducción Español ↔ Inglés',
       institution: 'Creador de contenido en YouTube',
     },
     {
-      period: '2021 – 2026',
+      period: '2021 – 2027',
       title: 'Diseño, Montaje y Mantenimiento de PCs Gaming',
       institution: 'Técnico freelance',
     },
