@@ -980,8 +980,20 @@ html[data-theme="antiguo"] .style-popover {
 }
 
 /* ==========================================================================
-   3D PERSPECTIVE TILT CARDS & BESPOKE PER-THEME HOVERS
+   3D PERSPECTIVE TILT CARDS, MASONRY MOSAIC & BESPOKE PER-THEME HOVERS
    ========================================================================== */
+.repo-masonry-grid {
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .repo-masonry-grid.is-masonry {
+    grid-auto-rows: 4px;
+    grid-auto-flow: dense;
+    row-gap: 0px;
+  }
+}
+
 .repo-card {
   --repo-accent: #6366f1;
   position: relative;

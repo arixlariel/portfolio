@@ -58,28 +58,23 @@ export const cvConfig = {
   experience: [
     {
       period: '2026 – Presente',
-      title: 'Fundador y Organizador',
+      title: 'Fundador y Organizador, Desarrollador Web Full-Stack',
       institution: 'Google Developer Group on Campus Universidad de Huelva',
     },
     {
-      period: '2026 – Presente',
-      title: 'Desarrollo Web',
-      institution: 'Soluciones ad hoc con IA Agéntica',
-    },
-    {
       period: '2025',
-      title: 'Montaje y Luthería de Guitarras Eléctricas',
-      institution: 'Marca personal',
+      title: 'Diseño, Fabricación y Luthería de Guitarras Eléctricas',
+      institution: 'Proyecto personal',
     },
     {
       period: '2024 – 2025',
-      title: 'Edición de Foto y Vídeo · Traducción Español ↔ Inglés',
+      title: 'Edición de Foto y Vídeo, Traducción Español ↔ Inglés',
       institution: 'Creador de contenido en YouTube',
     },
     {
       period: '2021 – 2026',
       title: 'Diseño, Montaje y Mantenimiento de PCs Gaming',
-      institution: 'Marca personal',
+      institution: 'Técnico freelance',
     },
     {
       period: '2021 – 2024',

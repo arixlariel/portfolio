@@ -161,10 +161,10 @@ for (const r of repos) {
     </div>
   </section>
 
-  <!-- Wide Responsive 4-Column Bento Grid -->
+  <!-- Wide Responsive 4-Column Interlocking Masonry Mosaic Grid -->
   <section class="relative z-10 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10" aria-label="Listado de repositorios">
     <div class="max-w-[1680px] mx-auto">
-      <div data-repo-grid class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+      <div data-repo-grid class="repo-masonry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
         {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
       </div>
 
@@ -334,6 +334,12 @@ for (const r of repos) {
   class RepoShowcaseElement extends HTMLElement {
     private query = '';
     private bound = false;
+    private masonryRaf: number | null = null;
+    private resizeObserver: ResizeObserver | null = null;
+
+    private onResize = () => {
+      this.scheduleMasonryLayout();
+    };
 
     private onKeyDown = (e: KeyboardEvent) => {
       const input = this.querySelector<HTMLInputElement>('[data-repo-search]');
@@ -378,14 +384,86 @@ for (const r of repos) {
           document.getElementById('sobre-mi')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
+        this.initMasonry();
         this.reconcileWithGitHub();
       }
 
+      this.scheduleMasonryLayout();
       document.addEventListener('keydown', this.onKeyDown);
+      window.addEventListener('resize', this.onResize, { passive: true });
     }
 
     disconnectedCallback() {
       document.removeEventListener('keydown', this.onKeyDown);
+      window.removeEventListener('resize', this.onResize);
+      if (this.masonryRaf !== null) {
+        cancelAnimationFrame(this.masonryRaf);
+        this.masonryRaf = null;
+      }
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+    }
+
+    private initMasonry() {
+      const grid = this.querySelector<HTMLElement>('[data-repo-grid]');
+      if (!grid) return;
+      grid.classList.add('is-masonry');
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(() => {
+          this.scheduleMasonryLayout();
+        });
+        this.observeMasonryCards();
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => this.scheduleMasonryLayout()).catch(() => {});
+      }
+    }
+
+    private observeMasonryCards() {
+      if (!this.resizeObserver) return;
+      this.resizeObserver.disconnect();
+      this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
+        this.resizeObserver?.observe(card);
+      });
+    }
+
+    private scheduleMasonryLayout() {
+      if (this.masonryRaf !== null) return;
+      this.masonryRaf = requestAnimationFrame(() => {
+        this.masonryRaf = null;
+        this.layoutMasonry();
+      });
+    }
+
+    private layoutMasonry() {
+      const grid = this.querySelector<HTMLElement>('[data-repo-grid]');
+      if (!grid) return;
+
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-repo-card]'));
+      if (window.innerWidth < 640) {
+        for (const card of cards) {
+          if (card.style.gridRowEnd) card.style.gridRowEnd = '';
+        }
+        return;
+      }
+
+      const rowUnit = 4;
+      const verticalGap = 20;
+      for (const card of cards) {
+        if (card.hidden) {
+          if (card.style.gridRowEnd) card.style.gridRowEnd = '';
+          continue;
+        }
+        const h = card.offsetHeight;
+        if (!h) continue;
+        const span = Math.max(1, Math.ceil((h + verticalGap) / rowUnit));
+        const nextVal = `span ${span}`;
+        if (card.style.gridRowEnd !== nextVal) {
+          card.style.gridRowEnd = nextVal;
+        }
+      }
     }
 
     private refreshRelativeTimestamps() {
@@ -408,6 +486,7 @@ for (const r of repos) {
 
       const empty = this.querySelector<HTMLElement>('[data-empty-state]');
       if (empty) empty.hidden = visibleCount > 0;
+      this.scheduleMasonryLayout();
     }
 
     private updateProfileDom(user: GitHubApiUser | null, fallbackOwner?: GitHubApiRepo['owner']) {
@@ -675,7 +754,7 @@ for (const r of repos) {
             repoBtn.classList.toggle('shrink-0', Boolean(homepage));
           }
           if (repoBtnLabel) {
-            repoBtnLabel.textContent = homepage ? 'Repositorio' : 'Ver repositorio';
+            repoBtnLabel.textContent = 'Repositorio';
           }
 
           orderedCards.push(existing);
@@ -741,7 +820,7 @@ for (const r of repos) {
                   <div class="flex items-center text-[11px] font-mono text-[var(--text-muted)]"><span data-updated-label>${escapeHtml(relativeTimeEs(pushed))}</span></div>
                   <div class="flex items-center gap-2.5">
                     <a data-web-btn ${!homepage ? 'hidden' : `href="${safeHome}"`} target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span>Web</span><span>↗</span></a>
-                    <a data-repo-btn href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label>${homepage ? 'Repositorio' : 'Ver repositorio'}</span><span>↗</span></a>
+                    <a data-repo-btn href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label>Repositorio</span><span>↗</span></a>
                   </div>
                 </div>
               </div>
@@ -775,6 +854,7 @@ for (const r of repos) {
       });
 
       this.refreshRelativeTimestamps();
+      this.observeMasonryCards();
       this.applySearch();
     }
   }

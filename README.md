@@ -6,7 +6,7 @@ Portafolio web interactivo y ultrarrápido sincronizado automáticamente con la 
 
 ## Tecnologías y arquitectura
 
-- **Astro 5 + Tailwind CSS 4 (`@tailwindcss/vite`)**: HTML estático pre-renderizado en modo oscuro con hojas de estilo inline (`inlineStylesheets: 'always'`), cuadrícula panorámica de hasta 4 columnas (`max-w-[1600px]`) y *Zero CLS*
+- **Astro 5 + Tailwind CSS 4 (`@tailwindcss/vite`)**: HTML estático pre-renderizado con hojas de estilo inline (`inlineStylesheets: 'always'`), mosaico Masonry adaptable de hasta 4 columnas (`max-w-[1680px]`) y *Zero CLS*
 - **Reconciliación completa en tiempo real (`<repo-showcase>`)**: Vinculado al ID numérico inmutable de GitHub (`252066933`) para sincronizar foto de perfil, favicon de pestaña, nombre de usuario, biografía, repos añadidos/eliminados/renombrados, enlaces, descripciones, ordenamiento, forks recibidos, estrellas y porcentajes de lenguajes
 - **CV integrado y descarga directa (`CV1 [ENG].pdf`)**: Sección Bento con perfil, idiomas, experiencia y formación ([`src/config/cv.ts`](src/config/cv.ts)), más copia automática del archivo `CV*.pdf` más reciente de la raíz a `/cv.pdf` para descarga directa
 - **Miniaturas `16:9` automáticas (`scripts/generate-repo-thumbs.mjs`)**: Captura real en vivo con Chromium headless (**Playwright**) optimizada en WebP (`640×360`, `< 30 KB`) para cada repo con web activa, y carátula estilo terminal con **Satori + Resvg + Sharp** para repositorios solo de código
