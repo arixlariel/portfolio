@@ -37,9 +37,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   <!-- Prominent Balanced Hero (Left profile block matches full height of Right counters + enlarged search bar) -->
   <section class="relative z-30 pt-8 pb-8 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-10" aria-label="Presentación y resumen">
     <div class="max-w-[1680px] mx-auto">
-      <div class="flex flex-col lg:flex-row lg:items-stretch justify-between gap-7 lg:gap-10">
+      <div class="flex flex-col lg:flex-row lg:items-stretch justify-between gap-7 lg:gap-7 2xl:gap-10">
         <!-- Left: Large Avatar + Prominent Name/Handle + Bio + Quick Actions -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7 flex-1 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 2xl:gap-7 flex-1 min-w-0">
           <div class="hero-avatar-frame w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-[26px] lg:rounded-[32px] p-[2.5px] shrink-0">
             <img
               data-profile-avatar
@@ -57,9 +57,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
           <div class="flex flex-col justify-center space-y-3 min-w-0">
             <div>
-              <h1 class="hero-title font-display text-3xl sm:text-4xl lg:text-[2.65rem] xl:text-[3.15rem] font-bold tracking-tight leading-[1.06]">
+              <h1 class="hero-title font-display text-3xl sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.08]">
                 <span class="text-[var(--text-primary)]">Hola, soy </span>
-                <span data-profile-username class="hero-gradient-text">{profile.name || siteConfig.displayName}</span>
+                <span data-profile-username class="hero-gradient-text sm:whitespace-nowrap">{profile.name || siteConfig.displayName}</span>
               </h1>
               <p
                 data-profile-bio
@@ -71,16 +71,28 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               </p>
             </div>
 
-            <!-- Action Pills: Sobre mí, GitHub, LinkedIn, Descargar CV, Selector de estilo -->
-            <div data-hero-reveal style="--hero-step: 2;" class="flex flex-wrap items-center gap-2.5 pt-1">
+            <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo -->
+            <div data-hero-reveal style="--hero-step: 2;" class="flex flex-wrap items-center gap-1.5 2xl:gap-2 pt-1">
               <button
                 type="button"
                 data-scroll-sobre-mi
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer"
+                class="surface-pill inline-flex items-center gap-1.5 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
               >
                 <span>Sobre mí</span>
                 <span class="text-[11px] opacity-65" aria-hidden="true">↓</span>
               </button>
+
+              <a
+                href={withBase('/cv.pdf')}
+                download={cvConfig.pdfDownloadFilename}
+                aria-label="Descargar CV en PDF"
+                class="cta-live-btn inline-flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Descargar CV</span>
+              </a>
 
               <a
                 data-profile-github-link
@@ -88,7 +100,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`GitHub de ${profile.name || siteConfig.displayName}`}
-                class="surface-pill inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)]"
+                class="surface-pill inline-flex items-center gap-1.5 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path
@@ -106,7 +118,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`LinkedIn de ${profile.name || siteConfig.displayName}`}
-                class="surface-pill inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)]"
+                class="surface-pill inline-flex items-center gap-1.5 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -115,25 +127,13 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 <span class="text-[11px] opacity-65" aria-hidden="true">↗</span>
               </a>
 
-              <a
-                href={withBase('/cv.pdf')}
-                download={cvConfig.pdfDownloadFilename}
-                aria-label="Descargar CV en PDF"
-                class="cta-live-btn inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"
-              >
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>Descargar CV</span>
-              </a>
-
               <StyleSwitcher />
             </div>
           </div>
         </div>
 
         <!-- Right: Metric Counters stacked over Enlarged Search Bar -->
-        <div class="flex flex-col justify-between gap-4 w-full lg:w-[460px] shrink-0">
+        <div class="flex flex-col justify-between gap-4 w-full lg:w-[376px] xl:w-[396px] 2xl:w-[440px] shrink-0">
           <div data-hero-reveal style="--hero-step: 3;" class="grid grid-cols-3 gap-3">
             <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
               <div data-stat-repos class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node scripts/generate-og-images.mjs && node scripts/generate-repo-thumbs.mjs && astro build",
+    "build": "node scripts/generate-og-images.mjs && node scripts/generate-repo-thumbs.mjs --skip-self && astro build && node scripts/refresh-self-thumb.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

@@ -17,8 +17,8 @@ const thumbsDir = path.join(rootDir, 'public', 'thumbs');
 
 const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';
-const VIEWPORT_W = 1280;
-const VIEWPORT_H = 720;
+const VIEWPORT_W = 1440;
+const VIEWPORT_H = 810;
 const OUT_W = 640;
 const OUT_H = 360;
 const OUT_SM_W = 320;
@@ -372,6 +372,7 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedThem
 }
 
 async function main() {
+  const skipSelfLiveCapture = process.argv.includes('--skip-self');
   fs.mkdirSync(thumbsDir, { recursive: true });
   const fonts = loadFonts();
   const repos = await fetchRepos();
@@ -379,7 +380,16 @@ async function main() {
   let browser = null;
   try {
     const pw = await import('playwright');
-    browser = await pw.chromium.launch({ headless: true });
+    try {
+      browser = await pw.chromium.launch({ headless: true });
+    } catch (innerErr) {
+      const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+      if (fs.existsSync(macChrome)) {
+        browser = await pw.chromium.launch({ executablePath: macChrome, headless: true });
+      } else {
+        throw innerErr;
+      }
+    }
   } catch (err) {
     console.warn('[thumbs] Playwright no disponible, usando carátulas Satori de respaldo:', err?.message || err);
   }
@@ -394,7 +404,7 @@ async function main() {
       const outSmPath = path.join(thumbsDir, `${slug}-sm.webp`);
       const homepage = normalizeHomepage(repo.homepage);
 
-      if (homepage && browser) {
+      if (homepage && browser && !(skipSelfLiveCapture && isSelfPortfolio)) {
         try {
           if (isSelfPortfolio) {
             const japonOutPath = path.join(thumbsDir, 'portfolio-japon.webp');
