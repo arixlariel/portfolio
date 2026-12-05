@@ -293,22 +293,48 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
               Math.max(originY, window.innerHeight - originY),
             ),
           );
+          const waveGlowMap: Record<string, string> = {
+            aurora: 'rgba(34, 211, 238, 0.72)',
+            cyberpunk: 'rgba(252, 238, 10, 0.78)',
+            japon: 'rgba(246, 184, 198, 0.72)',
+          };
+          const glow = waveGlowMap[id] || 'rgba(34, 211, 238, 0.72)';
+
+          const buildWaveKeyframes = () => {
+            const steps = 14;
+            const points = 48;
+            const frames: Keyframe[] = [];
+            for (let s = 0; s <= steps; s++) {
+              const p = s / steps;
+              const rBase = p * endRadius * 1.16;
+              const env = Math.sin(p * Math.PI);
+              const coords: string[] = [];
+              for (let i = 0; i < points; i++) {
+                const theta = (i / points) * Math.PI * 2;
+                const wave =
+                  0.115 * env * Math.sin(7 * theta + p * 5.2) +
+                  0.055 * env * Math.cos(5 * theta - p * 7.0);
+                const r = Math.max(0, rBase * (1 + wave));
+                const px = originX + Math.cos(theta) * r;
+                const py = originY + Math.sin(theta) * r;
+                coords.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
+              }
+              frames.push({
+                clipPath: `polygon(${coords.join(',')})`,
+                filter: s === 0 || s === steps ? 'none' : `drop-shadow(0 0 16px ${glow})`,
+              });
+            }
+            return frames;
+          };
+
           const transition = docWithVt.startViewTransition(commitTheme);
           transition.ready
             .then(() => {
-              document.documentElement.animate(
-                {
-                  clipPath: [
-                    `circle(0px at ${originX.toFixed(1)}px ${originY.toFixed(1)}px)`,
-                    `circle(${endRadius}px at ${originX.toFixed(1)}px ${originY.toFixed(1)}px)`,
-                  ],
-                },
-                {
-                  duration: 780,
-                  easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
-                  pseudoElement: '::view-transition-new(root)',
-                },
-              );
+              document.documentElement.animate(buildWaveKeyframes(), {
+                duration: 820,
+                easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              });
             })
             .catch(() => {});
           return;

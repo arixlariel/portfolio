@@ -13,6 +13,10 @@ interface Props {
 const { profile, repos } = Astro.props;
 
 const liveWebsCount = repos.filter((r) => Boolean(r.homepage)).length;
+const latestPushedAt = repos[0]?.pushedAt || '';
+const latestPushedFormatted = latestPushedAt
+  ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(latestPushedAt)).toUpperCase()
+  : 'ACTIVO';
 const uniqueLanguageKeys = new Set<string>();
 for (const r of repos) {
   for (const l of r.languages) uniqueLanguageKeys.add(normalizeLanguageKey(l.name));
@@ -198,13 +202,19 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     <div class="max-w-[1680px] mx-auto">
       <!-- Editorial Telemetry Header -->
       <div class="editorial-index-bar flex items-center gap-3 mb-4 sm:mb-5 select-none">
-        <span class="editorial-tag svg-tactile-target">
+        <span class="editorial-tag">
           <span class="editorial-crosshair" aria-hidden="true">+</span>
           <span>01 // PROYECTOS</span>
         </span>
         <span class="editorial-rule flex-1" aria-hidden="true"></span>
         <span class="editorial-meta-pill">
-          <span data-filtered-count class="tabular-nums">{String(repos.length).padStart(2, '0')} ITEMS</span>
+          <span
+            data-sync-status
+            data-latest-pushed={latestPushedAt}
+            class="tabular-nums"
+          >
+            ÚLTIMO PUSH · {latestPushedFormatted}
+          </span>
           <span class="hidden sm:inline-flex items-center gap-1.5 pl-2 ml-2 border-l border-[var(--border-subtle)]">
             <span class="editorial-crosshair" aria-hidden="true">+</span>
             <span>GITHUB SYNC</span>
@@ -540,12 +550,23 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     }
 
     private refreshRelativeTimestamps() {
-      this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
+      let newestIso = '';
+      this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card, idx) => {
         const iso = card.getAttribute('data-pushed-at') || '';
+        if (idx === 0 && iso) newestIso = iso;
         const label = card.querySelector<HTMLElement>('[data-updated-label]');
         const rel = relativeTimeEs(iso);
         if (label && rel) label.textContent = rel;
       });
+      const syncEl = this.querySelector<HTMLElement>('[data-sync-status]');
+      if (syncEl) {
+        const targetIso = newestIso || syncEl.getAttribute('data-latest-pushed') || '';
+        if (newestIso) syncEl.setAttribute('data-latest-pushed', newestIso);
+        if (!this.query && targetIso) {
+          const rel = relativeTimeEs(targetIso);
+          if (rel) syncEl.textContent = `ÚLTIMO PUSH · ${rel.toUpperCase()}`;
+        }
+      }
     }
 
     private applySearch() {
@@ -561,11 +582,16 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         }
       });
 
-      const counterEl = this.querySelector<HTMLElement>('[data-filtered-count]');
-      if (counterEl) {
-        const totalPad = String(cards.length).padStart(2, '0');
-        const visPad = String(visibleCount).padStart(2, '0');
-        counterEl.textContent = this.query ? `${visPad} / ${totalPad} ITEMS` : `${totalPad} ITEMS`;
+      const syncEl = this.querySelector<HTMLElement>('[data-sync-status]');
+      if (syncEl) {
+        if (this.query) {
+          const visPad = String(visibleCount).padStart(2, '0');
+          syncEl.textContent = visibleCount === 1 ? '01 RESULTADO' : `${visPad} RESULTADOS`;
+        } else {
+          const latestIso = syncEl.getAttribute('data-latest-pushed') || '';
+          const rel = relativeTimeEs(latestIso);
+          syncEl.textContent = rel ? `ÚLTIMO PUSH · ${rel.toUpperCase()}` : 'ÚLTIMO PUSH · ACTIVO';
+        }
       }
 
       const empty = this.querySelector<HTMLElement>('[data-empty-state]');
@@ -703,10 +729,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
       const activeRepos = reposPayload
         .filter((r) => r && r.id && r.name && !r.archived && !r.disabled && !r.private)
-        .sort((a, b) => {
-          if (Boolean(a.fork) !== Boolean(b.fork)) return a.fork ? 1 : -1;
-          return Date.parse(b.pushed_at || b.updated_at || '') - Date.parse(a.pushed_at || a.updated_at || '');
-        });
+        .sort(
+          (a, b) => Date.parse(b.pushed_at || b.updated_at || '') - Date.parse(a.pushed_at || a.updated_at || ''),
+        );
 
       this.updateProfileDom(userPayload, activeRepos[0]?.owner);
 

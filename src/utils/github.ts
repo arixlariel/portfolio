@@ -199,11 +199,8 @@ export async function fetchPortfolioData(): Promise<{
     }),
   );
 
-  // Orden automático: Repos propios primero (último push arriba), después forks (último push arriba)
-  enriched.sort((a, b) => {
-    if (a.fork !== b.fork) return a.fork ? 1 : -1;
-    return Date.parse(b.pushedAt) - Date.parse(a.pushedAt);
-  });
+  // Orden automático estricto por fecha de última actualización (último push primero)
+  enriched.sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt));
 
   return { profile, repos: enriched };
 }
