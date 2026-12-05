@@ -2,6 +2,7 @@
 import RepoCard from '@/components/RepoCard.astro';
 import StyleSwitcher from '@/components/StyleSwitcher.astro';
 import { CV_PROGRAMMING_LANGUAGES, cvConfig } from '@/config/cv';
+import { formatPushElapsed } from '@/config/i18n';
 import { LANGUAGE_COLORS, normalizeLanguageKey, siteConfig, withBase } from '@/config/site';
 import type { GitHubProfile, PortfolioRepo } from '@/utils/github';
 
@@ -14,9 +15,7 @@ const { profile, repos } = Astro.props;
 
 const liveWebsCount = repos.filter((r) => Boolean(r.homepage)).length;
 const latestPushedAt = repos[0]?.pushedAt || '';
-const latestPushedFormatted = latestPushedAt
-  ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(latestPushedAt)).toUpperCase()
-  : 'ACTIVO';
+const latestPushedFormatted = formatPushElapsed(latestPushedAt, 'es');
 const uniqueLanguageKeys = new Set<string>();
 for (const r of repos) {
   for (const l of r.languages) uniqueLanguageKeys.add(normalizeLanguageKey(l.name));
@@ -41,9 +40,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   <!-- Prominent Balanced Hero (Left profile block matches full height of Right counters + enlarged search bar) -->
   <section class="relative z-30 pt-8 pb-8 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-10" aria-label="Presentación y resumen">
     <div class="max-w-[1680px] mx-auto">
-      <div class="flex flex-col lg:flex-row lg:items-stretch justify-between gap-7 lg:gap-7 2xl:gap-10">
+      <div class="flex flex-col lg:flex-row lg:items-stretch justify-between gap-7 lg:gap-5 2xl:gap-10">
         <!-- Left: Large Avatar + Prominent Name/Handle + Bio + Quick Actions -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 2xl:gap-7 flex-1 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-5 2xl:gap-7 flex-1 min-w-0">
           <div class="hero-avatar-frame w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-[26px] lg:rounded-[32px] p-[2.5px] shrink-0">
             <img
               data-profile-avatar
@@ -62,11 +61,12 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           <div class="flex flex-col justify-center space-y-3 min-w-0">
             <div>
               <h1 class="hero-title font-display text-3xl sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.08]">
-                <span class="text-[var(--text-primary)]">Hola, soy </span>
+                <span data-i18n="heroGreeting" class="text-[var(--text-primary)]">Hola, soy </span>
                 <span data-profile-username class="hero-gradient-text sm:whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
               </h1>
               <p
                 data-profile-bio
+                data-is-default-bio={profile.bio ? 'false' : 'true'}
                 data-hero-reveal
                 style="--hero-step: 1;"
                 class="mt-2.5 text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed"
@@ -75,15 +75,15 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               </p>
             </div>
 
-            <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo -->
+            <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo, ES/EN -->
             <div data-hero-reveal style="--hero-step: 2;" class="flex flex-wrap items-center gap-1.5 2xl:gap-2 pt-1">
               <button
                 type="button"
                 data-scroll-sobre-mi
                 data-magnetic="4.5"
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
+                class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
               >
-                <span>Sobre mí</span>
+                <span data-i18n="btnAbout">Sobre mí</span>
                 <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↓</span>
               </button>
 
@@ -91,13 +91,14 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 href={withBase('/cv.pdf')}
                 download={cvConfig.pdfDownloadFilename}
                 data-magnetic="4.5"
+                data-i18n-aria="btnCvAria"
                 aria-label="Descargar CV en PDF"
-                class="cta-live-btn inline-flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
+                class="cta-live-btn inline-flex items-center gap-1.5 sm:gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
               >
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                <span>Descargar CV</span>
+                <span data-i18n="btnCv">Descargar CV</span>
               </a>
 
               <a
@@ -107,7 +108,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 rel="noopener noreferrer"
                 data-magnetic="4.5"
                 aria-label={`GitHub de ${profile.name || siteConfig.displayName}`}
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
+                class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path
@@ -126,7 +127,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 rel="noopener noreferrer"
                 data-magnetic="4.5"
                 aria-label={`LinkedIn de ${profile.name || siteConfig.displayName}`}
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
+                class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -136,36 +137,51 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               </a>
 
               <StyleSwitcher />
+
+              <button
+                type="button"
+                data-lang-toggle
+                data-current-lang="es"
+                data-magnetic="4"
+                data-i18n-aria="langToggleTitle"
+                title="Cambiar idioma (ES / EN)"
+                aria-label="Cambiar idioma (ES / EN)"
+                class="surface-pill lang-toggle-btn inline-flex items-center gap-1 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
+              >
+                <span data-lang-es class="is-active-lang">ES</span>
+                <span class="opacity-40" aria-hidden="true">/</span>
+                <span data-lang-en>EN</span>
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Right: Metric Counters stacked over Enlarged Search Bar -->
-        <div class="flex flex-col justify-between gap-4 w-full lg:w-[376px] xl:w-[396px] 2xl:w-[440px] shrink-0">
-          <div data-hero-reveal style="--hero-step: 3;" class="grid grid-cols-3 gap-3">
+        <div class="flex flex-col justify-between gap-4 w-full lg:w-[344px] xl:w-[356px] 2xl:w-[432px] shrink-0">
+          <div data-hero-reveal style="--hero-step: 3;" class="grid grid-cols-3 gap-2.5 2xl:gap-3">
             <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
               <div data-stat-repos class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
                 {repos.length}
               </div>
-              <div class="text-xs font-medium text-[var(--text-muted)] mt-1">Repositorios</div>
+              <div data-i18n="statRepos" class="text-xs font-medium text-[var(--text-muted)] mt-1">Repositorios</div>
             </div>
 
             <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
               <div data-stat-webs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent-2)] tabular-nums">
                 {liveWebsCount}
               </div>
-              <div class="text-xs font-medium text-[var(--text-muted)] mt-1">Webs</div>
+              <div data-i18n="statWebs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Webs</div>
             </div>
 
             <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
               <div data-stat-langs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent)] tabular-nums">
                 {uniqueLanguageKeys.size}
               </div>
-              <div class="text-xs font-medium text-[var(--text-muted)] mt-1">Lenguajes</div>
+              <div data-i18n="statLangs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Lenguajes</div>
             </div>
           </div>
 
-          <!-- Enlarged Search Input ('/' shortcut) -->
+          <!-- Enlarged Search Input ('/' shortcut) + Clickable Command Palette (⌘K) Trigger -->
           <div data-hero-reveal style="--hero-step: 4;" class="relative w-full">
             <svg
               class="w-5 h-5 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -181,16 +197,23 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               data-repo-search
               autocomplete="off"
               spellcheck="false"
+              data-i18n-aria="searchAria"
+              data-i18n-placeholder="searchPlaceholder"
               aria-label="Buscar repositorio"
               placeholder="Buscar repositorio"
-              class="repo-search-input w-full h-12 pl-12 pr-12 rounded-2xl text-sm bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-all"
+              class="repo-search-input w-full h-12 pl-12 pr-20 rounded-2xl text-sm bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-all"
             />
-            <kbd
-              data-kbd-hint
-              class="hidden sm:inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-mono text-[var(--text-muted)] border border-[var(--border-subtle)] rounded-md bg-[var(--bg-pill)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            <button
+              type="button"
+              data-open-palette
+              data-i18n-title="openPaletteTitle"
+              data-i18n-aria="openPaletteTitle"
+              title="Abrir paleta de comandos (⌘K / Ctrl+K)"
+              aria-label="Abrir paleta de comandos (⌘K / Ctrl+K)"
+              class="cmd-trigger-btn inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer transition-colors"
             >
-              /
-            </kbd>
+              <span>⌘K</span>
+            </button>
           </div>
         </div>
       </div>
@@ -202,9 +225,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     <div class="max-w-[1680px] mx-auto">
       <!-- Editorial Telemetry Header -->
       <div class="editorial-index-bar flex items-center gap-3 mb-4 sm:mb-5 select-none">
-        <span class="editorial-tag">
+        <span class="editorial-tag svg-tactile-target">
           <span class="editorial-crosshair" aria-hidden="true">+</span>
-          <span>01 // PROYECTOS</span>
+          <span data-i18n="tagProjects">01 // PROYECTOS</span>
         </span>
         <span class="editorial-rule flex-1" aria-hidden="true"></span>
         <span class="editorial-meta-pill">
@@ -213,7 +236,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             data-latest-pushed={latestPushedAt}
             class="tabular-nums"
           >
-            ÚLTIMO PUSH · {latestPushedFormatted}
+            {latestPushedFormatted}
           </span>
           <span class="hidden sm:inline-flex items-center gap-1.5 pl-2 ml-2 border-l border-[var(--border-subtle)]">
             <span class="editorial-crosshair" aria-hidden="true">+</span>
@@ -226,7 +249,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
       </div>
 
-      <!-- Sync portfolio preview for active theme + pre-paint Masonry pass (0 CLS) -->
+      <!-- Sync portfolio preview for active theme + strict Left-to-Right Chronological Masonry pass (0 CLS) -->
       <script is:inline>
         (function () {
           if (window.__syncPortfolioThumb) {
@@ -239,16 +262,32 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             }
           }
           var grid = document.querySelector('[data-repo-grid]');
-          if (!grid || window.innerWidth < 640) return;
+          var colCount = window.matchMedia('(min-width: 1280px)').matches
+            ? 4
+            : window.matchMedia('(min-width: 1024px)').matches
+              ? 3
+              : window.matchMedia('(min-width: 640px)').matches
+                ? 2
+                : 1;
+          if (!grid || colCount === 1) return;
           grid.classList.add('is-masonry');
           var cards = grid.querySelectorAll('[data-repo-card]');
-          var spans = new Array(cards.length);
+          var heights = new Array(cards.length);
           for (var i = 0; i < cards.length; i++) {
-            var c = cards[i];
-            spans[i] = !c.hidden && c.offsetHeight ? 'span ' + Math.max(1, Math.ceil((c.offsetHeight + 20) / 4)) : '';
+            heights[i] = !cards[i].hidden ? cards[i].offsetHeight : 0;
           }
+          var colCursor = new Array(colCount);
+          for (var c = 0; c < colCount; c++) colCursor[c] = 1;
+          var visIdx = 0;
           for (var j = 0; j < cards.length; j++) {
-            if (spans[j]) cards[j].style.gridRowEnd = spans[j];
+            if (!heights[j]) continue;
+            var col = visIdx % colCount;
+            var span = Math.max(1, Math.ceil((heights[j] + 20) / 4));
+            var startRow = colCursor[col];
+            cards[j].style.gridColumn = String(col + 1);
+            cards[j].style.gridRow = startRow + ' / span ' + span;
+            colCursor[col] = startRow + span;
+            visIdx++;
           }
         })();
       </script>
@@ -259,7 +298,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         hidden
         class="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-10 text-center my-4"
       >
-        <p class="font-display text-base font-bold text-[var(--text-primary)]">
+        <p data-i18n="emptyTitle" class="font-display text-base font-bold text-[var(--text-primary)]">
           Ningún repositorio coincide con esa búsqueda
         </p>
         <button
@@ -267,7 +306,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           data-reset-search
           class="mt-4 surface-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
         >
-          <span>Mostrar todos</span>
+          <span data-i18n="emptyReset">Mostrar todos</span>
         </button>
       </div>
     </div>
@@ -275,6 +314,8 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 </repo-showcase>
 
 <script>
+  import { formatPushElapsed, I18N_COPY, type PortfolioLang } from '@/config/i18n';
+
   interface LangShare {
     name: string;
     bytes: number;
@@ -347,20 +388,30 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     );
   }
 
-  function relativeTimeEs(iso?: string): string {
+  function getActiveLang(): PortfolioLang {
+    const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
+    if (typeof win.__getPortfolioLang === 'function') return win.__getPortfolioLang();
+    return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  }
+
+  function relativeTime(iso?: string, lang: PortfolioLang = 'es'): string {
     if (!iso) return '';
     const ts = Date.parse(iso);
     if (Number.isNaN(ts)) return '';
     const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-    if (diffSec < 90) return 'hace un momento';
+    if (diffSec < 90) return lang === 'en' ? 'just now' : 'hace un momento';
     const mins = Math.floor(diffSec / 60);
-    if (mins < 60) return `hace ${mins} min`;
+    if (mins < 60) return lang === 'en' ? `${mins} min ago` : `hace ${mins} min`;
     const hours = Math.floor(mins / 60);
-    if (hours < 24) return `hace ${hours} h`;
+    if (hours < 24) return lang === 'en' ? `${hours} h ago` : `hace ${hours} h`;
     const days = Math.floor(hours / 24);
-    if (days === 1) return 'ayer';
-    if (days < 30) return `hace ${days} días`;
-    return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ts));
+    if (days === 1) return lang === 'en' ? 'yesterday' : 'ayer';
+    if (days < 30) return lang === 'en' ? `${days} days ago` : `hace ${days} días`;
+    return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-ES', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(ts));
   }
 
   function escapeHtml(str: string): string {
@@ -426,6 +477,12 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       this.scheduleMasonryLayout();
     };
 
+    private onLangChange = () => {
+      this.refreshRelativeTimestamps();
+      if (this.query) this.applySearch();
+      this.scheduleMasonryLayout();
+    };
+
     private onKeyDown = (e: KeyboardEvent) => {
       const input = this.querySelector<HTMLInputElement>('[data-repo-search]');
       if (!input) return;
@@ -451,17 +508,23 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         this.bound = true;
 
         const searchInput = this.querySelector<HTMLInputElement>('[data-repo-search]');
-        const kbdHint = this.querySelector<HTMLElement>('[data-kbd-hint]');
         searchInput?.addEventListener('input', () => {
-          this.query = searchInput.value.trim().toLowerCase();
-          if (kbdHint) kbdHint.style.opacity = this.query ? '0' : '';
+          const val = searchInput.value.trim().toLowerCase();
+          if (val === '/secret' || val === '/archivo' || val === '/archive') {
+            searchInput.value = '';
+            this.query = '';
+            this.applySearch();
+            const win = window as unknown as { __unlockSecretThemes?: (silent?: boolean) => void };
+            win.__unlockSecretThemes?.(false);
+            return;
+          }
+          this.query = val;
           this.applySearch();
         });
 
         this.querySelector<HTMLButtonElement>('[data-reset-search]')?.addEventListener('click', () => {
           this.query = '';
           if (searchInput) searchInput.value = '';
-          if (kbdHint) kbdHint.style.opacity = '';
           this.applySearch();
         });
 
@@ -476,11 +539,13 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       this.scheduleMasonryLayout();
       document.addEventListener('keydown', this.onKeyDown);
       window.addEventListener('resize', this.onResize, { passive: true });
+      window.addEventListener('portfolio:langchange', this.onLangChange);
     }
 
     disconnectedCallback() {
       document.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('resize', this.onResize);
+      window.removeEventListener('portfolio:langchange', this.onLangChange);
       if (this.masonryRaf !== null) {
         cancelAnimationFrame(this.masonryRaf);
         this.masonryRaf = null;
@@ -527,35 +592,56 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       if (!grid) return;
 
       const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-repo-card]'));
-      if (window.innerWidth < 640) {
+      const colCount = window.matchMedia('(min-width: 1280px)').matches
+        ? 4
+        : window.matchMedia('(min-width: 1024px)').matches
+          ? 3
+          : window.matchMedia('(min-width: 640px)').matches
+            ? 2
+            : 1;
+
+      if (colCount === 1) {
         for (const card of cards) {
-          if (card.style.gridRowEnd) card.style.gridRowEnd = '';
+          if (card.style.gridColumn) card.style.gridColumn = '';
+          if (card.style.gridRow) card.style.gridRow = '';
         }
         return;
       }
 
       const rowUnit = 4;
       const verticalGap = 20;
-      const nextSpans = cards.map((card) => {
-        if (card.hidden) return '';
-        const h = card.offsetHeight;
-        return h ? `span ${Math.max(1, Math.ceil((h + verticalGap) / rowUnit))}` : null;
-      });
+      const heights = cards.map((card) => (card.hidden ? 0 : card.offsetHeight));
+      const colCursor = new Array<number>(colCount).fill(1);
+      let visIdx = 0;
+
       for (let i = 0; i < cards.length; i++) {
-        const nextVal = nextSpans[i];
-        if (nextVal !== null && cards[i].style.gridRowEnd !== nextVal) {
-          cards[i].style.gridRowEnd = nextVal;
+        const card = cards[i];
+        const h = heights[i];
+        if (!h) {
+          if (card.style.gridColumn) card.style.gridColumn = '';
+          if (card.style.gridRow) card.style.gridRow = '';
+          continue;
         }
+        const col = visIdx % colCount;
+        const span = Math.max(1, Math.ceil((h + verticalGap) / rowUnit));
+        const startRow = colCursor[col];
+        const nextCol = String(col + 1);
+        const nextRow = `${startRow} / span ${span}`;
+        if (card.style.gridColumn !== nextCol) card.style.gridColumn = nextCol;
+        if (card.style.gridRow !== nextRow) card.style.gridRow = nextRow;
+        colCursor[col] = startRow + span;
+        visIdx++;
       }
     }
 
     private refreshRelativeTimestamps() {
+      const lang = getActiveLang();
       let newestIso = '';
       this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card, idx) => {
         const iso = card.getAttribute('data-pushed-at') || '';
         if (idx === 0 && iso) newestIso = iso;
         const label = card.querySelector<HTMLElement>('[data-updated-label]');
-        const rel = relativeTimeEs(iso);
+        const rel = relativeTime(iso, lang);
         if (label && rel) label.textContent = rel;
       });
       const syncEl = this.querySelector<HTMLElement>('[data-sync-status]');
@@ -563,13 +649,13 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         const targetIso = newestIso || syncEl.getAttribute('data-latest-pushed') || '';
         if (newestIso) syncEl.setAttribute('data-latest-pushed', newestIso);
         if (!this.query && targetIso) {
-          const rel = relativeTimeEs(targetIso);
-          if (rel) syncEl.textContent = `ÚLTIMO PUSH · ${rel.toUpperCase()}`;
+          syncEl.textContent = formatPushElapsed(targetIso, lang);
         }
       }
     }
 
     private applySearch() {
+      const lang = getActiveLang();
       const cards = Array.from(this.querySelectorAll<HTMLElement>('[data-repo-card]'));
       let visibleCount = 0;
       cards.forEach((card) => {
@@ -586,11 +672,14 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       if (syncEl) {
         if (this.query) {
           const visPad = String(visibleCount).padStart(2, '0');
-          syncEl.textContent = visibleCount === 1 ? '01 RESULTADO' : `${visPad} RESULTADOS`;
+          if (lang === 'en') {
+            syncEl.textContent = visibleCount === 1 ? '01 RESULT' : `${visPad} RESULTS`;
+          } else {
+            syncEl.textContent = visibleCount === 1 ? '01 RESULTADO' : `${visPad} RESULTADOS`;
+          }
         } else {
           const latestIso = syncEl.getAttribute('data-latest-pushed') || '';
-          const rel = relativeTimeEs(latestIso);
-          syncEl.textContent = rel ? `ÚLTIMO PUSH · ${rel.toUpperCase()}` : 'ÚLTIMO PUSH · ACTIVO';
+          syncEl.textContent = formatPushElapsed(latestIso, lang);
         }
       }
 
@@ -623,8 +712,10 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       }
 
       if (user) {
-        const bioText = user.bio && user.bio.trim() ? user.bio.trim() : defaultBio;
+        const hasCustomBio = Boolean(user.bio && user.bio.trim());
+        const bioText = hasCustomBio ? user.bio!.trim() : I18N_COPY[getActiveLang()].defaultBio || defaultBio;
         document.querySelectorAll<HTMLElement>('[data-profile-bio]').forEach((el) => {
+          el.setAttribute('data-is-default-bio', hasCustomBio ? 'false' : 'true');
           el.textContent = bioText;
         });
       }
@@ -843,9 +934,11 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           if (fbCmd) fbCmd.textContent = `$ git clone ${r.name}`;
 
           const descEl = existing.querySelector<HTMLElement>('[data-card-desc]');
+          const activeLang = getActiveLang();
+          const dict = I18N_COPY[activeLang];
           if (descEl) {
-            descEl.textContent =
-              desc || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.';
+            descEl.setAttribute('data-is-fallback-desc', desc ? 'false' : 'true');
+            descEl.textContent = desc || dict.cardFallbackDesc;
             descEl.classList.toggle('italic', !desc);
             descEl.classList.toggle('text-[var(--text-muted)]', !desc);
             descEl.classList.toggle('text-[var(--text-secondary)]', Boolean(desc));
@@ -896,19 +989,19 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             repoBtn.classList.toggle('shrink-0', Boolean(homepage));
           }
           if (repoBtnLabel) {
-            repoBtnLabel.textContent = 'Repositorio';
+            repoBtnLabel.textContent = dict.cardRepoBtn;
           }
 
           orderedCards.push(existing);
         } else {
+          const activeLang = getActiveLang();
+          const dict = I18N_COPY[activeLang];
           const safeName = escapeHtml(r.name);
           const safeRepoUrl = escapeHtml(htmlUrl);
           const safeTarget = escapeHtml(primaryTarget);
           const safeHome = homepage ? escapeHtml(homepage) : '';
           const safeHost = escapeHtml(host);
-          const safeDesc = escapeHtml(
-            desc || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
-          );
+          const safeDesc = escapeHtml(desc || dict.cardFallbackDesc);
           const slug = thumbSlug(r.name);
           const activeTheme = document.documentElement.getAttribute('data-theme') || 'aurora';
           const useJaponPreview = isSelf && activeTheme === 'aurora';
@@ -952,30 +1045,30 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             <div class="relative z-10 p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
               <div class="space-y-2.5">
                 <div data-badges-row ${!hasAnyBadge ? 'hidden' : ''} class="flex flex-wrap items-center gap-1.5">
-                  <span data-self-badge ${!isSelf ? 'hidden' : ''} class="badge-self svg-tactile-target inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold">Este sitio</span>
-                  <span data-live-badge ${!homepage ? 'hidden' : ''} class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Web</span></span>
-                  <span data-fork-badge ${!isFork ? 'hidden' : ''} title="Este repositorio es un fork de otro proyecto" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"><span>⑂</span><span>Fork</span></span>
+                  <span data-self-badge data-i18n="cardSelf" ${!isSelf ? 'hidden' : ''} class="badge-self svg-tactile-target inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer select-none">${escapeHtml(dict.cardSelf)}</span>
+                  <span data-live-badge ${!homepage ? 'hidden' : ''} class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span data-i18n="cardLive">${escapeHtml(dict.cardLive)}</span></span>
+                  <span data-fork-badge data-i18n-title="cardForkTitle" ${!isFork ? 'hidden' : ''} title="${escapeHtml(dict.cardForkTitle)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/12 text-purple-300 border border-purple-500/30"><span>⑂</span><span>Fork</span></span>
                   <div data-right-counters ${!showForkedCount && stars === 0 ? 'hidden' : ''} class="ml-auto flex items-center gap-1.5">
-                    <span data-forks-count-badge ${!showForkedCount ? 'hidden' : ''} title="Veces que han forkeado este repositorio" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-500/12 text-sky-300 border border-sky-500/30"><span>⑂</span><span data-forks-count>${forksCount}</span></span>
-                    <span data-star-badge ${stars === 0 ? 'hidden' : ''} title="Estrellas en GitHub" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30"><span>★</span><span data-star-count>${stars}</span></span>
+                    <span data-forks-count-badge data-i18n-title="cardForksCountTitle" ${!showForkedCount ? 'hidden' : ''} title="${escapeHtml(dict.cardForksCountTitle)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-500/12 text-sky-300 border border-sky-500/30"><span>⑂</span><span data-forks-count>${forksCount}</span></span>
+                    <span data-star-badge data-i18n-title="cardStarsTitle" ${stars === 0 ? 'hidden' : ''} title="${escapeHtml(dict.cardStarsTitle)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/30"><span>★</span><span data-star-count>${stars}</span></span>
                   </div>
                 </div>
                 <div>
                   <h2 class="font-display font-bold text-lg sm:text-[1.18rem] leading-snug tracking-tight text-[var(--text-primary)] break-words"><a data-title-link href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline decoration-[var(--theme-accent)]/60 underline-offset-4">${safeName}</a></h2>
                   <a data-host-link href="${safeTarget}" target="_blank" rel="noopener noreferrer" title="${safeHost}" aria-label="${safeHost} (${safeName})" class="block font-mono text-[11px] leading-[24px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] truncate mt-0.5 transition-colors">${safeHost}</a>
                 </div>
-                <p data-card-desc class="text-[13.5px] leading-[1.52] ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
+                <p data-card-desc data-is-fallback-desc="${desc ? 'false' : 'true'}" class="text-[13.5px] leading-[1.52] ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
               </div>
               <div class="space-y-3 pt-1">
                 <div data-stack-row class="flex flex-wrap items-center gap-1.5">${renderStackChipsHtml(languages, topics)}</div>
                 <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2.5">
                   <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-                    <span data-updated-label class="truncate">${escapeHtml(relativeTimeEs(pushed))}</span>
+                    <span data-updated-label class="truncate">${escapeHtml(relativeTime(pushed, activeLang))}</span>
                     <span data-card-index class="editorial-card-idx shrink-0" aria-hidden="true">00</span>
                   </div>
                   <div class="flex items-center gap-2.5">
-                    <a data-web-btn data-magnetic="2.5" ${!homepage ? 'hidden' : ''} href="${safeHome || safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Web de ${safeName}" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span>Web</span><span data-mag-glyph>↗</span></a>
-                    <a data-repo-btn data-magnetic="2.5" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Repositorio de ${safeName}" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label>Repositorio</span><span data-mag-glyph>↗</span></a>
+                    <a data-web-btn data-magnetic="2.5" ${!homepage ? 'hidden' : ''} href="${safeHome || safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Web de ${safeName}" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span data-i18n="cardWebBtn">${escapeHtml(dict.cardWebBtn)}</span><span data-mag-glyph>↗</span></a>
+                    <a data-repo-btn data-magnetic="2.5" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Repositorio de ${safeName}" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label data-i18n="cardRepoBtn">${escapeHtml(dict.cardRepoBtn)}</span><span data-mag-glyph>↗</span></a>
                   </div>
                 </div>
               </div>

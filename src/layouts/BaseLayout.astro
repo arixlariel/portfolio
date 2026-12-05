@@ -11,6 +11,7 @@ import jakarta400Url from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans
 import space700Url from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 
 import '@/styles/global.css';
+import CommandPalette from '@/components/CommandPalette.astro';
 import ThemeBackgroundFx from '@/components/ThemeBackgroundFx.astro';
 import { getFullUrl, siteConfig, withBase } from '@/config/site';
 
@@ -60,7 +61,7 @@ const defaultSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#03050C" />
 
-    <!-- Synchronous Anti-FOUC Theme Restorer (Restores selectable styles; Voynich, Antiguo & Mixteca remain preserved in repo) -->
+    <!-- Synchronous Anti-FOUC Theme & Language Restorer (Restores selectable styles + unlocked Secret Archive themes) -->
     <script is:inline>
       (function () {
         if (window.location.hash === '#sobre-mi' && window.history && window.history.replaceState) {
@@ -71,25 +72,43 @@ const defaultSchema = {
           cyberpunk: '#07050A',
           japon: '#0C0A0E',
         };
+        var secretColors = {
+          voynich: '#100C09',
+          antiguo: '#071222',
+          mixteca: '#06100D',
+        };
         var saved = 'aurora';
+        var savedColor = selectableColors.aurora;
         try {
           var raw = localStorage.getItem('arixlariel-portfolio-style');
+          var unlocked = localStorage.getItem('arixlariel-secret-themes') === '1';
           if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
             saved = raw;
+            savedColor = selectableColors[raw];
+          } else if (unlocked && raw && Object.prototype.hasOwnProperty.call(secretColors, raw)) {
+            saved = raw;
+            savedColor = secretColors[raw];
+          }
+          var savedLang = localStorage.getItem('arixlariel-portfolio-lang');
+          if (savedLang === 'en' || savedLang === 'es') {
+            document.documentElement.lang = savedLang;
+            document.documentElement.setAttribute('data-lang', savedLang);
           }
         } catch (e) {}
         document.documentElement.setAttribute('data-theme', saved);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', selectableColors[saved]);
+        if (meta) meta.setAttribute('content', savedColor);
 
         var extraFonts = {
           cyberpunk: 'https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap',
           japon: 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&display=swap',
+          voynich: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap',
+          antiguo: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap',
         };
         window.__mountFxTheme = function (themeId) {
           if (!themeId || themeId === 'aurora') return;
           var fontUrl = extraFonts[themeId];
-          if (fontUrl && !document.querySelector('link[data-theme-font="' + themeId + '"]')) {
+          if (fontUrl && !document.querySelector('link[href="' + fontUrl + '"]')) {
             var fontLink = document.createElement('link');
             fontLink.rel = 'stylesheet';
             fontLink.href = fontUrl;
@@ -214,6 +233,8 @@ const defaultSchema = {
     <main class="relative z-10 flex-1 flex flex-col">
       <slot />
     </main>
+
+    <CommandPalette />
 
     <!-- Delegated 60fps Scroll Stage Driver + 3D Perspective Tilt & Specular Glare Engine -->
     <script is:inline>

@@ -7,9 +7,9 @@ import { withBase } from '@/config/site';
   <div class="max-w-[1680px] mx-auto space-y-6">
     <!-- Editorial Telemetry Header + Scroll-Driven Luminous Divider -->
     <div class="editorial-index-bar flex items-center gap-3 select-none">
-      <span class="editorial-tag">
+      <span class="editorial-tag svg-tactile-target">
         <span class="editorial-crosshair" aria-hidden="true">+</span>
-        <span>02 // PERFIL</span>
+        <span data-i18n="tagProfile">02 // PERFIL</span>
       </span>
       <div class="cv-scroll-divider flex-1" aria-hidden="true"></div>
       <span class="editorial-meta-pill hidden sm:inline-flex">
@@ -21,7 +21,11 @@ import { withBase } from '@/config/site';
     <!-- Section Header -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
       <div>
-        <h2 id="cv-heading" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        <h2
+          id="cv-heading"
+          data-i18n="cvHeading"
+          class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]"
+        >
           Sobre mí
         </h2>
       </div>
@@ -43,13 +47,14 @@ import { withBase } from '@/config/site';
           href={withBase('/cv.pdf')}
           download={cvConfig.pdfDownloadFilename}
           data-magnetic="4.5"
+          data-i18n-aria="btnCvAria"
           aria-label="Descargar CV en PDF"
           class="cta-live-btn inline-flex items-center gap-2 h-10 px-5 rounded-xl text-xs sm:text-[13px] font-bold"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>Descargar CV</span>
+          <span data-i18n="btnCv">Descargar CV</span>
         </a>
       </div>
     </div>
@@ -67,18 +72,21 @@ import { withBase } from '@/config/site';
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
               <span class="editorial-card-idx" aria-hidden="true">01</span>
-              <span>Perfil</span>
+              <span data-i18n="cvCardProfile">Perfil</span>
             </h3>
-            <span class="font-mono text-[11px] text-[var(--text-muted)]">{cvConfig.location}</span>
+            <span data-i18n="cvLocation" class="font-mono text-[11px] text-[var(--text-muted)]">{cvConfig.location}</span>
           </div>
-          <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+          <p data-i18n="cvAbout" class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
             {cvConfig.about}
           </p>
         </div>
 
         <div class="relative z-10 flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--border-subtle)]">
-          {cvConfig.highlights.map((item) => (
-            <span class="flex-auto inline-flex items-center justify-center whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+          {cvConfig.highlights.map((item, idx) => (
+            <span
+              data-cv-highlight-idx={idx}
+              class="flex-auto inline-flex items-center justify-center whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
+            >
               {item}
             </span>
           ))}
@@ -94,14 +102,14 @@ import { withBase } from '@/config/site';
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
         <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
           <span class="editorial-card-idx" aria-hidden="true">02</span>
-          <span>Idiomas</span>
+          <span data-i18n="cvCardLanguages">Idiomas</span>
         </h3>
         <div class="relative z-10 space-y-4">
-          {cvConfig.languages.map((lang) => (
-            <div class="space-y-1.5">
+          {cvConfig.languages.map((lang, idx) => (
+            <div data-cv-lang-idx={idx} class="space-y-1.5">
               <div class="flex items-baseline justify-between gap-2">
-                <span class="font-semibold text-sm text-[var(--text-primary)]">{lang.name}</span>
-                <span class="font-mono text-xs font-semibold text-[var(--theme-accent)]">{lang.level}</span>
+                <span data-cv-lang-name class="font-semibold text-sm text-[var(--text-primary)]">{lang.name}</span>
+                <span data-cv-lang-level class="font-mono text-xs font-semibold text-[var(--theme-accent)]">{lang.level}</span>
               </div>
               <div class="h-1.5 w-full rounded-full bg-[var(--bg-pill)] border border-[var(--border-subtle)] overflow-hidden">
                 <div
@@ -109,7 +117,7 @@ import { withBase } from '@/config/site';
                   style={`width: ${lang.percent}%;`}
                 />
               </div>
-              <p class="text-[11px] text-[var(--text-muted)]">{lang.details}</p>
+              <p data-cv-lang-details class="text-[11px] text-[var(--text-muted)]">{lang.details}</p>
             </div>
           ))}
         </div>
@@ -124,16 +132,19 @@ import { withBase } from '@/config/site';
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
         <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
           <span class="editorial-card-idx" aria-hidden="true">03</span>
-          <span>Experiencia y proyectos</span>
+          <span data-i18n="cvCardExperience">Experiencia y proyectos</span>
         </h3>
         <ul class="relative z-10 space-y-3.5">
-          {cvConfig.experience.map((item) => (
-            <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0">
+          {cvConfig.experience.map((item, idx) => (
+            <li
+              data-cv-exp-idx={idx}
+              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0"
+            >
               <div class="min-w-0">
-                <div class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
-                <div class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
+                <div data-cv-item-title class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
+                <div data-cv-item-inst class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
               </div>
-              <span class="font-mono text-[11px] text-[var(--theme-accent-2)] shrink-0">{item.period}</span>
+              <span data-cv-item-period class="font-mono text-[11px] text-[var(--theme-accent-2)] shrink-0">{item.period}</span>
             </li>
           ))}
         </ul>
@@ -148,16 +159,19 @@ import { withBase } from '@/config/site';
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
         <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
           <span class="editorial-card-idx" aria-hidden="true">04</span>
-          <span>Educación y certificaciones</span>
+          <span data-i18n="cvCardEducation">Educación y certificaciones</span>
         </h3>
         <ul class="relative z-10 space-y-3.5">
-          {cvConfig.education.map((item) => (
-            <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0">
+          {cvConfig.education.map((item, idx) => (
+            <li
+              data-cv-edu-idx={idx}
+              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 pb-3.5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0"
+            >
               <div class="min-w-0">
-                <div class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
-                <div class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
+                <div data-cv-item-title class="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
+                <div data-cv-item-inst class="text-xs text-[var(--text-secondary)] mt-0.5">{item.institution}</div>
               </div>
-              <span class="font-mono text-[11px] text-[var(--theme-accent-3)] shrink-0">{item.period}</span>
+              <span data-cv-item-period class="font-mono text-[11px] text-[var(--theme-accent-3)] shrink-0">{item.period}</span>
             </li>
           ))}
         </ul>

@@ -1,4 +1,6 @@
 ---
+import ThemeBackgroundFxHidden from '@/components/ThemeBackgroundFxHidden.astro';
+
 // Compacted starfield paths grouped by opacity so 88 stars use just 3 DOM <path> elements
 function circlePath(cx: number, cy: number, r: number): string {
   return `M${cx - r},${cy}a${r},${r} 0 1,0 ${r * 2},0a${r},${r} 0 1,0 -${r * 2},0`;
@@ -537,6 +539,9 @@ const sakuraPetals = Array.from({ length: 18 }, (_, i) => ({
       ))}
     </div>
   </template>
+
+  <!-- Secret Archive Universes (0 live DOM nodes inside inert <template> until unlocked) -->
+  <ThemeBackgroundFxHidden />
 </div>
 <script is:inline>
   window.__mountFxTheme && window.__mountFxTheme(document.documentElement.getAttribute('data-theme'));

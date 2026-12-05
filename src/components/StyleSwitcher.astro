@@ -1,18 +1,21 @@
 ---
-import { DEFAULT_THEME_ID, SELECTABLE_THEMES, THEME_STORAGE_KEY } from '@/config/themes';
+import { DEFAULT_THEME_ID, PORTFOLIO_THEMES, SELECTABLE_THEMES, THEME_STORAGE_KEY } from '@/config/themes';
 
 const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ?? SELECTABLE_THEMES[0];
+const secretThemes = PORTFOLIO_THEMES.filter((t) => !t.selectable);
+const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
 ---
 
 <style-switcher
   class="relative inline-block"
   data-storage-key={THEME_STORAGE_KEY}
   data-themes={JSON.stringify(
-    SELECTABLE_THEMES.map((t) => ({
+    orderedThemes.map((t) => ({
       id: t.id,
       label: t.label,
       themeColor: t.themeColor,
       iconSvg: t.iconSvg,
+      selectable: t.selectable,
     })),
   )}
 >
@@ -20,10 +23,11 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
     type="button"
     data-style-trigger
     data-magnetic="4"
+    data-i18n-title="styleTriggerTitle"
     aria-haspopup="listbox"
     aria-expanded="false"
     title="Cambiar estilo visual"
-    class="surface-pill style-trigger-btn group/trig inline-flex items-center gap-2 h-10 px-3 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
+    class="surface-pill style-trigger-btn group/trig inline-flex items-center gap-2 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
   >
     <svg
       data-active-icon
@@ -33,7 +37,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
       aria-hidden="true"
       set:html={defaultTheme.iconSvg}
     />
-    <span class="sr-only">Estilo visual: </span>
+    <span class="sr-only" data-i18n="styleTriggerPrefix">Estilo visual: </span>
     <span data-active-label class="tracking-tight">{defaultTheme.label}</span>
     <svg
       data-chevron
@@ -69,8 +73,8 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
             </span>
             <span class="flex flex-col min-w-0 leading-tight">
-              <span class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
-              <span class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
+              <span data-theme-label class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
+              <span data-theme-subtitle class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
             </span>
           </span>
 
@@ -121,6 +125,79 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
           </span>
         </button>
       ))}
+
+    <!-- Secret Archive Section (Inert [hidden] until unlocked via Easter egg or Command Palette) -->
+    <div
+      data-secret-theme
+      hidden
+      class="flex items-center gap-2 px-2.5 pt-2 pb-0.5 mt-0.5 border-t border-[var(--border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--theme-accent)] select-none"
+    >
+      <span aria-hidden="true">✦</span>
+      <span data-i18n="paletteGroupSecret">Archivo secreto</span>
+    </div>
+
+    {secretThemes.map((theme, idx) => (
+        <button
+          type="button"
+          role="option"
+          data-theme-option={theme.id}
+          data-secret-theme
+          hidden
+          data-magnetic="3.2"
+          aria-selected="false"
+          style={`--sw-1: ${theme.swatches[0]}; --sw-2: ${theme.swatches[1]}; --sw-3: ${theme.swatches[2]}; --pal-delay: ${(idx + 3) * 0.65}s;`}
+          class="style-option-btn group/opt w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span data-mag-glyph class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-all duration-250 group-hover/opt:scale-105 group-hover/opt:-rotate-3">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
+            </span>
+            <span class="flex flex-col min-w-0 leading-tight">
+              <span data-theme-label class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
+              <span data-theme-subtitle class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
+            </span>
+          </span>
+
+          <span data-mag-glyph class="palette-prism shrink-0" aria-hidden="true">
+            <svg class="w-[62px] h-[22px] block overflow-visible" viewBox="0 0 62 22" fill="none">
+              <defs>
+                <clipPath id={`pal-clip-${theme.id}`}>
+                  <rect x="1" y="1" width="60" height="20" rx="6.5" />
+                </clipPath>
+                <linearGradient id={`pal-gloss-${theme.id}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id={`pal-sheen-${theme.id}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                  <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.48" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <g clip-path={`url(#pal-clip-${theme.id})`}>
+                <rect x="1" y="1" width="60" height="20" fill="#05070D" />
+                <polygon class="pal-shard pal-shard-1" points="0,0 23.5,0 18.5,22 0,22" fill={theme.swatches[0]} />
+                <polygon class="pal-shard pal-shard-2" points="25.1,0 43.2,0 38.2,22 20.1,22" fill={theme.swatches[1]} />
+                <polygon class="pal-shard pal-shard-3" points="44.8,0 62,0 62,22 39.8,22" fill={theme.swatches[2]} />
+                <rect x="1" y="1" width="60" height="8.5" fill={`url(#pal-gloss-${theme.id})`} />
+                <polygon class="pal-sheen-beam" points="-22,0 -6,0 -14,22 -30,22" fill={`url(#pal-sheen-${theme.id})`} />
+              </g>
+
+              <rect
+                class="pal-frame-stroke"
+                x="1"
+                y="1"
+                width="60"
+                height="20"
+                rx="6.5"
+                stroke="rgba(255,255,255,0.2)"
+                stroke-width="1"
+              />
+            </svg>
+          </span>
+        </button>
+      ))}
   </div>
 </style-switcher>
 
@@ -153,7 +230,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
         return;
       }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const opts = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-theme-option]'));
+        const opts = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-theme-option]')).filter((b) => !b.hidden);
         if (!opts.length) return;
         e.preventDefault();
         const cur = opts.indexOf(document.activeElement as HTMLButtonElement);
@@ -176,6 +253,15 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
 
       const current = document.documentElement.getAttribute('data-theme') || 'aurora';
       this.syncUi(current);
+
+      const win = window as unknown as {
+        __applyPortfolioTheme?: (id: string, x?: number, y?: number) => void;
+      };
+      win.__applyPortfolioTheme = (id: string, x?: number, y?: number) => {
+        const fakeEvent =
+          typeof x === 'number' && typeof y === 'number' ? ({ clientX: x, clientY: y } as MouseEvent) : undefined;
+        this.applyTheme(id, fakeEvent);
+      };
 
       const trigger = this.querySelector<HTMLButtonElement>('[data-style-trigger]');
       trigger?.addEventListener('click', () => {
@@ -297,6 +383,9 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
             aurora: 'rgba(34, 211, 238, 0.72)',
             cyberpunk: 'rgba(252, 238, 10, 0.78)',
             japon: 'rgba(246, 184, 198, 0.72)',
+            voynich: 'rgba(212, 175, 55, 0.76)',
+            antiguo: 'rgba(46, 196, 182, 0.76)',
+            mixteca: 'rgba(0, 200, 150, 0.76)',
           };
           const glow = waveGlowMap[id] || 'rgba(34, 211, 238, 0.72)';
 
@@ -354,7 +443,8 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
         const iconEl = this.querySelector<SVGElement>('[data-active-icon]');
         const labelEl = this.querySelector<HTMLElement>('[data-active-label]');
         if (iconEl) iconEl.innerHTML = meta.iconSvg;
-        if (labelEl) labelEl.textContent = meta.label;
+        const optLabel = this.querySelector<HTMLElement>(`[data-theme-option="${meta.id}"] [data-theme-label]`)?.textContent;
+        if (labelEl) labelEl.textContent = optLabel || meta.label;
         const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', meta.themeColor);
       }
