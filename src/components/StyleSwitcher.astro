@@ -135,7 +135,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
       class="flex items-center gap-2 px-2.5 pt-2 pb-0.5 mt-0.5 border-t border-[var(--border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--theme-accent)] select-none"
     >
       <span aria-hidden="true">✦</span>
-      <span data-i18n="paletteGroupSecret">Estilos secretos</span>
+      <span data-i18n="paletteGroupSecret">Archivo secreto</span>
     </div>
 
     {secretThemes.map((theme, idx) => (
@@ -398,7 +398,22 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
             ),
           );
 
-          const buildWaveKeyframes = () => {
+          const buildCircleKeyframes = (): Keyframe[] => [
+            { clipPath: `circle(2px at ${originX}px ${originY}px)` },
+            { clipPath: `circle(${endRadius}px at ${originX}px ${originY}px)` },
+          ];
+
+          const buildSquareKeyframes = (): Keyframe[] => {
+            const maxHalf =
+              Math.ceil(
+                Math.max(originX, window.innerWidth - originX, originY, window.innerHeight - originY),
+              ) + 2;
+            const sq = (r: number) =>
+              `polygon(${(originX - r).toFixed(1)}px ${(originY - r).toFixed(1)}px, ${(originX + r).toFixed(1)}px ${(originY - r).toFixed(1)}px, ${(originX + r).toFixed(1)}px ${(originY + r).toFixed(1)}px, ${(originX - r).toFixed(1)}px ${(originY + r).toFixed(1)}px)`;
+            return [{ clipPath: sq(2) }, { clipPath: sq(maxHalf) }];
+          };
+
+          const buildWaveKeyframes = (): Keyframe[] => {
             const steps = 16;
             const points = 36;
             const frames: Keyframe[] = [];
@@ -424,6 +439,13 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
             return frames;
           };
 
+          const keyframes =
+            current === 'cyberpunk'
+              ? buildSquareKeyframes()
+              : current === 'aurora'
+                ? buildCircleKeyframes()
+                : buildWaveKeyframes();
+
           const transition = docWithVt.startViewTransition(commitTheme);
           this.activeTransition = transition;
           transition.finished?.finally(() => {
@@ -433,7 +455,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
           });
           transition.ready
             .then(() => {
-              document.documentElement.animate(buildWaveKeyframes(), {
+              document.documentElement.animate(keyframes, {
                 duration: 820,
                 easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
                 fill: 'both',

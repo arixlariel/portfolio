@@ -62,7 +62,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             <div>
               <h1 class="hero-title font-display text-3xl sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.08]">
                 <span data-i18n="heroGreeting" class="text-[var(--text-primary)]">Hola, soy </span>
-                <span data-profile-username class="hero-gradient-text sm:whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
+                <span data-profile-username data-text={profile.name || siteConfig.displayName} class="hero-gradient-text sm:whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
               </h1>
               <p
                 data-profile-bio
@@ -708,6 +708,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         document.title = fullName;
         document.querySelectorAll<HTMLElement>('[data-profile-username]').forEach((el) => {
           el.textContent = fullName;
+          el.setAttribute('data-text', fullName);
         });
       }
 

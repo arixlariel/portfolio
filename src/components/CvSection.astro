@@ -1,6 +1,23 @@
 ---
 import { cvConfig } from '@/config/cv';
 import { withBase } from '@/config/site';
+
+const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; color?: string; showDot?: boolean }> = [
+  { kind: 'lang', color: '#6e9be0', showDot: true },
+  { kind: 'lang', color: '#f34b7d', showDot: true },
+  { kind: 'lang', color: '#d98236', showDot: true },
+  { kind: 'lang', color: '#a78bfa', showDot: true },
+  { kind: 'tech' },
+  { kind: 'tech' },
+  { kind: 'tech' },
+  { kind: 'soft' },
+  { kind: 'soft' },
+  { kind: 'soft' },
+  { kind: 'soft' },
+  { kind: 'soft' },
+  { kind: 'ready', showDot: true },
+  { kind: 'ready', showDot: true },
+];
 ---
 
 <section id="sobre-mi" class="relative z-10 pb-20 px-4 sm:px-6 lg:px-10" aria-labelledby="cv-heading">
@@ -81,15 +98,21 @@ import { withBase } from '@/config/site';
           </p>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center gap-2 pt-3.5 mt-auto border-t border-[var(--border-subtle)]">
-          {cvConfig.highlights.map((item, idx) => (
-            <span
-              data-cv-highlight-idx={idx}
-              class="flex-auto inline-flex items-center justify-center whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
-            >
-              {item}
-            </span>
-          ))}
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-y-2 gap-x-2 pt-3.5 mt-auto border-t border-[var(--border-subtle)]">
+          {cvConfig.highlights.map((item, idx) => {
+            const chip = HIGHLIGHT_META[idx] || { kind: 'tech' };
+            return (
+              <span
+                data-cv-highlight-idx={idx}
+                data-cv-chip-kind={chip.kind}
+                style={chip.color ? `--chip-color: ${chip.color};` : undefined}
+                class="cv-highlight-chip inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-[12px] font-medium"
+              >
+                {chip.showDot && <span class="cv-chip-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>}
+                <span data-cv-highlight-label>{item}</span>
+              </span>
+            );
+          })}
         </div>
       </div>
 
