@@ -96,11 +96,13 @@ async function fetchGitHubSummary() {
     const liveCount = active.filter((r) => r.homepage && String(r.homepage).trim()).length;
     const langs = [...new Set(active.map((r) => r.language).filter(Boolean))].slice(0, 5);
     const username = user?.login || active[0]?.owner?.login || FALLBACK_USERNAME;
+    const displayName = (user?.name && String(user.name).trim()) || 'Ariel Bustillo León';
     const avatarUrl = user?.avatar_url || active[0]?.owner?.avatar_url || FALLBACK_AVATAR;
-    return { username, repoCount: active.length, liveCount, langs, avatarUrl };
+    return { username, displayName, repoCount: active.length, liveCount, langs, avatarUrl };
   } catch {
     return {
       username: FALLBACK_USERNAME,
+      displayName: 'Ariel Bustillo León',
       repoCount: 8,
       liveCount: 7,
       langs: ['TypeScript', 'Astro', 'JavaScript', 'Python'],
@@ -155,7 +157,7 @@ async function prepareAvatarAndFavicons(avatarUrl) {
   }
 }
 
-function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDataUri }) {
+function buildPortfolioOgCard({ username, displayName, repoCount, liveCount, langs, avatarDataUri }) {
   const pillLangs = langs.length ? langs : ['TypeScript', 'Astro', 'JavaScript', 'Python'];
 
   return h(
@@ -246,14 +248,14 @@ function buildPortfolioOgCard({ username, repoCount, liveCount, langs, avatarDat
           {
             style: {
               display: 'flex',
-              fontSize: 78,
+              fontSize: 64,
               fontWeight: 800,
               letterSpacing: '-0.03em',
-              lineHeight: 1.04,
+              lineHeight: 1.06,
               color: '#FFFFFF',
             },
           },
-          `@${username}`,
+          displayName || 'Ariel Bustillo León',
         ),
         h(
           'div',

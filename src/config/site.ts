@@ -8,11 +8,11 @@ const normalizedBase =
 export const siteConfig = {
   githubUserId: 252066933,
   username: 'arixlariel',
-  displayName: 'arixlariel',
-  title: 'arixlariel',
+  displayName: 'Ariel Bustillo León',
+  title: 'Ariel Bustillo León',
   defaultBio: 'Ingeniería, plataformas web y herramientas de código abierto',
   description:
-    'Portafolio interactivo de ingeniería, plataformas web y herramientas de código abierto de arixlariel en GitHub.',
+    'Portafolio interactivo de ingeniería, plataformas web y herramientas de código abierto de Ariel Bustillo León.',
   siteUrl: rawSite,
   basePath: normalizedBase,
   githubUrl: 'https://github.com/arixlariel',

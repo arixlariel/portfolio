@@ -23,6 +23,7 @@ for (const r of repos) {
   class="block w-full"
   data-user-api={siteConfig.githubApiUser}
   data-repos-api={siteConfig.githubApiRepos}
+  data-default-name={siteConfig.displayName}
   data-default-bio={siteConfig.defaultBio}
   data-base-thumbs={withBase('/thumbs/')}
   data-lang-colors={JSON.stringify(LANGUAGE_COLORS)}
@@ -39,7 +40,7 @@ for (const r of repos) {
               data-initial-avatar={profile.avatarUrl}
               src={withBase('/avatar.webp')}
               onerror={`this.onerror=null;this.src='${profile.avatarUrl}';`}
-              alt={`Foto de perfil de ${profile.login}`}
+              alt={`Foto de perfil de ${profile.name || siteConfig.displayName}`}
               width="160"
               height="160"
               fetchpriority="high"
@@ -50,9 +51,9 @@ for (const r of repos) {
 
           <div class="flex flex-col justify-center space-y-3 min-w-0">
             <div>
-              <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.04]">
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] xl:text-[3.15rem] font-bold tracking-tight leading-[1.06]">
                 <span class="text-[var(--text-primary)]">Hola, soy </span>
-                <span data-profile-username class="hero-gradient-text">{profile.login}</span>
+                <span data-profile-username class="hero-gradient-text">{profile.name || siteConfig.displayName}</span>
               </h1>
               <p data-profile-bio class="mt-2.5 text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed">
                 {profile.bio || siteConfig.defaultBio}
@@ -491,14 +492,18 @@ for (const r of repos) {
 
     private updateProfileDom(user: GitHubApiUser | null, fallbackOwner?: GitHubApiRepo['owner']) {
       const login = user?.login || fallbackOwner?.login;
+      const fullName =
+        user?.name && user.name.trim()
+          ? user.name.trim()
+          : this.getAttribute('data-default-name') || 'Ariel Bustillo León';
       const avatarUrl = user?.avatar_url || fallbackOwner?.avatar_url;
       const githubUrl = user?.html_url || fallbackOwner?.html_url || (login ? `https://github.com/${login}` : null);
       const defaultBio = this.getAttribute('data-default-bio') || 'Ingeniería, plataformas web y herramientas de código abierto';
 
-      if (login) {
-        document.title = login;
+      if (fullName) {
+        document.title = fullName;
         document.querySelectorAll<HTMLElement>('[data-profile-username]').forEach((el) => {
-          el.textContent = login;
+          el.textContent = fullName;
         });
       }
 

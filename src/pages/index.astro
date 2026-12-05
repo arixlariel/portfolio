@@ -8,13 +8,15 @@ import { fetchPortfolioData } from '@/utils/github';
 
 const { profile, repos } = await fetchPortfolioData();
 
+const ownerDisplayName = profile.name || siteConfig.displayName;
+
 const schemaData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'ProfilePage',
       '@id': `${getFullUrl('/')}#profile`,
-      name: profile.login,
+      name: ownerDisplayName,
       description: siteConfig.description,
       url: getFullUrl('/'),
       inLanguage: 'es-ES',
@@ -23,7 +25,7 @@ const schemaData = {
     {
       '@type': 'Person',
       '@id': `${getFullUrl('/')}#person`,
-      name: cvConfig.fullName,
+      name: ownerDisplayName,
       alternateName: profile.login,
       identifier: profile.login,
       email: `mailto:${cvConfig.email}`,
@@ -33,7 +35,7 @@ const schemaData = {
     },
     {
       '@type': 'ItemList',
-      name: `Repositorios públicos de ${profile.login}`,
+      name: `Repositorios públicos de ${ownerDisplayName}`,
       numberOfItems: repos.length,
       itemListElement: repos.map((r, idx) => ({
         '@type': 'ListItem',
@@ -41,7 +43,7 @@ const schemaData = {
         item: {
           '@type': 'SoftwareSourceCode',
           name: r.name,
-          description: r.description || `Repositorio ${r.name} de ${profile.login}`,
+          description: r.description || `Repositorio ${r.name} de ${ownerDisplayName}`,
           codeRepository: r.htmlUrl,
           programmingLanguage: r.primaryLanguage || undefined,
           url: r.homepage || r.htmlUrl,
@@ -53,7 +55,7 @@ const schemaData = {
 };
 ---
 
-<BaseLayout title={profile.login} description={siteConfig.description} schemaData={schemaData}>
+<BaseLayout title={ownerDisplayName} description={siteConfig.description} schemaData={schemaData}>
   <RepoShowcase profile={profile} repos={repos} />
   <CvSection />
 </BaseLayout>

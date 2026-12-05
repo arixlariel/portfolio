@@ -1,4 +1,4 @@
-# arixlariel 🚀
+# Ariel Bustillo León 🚀
 
 Portafolio web interactivo y ultrarrápido sincronizado automáticamente con la cuenta de GitHub [`@arixlariel`](https://github.com/arixlariel) (`ID 252066933`), publicado en **[`https://arixlariel.github.io/portfolio/`](https://arixlariel.github.io/portfolio/)**.
 
