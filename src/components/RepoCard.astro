@@ -64,7 +64,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
       width="640"
       height="360"
       loading={index < 4 ? 'eager' : 'lazy'}
-      fetchpriority={index === 0 ? 'high' : undefined}
+      fetchpriority={index === 0 ? 'high' : 'low'}
       decoding={index === 0 ? 'sync' : 'async'}
       onload="this.parentElement&&this.parentElement.classList.add('is-thumb-ready');"
       onerror="this.parentElement&&this.parentElement.classList.add('is-thumb-ready');this.hidden=true;this.nextElementSibling.hidden=false;"
