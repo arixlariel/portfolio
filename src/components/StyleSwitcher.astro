@@ -27,7 +27,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
   >
     <svg
       data-active-icon
-      class="w-4 h-4 shrink-0 text-[var(--theme-accent)] transition-transform duration-300 group-hover/trig:scale-110 group-hover/trig:rotate-[-4deg]"
+      class="svg-tactile-target w-4 h-4 shrink-0 text-[var(--theme-accent)] transition-transform duration-300 group-hover/trig:scale-110 group-hover/trig:rotate-[-4deg]"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -59,12 +59,13 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
           type="button"
           role="option"
           data-theme-option={theme.id}
+          data-magnetic="3.2"
           aria-selected={theme.id === DEFAULT_THEME_ID ? 'true' : 'false'}
           style={`--sw-1: ${theme.swatches[0]}; --sw-2: ${theme.swatches[1]}; --sw-3: ${theme.swatches[2]}; --pal-delay: ${idx * 0.65}s;`}
-          class="style-option-btn group/opt w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left transition-all duration-200 cursor-pointer"
+          class="style-option-btn group/opt w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer"
         >
           <span class="flex items-center gap-2.5 min-w-0">
-            <span class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-all duration-250 group-hover/opt:scale-105 group-hover/opt:-rotate-3">
+            <span data-mag-glyph class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-all duration-250 group-hover/opt:scale-105 group-hover/opt:-rotate-3">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
             </span>
             <span class="flex flex-col min-w-0 leading-tight">
@@ -74,7 +75,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
           </span>
 
           <!-- Crisp Self-Contained Vector Animated Chromatic Prism Swatch -->
-          <span class="palette-prism shrink-0" aria-hidden="true">
+          <span data-mag-glyph class="palette-prism shrink-0" aria-hidden="true">
             <svg class="w-[62px] h-[22px] block overflow-visible" viewBox="0 0 62 22" fill="none">
               <defs>
                 <clipPath id={`pal-clip-${theme.id}`}>
@@ -303,8 +304,8 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
                   ],
                 },
                 {
-                  duration: 520,
-                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  duration: 780,
+                  easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
                   pseudoElement: '::view-transition-new(root)',
                 },
               );

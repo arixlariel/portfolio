@@ -93,7 +93,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
         <span
           data-self-badge
           hidden={!repo.isSelfPortfolio}
-          class="badge-self inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+          class="badge-self svg-tactile-target inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
         >
           Este sitio
         </span>
@@ -202,12 +202,15 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
 
       <!-- Timestamp + Action Buttons -->
       <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2.5">
-        <div class="flex items-center text-[11px] font-mono text-[var(--text-muted)]">
-          <span class="inline-flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+          <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
+            <svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span data-updated-label>{updatedDateFormatted}</span>
+            <span data-updated-label class="truncate">{updatedDateFormatted}</span>
+          </span>
+          <span data-card-index class="editorial-card-idx shrink-0" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
           </span>
         </div>
 

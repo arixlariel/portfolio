@@ -5,11 +5,21 @@ import { withBase } from '@/config/site';
 
 <section id="sobre-mi" class="relative z-10 pb-20 px-4 sm:px-6 lg:px-10" aria-labelledby="cv-heading">
   <div class="max-w-[1680px] mx-auto space-y-6">
-    <!-- Scroll-Driven Luminous Section Divider -->
-    <div class="cv-scroll-divider" aria-hidden="true"></div>
+    <!-- Editorial Telemetry Header + Scroll-Driven Luminous Divider -->
+    <div class="editorial-index-bar flex items-center gap-3 select-none">
+      <span class="editorial-tag svg-tactile-target">
+        <span class="editorial-crosshair" aria-hidden="true">+</span>
+        <span>02 // PERFIL</span>
+      </span>
+      <div class="cv-scroll-divider flex-1" aria-hidden="true"></div>
+      <span class="editorial-meta-pill hidden sm:inline-flex">
+        <span class="editorial-crosshair" aria-hidden="true">+</span>
+        <span>CV · HUELVA, ES</span>
+      </span>
+    </div>
 
     <!-- Section Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
       <div>
         <h2 id="cv-heading" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           Sobre mí
@@ -55,7 +65,10 @@ import { withBase } from '@/config/site';
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
         <div class="relative z-10 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)]">Perfil</h3>
+            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
+              <span class="editorial-card-idx" aria-hidden="true">01</span>
+              <span>Perfil</span>
+            </h3>
             <span class="font-mono text-[11px] text-[var(--text-muted)]">{cvConfig.location}</span>
           </div>
           <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
@@ -79,7 +92,10 @@ import { withBase } from '@/config/site';
         class="tilt-card repo-card lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-4 overflow-hidden"
       >
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
-        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">Idiomas</h3>
+        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
+          <span class="editorial-card-idx" aria-hidden="true">02</span>
+          <span>Idiomas</span>
+        </h3>
         <div class="relative z-10 space-y-4">
           {cvConfig.languages.map((lang) => (
             <div class="space-y-1.5">
@@ -106,8 +122,9 @@ import { withBase } from '@/config/site';
         class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 flex flex-col gap-5 overflow-hidden"
       >
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
-        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">
-          Experiencia y proyectos
+        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
+          <span class="editorial-card-idx" aria-hidden="true">03</span>
+          <span>Experiencia y proyectos</span>
         </h3>
         <ul class="relative z-10 space-y-3.5">
           {cvConfig.experience.map((item) => (
@@ -129,8 +146,9 @@ import { withBase } from '@/config/site';
         class="tilt-card repo-card lg:col-span-6 p-6 sm:p-7 flex flex-col gap-5 overflow-hidden"
       >
         <div class="tilt-glare absolute inset-0 pointer-events-none z-20 rounded-[inherit]"></div>
-        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)]">
-          Educación y certificaciones
+        <h3 class="relative z-10 font-display text-lg font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
+          <span class="editorial-card-idx" aria-hidden="true">04</span>
+          <span>Educación y certificaciones</span>
         </h3>
         <ul class="relative z-10 space-y-3.5">
           {cvConfig.education.map((item) => (

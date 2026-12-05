@@ -1490,15 +1490,230 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) + 0.5px), 0) scale(0.975);
 }
 
+.style-option-btn[data-magnetic]:hover {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+}
+
+.style-option-btn[data-magnetic]:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.985);
+}
+
 [data-magnetic] > svg,
-[data-magnetic] > [data-mag-glyph] {
+[data-magnetic] [data-mag-glyph] {
   transition: transform 0.38s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
 [data-magnetic].is-magnet-active > svg,
-[data-magnetic].is-magnet-active > [data-mag-glyph] {
+[data-magnetic].is-magnet-active [data-mag-glyph] {
   transition: transform 0.09s linear;
   transform: translate3d(calc(var(--mag-x, 0px) * 0.32), calc(var(--mag-y, 0px) * 0.32), 0);
+}
+
+/* ==========================================================================
+   3. EDITORIAL TELEMETRY, PRECISION HAIRLINES & BLUEPRINT CROSSHAIRS
+   ========================================================================== */
+.editorial-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 9%, var(--bg-pill));
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 26%, var(--border-subtle));
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.editorial-crosshair {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--theme-accent);
+  opacity: 0.85;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-index-bar:hover .editorial-crosshair {
+  transform: rotate(90deg);
+}
+
+.editorial-rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-strong) 0%, var(--border-subtle) 58%, transparent 100%);
+}
+
+.editorial-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+html[data-theme="cyberpunk"] .editorial-meta-pill {
+  border-radius: 2px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+html[data-theme="japon"] .editorial-meta-pill {
+  border-radius: 4px;
+}
+
+.editorial-card-idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  transition: color 0.22s ease;
+}
+
+.repo-card:hover .editorial-card-idx {
+  color: var(--theme-accent);
+}
+
+.stat-box {
+  position: relative;
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease;
+}
+
+.stat-box::before,
+.stat-box::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0.42;
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stat-box::before {
+  top: 6px;
+  left: 6px;
+  border-top: 1.5px solid var(--theme-accent);
+  border-left: 1.5px solid var(--theme-accent);
+}
+
+.stat-box::after {
+  right: 6px;
+  bottom: 6px;
+  border-right: 1.5px solid var(--theme-accent-2);
+  border-bottom: 1.5px solid var(--theme-accent-2);
+}
+
+.stat-box:hover {
+  border-color: var(--border-strong);
+}
+
+.stat-box:hover::before,
+.stat-box:hover::after {
+  opacity: 0.92;
+  transform: scale(1.18);
+}
+
+html[data-theme="cyberpunk"] .editorial-tag {
+  border-radius: 2px;
+  color: #fcee0a;
+  background: rgba(252, 238, 10, 0.08);
+  border-color: rgba(252, 238, 10, 0.42);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+}
+
+html[data-theme="cyberpunk"] .editorial-crosshair {
+  color: #00f0ff;
+}
+
+html[data-theme="cyberpunk"] .stat-box::before {
+  top: 7px;
+  left: 7px;
+  border-color: #fcee0a;
+}
+
+html[data-theme="cyberpunk"] .stat-box::after {
+  right: 7px;
+  bottom: 7px;
+  border-color: #00f0ff;
+}
+
+html[data-theme="japon"] .editorial-tag {
+  border-radius: 4px;
+  border-color: rgba(221, 164, 72, 0.36);
+}
+
+/* ==========================================================================
+   4. TRANSIENT THEME-AWARE SVG MICRO-FILTERS (ACTIVE ONLY ON :HOVER)
+   ========================================================================== */
+@keyframes svgLiquidPulse {
+  0% { filter: none; }
+  38% { filter: url(#fx-liquid-aurora); }
+  100% { filter: none; }
+}
+
+@keyframes svgCyberGlitch {
+  0% { filter: none; }
+  28% { filter: url(#fx-glitch-cyber); }
+  60% { filter: url(#fx-glitch-cyber) brightness(1.1); }
+  100% { filter: none; }
+}
+
+@keyframes svgInkBleed {
+  0% { filter: none; }
+  40% { filter: url(#fx-ink-japon); }
+  100% { filter: none; }
+}
+
+html:not([data-theme]) .svg-tactile-target:hover,
+html[data-theme="aurora"] .svg-tactile-target:hover,
+html:not([data-theme]) .style-trigger-btn:hover [data-active-icon],
+html[data-theme="aurora"] .style-trigger-btn:hover [data-active-icon] {
+  animation: svgLiquidPulse 0.38s ease-out;
+}
+
+html[data-theme="cyberpunk"] .svg-tactile-target:hover,
+html[data-theme="cyberpunk"] .style-trigger-btn:hover [data-active-icon] {
+  animation: svgCyberGlitch 0.28s steps(2, end);
+}
+
+html[data-theme="japon"] .svg-tactile-target:hover,
+html[data-theme="japon"] .style-trigger-btn:hover [data-active-icon] {
+  animation: svgInkBleed 0.4s ease-out;
+}
+
+html:not([data-theme]) .hero-gradient-text.svg-tactile-target:hover,
+html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target:hover {
+  animation:
+    gradientShimmer 9s ease infinite,
+    svgLiquidPulse 0.38s ease-out;
+}
+
+html[data-theme="cyberpunk"] .hero-gradient-text.svg-tactile-target:hover {
+  animation:
+    gradientShimmer 9s ease infinite,
+    svgCyberGlitch 0.28s steps(2, end);
+}
+
+html[data-theme="japon"] .hero-gradient-text.svg-tactile-target:hover {
+  animation:
+    gradientShimmer 9s ease infinite,
+    svgInkBleed 0.4s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1512,14 +1727,18 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   }
   .cv-progress-fill,
   .cv-scroll-divider::after,
-  .scroll-progress-bar {
+  .scroll-progress-bar,
+  .svg-tactile-target,
+  .style-trigger-btn [data-active-icon] {
     animation: none !important;
     animation-timeline: none !important;
+    filter: none !important;
   }
   .tilt-card,
   [data-magnetic],
   [data-magnetic] > svg,
-  [data-magnetic] > [data-mag-glyph],
+  [data-magnetic] [data-mag-glyph],
+  .editorial-crosshair,
   .fx-parallax-slow,
   .fx-parallax-mid,
   .fx-parallax-fast,

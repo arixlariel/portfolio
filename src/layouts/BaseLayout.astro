@@ -186,6 +186,32 @@ const defaultSchema = {
   </head>
 
   <body class="min-h-screen flex flex-col antialiased selection:bg-[var(--theme-accent)]/25 selection:text-[var(--text-primary)]">
+    <!-- Zero-Layout Theme Micro-Filter Defs (Activated transiently on :hover only) -->
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"
+    >
+      <defs>
+        <filter id="fx-liquid-aurora" x="-8%" y="-8%" width="116%" height="116%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025 0.06" numOctaves="1" seed="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="fx-glitch-cyber" x="-10%" y="-10%" width="120%" height="120%">
+          <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feOffset in="r" dx="1.8" dy="0" result="rShift" />
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
+          <feOffset in="gb" dx="-1.8" dy="0" result="gbShift" />
+          <feBlend in="rShift" in2="gbShift" mode="screen" />
+        </filter>
+        <filter id="fx-ink-japon" x="-8%" y="-8%" width="116%" height="116%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="2" seed="7" result="inkNoise" />
+          <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="3.2" xChannelSelector="R" yChannelSelector="B" />
+        </filter>
+      </defs>
+    </svg>
+
     <!-- 6-World Scroll-Reactive Animated Background Stage -->
     <ThemeBackgroundFx />
 
