@@ -102,4 +102,5 @@ jobs:
       - name: Run Google Lighthouse Mobile & Desktop Audit
         env:
           LIGHTHOUSE_STRICT: "1"
+          EXPECTED_SHA: ${{ github.sha }}
         run: node scripts/run-lighthouse-audit.mjs "https://arixlariel.github.io/portfolio/"

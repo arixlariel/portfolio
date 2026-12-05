@@ -103,6 +103,8 @@ const schemaData = {
   title={ownerDisplayName}
   description={siteConfig.description}
   preloadImageUrl={repos[0]?.thumbUrl}
+  preloadImageSrcSet={repos[0] ? `${repos[0].thumbSmallUrl} 320w, ${repos[0].thumbUrl} 640w` : undefined}
+  preloadImageSizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 46vw, (max-width: 1279px) 31vw, 23vw"
   schemaData={schemaData}
 >
   <RepoShowcase profile={profile} repos={repos} />

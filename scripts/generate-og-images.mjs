@@ -130,10 +130,10 @@ async function prepareAvatarAndFavicons(avatarUrl) {
     const rawBuf = Buffer.from(await res.arrayBuffer());
 
     if (sharp) {
-      // Optimized Hero avatar WebP (240x240 retina-sharp)
+      // Optimized Hero avatar WebP (160x160 matching display size for instant LCP)
       const webpBuf = await sharp(rawBuf)
-        .resize(240, 240, { fit: 'cover' })
-        .webp({ quality: 88 })
+        .resize(160, 160, { fit: 'cover' })
+        .webp({ quality: 76, effort: 6 })
         .toBuffer();
       fs.writeFileSync(path.join(publicDir, 'avatar.webp'), webpBuf);
 

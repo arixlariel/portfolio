@@ -21,7 +21,6 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
     data-style-trigger
     aria-haspopup="listbox"
     aria-expanded="false"
-    aria-label="Cambiar estilo visual"
     title="Cambiar estilo visual"
     class="surface-pill style-trigger-btn group/trig inline-flex items-center gap-2 h-10 px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer select-none"
   >
@@ -33,6 +32,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
       aria-hidden="true"
       set:html={defaultTheme.iconSvg}
     />
+    <span class="sr-only">Estilo visual: </span>
     <span data-active-label class="tracking-tight">{defaultTheme.label}</span>
     <svg
       data-chevron

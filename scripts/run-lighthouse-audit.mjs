@@ -20,18 +20,20 @@ function annotate(level, title, message) {
 }
 
 async function waitForFreshDeployment(baseUrl) {
-  const manifestUrl = new URL('site.webmanifest', baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`).href;
-  const maxAttempts = 18;
+  const expectedSha = (process.env.EXPECTED_SHA || '').trim().slice(0, 7);
+  const maxAttempts = 20;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const [pageRes, manifestRes] = await Promise.all([
-        fetch(`${baseUrl}?cb=${Date.now()}`, { cache: 'no-store' }),
-        fetch(`${manifestUrl}?cb=${Date.now()}`, { cache: 'no-store' }),
-      ]);
-      if (pageRes.ok && manifestRes.ok) {
+      const pageRes = await fetch(`${baseUrl}?cb=${Date.now()}`, { cache: 'no-store' });
+      if (pageRes.ok) {
         const html = await pageRes.text();
-        if (html.includes('site.webmanifest')) {
-          console.log(`Fresh deploy confirmed on attempt ${attempt} (${manifestUrl})`);
+        if (expectedSha) {
+          if (html.includes(`data-built-sha="${expectedSha}"`)) {
+            console.log(`Fresh deploy ${expectedSha} confirmed on attempt ${attempt}`);
+            return;
+          }
+        } else if (html.includes('site.webmanifest')) {
+          console.log(`Fresh deploy confirmed on attempt ${attempt}`);
           return;
         }
       }
@@ -43,20 +45,31 @@ async function waitForFreshDeployment(baseUrl) {
   console.warn('Proceeding after deployment propagation wait window');
 }
 
+function summarizeInsightRow(item) {
+  if (!item || typeof item !== 'object') return String(item ?? '');
+  if (item.node?.selector || item.node?.snippet) {
+    const extra = item.score !== undefined ? `(${Number(item.score).toFixed(3)})` : '';
+    return `${item.node.selector || item.node.snippet.slice(0, 80)}${extra}`;
+  }
+  if (item.source?.url || item.source?.line !== undefined) {
+    return `${item.source.url?.slice(-45) || 'inline'}:${item.source.line}:${item.source.column} (${item.reflowTime ?? ''}ms)`;
+  }
+  if (item.url) {
+    return `${item.url.slice(-55)} (${item.wastedBytes ?? item.totalBytes ?? item.wastedMs ?? ''})`;
+  }
+  if (item.value?.type === 'table' && Array.isArray(item.value.items)) {
+    return item.value.items.slice(0, 4).map(summarizeInsightRow).join(' ; ');
+  }
+  if (item.description) return String(item.description).slice(0, 110);
+  if (item.reason) return String(item.reason).slice(0, 110);
+  return JSON.stringify(item).slice(0, 120);
+}
+
 function extractItemSummary(audit) {
   const details = audit?.details;
   if (!details) return '';
   if (Array.isArray(details.items) && details.items.length > 0) {
-    const compact = details.items.slice(0, 4).map((item) => {
-      if (item.node?.snippet || item.node?.selector) {
-        return item.node.selector || item.node.snippet.slice(0, 90);
-      }
-      if (item.url) return `${item.url.slice(0, 90)} (${item.wastedBytes ?? item.totalBytes ?? item.wastedMs ?? ''})`;
-      if (item.description) return String(item.description).slice(0, 120);
-      if (item.reason) return String(item.reason).slice(0, 120);
-      return JSON.stringify(item).slice(0, 120);
-    });
-    return compact.join(' ; ');
+    return details.items.slice(0, 5).map(summarizeInsightRow).filter(Boolean).join(' | ');
   }
   return '';
 }

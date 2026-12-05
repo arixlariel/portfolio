@@ -22,7 +22,7 @@
 
 @font-face {
   font-family: "Plus Jakarta Fallback";
-  src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+  src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Liberation Sans"), local("Noto Sans"), local("Roboto"), local("DejaVu Sans");
   size-adjust: 101%;
   ascent-override: 97%;
   descent-override: 24%;
@@ -31,7 +31,7 @@
 
 @font-face {
   font-family: "Space Grotesk Fallback";
-  src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+  src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Liberation Sans"), local("Noto Sans"), local("Roboto"), local("DejaVu Sans");
   size-adjust: 102%;
   ascent-override: 95%;
   descent-override: 24%;
@@ -40,7 +40,7 @@
 
 @font-face {
   font-family: "JetBrains Mono Fallback";
-  src: local("SF Mono"), local("Menlo"), local("Consolas"), local("DejaVu Sans Mono"), local("monospace");
+  src: local("SF Mono"), local("Menlo"), local("Consolas"), local("Liberation Mono"), local("DejaVu Sans Mono"), local("monospace");
   size-adjust: 100%;
   ascent-override: 96%;
   descent-override: 25%;

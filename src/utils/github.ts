@@ -12,6 +12,7 @@ export interface PortfolioRepo {
   name: string;
   fullName: string;
   thumbUrl: string;
+  thumbSmallUrl: string;
   description: string;
   htmlUrl: string;
   homepage: string | null;
@@ -174,6 +175,7 @@ export async function fetchPortfolioData(): Promise<{
         name: nameStr,
         fullName: String(r.full_name || `${siteConfig.username}/${nameStr}`),
         thumbUrl: withBase(`/thumbs/${slug}.webp`),
+        thumbSmallUrl: withBase(`/thumbs/${slug}-sm.webp`),
         description: String(r.description || '').trim(),
         htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${r.name}`),
         homepage,

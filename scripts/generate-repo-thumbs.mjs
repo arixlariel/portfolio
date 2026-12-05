@@ -21,6 +21,8 @@ const VIEWPORT_W = 1280;
 const VIEWPORT_H = 720;
 const OUT_W = 640;
 const OUT_H = 360;
+const OUT_SM_W = 320;
+const OUT_SM_H = 180;
 const CONCURRENCY = 4;
 
 const LANGUAGE_COLORS = {
@@ -299,23 +301,30 @@ function buildTerminalCoverVnode(repo) {
   );
 }
 
-async function renderTerminalFallback(repo, fonts, outPath) {
+async function renderTerminalFallback(repo, fonts, outPath, outSmPath) {
   const sharp = await loadSharp();
   const vnode = buildTerminalCoverVnode(repo);
   const svg = await satori(vnode, { width: VIEWPORT_W, height: VIEWPORT_H, fonts });
   const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: VIEWPORT_W } });
   const pngBuf = resvg.render().asPng();
 
-  const webpBuf = await sharp(pngBuf)
-    .resize(OUT_W, OUT_H, { fit: 'cover' })
-    .webp({ quality: 84, effort: 6 })
-    .toBuffer();
+  const [webpBuf, webpSmBuf] = await Promise.all([
+    sharp(pngBuf)
+      .resize(OUT_W, OUT_H, { fit: 'cover' })
+      .webp({ quality: 75, effort: 6 })
+      .toBuffer(),
+    sharp(pngBuf)
+      .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover' })
+      .webp({ quality: 74, effort: 6 })
+      .toBuffer(),
+  ]);
 
   fs.writeFileSync(outPath, webpBuf);
+  fs.writeFileSync(outSmPath, webpSmBuf);
   return webpBuf.length;
 }
 
-async function captureWebScreenshot(browser, url, outPath) {
+async function captureWebScreenshot(browser, url, outPath, outSmPath) {
   const sharp = await loadSharp();
   const context = await browser.newContext({
     viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
@@ -335,12 +344,19 @@ async function captureWebScreenshot(browser, url, outPath) {
     await page.waitForTimeout(900);
 
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
-    const webpBuf = await sharp(pngBuf)
-      .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' })
-      .webp({ quality: 82, effort: 6 })
-      .toBuffer();
+    const [webpBuf, webpSmBuf] = await Promise.all([
+      sharp(pngBuf)
+        .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' })
+        .webp({ quality: 75, effort: 6 })
+        .toBuffer(),
+      sharp(pngBuf)
+        .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top' })
+        .webp({ quality: 74, effort: 6 })
+        .toBuffer(),
+    ]);
 
     fs.writeFileSync(outPath, webpBuf);
+    fs.writeFileSync(outSmPath, webpSmBuf);
     return webpBuf.length;
   } finally {
     await context.close();
@@ -366,11 +382,12 @@ async function main() {
       const repo = repos[cursor++];
       const slug = repoThumbSlug(repo.name);
       const outPath = path.join(thumbsDir, `${slug}.webp`);
+      const outSmPath = path.join(thumbsDir, `${slug}-sm.webp`);
       const homepage = normalizeHomepage(repo.homepage);
 
       if (homepage && browser) {
         try {
-          const bytes = await captureWebScreenshot(browser, homepage, outPath);
+          const bytes = await captureWebScreenshot(browser, homepage, outPath, outSmPath);
           console.log(`[thumbs] LIVE  ${repo.name} (${homepage}) -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
           continue;
         } catch (err) {
@@ -378,7 +395,7 @@ async function main() {
         }
       }
 
-      const bytes = await renderTerminalFallback(repo, fonts, outPath);
+      const bytes = await renderTerminalFallback(repo, fonts, outPath, outSmPath);
       console.log(`[thumbs] CODE  ${repo.name} -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
     }
   }
