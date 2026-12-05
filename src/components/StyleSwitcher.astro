@@ -19,6 +19,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
   <button
     type="button"
     data-style-trigger
+    data-magnetic="4"
     aria-haspopup="listbox"
     aria-expanded="false"
     title="Cambiar estilo visual"
@@ -182,10 +183,10 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
       });
 
       this.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
           const id = btn.getAttribute('data-theme-option');
-          if (id) this.applyTheme(id);
-          this.closeMenu();
+          if (id) this.applyTheme(id, e, btn);
+          else this.closeMenu();
         });
       });
 
@@ -221,6 +222,9 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
       this.isOpen = true;
       popover.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
+      trigger.classList.remove('is-magnet-active');
+      trigger.style.setProperty('--mag-x', '0px');
+      trigger.style.setProperty('--mag-y', '0px');
       if (chevron) chevron.style.transform = 'rotate(180deg)';
       this.clampPopoverToViewport();
     }
@@ -236,20 +240,82 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
       if (chevron) chevron.style.transform = '';
     }
 
-    private applyTheme(id: string) {
+    private applyTheme(id: string, event?: MouseEvent, sourceBtn?: HTMLElement) {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme') || 'aurora';
       const win = window as unknown as {
         __mountFxTheme?: (t: string) => void;
         __syncPortfolioThumb?: (t: string) => void;
       };
-      win.__mountFxTheme?.(id);
-      win.__syncPortfolioThumb?.(id);
-      const root = document.documentElement;
+
+      // Resolve click origin before closing the popover
+      const trigger = this.querySelector<HTMLElement>('[data-style-trigger]');
+      const rect = (sourceBtn || trigger)?.getBoundingClientRect();
+      const hasPointerCoords = Boolean(event && (event.clientX !== 0 || event.clientY !== 0));
+      const originX = hasPointerCoords
+        ? event!.clientX
+        : rect
+          ? rect.left + rect.width / 2
+          : window.innerWidth / 2;
+      const originY = hasPointerCoords
+        ? event!.clientY
+        : rect
+          ? rect.top + rect.height / 2
+          : 48;
+
+      this.closeMenu();
+      if (id === current) return;
+
+      const commitTheme = () => {
+        win.__mountFxTheme?.(id);
+        win.__syncPortfolioThumb?.(id);
+        root.setAttribute('data-theme', id);
+        try {
+          localStorage.setItem(this.storageKey, id);
+        } catch {}
+        this.syncUi(id);
+      };
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const docWithVt = document as Document & {
+        startViewTransition?: (cb: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      };
+
+      if (!prefersReduced && typeof docWithVt.startViewTransition === 'function') {
+        try {
+          const endRadius = Math.ceil(
+            Math.hypot(
+              Math.max(originX, window.innerWidth - originX),
+              Math.max(originY, window.innerHeight - originY),
+            ),
+          );
+          const transition = docWithVt.startViewTransition(commitTheme);
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${originX.toFixed(1)}px ${originY.toFixed(1)}px)`,
+                    `circle(${endRadius}px at ${originX.toFixed(1)}px ${originY.toFixed(1)}px)`,
+                  ],
+                },
+                {
+                  duration: 520,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  pseudoElement: '::view-transition-new(root)',
+                },
+              );
+            })
+            .catch(() => {});
+          return;
+        } catch {}
+      }
+
       root.classList.add('is-switching-theme');
-      root.setAttribute('data-theme', id);
-      try {
-        localStorage.setItem(this.storageKey, id);
-      } catch {}
-      this.syncUi(id);
+      commitTheme();
       window.setTimeout(() => {
         root.classList.remove('is-switching-theme');
       }, 360);

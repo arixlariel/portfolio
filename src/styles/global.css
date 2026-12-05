@@ -280,6 +280,55 @@ html.is-switching-theme .stat-box {
   will-change: transform;
 }
 
+@keyframes scrollProgressFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes cvProgressUnveil {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.55;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cvDividerExpand {
+  from {
+    transform: scaleX(0.18);
+    opacity: 0.25;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  .scroll-progress-bar {
+    animation: scrollProgressFill linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Circular View Transition Theme Wipe (Progressive Enhancement) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
 .fx-stage {
   position: fixed;
   inset: 0;
@@ -1022,6 +1071,38 @@ html[data-theme="antiguo"] .style-popover {
 
 .cv-progress-fill {
   background: var(--hero-gradient);
+  transform-origin: left center;
+}
+
+.cv-scroll-divider {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.cv-scroll-divider::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--theme-accent), var(--theme-accent-2), transparent);
+  opacity: 0.72;
+  transform-origin: center;
+}
+
+@supports (animation-timeline: view()) {
+  .cv-progress-fill {
+    animation: cvProgressUnveil linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 36%;
+  }
+
+  .cv-scroll-divider::after {
+    animation: cvDividerExpand linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
 }
 
 /* ==========================================================================
@@ -1375,6 +1456,51 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   transform: translateY(-1.5px);
 }
 
+/* ==========================================================================
+   MAGNETIC TACTILE MICRO-INTERACTIONS (FINE POINTER DESKTOP)
+   ========================================================================== */
+[data-magnetic] {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1.4, 0.36, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+[data-magnetic].is-magnet-active {
+  transition:
+    transform 0.09s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+  will-change: transform;
+}
+
+[data-magnetic]:hover {
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 1.5px), 0);
+}
+
+[data-magnetic]:active {
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) + 0.5px), 0) scale(0.975);
+}
+
+[data-magnetic] > svg,
+[data-magnetic] > [data-mag-glyph] {
+  transition: transform 0.38s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+[data-magnetic].is-magnet-active > svg,
+[data-magnetic].is-magnet-active > [data-mag-glyph] {
+  transition: transform 0.09s linear;
+  transform: translate3d(calc(var(--mag-x, 0px) * 0.32), calc(var(--mag-y, 0px) * 0.32), 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1384,7 +1510,16 @@ html[data-theme="mixteca"] .repo-card:hover::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .cv-progress-fill,
+  .cv-scroll-divider::after,
+  .scroll-progress-bar {
+    animation: none !important;
+    animation-timeline: none !important;
+  }
   .tilt-card,
+  [data-magnetic],
+  [data-magnetic] > svg,
+  [data-magnetic] > [data-mag-glyph],
   .fx-parallax-slow,
   .fx-parallax-mid,
   .fx-parallax-fast,

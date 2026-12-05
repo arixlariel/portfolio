@@ -5,8 +5,11 @@ import { withBase } from '@/config/site';
 
 <section id="sobre-mi" class="relative z-10 pb-20 px-4 sm:px-6 lg:px-10" aria-labelledby="cv-heading">
   <div class="max-w-[1680px] mx-auto space-y-6">
+    <!-- Scroll-Driven Luminous Section Divider -->
+    <div class="cv-scroll-divider" aria-hidden="true"></div>
+
     <!-- Section Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-[var(--border-subtle)] pt-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-6">
       <div>
         <h2 id="cv-heading" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           Sobre mí
@@ -16,6 +19,7 @@ import { withBase } from '@/config/site';
       <div class="flex flex-wrap items-center gap-2.5">
         <a
           href={`mailto:${cvConfig.email}`}
+          data-magnetic="4.5"
           aria-label={`Enviar correo a ${cvConfig.email}`}
           class="cta-repo-btn inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"
         >
@@ -28,6 +32,7 @@ import { withBase } from '@/config/site';
         <a
           href={withBase('/cv.pdf')}
           download={cvConfig.pdfDownloadFilename}
+          data-magnetic="4.5"
           aria-label="Descargar CV en PDF"
           class="cta-live-btn inline-flex items-center gap-2 h-10 px-5 rounded-xl text-xs sm:text-[13px] font-bold"
         >

@@ -199,15 +199,19 @@ const defaultSchema = {
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var stage = document.getElementById('fx-stage');
         var progressBar = document.getElementById('scroll-progress-bar');
+        var nativeScrollBar =
+          typeof CSS !== 'undefined' &&
+          typeof CSS.supports === 'function' &&
+          CSS.supports('animation-timeline', 'scroll(root block)');
 
         var scrollRaf = null;
         function syncScrollStage() {
           scrollRaf = null;
           var sy = window.scrollY || window.pageYOffset || 0;
-          var docEl = document.documentElement;
-          var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
-          var progress = Math.max(0, Math.min(1, sy / maxScroll));
-          if (progressBar) {
+          if (progressBar && !nativeScrollBar) {
+            var docEl = document.documentElement;
+            var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+            var progress = Math.max(0, Math.min(1, sy / maxScroll));
             progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
           }
           if (stage && !reducedMotion) {
@@ -271,7 +275,9 @@ const defaultSchema = {
         if (reducedMotion) return;
 
         var activeCard = null;
+        var activeMagnet = null;
         var tiltRaf = null;
+        var magnetRaf = null;
         var auraRaf = null;
         var lastX = 0;
         var lastY = 0;
@@ -283,20 +289,35 @@ const defaultSchema = {
           card.style.transform = '';
         }
 
+        function resetMagnet(el) {
+          if (!el) return;
+          el.classList.remove('is-magnet-active');
+          el.style.setProperty('--mag-x', '0px');
+          el.style.setProperty('--mag-y', '0px');
+        }
+
         function clearActive() {
           if (tiltRaf !== null) {
             cancelAnimationFrame(tiltRaf);
             tiltRaf = null;
           }
+          if (magnetRaf !== null) {
+            cancelAnimationFrame(magnetRaf);
+            magnetRaf = null;
+          }
           if (activeCard) {
             resetCard(activeCard);
             activeCard = null;
+          }
+          if (activeMagnet) {
+            resetMagnet(activeMagnet);
+            activeMagnet = null;
           }
         }
 
         function onScrollActivity() {
           scrollGuardUntil = performance.now() + 160;
-          if (activeCard || tiltRaf !== null) clearActive();
+          if (activeCard || activeMagnet || tiltRaf !== null || magnetRaf !== null) clearActive();
         }
 
         function applyAura() {
@@ -304,6 +325,23 @@ const defaultSchema = {
           if (!stage) return;
           stage.style.setProperty('--cursor-x', lastX + 'px');
           stage.style.setProperty('--cursor-y', lastY + 'px');
+        }
+
+        function applyMagnet() {
+          magnetRaf = null;
+          var el = activeMagnet;
+          if (!el || !el.isConnected || el.getAttribute('aria-expanded') === 'true') {
+            resetMagnet(el);
+            return;
+          }
+          var rect = el.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var strength = Math.min(Number(el.getAttribute('data-magnetic') || '4.5'), 7);
+          var relX = Math.max(-1, Math.min(1, (lastX - (rect.left + rect.width / 2)) / (rect.width / 2)));
+          var relY = Math.max(-1, Math.min(1, (lastY - (rect.top + rect.height / 2)) / (rect.height / 2)));
+          el.classList.add('is-magnet-active');
+          el.style.setProperty('--mag-x', (relX * strength).toFixed(2) + 'px');
+          el.style.setProperty('--mag-y', (relY * strength * 0.72).toFixed(2) + 'px');
         }
 
         function applyTilt() {
@@ -333,6 +371,8 @@ const defaultSchema = {
           card.style.setProperty('--glare-y', (pctY * 100).toFixed(1) + '%');
         }
 
+        var finePointer = window.matchMedia('(pointer: fine)').matches;
+
         document.addEventListener(
           'pointermove',
           function (e) {
@@ -342,6 +382,19 @@ const defaultSchema = {
             if (auraRaf === null) auraRaf = requestAnimationFrame(applyAura);
 
             if (performance.now() < scrollGuardUntil) return;
+
+            if (finePointer) {
+              var mag = e.target && e.target.closest ? e.target.closest('[data-magnetic]') : null;
+              if (mag && mag.getAttribute('aria-expanded') === 'true') mag = null;
+              if (mag !== activeMagnet) {
+                resetMagnet(activeMagnet);
+                activeMagnet = mag;
+              }
+              if (activeMagnet && magnetRaf === null) {
+                magnetRaf = requestAnimationFrame(applyMagnet);
+              }
+            }
+
             var card = e.target && e.target.closest ? e.target.closest('.tilt-card') : null;
             if (card !== activeCard) {
               resetCard(activeCard);
