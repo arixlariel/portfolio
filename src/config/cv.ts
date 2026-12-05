@@ -36,7 +36,7 @@ export const cvConfig = {
     },
     {
       period: '2026',
-      title: 'Formación Certificada en IA & Prompt Engineering',
+      title: 'Certificación en IA & Prompt Engineering',
       institution: 'Founderz, Microsoft',
     },
     {
@@ -46,7 +46,7 @@ export const cvConfig = {
     },
     {
       period: '2025',
-      title: 'Formación Certificada en Economía Circular',
+      title: 'Certificación en Economía Circular',
       institution: 'Junta de Andalucía, Ecoembes',
     },
     {
