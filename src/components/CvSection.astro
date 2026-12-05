@@ -58,9 +58,9 @@ import { withBase } from '@/config/site';
           </p>
         </div>
 
-        <div class="relative z-10 flex flex-wrap gap-2 pt-3 border-t border-[var(--border-subtle)]">
+        <div class="relative z-10 flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--border-subtle)]">
           {cvConfig.highlights.map((item) => (
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+            <span class="flex-auto inline-flex items-center justify-center whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
               {item}
             </span>
           ))}
