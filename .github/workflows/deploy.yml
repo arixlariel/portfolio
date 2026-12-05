@@ -54,6 +54,8 @@ jobs:
           test -f dist/sitemap.xml
           test -f dist/robots.txt
           test -f dist/site.webmanifest
+          test -f dist/thumbs/portfolio-japon.webp
+          test -f dist/thumbs/portfolio-japon-sm.webp
           FIRST_THUMB=$(ls dist/thumbs/*.webp | head -n 1)
           test -n "$FIRST_THUMB"
           echo "OK: Artefactos estáticos, CV, favicons de avatar, miniaturas ($FIRST_THUMB), manifest y SEO verificados"

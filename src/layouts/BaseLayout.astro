@@ -105,6 +105,19 @@ const defaultSchema = {
             fxStage.appendChild(tpl.content.cloneNode(true));
           }
         };
+        window.__syncPortfolioThumb = function (themeId) {
+          var isAurora = !themeId || themeId === 'aurora';
+          var card = document.querySelector('[data-self-portfolio="true"]');
+          if (!card) return;
+          var img = card.querySelector('a[data-thumb-link] img');
+          if (!img) return;
+          var nextSrc = isAurora ? img.getAttribute('data-thumb-japon') : img.getAttribute('data-thumb-aurora');
+          var nextSm = isAurora ? img.getAttribute('data-thumb-japon-sm') : img.getAttribute('data-thumb-aurora-sm');
+          if (nextSrc && nextSm) {
+            img.src = nextSrc;
+            img.srcset = nextSm + ' 320w, ' + nextSrc + ' 640w';
+          }
+        };
       })();
     </script>
 
@@ -218,6 +231,42 @@ const defaultSchema = {
           },
           { passive: true },
         );
+
+        // Reveal cards progressively on scroll without delaying above-the-fold paints
+        (function () {
+          var els = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-reveal]'));
+          if (!els.length) return;
+          if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+            for (var i = 0; i < els.length; i++) els[i].classList.add('is-revealed');
+            return;
+          }
+          var vh = window.innerHeight || 900;
+          var pending = [];
+          for (var j = 0; j < els.length; j++) {
+            var el = els[j];
+            if (el.getBoundingClientRect().top < vh + 40) {
+              el.classList.add('is-revealed');
+            } else {
+              pending.push(el);
+            }
+          }
+          if (!pending.length) return;
+          document.documentElement.classList.add('has-reveal-js');
+          var io = new IntersectionObserver(
+            function (entries) {
+              var step = 0;
+              for (var k = 0; k < entries.length; k++) {
+                if (!entries[k].isIntersecting) continue;
+                var target = entries[k].target;
+                target.style.setProperty('--reveal-step', String(Math.min(step++, 4)));
+                target.classList.add('is-revealed');
+                io.unobserve(target);
+              }
+            },
+            { threshold: 0.05, rootMargin: '60px 0px' },
+          );
+          for (var p = 0; p < pending.length; p++) io.observe(pending[p]);
+        })();
 
         if (reducedMotion) return;
 

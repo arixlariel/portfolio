@@ -365,12 +365,39 @@ html[data-theme="mixteca"] .fx-mixteca {
 @keyframes cardEnter {
   from {
     opacity: 0.99;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroStaggerIn {
+  from {
+    opacity: 0;
     transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+}
+
+@keyframes scrollCardUnveil {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.986);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes thumbShimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -60% 0; }
 }
 
 @keyframes popoverEnter {
@@ -1012,6 +1039,11 @@ html[data-theme="antiguo"] .style-popover {
   }
 }
 
+[data-hero-reveal] {
+  animation: heroStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--hero-step, 0) * 42ms);
+}
+
 .repo-card {
   --repo-accent: #6366f1;
   position: relative;
@@ -1020,13 +1052,41 @@ html[data-theme="antiguo"] .style-popover {
   border-radius: 1.35rem;
   box-shadow: var(--shadow-card);
   contain: layout style;
-  animation: cardEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--idx, 0) * 35ms);
+  animation: cardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(min(var(--idx, 0), 3) * 35ms);
 }
 
-.repo-card:nth-child(-n + 4),
-#sobre-mi .repo-card {
+.repo-masonry-grid > .repo-card:first-child {
   animation: none;
+}
+
+html.has-reveal-js [data-scroll-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.986);
+}
+
+[data-scroll-reveal].is-revealed {
+  animation: scrollCardUnveil 0.38s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--reveal-step, 0) * 42ms) backwards;
+}
+
+.repo-thumb-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 24%,
+    color-mix(in srgb, var(--theme-accent) 12%, rgba(255, 255, 255, 0.05)) 50%,
+    transparent 76%
+  );
+  background-size: 220% 100%;
+  animation: thumbShimmer 1.55s ease-in-out infinite;
+}
+
+.repo-thumb-shell.is-thumb-ready::before {
+  display: none;
 }
 
 /* Top luminous accent filament on cards */
@@ -1089,7 +1149,30 @@ html[data-theme="antiguo"] .style-popover {
   opacity: 1;
 }
 
-/* --- CYBERPUNK CHAMFERED HUD GEOMETRY & CHROMATIC HOVER --- */
+/* --- CYBERPUNK CHAMFERED HUD GEOMETRY, SINGLE-LINE NAME & CHROMATIC HOVER --- */
+html[data-theme="cyberpunk"] .hero-title {
+  font-size: clamp(1.22rem, 2.25vw, 2.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 1280px) {
+  html[data-theme="cyberpunk"] .hero-title {
+    font-size: clamp(1.92rem, 2.45vw, 2.72rem);
+  }
+}
+
+html[data-theme="cyberpunk"] [data-profile-username] {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (max-width: 430px) {
+  html[data-theme="cyberpunk"] [data-profile-username] {
+    font-size: clamp(1.04rem, 4.9vw, 1.44rem);
+  }
+}
+
 html[data-theme="cyberpunk"] .repo-card {
   border-radius: 3px;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
@@ -1311,5 +1394,9 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   }
   .tilt-glare {
     display: none !important;
+  }
+  html.has-reveal-js [data-scroll-reveal]:not(.is-revealed) {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

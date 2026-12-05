@@ -11,6 +11,8 @@ export interface CvLanguageItem {
   percent: number;
 }
 
+export const CV_PROGRAMMING_LANGUAGES = ['C', 'C++', 'ASM', 'VHDL'] as const;
+
 export const cvConfig = {
   fullName: 'Ariel Bustillo León',
   degreeTitle: 'Ingeniería Informática',

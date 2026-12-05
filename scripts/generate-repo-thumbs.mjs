@@ -324,7 +324,7 @@ async function renderTerminalFallback(repo, fonts, outPath, outSmPath) {
   return webpBuf.length;
 }
 
-async function captureWebScreenshot(browser, url, outPath, outSmPath) {
+async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedTheme = null) {
   const sharp = await loadSharp();
   const context = await browser.newContext({
     viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
@@ -333,6 +333,13 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath) {
     locale: 'es-ES',
     ignoreHTTPSErrors: true,
   });
+  if (forcedTheme) {
+    await context.addInitScript((themeId) => {
+      try {
+        localStorage.setItem('arixlariel-portfolio-style', themeId);
+      } catch {}
+    }, forcedTheme);
+  }
   const page = await context.newPage();
 
   try {
@@ -341,7 +348,8 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath) {
       throw new Error(`HTTP ${resp ? resp.status() : 'NO_RESPONSE'}`);
     }
     await page.waitForLoadState('load', { timeout: 7000 }).catch(() => {});
-    await page.waitForTimeout(900);
+    await page.evaluate(() => document.fonts?.ready).catch(() => {});
+    await page.waitForTimeout(forcedTheme ? 1200 : 900);
 
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
     const [webpBuf, webpSmBuf] = await Promise.all([
@@ -381,14 +389,27 @@ async function main() {
     while (cursor < repos.length) {
       const repo = repos[cursor++];
       const slug = repoThumbSlug(repo.name);
+      const isSelfPortfolio = String(repo.name || '').toLowerCase() === 'portfolio';
       const outPath = path.join(thumbsDir, `${slug}.webp`);
       const outSmPath = path.join(thumbsDir, `${slug}-sm.webp`);
       const homepage = normalizeHomepage(repo.homepage);
 
       if (homepage && browser) {
         try {
-          const bytes = await captureWebScreenshot(browser, homepage, outPath, outSmPath);
-          console.log(`[thumbs] LIVE  ${repo.name} (${homepage}) -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
+          if (isSelfPortfolio) {
+            const japonOutPath = path.join(thumbsDir, 'portfolio-japon.webp');
+            const japonOutSmPath = path.join(thumbsDir, 'portfolio-japon-sm.webp');
+            const [bytesAurora, bytesJapon] = await Promise.all([
+              captureWebScreenshot(browser, homepage, outPath, outSmPath, 'aurora'),
+              captureWebScreenshot(browser, homepage, japonOutPath, japonOutSmPath, 'japon'),
+            ]);
+            console.log(
+              `[thumbs] LIVE  ${repo.name} (${homepage}) -> aurora (${Math.round(bytesAurora / 1024)} KB) + japon (${Math.round(bytesJapon / 1024)} KB)`,
+            );
+          } else {
+            const bytes = await captureWebScreenshot(browser, homepage, outPath, outSmPath);
+            console.log(`[thumbs] LIVE  ${repo.name} (${homepage}) -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
+          }
           continue;
         } catch (err) {
           console.warn(`[thumbs] WARN  ${repo.name} falló captura en vivo (${err?.message || err}), generando carátula terminal`);
@@ -396,6 +417,10 @@ async function main() {
       }
 
       const bytes = await renderTerminalFallback(repo, fonts, outPath, outSmPath);
+      if (isSelfPortfolio) {
+        fs.copyFileSync(outPath, path.join(thumbsDir, 'portfolio-japon.webp'));
+        fs.copyFileSync(outSmPath, path.join(thumbsDir, 'portfolio-japon-sm.webp'));
+      }
       console.log(`[thumbs] CODE  ${repo.name} -> ${slug}.webp (${Math.round(bytes / 1024)} KB)`);
     }
   }

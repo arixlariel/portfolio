@@ -16,6 +16,7 @@ export const siteConfig = {
   siteUrl: rawSite,
   basePath: normalizedBase,
   githubUrl: 'https://github.com/arixlariel',
+  linkedinUrl: 'https://www.linkedin.com/in/ariel-bustillo-leon',
   githubApiUser: 'https://api.github.com/user/252066933',
   githubApiRepos: 'https://api.github.com/user/252066933/repos?per_page=100&sort=pushed',
   fallbackAvatarUrl: 'https://avatars.githubusercontent.com/u/252066933?v=4',
@@ -60,4 +61,10 @@ export const LANGUAGE_COLORS: Record<string, string> = {
 export function getLanguageColor(lang?: string | null): string {
   if (!lang) return '#6366F1';
   return LANGUAGE_COLORS[lang] || '#8B5CF6';
+}
+
+export function normalizeLanguageKey(lang: string): string {
+  const lower = String(lang || '').trim().toLowerCase();
+  if (lower === 'assembly' || lower === 'asm') return 'asm';
+  return lower;
 }

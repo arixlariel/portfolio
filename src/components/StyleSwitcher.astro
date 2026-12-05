@@ -237,7 +237,12 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
     }
 
     private applyTheme(id: string) {
-      (window as unknown as { __mountFxTheme?: (t: string) => void }).__mountFxTheme?.(id);
+      const win = window as unknown as {
+        __mountFxTheme?: (t: string) => void;
+        __syncPortfolioThumb?: (t: string) => void;
+      };
+      win.__mountFxTheme?.(id);
+      win.__syncPortfolioThumb?.(id);
       const root = document.documentElement;
       root.classList.add('is-switching-theme');
       root.setAttribute('data-theme', id);
