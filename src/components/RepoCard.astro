@@ -56,7 +56,8 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
       width="640"
       height="360"
       loading={index < 4 ? 'eager' : 'lazy'}
-      decoding="async"
+      fetchpriority={index === 0 ? 'high' : undefined}
+      decoding={index === 0 ? 'sync' : 'async'}
       onerror="this.hidden=true;this.nextElementSibling.hidden=false;"
       class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
     />
@@ -153,7 +154,8 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
           target="_blank"
           rel="noopener noreferrer"
           title={hostDisplay}
-          class="block font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] truncate mt-1 transition-colors"
+          aria-label={`Enlace principal de ${repo.name}: ${hostDisplay}`}
+          class="block font-mono text-[11px] leading-[24px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] truncate mt-0.5 transition-colors"
         >
           {hostDisplay}
         </a>
@@ -178,7 +180,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
             <span class="w-2 h-2 rounded-full shrink-0" style={`background-color: ${lang.color};`} />
             <span>{lang.name}</span>
-            <span class="font-mono text-[10px] opacity-65">{Math.round(lang.percent)}%</span>
+            <span class="font-mono text-[10px] opacity-85">{Math.round(lang.percent)}%</span>
           </span>
         ))}
 
@@ -207,6 +209,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
             href={repo.homepage || undefined}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`Abrir web de ${repo.name}`}
             class="cta-live-btn group/btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
           >
             <svg class="w-3.5 h-3.5 shrink-0 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -221,6 +224,7 @@ const hasAnyBadge = repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork 
             href={repo.htmlUrl}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`Ver repositorio ${repo.name} en GitHub`}
             class:list={[
               'cta-repo-btn group/repo inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap',
               repo.homepage ? 'shrink-0' : 'flex-1',

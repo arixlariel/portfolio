@@ -9,28 +9,70 @@ import { fetchPortfolioData } from '@/utils/github';
 const { profile, repos } = await fetchPortfolioData();
 
 const ownerDisplayName = profile.name || siteConfig.displayName;
+const knowsAbout = [
+  'Ingeniería Informática',
+  'C',
+  'C++',
+  'Ensamblador (ASM)',
+  'VHDL',
+  'Inteligencia Artificial',
+  'Microsoft Project',
+  'AutoCAD',
+  'Desarrollo Web Full-Stack',
+  'TypeScript',
+  'Astro',
+];
+
+const baseUrl = getFullUrl('/');
 
 const schemaData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebSite',
+      '@id': `${baseUrl}#website`,
+      name: ownerDisplayName,
+      url: baseUrl,
+      description: siteConfig.description,
+      inLanguage: 'es-ES',
+      publisher: { '@id': `${baseUrl}#person` },
+    },
+    {
       '@type': 'ProfilePage',
-      '@id': `${getFullUrl('/')}#profile`,
+      '@id': `${baseUrl}#profile`,
       name: ownerDisplayName,
       description: siteConfig.description,
-      url: getFullUrl('/'),
+      url: baseUrl,
       inLanguage: 'es-ES',
-      mainEntity: { '@id': `${getFullUrl('/')}#person` },
+      isPartOf: { '@id': `${baseUrl}#website` },
+      dateModified: repos[0]?.pushedAt,
+      mainEntity: { '@id': `${baseUrl}#person` },
     },
     {
       '@type': 'Person',
-      '@id': `${getFullUrl('/')}#person`,
+      '@id': `${baseUrl}#person`,
       name: ownerDisplayName,
       alternateName: profile.login,
       identifier: profile.login,
+      jobTitle: 'Estudiante de Ingeniería Informática · Fundador y Organizador en GDGoC UHU',
+      affiliation: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Universidad de Huelva',
+      },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Huelva',
+        addressRegion: 'Andalucía',
+        addressCountry: 'ES',
+      },
+      knowsAbout,
+      knowsLanguage: [
+        { '@type': 'Language', name: 'Español' },
+        { '@type': 'Language', name: 'Inglés', alternateName: 'B2 Cambridge First' },
+      ],
       email: `mailto:${cvConfig.email}`,
       image: profile.avatarUrl,
-      url: getFullUrl('/'),
+      url: baseUrl,
       sameAs: [profile.htmlUrl],
     },
     {
@@ -46,8 +88,10 @@ const schemaData = {
           description: r.description || `Repositorio ${r.name} de ${ownerDisplayName}`,
           codeRepository: r.htmlUrl,
           programmingLanguage: r.primaryLanguage || undefined,
+          keywords: r.topics.length ? r.topics.join(', ') : undefined,
           url: r.homepage || r.htmlUrl,
           dateModified: r.pushedAt,
+          author: { '@id': `${baseUrl}#person` },
         },
       })),
     },
@@ -55,7 +99,12 @@ const schemaData = {
 };
 ---
 
-<BaseLayout title={ownerDisplayName} description={siteConfig.description} schemaData={schemaData}>
+<BaseLayout
+  title={ownerDisplayName}
+  description={siteConfig.description}
+  preloadImageUrl={repos[0]?.thumbUrl}
+  schemaData={schemaData}
+>
   <RepoShowcase profile={profile} repos={repos} />
   <CvSection />
 </BaseLayout>

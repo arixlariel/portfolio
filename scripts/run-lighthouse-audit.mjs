@@ -1,0 +1,167 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const TARGET_URL = process.argv[2] || 'https://arixlariel.github.io/portfolio/';
+const OUTPUT_DIR = '/tmp/lighthouse-reports';
+const STRICT_MODE = process.env.LIGHTHOUSE_STRICT !== '0';
+
+function sanitizeAnnotation(value) {
+  return String(value ?? '')
+    .replace(/%/g, '%25')
+    .replace(/\r/g, '%0D')
+    .replace(/\n/g, '%0A')
+    .slice(0, 700);
+}
+
+function annotate(level, title, message) {
+  process.stdout.write(`::${level} title=${sanitizeAnnotation(title)}::${sanitizeAnnotation(message)}\n`);
+}
+
+async function waitForFreshDeployment(baseUrl) {
+  const manifestUrl = new URL('site.webmanifest', baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`).href;
+  const maxAttempts = 18;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const [pageRes, manifestRes] = await Promise.all([
+        fetch(`${baseUrl}?cb=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`${manifestUrl}?cb=${Date.now()}`, { cache: 'no-store' }),
+      ]);
+      if (pageRes.ok && manifestRes.ok) {
+        const html = await pageRes.text();
+        if (html.includes('site.webmanifest')) {
+          console.log(`Fresh deploy confirmed on attempt ${attempt} (${manifestUrl})`);
+          return;
+        }
+      }
+    } catch {}
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+  console.warn('Proceeding after deployment propagation wait window');
+}
+
+function extractItemSummary(audit) {
+  const details = audit?.details;
+  if (!details) return '';
+  if (Array.isArray(details.items) && details.items.length > 0) {
+    const compact = details.items.slice(0, 4).map((item) => {
+      if (item.node?.snippet || item.node?.selector) {
+        return item.node.selector || item.node.snippet.slice(0, 90);
+      }
+      if (item.url) return `${item.url.slice(0, 90)} (${item.wastedBytes ?? item.totalBytes ?? item.wastedMs ?? ''})`;
+      if (item.description) return String(item.description).slice(0, 120);
+      if (item.reason) return String(item.reason).slice(0, 120);
+      return JSON.stringify(item).slice(0, 120);
+    });
+    return compact.join(' ; ');
+  }
+  return '';
+}
+
+function runSinglePreset(preset, chromePath) {
+  const outPath = path.join(OUTPUT_DIR, `lh-${preset}.json`);
+  const lighthouseCli = path.resolve('node_modules/lighthouse/cli/index.js');
+  const args = [
+    lighthouseCli,
+    TARGET_URL,
+    '--output=json',
+    `--output-path=${outPath}`,
+    '--quiet',
+    '--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu',
+  ];
+  if (preset === 'desktop') {
+    args.push('--preset=desktop');
+  }
+
+  console.log(`\n=== Running Lighthouse (${preset}) against ${TARGET_URL} ===`);
+  execFileSync(process.execPath, args, {
+    stdio: 'inherit',
+    env: { ...process.env, CHROME_PATH: chromePath },
+  });
+
+  const lhr = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+  const cats = lhr.categories || {};
+  const scores = {
+    performance: Math.round((cats.performance?.score ?? 0) * 100),
+    accessibility: Math.round((cats.accessibility?.score ?? 0) * 100),
+    bestPractices: Math.round((cats['best-practices']?.score ?? 0) * 100),
+    seo: Math.round((cats.seo?.score ?? 0) * 100),
+  };
+
+  const audits = lhr.audits || {};
+  const metrics = {
+    fcp: audits['first-contentful-paint']?.displayValue || '-',
+    lcp: audits['largest-contentful-paint']?.displayValue || '-',
+    tbt: audits['total-blocking-time']?.displayValue || '-',
+    cls: audits['cumulative-layout-shift']?.displayValue || '-',
+    si: audits['speed-index']?.displayValue || '-',
+    dom: audits['dom-size']?.displayValue || audits['dom-size-insight']?.displayValue || '-',
+  };
+
+  const summaryMsg =
+    `Perf=${scores.performance} A11y=${scores.accessibility} BP=${scores.bestPractices} SEO=${scores.seo}` +
+    ` | FCP=${metrics.fcp} LCP=${metrics.lcp} TBT=${metrics.tbt} CLS=${metrics.cls} SI=${metrics.si} DOM=${metrics.dom}`;
+  console.log(`[${preset.toUpperCase()}] ${summaryMsg}`);
+  annotate('notice', `Lighthouse ${preset.toUpperCase()} Summary`, summaryMsg);
+
+  const failingAudits = Object.entries(audits)
+    .filter(([, a]) => a && typeof a.score === 'number' && a.score < 1)
+    .sort(([, a], [, b]) => a.score - b.score);
+
+  console.log(`[${preset.toUpperCase()}] Audits with score < 1: ${failingAudits.length}`);
+  if (failingAudits.length > 0) {
+    const compactAll = failingAudits
+      .map(([id, a]) => `${id}(${Math.round(a.score * 100)}${a.displayValue ? `:${a.displayValue}` : ''})`)
+      .join(', ');
+    annotate('notice', `Lighthouse ${preset.toUpperCase()} Failing Audits (${failingAudits.length})`, compactAll);
+  }
+
+  for (const [id, audit] of failingAudits.slice(0, 5)) {
+    const itemSummary = extractItemSummary(audit);
+    const detailLine = [
+      `score=${Math.round(audit.score * 100)}`,
+      audit.title,
+      audit.displayValue || '',
+      itemSummary,
+    ]
+      .filter(Boolean)
+      .join(' | ');
+    console.log(`  - [${id}] ${detailLine}`);
+    annotate('warning', `LH ${preset}: ${id}`, detailLine);
+  }
+
+  return { preset, scores, metrics, failingCount: failingAudits.length };
+}
+
+async function main() {
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  await waitForFreshDeployment(TARGET_URL);
+
+  const chromePath = chromium.executablePath();
+  if (!chromePath || !fs.existsSync(chromePath)) {
+    throw new Error(`Chromium executable not found at: ${chromePath}`);
+  }
+
+  const results = [runSinglePreset('mobile', chromePath), runSinglePreset('desktop', chromePath)];
+  const anySub100 = results.some((r) =>
+    Object.values(r.scores).some((val) => val < 100),
+  );
+
+  if (anySub100) {
+    const msg = 'One or more Lighthouse categories scored below 100.';
+    console.warn(`\nWARN: ${msg}`);
+    if (STRICT_MODE) {
+      process.exitCode = 1;
+    }
+  } else {
+    console.log('\nPASS: 100/100 across Performance, Accessibility, Best Practices, and SEO on Mobile and Desktop!');
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

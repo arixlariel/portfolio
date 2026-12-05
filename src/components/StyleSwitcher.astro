@@ -51,10 +51,9 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
     hidden
     role="listbox"
     aria-label="Estilos visuales"
-    class="style-popover absolute left-0 top-[calc(100%+0.55rem)] z-50 w-[268px] sm:w-[284px] p-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] shadow-2xl backdrop-blur-xl origin-top-left"
+    class="style-popover absolute left-0 top-[calc(100%+0.55rem)] z-50 w-[268px] sm:w-[284px] p-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] shadow-2xl backdrop-blur-xl origin-top-left flex flex-col gap-1"
   >
-    <div class="space-y-1">
-      {SELECTABLE_THEMES.map((theme, idx) => (
+    {SELECTABLE_THEMES.map((theme, idx) => (
         <button
           type="button"
           role="option"
@@ -120,7 +119,6 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
           </span>
         </button>
       ))}
-    </div>
   </div>
 </style-switcher>
 
@@ -150,6 +148,15 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
         e.preventDefault();
         this.closeMenu();
         this.querySelector<HTMLButtonElement>('[data-style-trigger]')?.focus();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const opts = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-theme-option]'));
+        if (!opts.length) return;
+        e.preventDefault();
+        const cur = opts.indexOf(document.activeElement as HTMLButtonElement);
+        const next = e.key === 'ArrowDown' ? (cur + 1) % opts.length : (cur - 1 + opts.length) % opts.length;
+        opts[next]?.focus();
       }
     };
 
@@ -230,6 +237,7 @@ const defaultTheme = SELECTABLE_THEMES.find((t) => t.id === DEFAULT_THEME_ID) ??
     }
 
     private applyTheme(id: string) {
+      (window as unknown as { __mountFxTheme?: (t: string) => void }).__mountFxTheme?.(id);
       const root = document.documentElement;
       root.classList.add('is-switching-theme');
       root.setAttribute('data-theme', id);

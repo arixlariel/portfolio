@@ -27,9 +27,10 @@ for (const r of repos) {
   data-default-bio={siteConfig.defaultBio}
   data-base-thumbs={withBase('/thumbs/')}
   data-lang-colors={JSON.stringify(LANGUAGE_COLORS)}
+  data-built-at={String(Date.now())}
 >
   <!-- Prominent Balanced Hero (Left profile block matches full height of Right counters + enlarged search bar) -->
-  <section class="relative z-30 pt-8 pb-8 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-10">
+  <section class="relative z-30 pt-8 pb-8 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-10" aria-label="Presentación y resumen">
     <div class="max-w-[1680px] mx-auto">
       <div class="flex flex-col lg:flex-row lg:items-stretch justify-between gap-7 lg:gap-10">
         <!-- Left: Large Avatar + Prominent Name/Handle + Bio + Quick Actions -->
@@ -67,6 +68,7 @@ for (const r of repos) {
                 href={profile.htmlUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Ver perfil de GitHub de ${profile.name || siteConfig.displayName}`}
                 class="surface-pill inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)]"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -83,6 +85,7 @@ for (const r of repos) {
               <a
                 href={withBase('/cv.pdf')}
                 download={cvConfig.pdfDownloadFilename}
+                aria-label="Descargar currículum en PDF"
                 class="cta-live-btn inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"
               >
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -168,6 +171,22 @@ for (const r of repos) {
       <div data-repo-grid class="repo-masonry-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
         {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
       </div>
+
+      <!-- Pre-paint Masonry pass prevents initial CSS Grid -> Masonry vertical layout shift (0 CLS) -->
+      <script is:inline>
+        (function () {
+          var grid = document.querySelector('[data-repo-grid]');
+          if (!grid || window.innerWidth < 640) return;
+          grid.classList.add('is-masonry');
+          var cards = grid.querySelectorAll('[data-repo-card]');
+          for (var i = 0; i < cards.length; i++) {
+            var c = cards[i];
+            if (c.hidden) continue;
+            var h = c.offsetHeight;
+            if (h) c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((h + 20) / 4));
+          }
+        })();
+      </script>
 
       <!-- Empty Search State -->
       <div
@@ -319,7 +338,7 @@ for (const r of repos) {
     const langHtml = languages
       .map(
         (l) =>
-          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${escapeHtml(l.color)};"></span><span>${escapeHtml(l.name)}</span><span class="font-mono text-[10px] opacity-65">${Math.round(l.percent)}%</span></span>`,
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${escapeHtml(l.color)};"></span><span>${escapeHtml(l.name)}</span><span class="font-mono text-[10px] opacity-85">${Math.round(l.percent)}%</span></span>`,
       )
       .join('');
     const topicHtml = topics
@@ -386,7 +405,7 @@ for (const r of repos) {
         });
 
         this.initMasonry();
-        this.reconcileWithGitHub();
+        this.scheduleGitHubReconciliation();
       }
 
       this.scheduleMasonryLayout();
@@ -536,6 +555,27 @@ for (const r of repos) {
           });
         }
       }
+    }
+
+    private scheduleGitHubReconciliation() {
+      const builtAt = Number(this.getAttribute('data-built-at') || '0');
+      const navEntry = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
+      const isManualReload = navEntry?.type === 'reload';
+      // Static HTML already reflects GitHub state right after CI build; defer background sync until idle
+      if (!isManualReload && builtAt && Date.now() - builtAt < 10 * 60 * 1000) {
+        return;
+      }
+      const run = () => {
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
+          .requestIdleCallback;
+        if (typeof ric === 'function') {
+          ric(() => void this.reconcileWithGitHub(), { timeout: 2000 });
+        } else {
+          window.setTimeout(() => void this.reconcileWithGitHub(), 1200);
+        }
+      };
+      if (document.readyState === 'complete') run();
+      else window.addEventListener('load', run, { once: true });
     }
 
     private async reconcileWithGitHub() {
@@ -694,6 +734,7 @@ for (const r of repos) {
           if (hostLink) {
             hostLink.textContent = host;
             hostLink.setAttribute('title', host);
+            hostLink.setAttribute('aria-label', `Enlace principal de ${r.name}: ${host}`);
             hostLink.setAttribute('href', primaryTarget);
           }
 
@@ -745,6 +786,7 @@ for (const r of repos) {
           const repoBtn = existing.querySelector<HTMLAnchorElement>('[data-repo-btn]');
           const repoBtnLabel = existing.querySelector<HTMLElement>('[data-repo-btn-label]');
           if (webBtn) {
+            webBtn.setAttribute('aria-label', `Abrir web de ${r.name}`);
             if (homepage) {
               webBtn.setAttribute('href', homepage);
               webBtn.hidden = false;
@@ -755,6 +797,7 @@ for (const r of repos) {
           }
           if (repoBtn) {
             repoBtn.setAttribute('href', htmlUrl);
+            repoBtn.setAttribute('aria-label', `Ver repositorio ${r.name} en GitHub`);
             repoBtn.classList.toggle('flex-1', !homepage);
             repoBtn.classList.toggle('shrink-0', Boolean(homepage));
           }
@@ -815,7 +858,7 @@ for (const r of repos) {
                 </div>
                 <div>
                   <h2 class="font-display font-bold text-lg sm:text-[1.18rem] leading-snug tracking-tight text-[var(--text-primary)] break-words"><a data-title-link href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline decoration-[var(--theme-accent)]/60 underline-offset-4">${safeName}</a></h2>
-                  <a data-host-link href="${safeTarget}" target="_blank" rel="noopener noreferrer" title="${safeHost}" class="block font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] truncate mt-1 transition-colors">${safeHost}</a>
+                  <a data-host-link href="${safeTarget}" target="_blank" rel="noopener noreferrer" title="${safeHost}" aria-label="Enlace principal de ${safeName}: ${safeHost}" class="block font-mono text-[11px] leading-[24px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] truncate mt-0.5 transition-colors">${safeHost}</a>
                 </div>
                 <p data-card-desc class="text-[13.5px] leading-[1.52] ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
               </div>
@@ -824,8 +867,8 @@ for (const r of repos) {
                 <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2.5">
                   <div class="flex items-center text-[11px] font-mono text-[var(--text-muted)]"><span data-updated-label>${escapeHtml(relativeTimeEs(pushed))}</span></div>
                   <div class="flex items-center gap-2.5">
-                    <a data-web-btn ${!homepage ? 'hidden' : `href="${safeHome}"`} target="_blank" rel="noopener noreferrer" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span>Web</span><span>↗</span></a>
-                    <a data-repo-btn href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label>Repositorio</span><span>↗</span></a>
+                    <a data-web-btn ${!homepage ? 'hidden' : `href="${safeHome}"`} target="_blank" rel="noopener noreferrer" aria-label="Abrir web de ${safeName}" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span>Web</span><span>↗</span></a>
+                    <a data-repo-btn href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Ver repositorio ${safeName} en GitHub" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label>Repositorio</span><span>↗</span></a>
                   </div>
                 </div>
               </div>

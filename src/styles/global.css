@@ -2,8 +2,8 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", "Plus Jakarta Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", "Plus Jakarta Sans", "Plus Jakarta Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -29,13 +29,31 @@
   line-gap-override: 0%;
 }
 
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("BlinkMacSystemFont"), local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+  size-adjust: 102%;
+  ascent-override: 95%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("SF Mono"), local("Menlo"), local("Consolas"), local("DejaVu Sans Mono"), local("monospace");
+  size-adjust: 100%;
+  ascent-override: 96%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 /* ==========================================================================
    1. AURORA · ESPACIO PROFUNDO & AURORA BOREAL (DEFAULT)
    ========================================================================== */
 :root,
 html[data-theme="aurora"] {
   color-scheme: dark;
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", "Plus Jakarta Sans", system-ui, sans-serif;
   --bg-canvas: #03050c;
   --bg-elevated: rgba(9, 15, 30, 0.71);
   --bg-elevated-hover: rgba(14, 23, 46, 0.88);
@@ -45,16 +63,16 @@ html[data-theme="aurora"] {
   --bg-input: rgba(9, 14, 28, 0.84);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #8596ab;
   --border-subtle: rgba(148, 163, 184, 0.15);
   --border-strong: rgba(56, 189, 248, 0.38);
   --grid-line: rgba(148, 163, 184, 0.065);
   --shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.72);
   --theme-accent: #22d3ee;
   --theme-accent-2: #34d399;
-  --theme-accent-3: #a855f7;
+  --theme-accent-3: #b66cf8;
   --hero-gradient: linear-gradient(110deg, #34d399 0%, #22d3ee 34%, #818cf8 68%, #c084fc 100%);
-  --cta-bg: linear-gradient(135deg, #059669 0%, #0ea5e9 52%, #6366f1 100%);
+  --cta-bg: linear-gradient(135deg, #047857 0%, #0369a1 52%, #4338ca 100%);
   --cta-text: #ffffff;
   --cta-shadow: 0 6px 22px -6px rgba(34, 211, 238, 0.55);
   --cta-shadow-hover: 0 12px 28px -5px rgba(52, 211, 153, 0.65);
@@ -66,7 +84,7 @@ html[data-theme="aurora"] {
    ========================================================================== */
 html[data-theme="cyberpunk"] {
   color-scheme: dark;
-  --font-display: "Orbitron", "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Orbitron", "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
   --bg-canvas: #07050a;
   --bg-elevated: rgba(14, 9, 21, 0.76);
   --bg-elevated-hover: rgba(22, 13, 32, 0.91);
@@ -76,14 +94,14 @@ html[data-theme="cyberpunk"] {
   --bg-input: rgba(12, 8, 19, 0.88);
   --text-primary: #f7f7fb;
   --text-secondary: #b9b2cc;
-  --text-muted: #7e7596;
+  --text-muted: #988eb3;
   --border-subtle: rgba(0, 240, 255, 0.22);
   --border-strong: rgba(252, 238, 10, 0.65);
   --grid-line: rgba(255, 0, 60, 0.085);
   --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.85);
   --theme-accent: #00f0ff;
   --theme-accent-2: #fcee0a;
-  --theme-accent-3: #ff003c;
+  --theme-accent-3: #ff2e5f;
   --hero-gradient: linear-gradient(105deg, #fcee0a 0%, #ff003c 48%, #00f0ff 100%);
   --cta-bg: linear-gradient(135deg, #fcee0a 0%, #ffe600 68%, #ffbe0b 100%);
   --cta-text: #07050a;
@@ -97,7 +115,7 @@ html[data-theme="cyberpunk"] {
    ========================================================================== */
 html[data-theme="voynich"] {
   color-scheme: dark;
-  --font-display: "Cinzel", "Space Grotesk", Georgia, serif;
+  --font-display: "Cinzel", "Space Grotesk", "Space Grotesk Fallback", Georgia, serif;
   --bg-canvas: #100c09;
   --bg-elevated: rgba(25, 18, 13, 0.75);
   --bg-elevated-hover: rgba(35, 26, 19, 0.9);
@@ -107,16 +125,16 @@ html[data-theme="voynich"] {
   --bg-input: rgba(19, 14, 10, 0.88);
   --text-primary: #f1e6d2;
   --text-secondary: #c2ae8e;
-  --text-muted: #8b7759;
+  --text-muted: #ab9472;
   --border-subtle: rgba(212, 175, 55, 0.22);
   --border-strong: rgba(212, 175, 55, 0.54);
   --grid-line: rgba(212, 175, 55, 0.065);
   --shadow-card: 0 20px 48px -16px rgba(0, 0, 0, 0.82);
   --theme-accent: #d4af37;
   --theme-accent-2: #3e9e89;
-  --theme-accent-3: #c94a59;
+  --theme-accent-3: #dc5c6c;
   --hero-gradient: linear-gradient(110deg, #f3d579 0%, #d4af37 38%, #3e9e89 74%, #d96b78 100%);
-  --cta-bg: linear-gradient(135deg, #8f2837 0%, #b83b4a 48%, #c59b27 100%);
+  --cta-bg: linear-gradient(135deg, #8f2837 0%, #9e2a39 48%, #7d5a10 100%);
   --cta-text: #fdf8ee;
   --cta-shadow: 0 8px 24px -6px rgba(184, 59, 74, 0.55);
   --cta-shadow-hover: 0 12px 28px -5px rgba(212, 175, 55, 0.6);
@@ -128,7 +146,7 @@ html[data-theme="voynich"] {
    ========================================================================== */
 html[data-theme="antiguo"] {
   color-scheme: dark;
-  --font-display: "Cinzel", "Space Grotesk", Georgia, serif;
+  --font-display: "Cinzel", "Space Grotesk", "Space Grotesk Fallback", Georgia, serif;
   --bg-canvas: #071222;
   --bg-elevated: rgba(11, 25, 47, 0.74);
   --bg-elevated-hover: rgba(17, 36, 66, 0.9);
@@ -138,7 +156,7 @@ html[data-theme="antiguo"] {
   --bg-input: rgba(9, 21, 40, 0.86);
   --text-primary: #f7eedb;
   --text-secondary: #c5b699;
-  --text-muted: #8492a6;
+  --text-muted: #97a5b8;
   --border-subtle: rgba(232, 185, 73, 0.24);
   --border-strong: rgba(232, 185, 73, 0.58);
   --grid-line: rgba(232, 185, 73, 0.065);
@@ -159,7 +177,7 @@ html[data-theme="antiguo"] {
    ========================================================================== */
 html[data-theme="japon"] {
   color-scheme: dark;
-  --font-display: "Shippori Mincho", "Space Grotesk", Georgia, serif;
+  --font-display: "Shippori Mincho", "Space Grotesk", "Space Grotesk Fallback", Georgia, serif;
   --bg-canvas: #0c0a0e;
   --bg-elevated: rgba(21, 16, 24, 0.74);
   --bg-elevated-hover: rgba(31, 23, 35, 0.9);
@@ -169,16 +187,16 @@ html[data-theme="japon"] {
   --bg-input: rgba(16, 12, 19, 0.86);
   --text-primary: #f7efe6;
   --text-secondary: #c7b6c0;
-  --text-muted: #8c7b86;
+  --text-muted: #a3919d;
   --border-subtle: rgba(246, 184, 198, 0.18);
   --border-strong: rgba(224, 60, 49, 0.54);
   --grid-line: rgba(221, 164, 72, 0.055);
   --shadow-card: 0 20px 46px -16px rgba(0, 0, 0, 0.8);
   --theme-accent: #f6b8c6;
-  --theme-accent-2: #e03c31;
+  --theme-accent-2: #eb5348;
   --theme-accent-3: #dda448;
   --hero-gradient: linear-gradient(110deg, #f6b8c6 0%, #e03c31 44%, #dda448 88%, #fce1e8 100%);
-  --cta-bg: linear-gradient(135deg, #b82920 0%, #e03c31 56%, #dda448 100%);
+  --cta-bg: linear-gradient(135deg, #881322 0%, #b91c1c 56%, #991b1b 100%);
   --cta-text: #fffaf5;
   --cta-shadow: 0 8px 22px -6px rgba(224, 60, 49, 0.55);
   --cta-shadow-hover: 0 12px 28px -5px rgba(246, 184, 198, 0.55);
@@ -190,7 +208,7 @@ html[data-theme="japon"] {
    ========================================================================== */
 html[data-theme="mixteca"] {
   color-scheme: dark;
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", "Plus Jakarta Sans", system-ui, sans-serif;
   --bg-canvas: #06100d;
   --bg-elevated: rgba(9, 24, 19, 0.74);
   --bg-elevated-hover: rgba(14, 36, 29, 0.9);
@@ -200,7 +218,7 @@ html[data-theme="mixteca"] {
   --bg-input: rgba(8, 21, 17, 0.88);
   --text-primary: #f4f2e8;
   --text-secondary: #a8c2b7;
-  --text-muted: #6c8c80;
+  --text-muted: #86a69a;
   --border-subtle: rgba(0, 200, 150, 0.22);
   --border-strong: rgba(245, 158, 11, 0.58);
   --grid-line: rgba(0, 200, 150, 0.065);
@@ -209,7 +227,7 @@ html[data-theme="mixteca"] {
   --theme-accent-2: #f59e0b;
   --theme-accent-3: #2dd4bf;
   --hero-gradient: linear-gradient(110deg, #00c896 0%, #2dd4bf 34%, #f59e0b 70%, #ef5350 100%);
-  --cta-bg: linear-gradient(135deg, #009e75 0%, #00c896 52%, #d97706 100%);
+  --cta-bg: linear-gradient(135deg, #047857 0%, #04725a 52%, #92400e 100%);
   --cta-text: #ffffff;
   --cta-shadow: 0 8px 22px -6px rgba(0, 200, 150, 0.52);
   --cta-shadow-hover: 0 12px 28px -5px rgba(245, 158, 11, 0.6);
@@ -346,12 +364,12 @@ html[data-theme="mixteca"] .fx-mixteca {
 
 @keyframes cardEnter {
   from {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.985);
+    opacity: 0.99;
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -1002,8 +1020,13 @@ html[data-theme="antiguo"] .style-popover {
   border-radius: 1.35rem;
   box-shadow: var(--shadow-card);
   contain: layout style;
-  animation: cardEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--idx, 0) * 50ms);
+  animation: cardEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--idx, 0) * 35ms);
+}
+
+.repo-card:nth-child(-n + 4),
+#sobre-mi .repo-card {
+  animation: none;
 }
 
 /* Top luminous accent filament on cards */
