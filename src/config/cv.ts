@@ -18,7 +18,7 @@ export const cvConfig = {
   email: 'arielbustilloleon@gmail.com',
   pdfDownloadFilename: 'Ariel_Bustillo_Leon_CV.pdf',
   about:
-    'Buenas! Soy estudiante de 2.º curso de Ingeniería Informática en la Universidad de Huelva y estoy buscando activamente oportunidades de empleo. Amplío continuamente mis habilidades técnicas mientras compagino el voleibol, la música y todo tipo de proyectos de los que formo parte. Si te encaja mi perfil o quieres comentar cualquier propuesta, puedes escribirme directamente a mi correo.',
+    'Buenas! Soy un estudiante de 2º curso de Ingeniería Informática en la Universidad de Huelva, y estoy buscando activamente oportunidades de empleo. Amplío continuamente mis habilidades técnicas mientras compagino el voleibol, la música y todo tipo de proyectos de los que formo parte. Si te encaja mi perfil o quieres comentar cualquier propuesta, puedes escribirme directamente a mi correo.',
   highlights: [
     'C',
     'C++',
