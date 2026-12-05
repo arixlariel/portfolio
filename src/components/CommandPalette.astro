@@ -3,7 +3,7 @@ import { cvConfig } from '@/config/cv';
 import { siteConfig, withBase } from '@/config/site';
 ---
 
-<!-- Global Command Palette (⌘K / Ctrl+K) — Inert [hidden] until opened -->
+<!-- Global Command Palette (⌘ K / Ctrl K) — Inert [hidden] until opened -->
 <command-palette
   data-email={cvConfig.email}
   data-cv-url={withBase('/cv.pdf')}
@@ -17,13 +17,13 @@ import { siteConfig, withBase } from '@/config/site';
     role="dialog"
     aria-modal="true"
     aria-label="Paleta de comandos"
-    class="cmd-overlay fixed inset-0 z-[80] flex items-start justify-center pt-[11vh] sm:pt-[14vh] px-4"
+    class="cmd-overlay fixed inset-0 z-[80] flex items-start justify-center pt-[4.5vh] sm:pt-[6.5vh] px-3 sm:px-4"
   >
-    <div data-palette-backdrop class="absolute inset-0 bg-black/65 backdrop-blur-md"></div>
+    <div data-palette-backdrop class="absolute inset-0 bg-black/68 backdrop-blur-md"></div>
 
-    <div class="cmd-panel relative z-10 w-full max-w-[580px] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] shadow-2xl overflow-hidden flex flex-col">
+    <div class="cmd-panel relative z-10 w-full max-w-[660px] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] shadow-2xl overflow-hidden flex flex-col">
       <!-- Input Header -->
-      <div class="flex items-center gap-3 px-4 h-13 border-b border-[var(--border-subtle)]">
+      <div class="cmd-header-bar flex items-center gap-3 px-4 h-12 border-b border-[var(--border-subtle)]">
         <svg class="w-4 h-4 shrink-0 text-[var(--theme-accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
@@ -32,26 +32,27 @@ import { siteConfig, withBase } from '@/config/site';
           data-palette-input
           autocomplete="off"
           spellcheck="false"
-          placeholder="Buscar comando, proyecto o estilo…"
+          placeholder="Buscar comando, proyecto o estilo"
           aria-label="Buscar comando, proyecto o estilo"
           class="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
         />
         <button
           type="button"
-          data-palette-close
-          aria-label="Cerrar paleta de comandos"
-          class="px-1.5 py-0.5 rounded-md text-[11px] font-mono text-[var(--text-muted)] border border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+          data-palette-run
+          aria-label="Ejecutar comando seleccionado"
+          class="cmd-enter-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-[var(--theme-accent)] border border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] hover:border-[var(--border-strong)] cursor-pointer transition-colors shrink-0"
         >
-          ESC
+          <span data-palette-enter-label>Intro</span>
+          <span aria-hidden="true">↵</span>
         </button>
       </div>
 
-      <!-- Command List -->
-      <div data-palette-list role="listbox" class="max-h-[54vh] overflow-y-auto p-2 space-y-1"></div>
+      <!-- Command List (No visible scrollbar) -->
+      <div data-palette-list role="listbox" class="cmd-list-noscroll max-h-[82vh] overflow-y-auto px-2.5 pt-1.5 pb-2.5 space-y-2"></div>
 
       <!-- Keyboard Footer -->
-      <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 text-[11px] font-mono text-[var(--text-muted)]">
-        <div class="flex items-center gap-3">
+      <div class="flex items-center justify-between gap-3 px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 text-[11px] font-mono text-[var(--text-muted)]">
+        <div class="flex items-center gap-3.5">
           <span class="inline-flex items-center gap-1">
             <kbd class="cmd-kbd">↑↓</kbd>
             <span data-palette-foot-nav>Navegar</span>
@@ -65,7 +66,7 @@ import { siteConfig, withBase } from '@/config/site';
             <span data-palette-foot-close>Cerrar</span>
           </span>
         </div>
-        <span class="hidden sm:inline text-[10px] opacity-80">⌘K · Ctrl+K</span>
+        <span data-palette-shortcut class="hidden sm:inline text-[11px] font-semibold text-[var(--theme-accent)]/85">⌘ K</span>
       </div>
     </div>
   </div>
@@ -90,21 +91,46 @@ import { siteConfig, withBase } from '@/config/site';
     SECRET_THEMES_STORAGE_KEY,
     type PortfolioLang,
   } from '@/config/i18n';
-  import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
+  import { PORTFOLIO_THEMES, SELECTABLE_THEMES, type ThemeId } from '@/config/themes';
+
+  interface LangTag {
+    name: string;
+    color: string;
+  }
 
   interface PaletteItem {
     id: string;
     group: string;
+    kind: 'action' | 'theme' | 'project' | 'secret-unlock';
     label: string;
     hint?: string;
+    iconSvg?: string;
     keywords: string;
     badge?: string;
+    isCurrentTheme?: boolean;
     secret?: boolean;
     swatches?: readonly [string, string, string];
+    projectIndex?: string;
+    langTags?: LangTag[];
+    topicTags?: string[];
     action: () => void;
   }
 
   let toastTimer: number | null = null;
+  let secretUnlockedInSession = false;
+
+  const ACTION_ICONS = {
+    email:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
+    cv: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>',
+    lang: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>',
+    about:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>',
+    github:
+      '<path fill="currentColor" stroke="none" fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>',
+    linkedin:
+      '<path fill="currentColor" stroke="none" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>',
+  };
 
   function showToast(message: string) {
     const toast = document.querySelector<HTMLElement>('[data-portfolio-toast]');
@@ -120,7 +146,7 @@ import { siteConfig, withBase } from '@/config/site';
         toast.hidden = true;
         toast.classList.remove('is-toast-leaving');
       }, 220);
-    }, 3200);
+    }, 2900);
   }
 
   function getSavedLang(): PortfolioLang {
@@ -131,16 +157,13 @@ import { siteConfig, withBase } from '@/config/site';
     return 'es';
   }
 
-  function isSecretUnlocked(): boolean {
-    try {
-      return localStorage.getItem(SECRET_THEMES_STORAGE_KEY) === '1';
-    } catch {
-      return false;
-    }
+  function getOsShortcutLabel(): string {
+    return document.documentElement.getAttribute('data-os-mac') === '1' ? '⌘ K' : 'Ctrl K';
   }
 
   function applyLanguageToDom(lang: PortfolioLang, persist = true, announce = false) {
     const dict = I18N_COPY[lang] || I18N_COPY.es;
+    const sc = getOsShortcutLabel();
     document.documentElement.lang = lang;
     document.documentElement.setAttribute('data-lang', lang);
     if (persist) {
@@ -149,7 +172,6 @@ import { siteConfig, withBase } from '@/config/site';
       } catch {}
     }
 
-    // Simple text bindings
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n') as keyof typeof dict | null;
       if (key && typeof dict[key] === 'string') {
@@ -157,39 +179,38 @@ import { siteConfig, withBase } from '@/config/site';
       }
     });
 
-    // Placeholder / aria / title bindings
     document.querySelectorAll<HTMLInputElement>('[data-i18n-placeholder]').forEach((el) => {
       const key = el.getAttribute('data-i18n-placeholder') as keyof typeof dict | null;
       if (key && typeof dict[key] === 'string') el.placeholder = dict[key] as string;
     });
     document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
       const key = el.getAttribute('data-i18n-aria') as keyof typeof dict | null;
-      if (key && typeof dict[key] === 'string') el.setAttribute('aria-label', dict[key] as string);
+      if (key && typeof dict[key] === 'string') {
+        el.setAttribute('aria-label', key === 'openPaletteTitle' ? `${dict[key]} · ${sc}` : (dict[key] as string));
+      }
     });
     document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
       const key = el.getAttribute('data-i18n-title') as keyof typeof dict | null;
-      if (key && typeof dict[key] === 'string') el.setAttribute('title', dict[key] as string);
+      if (key && typeof dict[key] === 'string') {
+        el.setAttribute('title', key === 'openPaletteTitle' ? `${dict[key]} · ${sc}` : (dict[key] as string));
+      }
     });
 
-    // Hero default bio (only swap if using default bio, keep custom GitHub bio untouched)
     document.querySelectorAll<HTMLElement>('[data-profile-bio]').forEach((el) => {
       if (el.getAttribute('data-is-default-bio') === 'true') {
         el.textContent = dict.defaultBio;
       }
     });
 
-    // Fallback description on cards without GitHub description
     document.querySelectorAll<HTMLElement>('[data-card-desc][data-is-fallback-desc="true"]').forEach((el) => {
       el.textContent = dict.cardFallbackDesc;
     });
 
-    // CV highlights
     document.querySelectorAll<HTMLElement>('[data-cv-highlight-idx]').forEach((el) => {
       const idx = Number(el.getAttribute('data-cv-highlight-idx'));
       if (dict.cvHighlights[idx]) el.textContent = dict.cvHighlights[idx];
     });
 
-    // CV languages
     document.querySelectorAll<HTMLElement>('[data-cv-lang-idx]').forEach((row) => {
       const idx = Number(row.getAttribute('data-cv-lang-idx'));
       const entry = dict.cvLanguages[idx];
@@ -202,7 +223,6 @@ import { siteConfig, withBase } from '@/config/site';
       if (detEl) detEl.textContent = entry.details;
     });
 
-    // CV experience
     document.querySelectorAll<HTMLElement>('[data-cv-exp-idx]').forEach((row) => {
       const idx = Number(row.getAttribute('data-cv-exp-idx'));
       const entry = dict.cvExperience[idx];
@@ -215,7 +235,6 @@ import { siteConfig, withBase } from '@/config/site';
       if (perEl) perEl.textContent = entry.period;
     });
 
-    // CV education
     document.querySelectorAll<HTMLElement>('[data-cv-edu-idx]').forEach((row) => {
       const idx = Number(row.getAttribute('data-cv-edu-idx'));
       const entry = dict.cvEducation[idx];
@@ -228,7 +247,6 @@ import { siteConfig, withBase } from '@/config/site';
       if (perEl) perEl.textContent = entry.period;
     });
 
-    // Theme option names & active theme label
     document.querySelectorAll<HTMLElement>('[data-theme-option]').forEach((btn) => {
       const id = btn.getAttribute('data-theme-option') as ThemeId | null;
       if (!id || !dict.themes[id]) return;
@@ -244,10 +262,10 @@ import { siteConfig, withBase } from '@/config/site';
       activeLabel.textContent = dict.themes[activeTheme].label;
     }
 
-    // Update ES / EN toggle indicators
     document.querySelectorAll<HTMLElement>('[data-lang-toggle]').forEach((btn) => {
       btn.setAttribute('data-current-lang', lang);
       btn.setAttribute('title', dict.langToggleTitle);
+      btn.setAttribute('aria-label', dict.langToggleTitle);
       const esSpan = btn.querySelector<HTMLElement>('[data-lang-es]');
       const enSpan = btn.querySelector<HTMLElement>('[data-lang-en]');
       if (esSpan) esSpan.classList.toggle('is-active-lang', lang === 'es');
@@ -259,17 +277,14 @@ import { siteConfig, withBase } from '@/config/site';
   }
 
   function unlockSecretThemes(silent = false) {
-    const already = isSecretUnlocked();
-    try {
-      localStorage.setItem(SECRET_THEMES_STORAGE_KEY, '1');
-    } catch {}
+    secretUnlockedInSession = true;
     document.querySelectorAll<HTMLElement>('[data-secret-theme]').forEach((el) => {
       el.hidden = false;
     });
     window.dispatchEvent(new CustomEvent('portfolio:secretunlocked'));
     if (!silent) {
       const lang = getSavedLang();
-      showToast(already ? I18N_COPY[lang].toastSecretUnlocked : `✦ ${I18N_COPY[lang].toastSecretUnlocked}`);
+      showToast(`✦ ${I18N_COPY[lang].toastSecretUnlocked}`);
     }
   }
 
@@ -313,12 +328,8 @@ import { siteConfig, withBase } from '@/config/site';
           this.syncActiveHighlight();
         }
       } else if (e.key === 'Enter') {
-        const selected = this.filteredItems[this.activeIndex];
-        if (selected) {
-          e.preventDefault();
-          this.close();
-          selected.action();
-        }
+        this.runActive();
+        e.preventDefault();
       }
     };
 
@@ -339,7 +350,6 @@ import { siteConfig, withBase } from '@/config/site';
         return;
       }
 
-      // Easter Egg: Triple-click on "Este sitio" / "This site" badge unlocks Secret Archive
       if (target.closest('.badge-self')) {
         this.selfBadgeClicks++;
         if (this.selfBadgeTimer !== null) window.clearTimeout(this.selfBadgeTimer);
@@ -358,6 +368,11 @@ import { siteConfig, withBase } from '@/config/site';
       if (this.bound) return;
       this.bound = true;
 
+      // Ensure legacy persistent secret flag never survives reload
+      try {
+        localStorage.removeItem(SECRET_THEMES_STORAGE_KEY);
+      } catch {}
+
       const win = window as unknown as {
         __getPortfolioLang?: () => PortfolioLang;
         __setPortfolioLang?: (l: PortfolioLang, announce?: boolean) => void;
@@ -371,19 +386,24 @@ import { siteConfig, withBase } from '@/config/site';
       win.__unlockSecretThemes = unlockSecretThemes;
       win.__openCommandPalette = () => this.open();
 
-      // Restore saved non-default language (zero work for default Spanish)
+      const scLabel = getOsShortcutLabel();
+      document.querySelectorAll<HTMLElement>('[data-palette-shortcut]').forEach((el) => {
+        el.textContent = scLabel;
+      });
+
       const savedLang = getSavedLang();
       if (savedLang !== 'es') {
         applyLanguageToDom(savedLang, false, false);
-      }
-
-      // Restore unlocked secret themes if previously discovered
-      if (isSecretUnlocked()) {
-        unlockSecretThemes(true);
+      } else {
+        document.querySelectorAll<HTMLElement>('[data-open-palette]').forEach((btn) => {
+          const title = `${I18N_COPY.es.openPaletteTitle} · ${scLabel}`;
+          btn.setAttribute('title', title);
+          btn.setAttribute('aria-label', title);
+        });
       }
 
       this.querySelector('[data-palette-backdrop]')?.addEventListener('click', () => this.close());
-      this.querySelector('[data-palette-close]')?.addEventListener('click', () => this.close());
+      this.querySelector('[data-palette-run]')?.addEventListener('click', () => this.runActive());
       this.querySelector<HTMLInputElement>('[data-palette-input]')?.addEventListener('input', () => {
         this.activeIndex = 0;
         this.renderList();
@@ -404,19 +424,31 @@ import { siteConfig, withBase } from '@/config/site';
       document.removeEventListener('click', this.onGlobalClick);
     }
 
+    private runActive() {
+      const selected = this.filteredItems[this.activeIndex];
+      if (!selected) return;
+      this.close();
+      selected.action();
+    }
+
     private syncPaletteCopy() {
       const dict = I18N_COPY[getSavedLang()];
+      const sc = getOsShortcutLabel();
       const input = this.querySelector<HTMLInputElement>('[data-palette-input]');
       if (input) {
         input.placeholder = dict.palettePlaceholder;
         input.setAttribute('aria-label', dict.palettePlaceholder);
       }
+      const enterLbl = this.querySelector<HTMLElement>('[data-palette-enter-label]');
       const fn = this.querySelector<HTMLElement>('[data-palette-foot-nav]');
       const fs = this.querySelector<HTMLElement>('[data-palette-foot-select]');
       const fc = this.querySelector<HTMLElement>('[data-palette-foot-close]');
+      const scEl = this.querySelector<HTMLElement>('[data-palette-shortcut]');
+      if (enterLbl) enterLbl.textContent = dict.paletteEnterLabel;
       if (fn) fn.textContent = dict.paletteFooterNav;
       if (fs) fs.textContent = dict.paletteFooterSelect;
       if (fc) fc.textContent = dict.paletteFooterClose;
+      if (scEl) scEl.textContent = sc;
     }
 
     private buildItems(query: string): PaletteItem[] {
@@ -427,30 +459,33 @@ import { siteConfig, withBase } from '@/config/site';
       const cvName = this.getAttribute('data-cv-name') || 'Ariel_Bustillo_Leon_CV.pdf';
       const ghUrl = this.getAttribute('data-github-url') || 'https://github.com/arixlariel';
       const liUrl = this.getAttribute('data-linkedin-url') || 'https://www.linkedin.com/in/ariel-bustillo-leon';
-      const unlocked = isSecretUnlocked();
+      const unlocked = secretUnlockedInSession;
       const win = window as unknown as { __applyPortfolioTheme?: (id: string, x?: number, y?: number) => void };
 
       const items: PaletteItem[] = [];
 
       // Secret unlock Easter egg command when searching secret keywords
-      const secretMatcher = /(secret|secreto|archivo|archive|voynich|antiguo|ancient|mixtec|mixteca|oculto|hidden)/i;
-      if (!unlocked && secretMatcher.test(query)) {
+      const secretMatcher = /(secret|secreto|archivo|archive|voynich|antiguo|ancient|mixtec|mixteca|oculto|hidden|estilo)/i;
+      if (!unlocked && query && secretMatcher.test(query)) {
         items.push({
           id: 'unlock-secret',
+          kind: 'secret-unlock',
           group: dict.paletteGroupSecret,
           label: `✦ ${dict.paletteUnlockSecret}`,
           hint: dict.paletteUnlockSecretHint,
-          keywords: 'secret secreto archivo archive voynich antiguo mixteca hidden oculto',
+          keywords: 'secret secreto estilos archivo archive voynich antiguo mixteca hidden oculto',
           secret: true,
           action: () => unlockSecretThemes(false),
         });
       }
 
-      // Quick actions
+      // 1. Quick Actions
       items.push(
         {
           id: 'copy-email',
+          kind: 'action',
           group: dict.paletteGroupActions,
+          iconSvg: ACTION_ICONS.email,
           label: dict.paletteCopyEmail,
           hint: dict.paletteCopyEmailHint,
           keywords: `email correo mail copiar copy contacto contact ${email}`,
@@ -463,7 +498,9 @@ import { siteConfig, withBase } from '@/config/site';
         },
         {
           id: 'download-cv',
+          kind: 'action',
           group: dict.paletteGroupActions,
+          iconSvg: ACTION_ICONS.cv,
           label: dict.paletteDownloadCv,
           hint: 'PDF',
           keywords: 'cv curriculum resume pdf descargar download',
@@ -478,7 +515,9 @@ import { siteConfig, withBase } from '@/config/site';
         },
         {
           id: 'toggle-lang',
+          kind: 'action',
           group: dict.paletteGroupActions,
+          iconSvg: ACTION_ICONS.lang,
           label: dict.paletteToggleLang,
           hint: dict.paletteToggleLangHint,
           keywords: 'idioma language english español spanish es en translate traducir',
@@ -486,7 +525,9 @@ import { siteConfig, withBase } from '@/config/site';
         },
         {
           id: 'go-about',
+          kind: 'action',
           group: dict.paletteGroupActions,
+          iconSvg: ACTION_ICONS.about,
           label: dict.paletteGoAbout,
           hint: '#sobre-mi',
           keywords: 'sobre mi about profile perfil experiencia educacion idiomas cv',
@@ -494,7 +535,9 @@ import { siteConfig, withBase } from '@/config/site';
         },
         {
           id: 'open-github',
+          kind: 'action',
           group: dict.paletteGroupActions,
+          iconSvg: ACTION_ICONS.github,
           label: dict.paletteOpenGithub,
           hint: 'github.com/arixlariel',
           keywords: 'github code repositorios repositories perfil',
@@ -502,33 +545,57 @@ import { siteConfig, withBase } from '@/config/site';
         },
         {
           id: 'open-linkedin',
+          kind: 'action',
           group: dict.paletteGroupActions,
+          iconSvg: ACTION_ICONS.linkedin,
           label: dict.paletteOpenLinkedin,
-          hint: 'linkedin.com/in/ariel-bustillo-leon',
+          hint: 'in/ariel-bustillo-leon',
           keywords: 'linkedin red social trabajo empleo job',
           action: () => window.open(liUrl, '_blank', 'noopener,noreferrer'),
         },
       );
 
-      // Visual themes (3 selectable + 3 secret once unlocked)
+      // 2. Visual Styles (Strictly 2 clean groups: Public styles first, Secret styles second only if unlocked)
       const activeTheme = document.documentElement.getAttribute('data-theme') || 'aurora';
-      for (const theme of PORTFOLIO_THEMES) {
-        if (!theme.selectable && !unlocked) continue;
+      for (const theme of SELECTABLE_THEMES) {
         const tCopy = dict.themes[theme.id];
+        const isCurrent = theme.id === activeTheme;
         items.push({
           id: `theme-${theme.id}`,
-          group: theme.selectable ? dict.paletteGroupThemes : dict.paletteGroupSecret,
+          kind: 'theme',
+          group: dict.paletteGroupThemes,
           label: tCopy.label,
           hint: tCopy.subtitle,
-          badge: theme.id === activeTheme ? (lang === 'en' ? 'ACTIVE' : 'ACTIVO') : undefined,
+          badge: isCurrent ? (lang === 'en' ? 'ACTIVE' : 'ACTIVO') : undefined,
+          isCurrentTheme: isCurrent,
           swatches: theme.swatches,
-          secret: !theme.selectable,
+          secret: false,
           keywords: `tema theme estilo style ${theme.id} ${tCopy.label} ${tCopy.subtitle}`,
           action: () => win.__applyPortfolioTheme?.(theme.id, window.innerWidth / 2, window.innerHeight * 0.25),
         });
       }
 
-      // Dynamic projects from rendered cards
+      if (unlocked) {
+        for (const theme of PORTFOLIO_THEMES.filter((t) => !t.selectable)) {
+          const tCopy = dict.themes[theme.id];
+          const isCurrent = theme.id === activeTheme;
+          items.push({
+            id: `theme-${theme.id}`,
+            kind: 'theme',
+            group: dict.paletteGroupSecret,
+            label: tCopy.label,
+            hint: tCopy.subtitle,
+            badge: isCurrent ? (lang === 'en' ? 'ACTIVE' : 'ACTIVO') : undefined,
+            isCurrentTheme: isCurrent,
+            swatches: theme.swatches,
+            secret: true,
+            keywords: `tema theme estilo style secreto secret ${theme.id} ${tCopy.label} ${tCopy.subtitle}`,
+            action: () => win.__applyPortfolioTheme?.(theme.id, window.innerWidth / 2, window.innerHeight * 0.25),
+          });
+        }
+      }
+
+      // 3. Projects with top languages + fallback topic tags (kept strictly 1 line)
       document.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card, idx) => {
         const name = card.getAttribute('data-repo-name') || '';
         if (!name) return;
@@ -538,12 +605,33 @@ import { siteConfig, withBase } from '@/config/site';
           card.querySelector<HTMLAnchorElement>('[data-title-link]')?.href ||
           ghUrl;
         const searchBlob = card.getAttribute('data-search') || name.toLowerCase();
+
+        let langTags: LangTag[] = [];
+        try {
+          const parsed = JSON.parse(card.getAttribute('data-languages-json') || '[]') as Array<{
+            name?: string;
+            color?: string;
+          }>;
+          langTags = parsed
+            .filter((l) => l && l.name)
+            .slice(0, 3)
+            .map((l) => ({ name: String(l.name), color: String(l.color || '#22d3ee') }));
+        } catch {}
+
+        const topicTags = Array.from(card.querySelectorAll<HTMLElement>('.topic-chip'))
+          .map((t) => t.textContent?.trim() || '')
+          .filter(Boolean)
+          .slice(0, langTags.length < 2 ? 2 : 1);
+
         items.push({
           id: `repo-${name}`,
+          kind: 'project',
           group: dict.paletteGroupProjects,
           label: name,
-          hint: String(idx + 1).padStart(2, '0'),
+          projectIndex: String(idx + 1).padStart(2, '0'),
           badge: hasWeb ? dict.cardLive : 'GitHub',
+          langTags,
+          topicTags,
           keywords: `proyecto project repo ${searchBlob}`,
           action: () => window.open(link, '_blank', 'noopener,noreferrer'),
         });
@@ -572,44 +660,153 @@ import { siteConfig, withBase } from '@/config/site';
         return;
       }
 
-      let html = '';
-      let lastGroup = '';
+      // Group consecutive items by `group` preserving flat index order for ↑↓ keyboard nav
+      interface SectionGroup {
+        title: string;
+        kind: PaletteItem['kind'];
+        entries: Array<{ item: PaletteItem; idx: number }>;
+      }
+      const sections: SectionGroup[] = [];
       this.filteredItems.forEach((item, idx) => {
-        if (item.group !== lastGroup) {
-          lastGroup = item.group;
-          html += `<div class="px-2.5 pt-2.5 pb-1 text-[10px] font-mono font-semibold uppercase tracking-widest text-[var(--text-muted)]">${escapeHtml(item.group)}</div>`;
+        const prev = sections[sections.length - 1];
+        if (prev && prev.title === item.group && prev.kind === item.kind) {
+          prev.entries.push({ item, idx });
+        } else {
+          sections.push({ title: item.group, kind: item.kind, entries: [{ item, idx }] });
         }
-        const swatchesHtml = item.swatches
-          ? `<span class="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">${item.swatches
-              .map((c) => `<span class="w-2.5 h-2.5 rounded-full border border-white/20" style="background:${escapeHtml(c)}"></span>`)
-              .join('')}</span>`
-          : '';
-        const badgeHtml = item.badge
-          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--theme-accent)]">${escapeHtml(item.badge)}</span>`
-          : '';
-        const hintHtml = item.hint
-          ? `<span class="text-[11px] font-mono text-[var(--text-muted)] truncate max-w-[235px]">${escapeHtml(item.hint)}</span>`
-          : '';
-
-        html += `
-          <button
-            type="button"
-            role="option"
-            data-palette-idx="${idx}"
-            aria-selected="${idx === this.activeIndex ? 'true' : 'false'}"
-            class="cmd-item ${idx === this.activeIndex ? 'is-selected' : ''} ${item.secret ? 'is-secret-item' : ''} w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer transition-colors"
-          >
-            <span class="flex items-center gap-2.5 min-w-0">
-              ${swatchesHtml}
-              <span class="text-[13px] font-semibold text-[var(--text-primary)] truncate">${escapeHtml(item.label)}</span>
-            </span>
-            <span class="flex items-center gap-2 shrink-0">
-              ${badgeHtml}
-              ${hintHtml}
-            </span>
-          </button>
-        `;
       });
+
+      const html = sections
+        .map((sec) => {
+          const isSecretGroup = sec.entries.some((e) => e.item.secret);
+          const headerHtml = `<div class="flex items-center gap-2 px-1.5 pt-1 pb-1 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] ${
+            isSecretGroup ? 'text-[var(--theme-accent)]' : 'text-[var(--text-muted)]'
+          }">${isSecretGroup ? '<span aria-hidden="true">✦</span>' : ''}<span>${escapeHtml(sec.title)}</span><span class="flex-1 h-px bg-[var(--border-subtle)] opacity-60"></span></div>`;
+
+          if (sec.kind === 'action') {
+            const cards = sec.entries
+              .map(({ item, idx }) => {
+                const selected = idx === this.activeIndex;
+                return `
+                  <button
+                    type="button"
+                    role="option"
+                    data-palette-idx="${idx}"
+                    aria-selected="${selected ? 'true' : 'false'}"
+                    class="cmd-item cmd-action-card ${selected ? 'is-selected' : ''} flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left cursor-pointer transition-all min-w-0"
+                  >
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span class="cmd-action-icon w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] text-[var(--theme-accent)]">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${item.iconSvg || ''}</svg>
+                      </span>
+                      <span class="text-[12.5px] font-semibold text-[var(--text-primary)] truncate">${escapeHtml(item.label)}</span>
+                    </span>
+                    ${item.hint ? `<span class="text-[10px] font-mono text-[var(--text-muted)] truncate max-w-[96px] shrink-0">${escapeHtml(item.hint)}</span>` : ''}
+                  </button>
+                `;
+              })
+              .join('');
+            return `<div>${headerHtml}<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cards}</div></div>`;
+          }
+
+          if (sec.kind === 'theme') {
+            const colsClass = sec.entries.length >= 3 ? 'sm:grid-cols-3' : sec.entries.length === 2 ? 'sm:grid-cols-2' : '';
+            const cards = sec.entries
+              .map(({ item, idx }) => {
+                const selected = idx === this.activeIndex;
+                const sw = item.swatches || ['#22d3ee', '#34d399', '#818cf8'];
+                const prismBar = `<span class="flex h-1.5 w-full rounded-full overflow-hidden gap-px" aria-hidden="true"><span class="flex-1" style="background:${escapeHtml(sw[0])}"></span><span class="flex-1" style="background:${escapeHtml(sw[1])}"></span><span class="flex-1" style="background:${escapeHtml(sw[2])}"></span></span>`;
+                return `
+                  <button
+                    type="button"
+                    role="option"
+                    data-palette-idx="${idx}"
+                    aria-selected="${selected ? 'true' : 'false'}"
+                    class="cmd-item cmd-theme-card ${selected ? 'is-selected' : ''} ${item.isCurrentTheme ? 'is-current-theme' : ''} ${item.secret ? 'is-secret-item' : ''} flex flex-col gap-1.5 px-2.5 py-2 rounded-xl text-left cursor-pointer transition-all min-w-0"
+                  >
+                    ${prismBar}
+                    <div class="flex items-center justify-between gap-1.5 min-w-0">
+                      <span class="text-[12.5px] font-bold text-[var(--text-primary)] truncate">${escapeHtml(item.label)}</span>
+                      ${
+                        item.badge
+                          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[var(--theme-accent)]/15 border border-[var(--theme-accent)]/40 text-[var(--theme-accent)] shrink-0">${escapeHtml(item.badge)}</span>`
+                          : ''
+                      }
+                    </div>
+                    <span class="text-[10.5px] text-[var(--text-muted)] truncate leading-none">${escapeHtml(item.hint || '')}</span>
+                  </button>
+                `;
+              })
+              .join('');
+            return `<div>${headerHtml}<div class="grid grid-cols-1 ${colsClass} gap-1.5">${cards}</div></div>`;
+          }
+
+          if (sec.kind === 'secret-unlock') {
+            const rows = sec.entries
+              .map(({ item, idx }) => {
+                const selected = idx === this.activeIndex;
+                return `
+                  <button
+                    type="button"
+                    role="option"
+                    data-palette-idx="${idx}"
+                    aria-selected="${selected ? 'true' : 'false'}"
+                    class="cmd-item is-secret-item ${selected ? 'is-selected' : ''} w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left cursor-pointer transition-all"
+                  >
+                    <span class="text-[13px] font-bold text-[var(--theme-accent)] truncate">${escapeHtml(item.label)}</span>
+                    ${item.hint ? `<span class="text-[11px] font-mono text-[var(--text-muted)] shrink-0">${escapeHtml(item.hint)}</span>` : ''}
+                  </button>
+                `;
+              })
+              .join('');
+            return `<div>${headerHtml}<div class="space-y-1">${rows}</div></div>`;
+          }
+
+          // Projects: strict 1-line layout with colored language dots + tags
+          const rows = sec.entries
+            .map(({ item, idx }) => {
+              const selected = idx === this.activeIndex;
+              const langsHtml = (item.langTags || [])
+                .map(
+                  (l) =>
+                    `<span class="cmd-lang-pill inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono whitespace-nowrap shrink-0"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${escapeHtml(l.color)}"></span><span>${escapeHtml(l.name)}</span></span>`,
+                )
+                .join('');
+              const topicsHtml = (item.topicTags || [])
+                .map(
+                  (t) =>
+                    `<span class="cmd-lang-pill hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono text-[var(--theme-accent)] whitespace-nowrap shrink-0">${escapeHtml(t)}</span>`,
+                )
+                .join('');
+              const badgeHtml = item.badge
+                ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-semibold bg-[var(--bg-pill)] border border-[var(--border-subtle)] ${
+                    item.badge === dict.cardLive ? 'text-emerald-400' : 'text-[var(--text-muted)]'
+                  } shrink-0">${escapeHtml(item.badge)}</span>`
+                : '';
+
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  data-palette-idx="${idx}"
+                  aria-selected="${selected ? 'true' : 'false'}"
+                  class="cmd-item cmd-project-row ${selected ? 'is-selected' : ''} w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left cursor-pointer transition-all overflow-hidden whitespace-nowrap"
+                >
+                  <span class="flex items-center gap-2 min-w-0">
+                    <span class="text-[10.5px] font-mono text-[var(--text-muted)] tabular-nums shrink-0">${escapeHtml(item.projectIndex || '00')}</span>
+                    <span class="text-[12.5px] font-semibold text-[var(--text-primary)] truncate">${escapeHtml(item.label)}</span>
+                    ${badgeHtml}
+                  </span>
+                  <span class="flex items-center gap-1 overflow-hidden shrink-0">
+                    ${langsHtml}${topicsHtml}
+                  </span>
+                </button>
+              `;
+            })
+            .join('');
+          return `<div>${headerHtml}<div class="space-y-1">${rows}</div></div>`;
+        })
+        .join('');
 
       listEl.innerHTML = html;
       listEl.querySelectorAll<HTMLButtonElement>('[data-palette-idx]').forEach((btn) => {

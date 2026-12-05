@@ -144,8 +144,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 data-current-lang="es"
                 data-magnetic="4"
                 data-i18n-aria="langToggleTitle"
-                title="Cambiar idioma (ES / EN)"
-                aria-label="Cambiar idioma (ES / EN)"
+                data-i18n-title="langToggleTitle"
+                title="Cambiar idioma"
+                aria-label="Cambiar idioma"
                 class="surface-pill lang-toggle-btn inline-flex items-center gap-1 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
               >
                 <span data-lang-es class="is-active-lang">ES</span>
@@ -208,11 +209,11 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               data-open-palette
               data-i18n-title="openPaletteTitle"
               data-i18n-aria="openPaletteTitle"
-              title="Abrir paleta de comandos (⌘K / Ctrl+K)"
-              aria-label="Abrir paleta de comandos (⌘K / Ctrl+K)"
-              class="cmd-trigger-btn inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer transition-colors"
+              title="Abrir paleta de comandos"
+              aria-label="Abrir paleta de comandos"
+              class="cmd-trigger-btn inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer transition-colors"
             >
-              <span>⌘K</span>
+              <span data-palette-shortcut>⌘ K</span>
             </button>
           </div>
         </div>
@@ -249,9 +250,14 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
       </div>
 
-      <!-- Sync portfolio preview for active theme + strict Left-to-Right Chronological Masonry pass (0 CLS) -->
+      <!-- Sync portfolio preview, OS shortcut label & strict Left-to-Right Chronological Masonry pass (0 CLS) -->
       <script is:inline>
         (function () {
+          var isMac = document.documentElement.getAttribute('data-os-mac') === '1';
+          var scLabel = isMac ? '⌘ K' : 'Ctrl K';
+          document.querySelectorAll('[data-palette-shortcut]').forEach(function (el) {
+            el.textContent = scLabel;
+          });
           if (window.__syncPortfolioThumb) {
             window.__syncPortfolioThumb(document.documentElement.getAttribute('data-theme'));
           }

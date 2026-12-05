@@ -73,6 +73,7 @@ export interface I18nDictionary {
   paletteOpenLinkedin: string;
   paletteUnlockSecret: string;
   paletteUnlockSecretHint: string;
+  paletteEnterLabel: string;
   paletteFooterNav: string;
   paletteFooterSelect: string;
   paletteFooterClose: string;
@@ -93,7 +94,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     statLangs: 'Lenguajes',
     searchPlaceholder: 'Buscar repositorio',
     searchAria: 'Buscar repositorio',
-    openPaletteTitle: 'Abrir paleta de comandos (⌘K / Ctrl+K)',
+    openPaletteTitle: 'Abrir paleta de comandos',
     emptyTitle: 'Ningún repositorio coincide con esa búsqueda',
     emptyReset: 'Mostrar todos',
     tagProjects: '01 // PROYECTOS',
@@ -119,7 +120,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     cvEducation: cvConfig.education,
     styleTriggerPrefix: 'Estilo visual: ',
     styleTriggerTitle: 'Cambiar estilo visual',
-    langToggleTitle: 'Cambiar idioma (ES / EN)',
+    langToggleTitle: 'Cambiar idioma',
     themes: {
       aurora: { label: 'Aurora', subtitle: 'Espacio & Boreal' },
       cyberpunk: { label: 'Cyberpunk', subtitle: 'Night City' },
@@ -128,11 +129,11 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
       antiguo: { label: 'Antiguo', subtitle: 'Egipto & Creta' },
       mixteca: { label: 'Mixteca', subtitle: 'Bronze & Sol' },
     },
-    palettePlaceholder: 'Buscar comando, proyecto o estilo…',
+    palettePlaceholder: 'Buscar comando, proyecto o estilo',
     paletteEmpty: 'Sin resultados para ese comando',
     paletteGroupActions: 'Acciones rápidas',
     paletteGroupThemes: 'Estilos visuales',
-    paletteGroupSecret: 'Archivo secreto',
+    paletteGroupSecret: 'Estilos secretos',
     paletteGroupProjects: 'Proyectos',
     paletteCopyEmail: 'Copiar correo electrónico',
     paletteCopyEmailHint: cvConfig.email,
@@ -142,13 +143,14 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     paletteToggleLangHint: 'ES ↔ EN',
     paletteOpenGithub: 'Abrir perfil de GitHub',
     paletteOpenLinkedin: 'Abrir perfil de LinkedIn',
-    paletteUnlockSecret: 'Desbloquear Modo Archivo',
+    paletteUnlockSecret: 'Desbloquear estilos secretos',
     paletteUnlockSecretHint: 'Voynich · Antiguo · Mixteca',
+    paletteEnterLabel: 'Intro',
     paletteFooterNav: 'Navegar',
     paletteFooterSelect: 'Ejecutar',
     paletteFooterClose: 'Cerrar',
     toastEmailCopied: 'Correo copiado al portapapeles',
-    toastSecretUnlocked: 'Modo Archivo desbloqueado: Voynich, Antiguo y Mixteca añadidos al selector',
+    toastSecretUnlocked: 'Estilos secretos desbloqueados: Voynich, Antiguo y Mixteca añadidos al selector',
     toastLangSwitched: 'Idioma cambiado a Español',
   },
   en: {
@@ -158,19 +160,19 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     btnCv: 'Download CV',
     btnCvAria: 'Download CV as PDF',
     statRepos: 'Repositories',
-    statWebs: 'Live Sites',
+    statWebs: 'Webs',
     statLangs: 'Languages',
     searchPlaceholder: 'Search repositories',
     searchAria: 'Search repositories',
-    openPaletteTitle: 'Open command palette (⌘K / Ctrl+K)',
+    openPaletteTitle: 'Open command palette',
     emptyTitle: 'No repositories match that search',
     emptyReset: 'Show all',
     tagProjects: '01 // PROJECTS',
     tagProfile: '02 // PROFILE',
     cvHeading: 'About me',
     cardSelf: 'This site',
-    cardLive: 'Live',
-    cardWebBtn: 'Live',
+    cardLive: 'Web',
+    cardWebBtn: 'Web',
     cardRepoBtn: 'Repository',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
     cardForkTitle: 'This repository is a fork of another project',
@@ -182,7 +184,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     cvCardEducation: 'Education & Certifications',
     cvLocation: 'Jerez de la Frontera / Huelva, Spain',
     cvAbout:
-      "Hey! I'm a 2nd-year Computer Engineering student at the University of Huelva, and I'm actively looking for job opportunities. I continuously expand my technical skills while balancing volleyball, music, and all kinds of initiatives I'm part of. For any proposal or inquiry, my email is right above.",
+      "Hey! I'm a 2nd-year Computer Engineering student at the University of Huelva, and I'm actively looking for job opportunities. I continuously expand my technical skills while balancing volleyball, music, and all kinds of initiatives I'm part of. For any proposal or inquiry, my email is right above",
     cvHighlights: [
       'C',
       'C++',
@@ -192,15 +194,15 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
       'Microsoft Project',
       'AutoCAD',
       'Languages',
-      "Driver's License (B)",
+      "Driver's License B",
       'Own Car',
-      'People Skills',
+      'People Person',
       'Athlete',
       'Full Availability',
-      'Immediate Availability',
+      'Immediate Start',
     ],
     cvLanguages: [
-      { name: 'Spanish', level: 'Native', details: 'Native language' },
+      { name: 'Spanish', level: 'Native', details: 'Mother language' },
       { name: 'English', level: 'C1 APTIS', details: 'Top score · Cambridge C2 exam in January 2027' },
       { name: 'French', level: 'B1', details: 'Currently studying at university' },
     ],
@@ -212,7 +214,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
       },
       {
         period: '2025',
-        title: 'Electric Guitar Design, Manufacturing & Luthier Work',
+        title: 'Electric Guitar Design, Manufacturing & Lutherie',
         institution: 'Personal project',
       },
       {
@@ -234,7 +236,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     cvEducation: [
       {
         period: '2026 – Present',
-        title: 'B.Sc. in Computer Engineering',
+        title: 'Degree in Computer Engineering',
         institution: 'University of Huelva',
       },
       {
@@ -244,7 +246,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
       },
       {
         period: '2025',
-        title: 'B.Sc. in Electrical Engineering',
+        title: 'Degree in Electrical Engineering',
         institution: 'University of Córdoba',
       },
       {
@@ -260,7 +262,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     ],
     styleTriggerPrefix: 'Visual style: ',
     styleTriggerTitle: 'Switch visual style',
-    langToggleTitle: 'Switch language (ES / EN)',
+    langToggleTitle: 'Switch language',
     themes: {
       aurora: { label: 'Aurora', subtitle: 'Space & Borealis' },
       cyberpunk: { label: 'Cyberpunk', subtitle: 'Night City' },
@@ -269,11 +271,11 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
       antiguo: { label: 'Ancient', subtitle: 'Egypt & Crete' },
       mixteca: { label: 'Mixtec', subtitle: 'Bronze & Sun' },
     },
-    palettePlaceholder: 'Search commands, projects, or themes…',
+    palettePlaceholder: 'Search command, project, or style',
     paletteEmpty: 'No matching commands',
     paletteGroupActions: 'Quick actions',
-    paletteGroupThemes: 'Visual themes',
-    paletteGroupSecret: 'Secret archive',
+    paletteGroupThemes: 'Visual styles',
+    paletteGroupSecret: 'Secret styles',
     paletteGroupProjects: 'Projects',
     paletteCopyEmail: 'Copy email address',
     paletteCopyEmailHint: cvConfig.email,
@@ -283,13 +285,14 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     paletteToggleLangHint: 'EN ↔ ES',
     paletteOpenGithub: 'Open GitHub profile',
     paletteOpenLinkedin: 'Open LinkedIn profile',
-    paletteUnlockSecret: 'Unlock Archive Mode',
+    paletteUnlockSecret: 'Unlock secret styles',
     paletteUnlockSecretHint: 'Voynich · Ancient · Mixtec',
+    paletteEnterLabel: 'Enter',
     paletteFooterNav: 'Navigate',
     paletteFooterSelect: 'Run',
     paletteFooterClose: 'Close',
     toastEmailCopied: 'Email copied to clipboard',
-    toastSecretUnlocked: 'Archive Mode unlocked: Voynich, Ancient & Mixtec added to the style switcher',
+    toastSecretUnlocked: 'Secret styles unlocked: Voynich, Ancient & Mixtec added to the style switcher',
     toastLangSwitched: 'Language switched to English',
   },
 };

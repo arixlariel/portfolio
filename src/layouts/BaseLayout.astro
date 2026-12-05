@@ -61,7 +61,7 @@ const defaultSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#03050C" />
 
-    <!-- Synchronous Anti-FOUC Theme & Language Restorer (Restores selectable styles + unlocked Secret Archive themes) -->
+    <!-- Synchronous Anti-FOUC Restorer (Always restores last non-secret style; secret styles expire on refresh) -->
     <script is:inline>
       (function () {
         if (window.location.hash === '#sobre-mi' && window.history && window.history.replaceState) {
@@ -72,22 +72,15 @@ const defaultSchema = {
           cyberpunk: '#07050A',
           japon: '#0C0A0E',
         };
-        var secretColors = {
-          voynich: '#100C09',
-          antiguo: '#071222',
-          mixteca: '#06100D',
-        };
         var saved = 'aurora';
         var savedColor = selectableColors.aurora;
         try {
+          // Secret unlock is session-only and expires on every page refresh
+          localStorage.removeItem('arixlariel-secret-themes');
           var raw = localStorage.getItem('arixlariel-portfolio-style');
-          var unlocked = localStorage.getItem('arixlariel-secret-themes') === '1';
           if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
             saved = raw;
             savedColor = selectableColors[raw];
-          } else if (unlocked && raw && Object.prototype.hasOwnProperty.call(secretColors, raw)) {
-            saved = raw;
-            savedColor = secretColors[raw];
           }
           var savedLang = localStorage.getItem('arixlariel-portfolio-lang');
           if (savedLang === 'en' || savedLang === 'es') {
@@ -95,6 +88,14 @@ const defaultSchema = {
             document.documentElement.setAttribute('data-lang', savedLang);
           }
         } catch (e) {}
+
+        var navPlat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+        var navUa = navigator.userAgent || '';
+        var isMacOs =
+          (/mac/i.test(navPlat) || (/macintosh|mac os x/i.test(navUa) && !/iphone|ipad|ipod/i.test(navUa))) &&
+          !/iphone|ipad|ipod|android|windows|linux/i.test(navPlat);
+        document.documentElement.setAttribute('data-os-mac', isMacOs ? '1' : '0');
+
         document.documentElement.setAttribute('data-theme', saved);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', savedColor);

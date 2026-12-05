@@ -23,12 +23,14 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
     type="button"
     data-style-trigger
     data-magnetic="4"
+    data-secret-active="false"
     data-i18n-title="styleTriggerTitle"
     aria-haspopup="listbox"
     aria-expanded="false"
     title="Cambiar estilo visual"
     class="surface-pill style-trigger-btn group/trig inline-flex items-center gap-2 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
   >
+    <span data-secret-crest hidden class="secret-crest text-[11px] leading-none" aria-hidden="true">✦</span>
     <svg
       data-active-icon
       class="svg-tactile-target w-4 h-4 shrink-0 text-[var(--theme-accent)] transition-transform duration-300 group-hover/trig:scale-110 group-hover/trig:rotate-[-4deg]"
@@ -133,7 +135,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
       class="flex items-center gap-2 px-2.5 pt-2 pb-0.5 mt-0.5 border-t border-[var(--border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--theme-accent)] select-none"
     >
       <span aria-hidden="true">✦</span>
-      <span data-i18n="paletteGroupSecret">Archivo secreto</span>
+      <span data-i18n="paletteGroupSecret">Estilos secretos</span>
     </div>
 
     {secretThemes.map((theme, idx) => (
@@ -207,12 +209,14 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
     label: string;
     themeColor: string;
     iconSvg: string;
+    selectable?: boolean;
   }
 
   class StyleSwitcherElement extends HTMLElement {
     private isOpen = false;
     private themes: ThemeMetaItem[] = [];
     private storageKey = 'arixlariel-portfolio-style';
+    private activeTransition: { skipTransition?: () => void; finished?: Promise<void> } | null = null;
 
     private onDocPointerDown = (e: PointerEvent) => {
       if (!this.isOpen) return;
@@ -353,13 +357,26 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
       this.closeMenu();
       if (id === current) return;
 
+      const targetMeta = this.themes.find((t) => t.id === id);
+
+      // Pre-mount FX DOM & font link before View Transition snapshot to avoid blank frames
+      win.__mountFxTheme?.(id);
+
+      // Cancel any mid-flight View Transition cleanly before starting a new one
+      try {
+        this.activeTransition?.skipTransition?.();
+      } catch {}
+      this.activeTransition = null;
+
       const commitTheme = () => {
         win.__mountFxTheme?.(id);
         win.__syncPortfolioThumb?.(id);
         root.setAttribute('data-theme', id);
-        try {
-          localStorage.setItem(this.storageKey, id);
-        } catch {}
+        if (targetMeta?.selectable !== false) {
+          try {
+            localStorage.setItem(this.storageKey, id);
+          } catch {}
+        }
         this.syncUi(id);
       };
 
@@ -368,6 +385,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
         startViewTransition?: (cb: () => void) => {
           ready: Promise<void>;
           finished: Promise<void>;
+          skipTransition?: () => void;
         };
       };
 
@@ -379,49 +397,46 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
               Math.max(originY, window.innerHeight - originY),
             ),
           );
-          const waveGlowMap: Record<string, string> = {
-            aurora: 'rgba(34, 211, 238, 0.72)',
-            cyberpunk: 'rgba(252, 238, 10, 0.78)',
-            japon: 'rgba(246, 184, 198, 0.72)',
-            voynich: 'rgba(212, 175, 55, 0.76)',
-            antiguo: 'rgba(46, 196, 182, 0.76)',
-            mixteca: 'rgba(0, 200, 150, 0.76)',
-          };
-          const glow = waveGlowMap[id] || 'rgba(34, 211, 238, 0.72)';
 
           const buildWaveKeyframes = () => {
-            const steps = 14;
-            const points = 48;
+            const steps = 16;
+            const points = 36;
             const frames: Keyframe[] = [];
             for (let s = 0; s <= steps; s++) {
               const p = s / steps;
-              const rBase = p * endRadius * 1.16;
+              const rBase = Math.max(2, p * endRadius * 1.18);
               const env = Math.sin(p * Math.PI);
               const coords: string[] = [];
               for (let i = 0; i < points; i++) {
                 const theta = (i / points) * Math.PI * 2;
                 const wave =
-                  0.115 * env * Math.sin(7 * theta + p * 5.2) +
-                  0.055 * env * Math.cos(5 * theta - p * 7.0);
-                const r = Math.max(0, rBase * (1 + wave));
+                  0.105 * env * Math.sin(7 * theta + p * 5.2) +
+                  0.05 * env * Math.cos(5 * theta - p * 7.0);
+                const r = Math.max(1, rBase * (1 + wave));
                 const px = originX + Math.cos(theta) * r;
                 const py = originY + Math.sin(theta) * r;
                 coords.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
               }
               frames.push({
                 clipPath: `polygon(${coords.join(',')})`,
-                filter: s === 0 || s === steps ? 'none' : `drop-shadow(0 0 16px ${glow})`,
               });
             }
             return frames;
           };
 
           const transition = docWithVt.startViewTransition(commitTheme);
+          this.activeTransition = transition;
+          transition.finished?.finally(() => {
+            if (this.activeTransition === transition) {
+              this.activeTransition = null;
+            }
+          });
           transition.ready
             .then(() => {
               document.documentElement.animate(buildWaveKeyframes(), {
                 duration: 820,
                 easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+                fill: 'both',
                 pseudoElement: '::view-transition-new(root)',
               });
             })
@@ -439,7 +454,10 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
 
     private syncUi(activeId: string) {
       const meta = this.themes.find((t) => t.id === activeId) || this.themes[0];
+      const triggerEl = this.querySelector<HTMLElement>('[data-style-trigger]');
+      const crestEl = this.querySelector<HTMLElement>('[data-secret-crest]');
       if (meta) {
+        const isSecret = meta.selectable === false;
         const iconEl = this.querySelector<SVGElement>('[data-active-icon]');
         const labelEl = this.querySelector<HTMLElement>('[data-active-label]');
         if (iconEl) iconEl.innerHTML = meta.iconSvg;
@@ -447,6 +465,8 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
         if (labelEl) labelEl.textContent = optLabel || meta.label;
         const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', meta.themeColor);
+        if (triggerEl) triggerEl.setAttribute('data-secret-active', isSecret ? 'true' : 'false');
+        if (crestEl) crestEl.hidden = !isSecret;
       }
 
       this.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((btn) => {

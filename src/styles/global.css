@@ -314,7 +314,15 @@ html.is-switching-theme .stat-box {
   }
 }
 
-/* Circular View Transition Theme Wipe (Progressive Enhancement) */
+/* Circular / Wavy View Transition Wipe (Progressive Enhancement) */
+::view-transition-group(root) {
+  animation-duration: 820ms;
+}
+
+::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -1064,9 +1072,80 @@ html[data-theme="antiguo"] .style-popover {
 }
 
 .badge-self {
+  position: relative;
+  overflow: hidden;
   color: var(--theme-accent);
   background: color-mix(in srgb, var(--theme-accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, transparent);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.28s ease;
+}
+
+/* Elaborate ornate trigger state when any Secret Style (Voynich / Antiguo / Mixteca) is active */
+.style-trigger-btn[data-secret-active="true"] {
+  position: relative;
+  overflow: hidden;
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--theme-accent) 62%, var(--border-strong));
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--theme-accent) 18%, var(--bg-pill)) 0%,
+    var(--bg-pill) 52%,
+    color-mix(in srgb, var(--theme-accent-2) 18%, var(--bg-pill)) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-accent-2) 32%, transparent),
+    0 0 20px -4px color-mix(in srgb, var(--theme-accent) 52%, transparent);
+}
+
+.style-trigger-btn[data-secret-active="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: -120%;
+  width: 65%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    color-mix(in srgb, var(--theme-accent) 30%, rgba(255, 255, 255, 0.22)) 50%,
+    transparent 85%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.style-trigger-btn[data-secret-active="true"]:hover::before {
+  left: 145%;
+}
+
+.secret-crest {
+  color: var(--theme-accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--theme-accent) 75%, transparent);
+  transition: transform 0.55s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.style-trigger-btn[data-secret-active="true"]:hover .secret-crest {
+  transform: rotate(180deg) scale(1.18);
+}
+
+html[data-theme="voynich"] .style-trigger-btn[data-secret-active="true"] {
+  outline: 1px solid rgba(212, 175, 55, 0.45);
+  outline-offset: -3px;
+}
+
+html[data-theme="antiguo"] .style-trigger-btn[data-secret-active="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(46, 196, 182, 0.42),
+    0 0 22px -4px rgba(232, 185, 73, 0.55);
+}
+
+html[data-theme="mixteca"] .style-trigger-btn[data-secret-active="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 158, 11, 0.4),
+    0 0 22px -4px rgba(0, 200, 150, 0.55);
 }
 
 .cv-progress-fill {
@@ -1532,9 +1611,11 @@ html[data-theme="mixteca"] .repo-card:hover::after {
     box-shadow 0.28s ease;
 }
 
-/* Aurora-only clean borealis light sheen on editorial tags (non-Aurora themes keep their SVG hover) */
+/* Aurora-only clean borealis light sheen on editorial tags + .badge-self (non-Aurora themes keep their SVG hover) */
 html:not([data-theme]) .editorial-tag::after,
-html[data-theme="aurora"] .editorial-tag::after {
+html[data-theme="aurora"] .editorial-tag::after,
+html:not([data-theme]) .badge-self::after,
+html[data-theme="aurora"] .badge-self::after {
   content: "";
   position: absolute;
   top: 0;
@@ -1554,14 +1635,18 @@ html[data-theme="aurora"] .editorial-tag::after {
 }
 
 html:not([data-theme]) .editorial-tag:hover,
-html[data-theme="aurora"] .editorial-tag:hover {
+html[data-theme="aurora"] .editorial-tag:hover,
+html:not([data-theme]) .badge-self:hover,
+html[data-theme="aurora"] .badge-self:hover {
   border-color: color-mix(in srgb, var(--theme-accent) 56%, var(--border-strong));
   background: color-mix(in srgb, var(--theme-accent) 14%, var(--bg-pill-hover));
   box-shadow: 0 0 18px -5px color-mix(in srgb, var(--theme-accent) 48%, transparent);
 }
 
 html:not([data-theme]) .editorial-tag:hover::after,
-html[data-theme="aurora"] .editorial-tag:hover::after {
+html[data-theme="aurora"] .editorial-tag:hover::after,
+html:not([data-theme]) .badge-self:hover::after,
+html[data-theme="aurora"] .badge-self:hover::after {
   left: 145%;
 }
 
@@ -1787,9 +1872,11 @@ html[data-theme="japon"] .hero-gradient-text.svg-tactile-target:hover {
     svgInkBleed 0.4s ease-out;
 }
 
-/* Aurora editorial tags use the clean borealis sheen above instead of liquid SVG distortion */
+/* Aurora editorial tags + .badge-self use the clean borealis sheen above instead of liquid SVG distortion */
 html:not([data-theme]) .editorial-tag.svg-tactile-target:hover,
-html[data-theme="aurora"] .editorial-tag.svg-tactile-target:hover {
+html[data-theme="aurora"] .editorial-tag.svg-tactile-target:hover,
+html:not([data-theme]) .badge-self.svg-tactile-target:hover,
+html[data-theme="aurora"] .badge-self.svg-tactile-target:hover {
   animation: none;
 }
 
@@ -1823,10 +1910,24 @@ html[data-theme="aurora"] .editorial-tag.svg-tactile-target:hover {
 }
 
 .cmd-panel {
+  position: relative;
   animation: cmdPanelEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow:
-    0 28px 64px -16px rgba(0, 0, 0, 0.8),
-    0 0 0 1px color-mix(in srgb, var(--theme-accent) 22%, transparent);
+    0 30px 72px -14px rgba(0, 0, 0, 0.86),
+    0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.cmd-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 10%;
+  height: 2px;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--hero-gradient);
+  opacity: 0.9;
 }
 
 html[data-theme="cyberpunk"] .cmd-panel {
@@ -1834,27 +1935,79 @@ html[data-theme="cyberpunk"] .cmd-panel {
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
 }
 
+html[data-theme="japon"] .cmd-panel {
+  border-radius: 14px;
+  box-shadow:
+    0 30px 72px -14px rgba(0, 0, 0, 0.88),
+    inset 0 0 0 1px rgba(221, 164, 72, 0.24);
+}
+
 html[data-theme="voynich"] .cmd-panel {
-  outline: 1px solid rgba(212, 175, 55, 0.22);
+  outline: 1px solid rgba(212, 175, 55, 0.26);
   outline-offset: -4px;
 }
 
+html[data-theme="antiguo"] .cmd-panel {
+  box-shadow:
+    0 30px 72px -14px rgba(2, 6, 15, 0.9),
+    inset 0 0 0 1px rgba(46, 196, 182, 0.22);
+}
+
+html[data-theme="mixteca"] .cmd-panel {
+  box-shadow:
+    0 30px 72px -14px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(0, 200, 150, 0.24);
+}
+
+.cmd-list-noscroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cmd-list-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
 .cmd-item {
-  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
 }
 
 .cmd-item.is-selected {
-  background: color-mix(in srgb, var(--theme-accent) 13%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent) 36%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 14%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--theme-accent) 46%, transparent);
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--theme-accent) 55%, transparent);
+}
+
+.cmd-item.is-selected .cmd-action-icon {
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 16%, var(--bg-pill));
+}
+
+.cmd-theme-card.is-current-theme {
+  background: color-mix(in srgb, var(--theme-accent-2) 10%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--theme-accent) 52%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent);
+}
+
+.cmd-theme-card.is-current-theme.is-selected {
+  background: color-mix(in srgb, var(--theme-accent) 18%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--theme-accent) 72%, transparent);
 }
 
 .cmd-item.is-secret-item {
-  border-color: color-mix(in srgb, var(--theme-accent-3) 26%, transparent);
+  border-color: color-mix(in srgb, var(--theme-accent-3) 32%, transparent);
 }
 
 .cmd-item.is-secret-item.is-selected {
-  background: color-mix(in srgb, var(--theme-accent-3) 16%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent-3) 48%, transparent);
+  background: color-mix(in srgb, var(--theme-accent-3) 18%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--theme-accent-3) 56%, transparent);
+}
+
+.cmd-lang-pill {
+  background: color-mix(in srgb, var(--bg-pill) 88%, transparent);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 .cmd-kbd {
