@@ -336,7 +336,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
 <script>
   import { formatPushElapsed, I18N_COPY, type PortfolioLang } from '@/config/i18n';
-  import { parseDeeplinkParams } from '@/utils/deeplink';
   import { escapeHtml } from '@/utils/dialog';
   import {
     formatHomepageHost as hostLabel,
@@ -495,12 +494,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         this.bound = true;
 
         const searchInput = this.querySelector<HTMLInputElement>('[data-repo-search]');
-        const deepQuery = parseDeeplinkParams().query;
-        if (searchInput && deepQuery) {
-          searchInput.value = deepQuery;
-          this.query = deepQuery.toLowerCase();
-          this.applySearch();
-        }
         searchInput?.addEventListener('input', () => {
           const val = searchInput.value.trim().toLowerCase();
           if (val === '/secret' || val === '/secreto' || val === '/estilos-secretos') {

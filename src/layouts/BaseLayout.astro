@@ -70,6 +70,14 @@ const defaultSchema = {
           cyberpunk: '#07050A',
           japon: '#0C0A0E',
         };
+        var allThemeColors = {
+          aurora: '#03050C',
+          cyberpunk: '#07050A',
+          japon: '#0C0A0E',
+          voynich: '#100C09',
+          antiguo: '#071222',
+          mixteca: '#06100D',
+        };
         var saved = 'aurora';
         var savedColor = selectableColors.aurora;
         try {
@@ -80,10 +88,12 @@ const defaultSchema = {
           // Secret unlock is session-only and expires on every page refresh
           localStorage.removeItem('arixlariel-secret-themes');
           var raw = localStorage.getItem('arixlariel-portfolio-style');
-          if (deepTheme && Object.prototype.hasOwnProperty.call(selectableColors, deepTheme)) {
+          if (deepTheme && Object.prototype.hasOwnProperty.call(allThemeColors, deepTheme)) {
             saved = deepTheme;
-            savedColor = selectableColors[deepTheme];
-            localStorage.setItem('arixlariel-portfolio-style', deepTheme);
+            savedColor = allThemeColors[deepTheme];
+            if (Object.prototype.hasOwnProperty.call(selectableColors, deepTheme)) {
+              localStorage.setItem('arixlariel-portfolio-style', deepTheme);
+            }
           } else if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
             saved = raw;
             savedColor = selectableColors[raw];

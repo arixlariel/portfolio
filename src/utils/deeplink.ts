@@ -1,13 +1,12 @@
 import type { PortfolioLang } from '@/config/i18n';
-import { SELECTABLE_THEMES, type ThemeId } from '@/config/themes';
+import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
 
 export interface PortfolioDeeplinkState {
   lang?: PortfolioLang;
   theme?: ThemeId;
-  query?: string;
 }
 
-const SELECTABLE_THEME_IDS = new Set<string>(SELECTABLE_THEMES.map((t) => t.id));
+const VALID_THEME_IDS = new Set<string>(PORTFOLIO_THEMES.map((t) => t.id));
 
 export function parseDeeplinkParams(search?: string): PortfolioDeeplinkState {
   const rawSearch = search ?? (typeof window !== 'undefined' ? window.location.search : '');
@@ -20,13 +19,8 @@ export function parseDeeplinkParams(search?: string): PortfolioDeeplinkState {
   }
 
   const theme = params.get('theme');
-  if (theme && SELECTABLE_THEME_IDS.has(theme)) {
+  if (theme && VALID_THEME_IDS.has(theme)) {
     state.theme = theme as ThemeId;
-  }
-
-  const query = params.get('q');
-  if (query && query.trim()) {
-    state.query = query.trim();
   }
 
   return state;
@@ -37,17 +31,13 @@ export function buildDeeplinkUrl(
   options: {
     lang: PortfolioLang;
     theme?: ThemeId;
-    query?: string;
     hash?: string;
   },
 ): string {
   const url = new URL(baseHref);
   url.searchParams.set('lang', options.lang);
-  if (options.theme && SELECTABLE_THEME_IDS.has(options.theme)) {
+  if (options.theme && VALID_THEME_IDS.has(options.theme)) {
     url.searchParams.set('theme', options.theme);
-  }
-  if (options.query && options.query.trim()) {
-    url.searchParams.set('q', options.query.trim());
   }
   if (options.hash) {
     url.hash = options.hash.startsWith('#') ? options.hash : `#${options.hash}`;

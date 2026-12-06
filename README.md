@@ -6,17 +6,16 @@ Portafolio web interactivo a modo de currículum sincronizado automáticamente c
 
 ## Índice
 
-1. [Resumen y Enfoque](#1-resumen-y-enfoque)
-2. [Arquitectura y Tecnologías](#2-arquitectura-y-tecnologías)
-3. [Estructura de Archivos](#3-estructura-de-archivos)
-4. [Sincronización con GitHub y Generación de Miniaturas](#4-sincronización-con-github-y-generación-de-miniaturas)
-5. [Sistema de Temas, i18n, Deeplinks y Accesibilidad](#5-sistema-de-temas-i18n-deeplinks-y-accesibilidad)
-6. [SEO, Open Graph y Rendimiento](#6-seo-open-graph-y-rendimiento)
-7. [Despliegue, CI/CD y Desarrollo Local](#7-despliegue-cicd-y-desarrollo-local)
+1. [Tecnologías e Integraciones](#1-tecnologías-e-integraciones)
+2. [Estructura de Archivos](#2-estructura-de-archivos)
+3. [Sincronización con GitHub y Previews](#3-sincronización-con-github-y-previews)
+4. [Estilos, Deeplinks y Accesibilidad](#4-estilos-deeplinks-y-accesibilidad)
+5. [SEO y Rendimiento](#5-seo-y-rendimiento)
+6. [Despliegue local](#6-despliegue-local)
 
 ---
 
-## 1. Resumen y Enfoque
+## 1. Tecnologías e Integraciones
 
 Este repositorio reúne mi carta de presentación técnica, mis proyectos destacados y mi currículum en un único portal bilingüe (**ES / EN**) con descarga directa del CV en PDF, búsqueda instantánea, paleta de comandos (`⌘K` / `Ctrl+K`), copiado directo de correo al portapapeles y compartición mediante código **QR dinámico**.
 
@@ -26,12 +25,8 @@ Este repositorio reúne mi carta de presentación técnica, mis proyectos destac
 | **Currículum integrado** | **[`src/config/cv.ts`](src/config/cv.ts) + `/cv.pdf`** | Sección Bento con perfil, idiomas, experiencia y formación, más copia automática del `CV*.pdf` más reciente |
 | **Miniaturas 16:9** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
 | **Sistema de temas** | **6 universos visuales (`<style-switcher>`)** | 3 temas principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) con carga bajo demanda |
-| **Deeplinks y QR** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`), búsqueda (`?q=`) y anclas, reflejados en el QR en tiempo real |
+| **Deeplinks y QR** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas, reflejados en el QR en tiempo real |
 | **Calidad continua** | **GitHub Actions + Lighthouse CI** | Despliegue automático en GitHub Pages, cron diario y auditoría Lighthouse en Mobile y Desktop |
-
----
-
-## 2. Arquitectura y Tecnologías
 
 - **Astro 5 + Tailwind CSS 4 (`@tailwindcss/vite`)**
   - Generación estática (`output: 'static'`) con hojas de estilo inline (`inlineStylesheets: 'always'`) para eliminar peticiones bloqueantes en el primer pintado
@@ -47,7 +42,7 @@ Este repositorio reúne mi carta de presentación técnica, mis proyectos destac
 
 ---
 
-## 3. Estructura de Archivos
+## 2. Estructura de Archivos
 
 ```text
 portfolio/
@@ -92,7 +87,7 @@ portfolio/
 │   │   └── global.css                   <-- Design tokens, animaciones por tema, parallax y modo rendimiento móvil
 │   └── utils/
 │       ├── clipboard.ts                 <-- Copiado al portapapeles con fallback legacy y restauración de foco
-│       ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang, ?theme y ?q
+│       ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang y ?theme
 │       ├── dialog.ts                    <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
 │       ├── github.ts                    <-- Cliente GitHub API (build) y normalización de URLs/slugs
 │       └── qr.ts                        <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
@@ -103,7 +98,7 @@ portfolio/
 
 ---
 
-## 4. Sincronización con GitHub y Previews
+## 3. Sincronización con GitHub y Previews
 
 El portafolio está vinculado al identificador inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios:
 
@@ -112,18 +107,18 @@ El portafolio está vinculado al identificador inmutable de GitHub (`252066933`)
 
 ---
 
-## 5. Estilos, Deeplinks y Accesibilidad
+## 4. Estilos, Deeplinks y Accesibilidad
 
 - **Script de pintado (`BaseLayout.astro`)**: Resuelve `?lang=` (o `?theme=`) de la URL y `localStorage` antes del primer renderizado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario las necesite
 - **Deeplinks y QRs**
-  - Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` y anclas directas (`#proyectos`, `#sobre-mi`). Con los idiomas se regenera en el cliente el SVG del código QR, ajustando el enlace copiable del pie
+  - Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` así como los estilos ocultos (`?theme=voynich|antiguo|mixteca`, aplicando el tema en la sesión sin persistirlo tras recargar sin parámetro) y anclas directas (`#proyectos`, `#sobre-mi`). Con los idiomas se regenera en el cliente el SVG del código QR, ajustando el enlace copiable del pie
 - **Accesibilidad**:
   - Navegación completa por teclado (`Ctrl+K` o `⌘K` para abrir el menu de accesos directos)
   - Notificaciones tipo toast (`role="status"`, `aria-live="polite"`) al copiar el correo, enlaces, cambiar de idioma o desbloquear los estilos ocultos...
 
 ---
 
-## 6. SEO y Rendimiento
+## 5. SEO y Rendimiento
 
 - **Datos estructurados en `Schema.org`**: Emisión en [`src/pages/index.astro`](src/pages/index.astro) de grafos `WebSite`, `ProfilePage`, `Person` (formación, idiomas, enlaces sociales y habilidades) e `ItemList` con los proyectos publicados
 - **Metadatos configurados**: Tarjeta `og.png` (`1200×630`), `canonical`, `sitemap.xml`, `robots.txt` y `site.webmanifest` en build
@@ -131,7 +126,7 @@ El portafolio está vinculado al identificador inmutable de GitHub (`252066933`)
 
 ---
 
-## 7. Despliegue local
+## 6. Despliegue local
 
 ```bash
 git clone https://github.com/arixlariel/portfolio.git
