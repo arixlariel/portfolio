@@ -20,6 +20,8 @@ export interface PortfolioRepo {
   homepage: string | null;
   homepageHost: string | null;
   isSelfPortfolio: boolean;
+  pinned: boolean;
+  pinnedOrder: number;
   fork: boolean;
   stars: number;
   forksCount: number;
@@ -136,6 +138,75 @@ function computeLanguageShares(
   return [];
 }
 
+async function fetchPinnedRepoNames(login: string): Promise<string[]> {
+  const token = (process.env.GITHUB_TOKEN || '').trim();
+  if (token) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          query: `query($login: String!) { user(login: $login) { pinnedItems(first: 6, types: REPOSITORY) { nodes { ... on Repository { name } } } } }`,
+          variables: { login },
+        }),
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const payload = (await res.json()) as {
+          data?: { user?: { pinnedItems?: { nodes?: Array<{ name?: string }> } } };
+        };
+        const names = (payload.data?.user?.pinnedItems?.nodes || [])
+          .map((n) => String(n?.name || '').trim())
+          .filter(Boolean);
+        if (names.length > 0) return names;
+      }
+    } catch {
+      // Fallback to public profile HTML scraping
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(`https://github.com/${encodeURIComponent(login)}`, {
+      headers: {
+        'User-Agent': 'arixlariel-portfolio-builder',
+        Accept: 'text/html',
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const escapedLogin = login.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(
+      `href="/${escapedLogin}/([^"/]+)"[^>]*class="[^"]*Link[^"]*text-bold[^"]*"`,
+      'gi',
+    );
+    const seen = new Set<string>();
+    const ordered: string[] = [];
+    for (const match of html.matchAll(regex)) {
+      const repoName = decodeURIComponent(match[1] || '').trim();
+      const lower = repoName.toLowerCase();
+      if (repoName && !seen.has(lower)) {
+        seen.add(lower);
+        ordered.push(repoName);
+      }
+    }
+    return ordered;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function fetchPortfolioData(): Promise<{
   profile: GitHubProfile;
   repos: PortfolioRepo[];
@@ -154,6 +225,11 @@ export async function fetchPortfolioData(): Promise<{
     publicRepos: typeof rawUser?.public_repos === 'number' ? rawUser.public_repos : (rawRepos?.length ?? 0),
   };
 
+  const pinnedNames = await fetchPinnedRepoNames(profile.login);
+  const pinnedOrderMap = new Map<string, number>(
+    pinnedNames.map((name, idx) => [name.toLowerCase(), idx]),
+  );
+
   const activeRepos = Array.isArray(rawRepos)
     ? rawRepos.filter((r) => r && !r.archived && !r.disabled)
     : [];
@@ -171,6 +247,8 @@ export async function fetchPortfolioData(): Promise<{
 
       const nameStr = String(r.name || '');
       const slug = getRepoThumbSlug(nameStr);
+      const pinnedOrder = pinnedOrderMap.get(nameStr.toLowerCase()) ?? -1;
+      const pinned = pinnedOrder >= 0;
 
       return {
         id: Number(r.id) || 0,
@@ -185,6 +263,8 @@ export async function fetchPortfolioData(): Promise<{
         homepage,
         homepageHost: formatHomepageHost(homepage),
         isSelfPortfolio,
+        pinned,
+        pinnedOrder,
         fork: Boolean(r.fork),
         stars: Number(r.stargazers_count) || 0,
         forksCount: Number(r.forks_count) || 0,
@@ -199,8 +279,13 @@ export async function fetchPortfolioData(): Promise<{
     }),
   );
 
-  // Orden automático estricto por fecha de última actualización (último push primero)
-  enriched.sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt));
+  // Orden: primero los repositorios fijados (en el orden exacto del perfil), luego por último push
+  enriched.sort((a, b) => {
+    if (a.pinned && b.pinned) return a.pinnedOrder - b.pinnedOrder;
+    if (a.pinned) return -1;
+    if (b.pinned) return 1;
+    return Date.parse(b.pushedAt) - Date.parse(a.pushedAt);
+  });
 
   return { profile, repos: enriched };
 }

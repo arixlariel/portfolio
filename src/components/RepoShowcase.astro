@@ -806,19 +806,31 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       } catch {}
       let langCacheDirty = false;
 
-      const activeRepos = reposPayload
-        .filter((r) => r && r.id && r.name && !r.archived && !r.disabled && !r.private)
-        .sort(
-          (a, b) => Date.parse(b.pushed_at || b.updated_at || '') - Date.parse(a.pushed_at || a.updated_at || ''),
-        );
-
-      this.updateProfileDom(userPayload, activeRepos[0]?.owner);
-
       const domById = new Map<string, HTMLElement>();
+      const pinnedOrderById = new Map<string, number>();
       grid.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
         const id = card.getAttribute('data-repo-id');
-        if (id) domById.set(id, card);
+        if (id) {
+          domById.set(id, card);
+          if (card.getAttribute('data-pinned') === 'true') {
+            const ord = Number(card.getAttribute('data-pinned-order'));
+            if (!Number.isNaN(ord)) pinnedOrderById.set(id, ord);
+          }
+        }
       });
+
+      const activeRepos = reposPayload
+        .filter((r) => r && r.id && r.name && !r.archived && !r.disabled && !r.private)
+        .sort((a, b) => {
+          const ordA = pinnedOrderById.get(String(a.id));
+          const ordB = pinnedOrderById.get(String(b.id));
+          if (ordA !== undefined && ordB !== undefined) return ordA - ordB;
+          if (ordA !== undefined) return -1;
+          if (ordB !== undefined) return 1;
+          return Date.parse(b.pushed_at || b.updated_at || '') - Date.parse(a.pushed_at || a.updated_at || '');
+        });
+
+      this.updateProfileDom(userPayload, activeRepos[0]?.owner);
 
       const liveIds = new Set(activeRepos.map((r) => String(r.id)));
       for (const [id, card] of domById.entries()) {

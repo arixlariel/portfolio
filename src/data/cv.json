@@ -55,13 +55,13 @@
         {
           "name": "Inglés",
           "level": "C1 APTIS",
-          "details": "Máxima puntuación · Examen C2 Cambridge en Enero 2027",
+          "details": "Examen C2 Cambridge en Enero 2027",
           "percent": 90
         },
         {
           "name": "Francés",
           "level": "B1",
-          "details": "Cursando actualmente en la universidad",
+          "details": "Cursando actualmente",
           "percent": 58
         }
       ],
@@ -120,17 +120,15 @@
         }
       ],
       "printLabels": {
-        "eyebrow": "CURRÍCULUM VITAE · FORMATO A4",
         "profile": "01 // PERFIL",
-        "experience": "02 // EXPERIENCIA Y PROYECTOS",
-        "languages": "03 // IDIOMAS",
+        "experience": "02 // EXPERIENCIA",
+        "projects": "03 // PROYECTOS DESTACADOS",
         "education": "04 // EDUCACIÓN Y CERTIFICACIONES",
         "skills": "05 // COMPETENCIAS Y DISPONIBILIDAD",
-        "projects": "06 // PROYECTOS DESTACADOS EN GITHUB",
-        "page2Subtitle": "Formación, competencias y proyectos open source",
-        "footerNote": "Generado dinámicamente desde arixlariel.github.io/portfolio",
-        "page1Of2": "PÁGINA 1 / 2",
-        "page2Of2": "PÁGINA 2 / 2",
+        "languages": "06 // IDIOMAS",
+        "footerUrl": "arixlariel.github.io/portfolio",
+        "page1Of2": "1 / 2",
+        "page2Of2": "2 / 2",
         "fallbackDesc": "Proyecto open source en desarrollo en GitHub."
       }
     },
@@ -166,13 +164,13 @@
         {
           "name": "English",
           "level": "C1 APTIS",
-          "details": "Top score · Cambridge C2 exam in January 2027",
+          "details": "Cambridge C2 exam in January 2027",
           "percent": 90
         },
         {
           "name": "French",
           "level": "B1",
-          "details": "Currently studying at university",
+          "details": "Currently studying",
           "percent": 58
         }
       ],
@@ -231,17 +229,15 @@
         }
       ],
       "printLabels": {
-        "eyebrow": "CURRICULUM VITAE · A4 FORMAT",
         "profile": "01 // PROFILE",
-        "experience": "02 // EXPERIENCE & PROJECTS",
-        "languages": "03 // LANGUAGES",
+        "experience": "02 // EXPERIENCE",
+        "projects": "03 // FEATURED PROJECTS",
         "education": "04 // EDUCATION & CERTIFICATIONS",
         "skills": "05 // SKILLS & AVAILABILITY",
-        "projects": "06 // FEATURED GITHUB PROJECTS",
-        "page2Subtitle": "Education, skills & open source projects",
-        "footerNote": "Dynamically generated from arixlariel.github.io/portfolio",
-        "page1Of2": "PAGE 1 / 2",
-        "page2Of2": "PAGE 2 / 2",
+        "languages": "06 // LANGUAGES",
+        "footerUrl": "arixlariel.github.io/portfolio",
+        "page1Of2": "1 / 2",
+        "page2Of2": "2 / 2",
         "fallbackDesc": "Open source project in active development on GitHub."
       }
     }
