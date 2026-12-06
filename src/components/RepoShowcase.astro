@@ -85,19 +85,19 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↓</span>
           </button>
 
-          <a
-            href={withBase('/cv.pdf')}
-            download={cvConfig.pdfDownloadFilename}
+          <button
+            type="button"
+            data-print-cv
             data-magnetic="4.5"
             data-i18n-aria="btnCvAria"
             aria-label="Descargar CV en PDF"
-            class="cta-live-btn inline-flex items-center gap-1.5 sm:gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
+            class="cta-live-btn inline-flex items-center gap-1.5 sm:gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap cursor-pointer"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span data-i18n="btnCv">CV</span>
-          </a>
+          </button>
 
           <a
             data-profile-github-link

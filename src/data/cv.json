@@ -1,0 +1,249 @@
+{
+  "fullName": "Ariel Bustillo León",
+  "handle": "@arixlariel",
+  "email": "arielbustilloleon@gmail.com",
+  "githubUrl": "https://github.com/arixlariel",
+  "linkedinUrl": "https://www.linkedin.com/in/ariel-bustillo-leon",
+  "portfolioUrl": "https://arixlariel.github.io/portfolio/",
+  "programmingLanguages": ["C", "C++", "ASM", "VHDL"],
+  "highlightMeta": [
+    { "kind": "lang", "showDot": true },
+    { "kind": "lang", "showDot": true },
+    { "kind": "lang", "showDot": true },
+    { "kind": "lang", "showDot": true },
+    { "kind": "tech" },
+    { "kind": "tech" },
+    { "kind": "tech" },
+    { "kind": "soft" },
+    { "kind": "soft" },
+    { "kind": "soft" },
+    { "kind": "soft" },
+    { "kind": "soft" },
+    { "kind": "ready", "showDot": true },
+    { "kind": "ready", "showDot": true }
+  ],
+  "locales": {
+    "es": {
+      "printDocumentTitle": "Ariel_Bustillo_Leon_CV_ES",
+      "degreeTitle": "Ingeniería Informática",
+      "subtitle": "Ingeniería y plataformas web open source",
+      "location": "Jerez de la Frontera / Huelva, España",
+      "about": "Buenas! Soy un estudiante de 2º curso de Ingeniería Informática en la Universidad de Huelva, y estoy buscando activamente oportunidades de empleo. Amplío continuamente mis habilidades técnicas mientras compagino el voleibol, la música y todo tipo de iniciativas de las que formo parte. Para cualquier propuesta o consulta, mi correo se encuentra justo arriba.",
+      "highlights": [
+        "C",
+        "C++",
+        "ASM",
+        "VHDL",
+        "IA",
+        "Microsoft Project",
+        "AutoCAD",
+        "Idiomas",
+        "Permiso B",
+        "Coche propio",
+        "Don de gentes",
+        "Deportista",
+        "Disponibilidad completa",
+        "Incorporación inmediata"
+      ],
+      "languages": [
+        {
+          "name": "Español",
+          "level": "Nativo",
+          "details": "Lengua materna",
+          "percent": 100
+        },
+        {
+          "name": "Inglés",
+          "level": "C1 APTIS",
+          "details": "Máxima puntuación · Examen C2 Cambridge en Enero 2027",
+          "percent": 90
+        },
+        {
+          "name": "Francés",
+          "level": "B1",
+          "details": "Cursando actualmente en la universidad",
+          "percent": 58
+        }
+      ],
+      "experience": [
+        {
+          "period": "2026 – Presente",
+          "title": "Fundador y Organizador, Desarrollador Web Full-Stack",
+          "institution": "Google Developer Group on Campus Universidad de Huelva"
+        },
+        {
+          "period": "2025",
+          "title": "Diseño, Fabricación y Luthería de Guitarras Eléctricas",
+          "institution": "Proyecto personal"
+        },
+        {
+          "period": "2024 – 2026",
+          "title": "Edición de Foto y Vídeo, Traducción Español ↔ Inglés",
+          "institution": "Creador de contenido en YouTube"
+        },
+        {
+          "period": "2021 – 2027",
+          "title": "Diseño, Montaje y Mantenimiento de PCs Gaming",
+          "institution": "Técnico freelance"
+        },
+        {
+          "period": "2021 – 2024",
+          "title": "Voluntario",
+          "institution": "Club Voleibol Jerez"
+        }
+      ],
+      "education": [
+        {
+          "period": "2026 – Presente",
+          "title": "Grado en Ingeniería Informática",
+          "institution": "Universidad de Huelva"
+        },
+        {
+          "period": "2026",
+          "title": "Certificación en IA & Prompt Engineering",
+          "institution": "Founderz, Microsoft"
+        },
+        {
+          "period": "2025",
+          "title": "Grado en Ingeniería Eléctrica",
+          "institution": "Universidad de Córdoba"
+        },
+        {
+          "period": "2025",
+          "title": "Certificación en Economía Circular",
+          "institution": "Junta de Andalucía, Ecoembes"
+        },
+        {
+          "period": "2024",
+          "title": "Bachillerato de Física, Química y Tecnología",
+          "institution": "IES La Granja"
+        }
+      ],
+      "printLabels": {
+        "eyebrow": "CURRÍCULUM VITAE · FORMATO A4",
+        "profile": "01 // PERFIL",
+        "experience": "02 // EXPERIENCIA Y PROYECTOS",
+        "languages": "03 // IDIOMAS",
+        "education": "04 // EDUCACIÓN Y CERTIFICACIONES",
+        "skills": "05 // COMPETENCIAS Y DISPONIBILIDAD",
+        "projects": "06 // PROYECTOS DESTACADOS EN GITHUB",
+        "page2Subtitle": "Formación, competencias y proyectos open source",
+        "footerNote": "Generado dinámicamente desde arixlariel.github.io/portfolio",
+        "page1Of2": "PÁGINA 1 / 2",
+        "page2Of2": "PÁGINA 2 / 2",
+        "fallbackDesc": "Proyecto open source en desarrollo en GitHub."
+      }
+    },
+    "en": {
+      "printDocumentTitle": "Ariel_Bustillo_Leon_CV_EN",
+      "degreeTitle": "Computer Engineering",
+      "subtitle": "Engineering and open source web platforms",
+      "location": "Jerez de la Frontera / Huelva, Spain",
+      "about": "Hey! I'm a 2nd-year Computer Engineering student at the University of Huelva, and I'm actively looking for job opportunities. I continuously expand my technical skills while balancing volleyball, music, and all kinds of initiatives I'm part of. For any proposal or inquiry, my email is right above.",
+      "highlights": [
+        "C",
+        "C++",
+        "ASM",
+        "VHDL",
+        "AI",
+        "Microsoft Project",
+        "AutoCAD",
+        "Languages",
+        "Driver's License B",
+        "Own Car",
+        "People Person",
+        "Athlete",
+        "Full Availability",
+        "Immediate Start"
+      ],
+      "languages": [
+        {
+          "name": "Spanish",
+          "level": "Native",
+          "details": "Mother language",
+          "percent": 100
+        },
+        {
+          "name": "English",
+          "level": "C1 APTIS",
+          "details": "Top score · Cambridge C2 exam in January 2027",
+          "percent": 90
+        },
+        {
+          "name": "French",
+          "level": "B1",
+          "details": "Currently studying at university",
+          "percent": 58
+        }
+      ],
+      "experience": [
+        {
+          "period": "2026 – Present",
+          "title": "Founder & Organizer, Full-Stack Web Developer",
+          "institution": "Google Developer Group on Campus University of Huelva"
+        },
+        {
+          "period": "2025",
+          "title": "Electric Guitar Design, Manufacturing & Lutherie",
+          "institution": "Personal project"
+        },
+        {
+          "period": "2024 – 2026",
+          "title": "Photo & Video Editing, Spanish ↔ English Translation",
+          "institution": "YouTube content creator"
+        },
+        {
+          "period": "2021 – 2027",
+          "title": "Gaming PC Design, Assembly & Maintenance",
+          "institution": "Freelance technician"
+        },
+        {
+          "period": "2021 – 2024",
+          "title": "Volunteer",
+          "institution": "Club Voleibol Jerez"
+        }
+      ],
+      "education": [
+        {
+          "period": "2026 – Present",
+          "title": "Degree in Computer Engineering",
+          "institution": "University of Huelva"
+        },
+        {
+          "period": "2026",
+          "title": "Certification in AI & Prompt Engineering",
+          "institution": "Founderz, Microsoft"
+        },
+        {
+          "period": "2025",
+          "title": "Degree in Electrical Engineering",
+          "institution": "University of Córdoba"
+        },
+        {
+          "period": "2025",
+          "title": "Certification in Circular Economy",
+          "institution": "Junta de Andalucía, Ecoembes"
+        },
+        {
+          "period": "2024",
+          "title": "Spanish Baccalaureate in Physics, Chemistry & Technology",
+          "institution": "IES La Granja"
+        }
+      ],
+      "printLabels": {
+        "eyebrow": "CURRICULUM VITAE · A4 FORMAT",
+        "profile": "01 // PROFILE",
+        "experience": "02 // EXPERIENCE & PROJECTS",
+        "languages": "03 // LANGUAGES",
+        "education": "04 // EDUCATION & CERTIFICATIONS",
+        "skills": "05 // SKILLS & AVAILABILITY",
+        "projects": "06 // FEATURED GITHUB PROJECTS",
+        "page2Subtitle": "Education, skills & open source projects",
+        "footerNote": "Dynamically generated from arixlariel.github.io/portfolio",
+        "page1Of2": "PAGE 1 / 2",
+        "page2Of2": "PAGE 2 / 2",
+        "fallbackDesc": "Open source project in active development on GitHub."
+      }
+    }
+  }
+}

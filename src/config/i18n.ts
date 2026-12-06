@@ -1,4 +1,5 @@
 import { cvConfig } from '@/config/cv';
+import cvData from '@/data/cv.json';
 import type { ThemeId } from '@/config/themes';
 
 export type PortfolioLang = 'es' | 'en';
@@ -194,84 +195,12 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     cvCardLanguages: 'Languages',
     cvCardExperience: 'Experience & Projects',
     cvCardEducation: 'Education & Certifications',
-    cvLocation: 'Jerez de la Frontera / Huelva, Spain',
-    cvAbout:
-      "Hey! I'm a 2nd-year Computer Engineering student at the University of Huelva, and I'm actively looking for job opportunities. I continuously expand my technical skills while balancing volleyball, music, and all kinds of initiatives I'm part of. For any proposal or inquiry, my email is right above.",
-    cvHighlights: [
-      'C',
-      'C++',
-      'ASM',
-      'VHDL',
-      'AI',
-      'Microsoft Project',
-      'AutoCAD',
-      'Languages',
-      "Driver's License B",
-      'Own Car',
-      'People Person',
-      'Athlete',
-      'Full Availability',
-      'Immediate Start',
-    ],
-    cvLanguages: [
-      { name: 'Spanish', level: 'Native', details: 'Mother language' },
-      { name: 'English', level: 'C1 APTIS', details: 'Top score · Cambridge C2 exam in January 2027' },
-      { name: 'French', level: 'B1', details: 'Currently studying at university' },
-    ],
-    cvExperience: [
-      {
-        period: '2026 – Present',
-        title: 'Founder & Organizer, Full-Stack Web Developer',
-        institution: 'Google Developer Group on Campus University of Huelva',
-      },
-      {
-        period: '2025',
-        title: 'Electric Guitar Design, Manufacturing & Lutherie',
-        institution: 'Personal project',
-      },
-      {
-        period: '2024 – 2026',
-        title: 'Photo & Video Editing, Spanish ↔ English Translation',
-        institution: 'YouTube content creator',
-      },
-      {
-        period: '2021 – 2027',
-        title: 'Gaming PC Design, Assembly & Maintenance',
-        institution: 'Freelance technician',
-      },
-      {
-        period: '2021 – 2024',
-        title: 'Volunteer',
-        institution: 'Club Voleibol Jerez',
-      },
-    ],
-    cvEducation: [
-      {
-        period: '2026 – Present',
-        title: 'Degree in Computer Engineering',
-        institution: 'University of Huelva',
-      },
-      {
-        period: '2026',
-        title: 'Certification in AI & Prompt Engineering',
-        institution: 'Founderz, Microsoft',
-      },
-      {
-        period: '2025',
-        title: 'Degree in Electrical Engineering',
-        institution: 'University of Córdoba',
-      },
-      {
-        period: '2025',
-        title: 'Certification in Circular Economy',
-        institution: 'Junta de Andalucía, Ecoembes',
-      },
-      {
-        period: '2024',
-        title: 'Spanish Baccalaureate in Physics, Chemistry & Technology',
-        institution: 'IES La Granja',
-      },
-    ],
+    cvLocation: cvData.locales.en.location,
+    cvAbout: cvData.locales.en.about,
+    cvHighlights: cvData.locales.en.highlights,
+    cvLanguages: cvData.locales.en.languages.map(({ name, level, details }) => ({ name, level, details })),
+    cvExperience: cvData.locales.en.experience,
+    cvEducation: cvData.locales.en.education,
     styleTriggerPrefix: 'Visual style: ',
     styleTriggerTitle: 'Switch visual style',
     langToggleTitle: 'Switch language',

@@ -1,5 +1,6 @@
 ---
 import CvSection from '@/components/CvSection.astro';
+import PrintCv from '@/components/PrintCv.astro';
 import RepoShowcase from '@/components/RepoShowcase.astro';
 import { cvConfig } from '@/config/cv';
 import { getFullUrl, siteConfig } from '@/config/site';
@@ -109,4 +110,5 @@ const schemaData = {
 >
   <RepoShowcase profile={profile} repos={repos} />
   <CvSection />
+  <PrintCv slot="print-cv" repos={repos} />
 </BaseLayout>

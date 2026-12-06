@@ -1,13 +1,11 @@
 ---
 import { cvConfig } from '@/config/cv';
-import { siteConfig, withBase } from '@/config/site';
+import { siteConfig } from '@/config/site';
 ---
 
 <!-- Global Command Palette (⌘ K / Ctrl K) — Native Top-Layer Modal <dialog> -->
 <command-palette
   data-email={cvConfig.email}
-  data-cv-url={withBase('/cv.pdf')}
-  data-cv-name={cvConfig.pdfDownloadFilename}
   data-github-url={siteConfig.githubUrl}
   data-linkedin-url={siteConfig.linkedinUrl}
 >
@@ -112,6 +110,7 @@ import { siteConfig, withBase } from '@/config/site';
   import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
   import { copyToClipboard } from '@/utils/clipboard';
   import { parseDeeplinkParams, syncDeeplinkLangInUrl } from '@/utils/deeplink';
+  import { triggerPrintCv } from '@/utils/print';
   import { closeDialogGracefully, escapeHtml, wireDialogDismiss } from '@/utils/dialog';
 
   interface LangTag {
@@ -698,8 +697,6 @@ import { siteConfig, withBase } from '@/config/site';
       const lang = getSavedLang();
       const dict = I18N_COPY[lang];
       const email = this.getAttribute('data-email') || 'arielbustilloleon@gmail.com';
-      const cvUrl = this.getAttribute('data-cv-url') || '/portfolio/cv.pdf';
-      const cvName = this.getAttribute('data-cv-name') || 'Ariel_Bustillo_Leon_CV.pdf';
       const ghUrl = this.getAttribute('data-github-url') || 'https://github.com/arixlariel';
       const liUrl = this.getAttribute('data-linkedin-url') || 'https://www.linkedin.com/in/ariel-bustillo-leon';
       const unlocked = secretUnlockedInSession;
@@ -739,14 +736,10 @@ import { siteConfig, withBase } from '@/config/site';
           group: dict.paletteGroupActions,
           iconSvg: ACTION_ICONS.cv,
           label: dict.paletteDownloadCv,
-          keywords: 'cv curriculum resume pdf descargar download',
+          keywords: 'cv curriculum resume pdf descargar download imprimir print',
           action: () => {
-            const a = document.createElement('a');
-            a.href = cvUrl;
-            a.download = cvName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            this.close();
+            triggerPrintCv();
           },
         },
         {

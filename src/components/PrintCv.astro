@@ -1,0 +1,711 @@
+---
+import cvData from '@/data/cv.json';
+import { withBase } from '@/config/site';
+import type { PortfolioRepo } from '@/utils/github';
+
+interface Props {
+  repos?: PortfolioRepo[];
+}
+
+const { repos = [] } = Astro.props;
+
+const featuredRepos = repos
+  .filter((r) => !r.fork && !r.archived)
+  .slice(0, 6);
+
+const locales = ['es', 'en'] as const;
+const avatarSrc = withBase('/avatar.webp');
+---
+
+<aside id="print-cv-sheet" aria-hidden="true">
+  {locales.map((lang) => {
+    const loc = cvData.locales[lang];
+    return (
+      <div class="print-cv-locale" data-print-lang={lang}>
+        <!-- ==================== PAGE 1 (CARA 1): PROFILE, EXPERIENCE & LANGUAGES ==================== -->
+        <section class="print-cv-page print-cv-page-1">
+          <div class="print-boreal-glow print-boreal-glow-1"></div>
+          <div class="print-boreal-glow print-boreal-glow-2"></div>
+
+          <div class="print-page-body">
+            <!-- Header -->
+            <header class="print-header">
+              <div class="print-header-left">
+                <img src={avatarSrc} alt={cvData.fullName} class="print-avatar" width="64" height="64" />
+                <div class="print-identity">
+                  <div class="print-eyebrow">{loc.printLabels.eyebrow}</div>
+                  <h1 class="print-name">{cvData.fullName}</h1>
+                  <p class="print-degree">{loc.degreeTitle} · <span class="print-subtitle-accent">{loc.subtitle}</span></p>
+                  <p class="print-location">{loc.location}</p>
+                </div>
+              </div>
+              <div class="print-contact-col">
+                <div class="print-contact-item">
+                  <span class="print-contact-key">EMAIL</span>
+                  <span class="print-contact-val">{cvData.email}</span>
+                </div>
+                <div class="print-contact-item">
+                  <span class="print-contact-key">WEB</span>
+                  <span class="print-contact-val">arixlariel.github.io/portfolio</span>
+                </div>
+                <div class="print-contact-item">
+                  <span class="print-contact-key">GITHUB</span>
+                  <span class="print-contact-val">github.com/arixlariel</span>
+                </div>
+                <div class="print-contact-item">
+                  <span class="print-contact-key">LINKEDIN</span>
+                  <span class="print-contact-val">in/ariel-bustillo-leon</span>
+                </div>
+              </div>
+            </header>
+
+            <!-- 01 // Perfil -->
+            <section class="print-card print-profile-card">
+              <div class="print-section-head">
+                <span class="print-section-tag">{loc.printLabels.profile}</span>
+              </div>
+              <p class="print-about-text">{loc.about}</p>
+            </section>
+
+            <!-- 02 // Experiencia -->
+            <section class="print-card">
+              <div class="print-section-head">
+                <span class="print-section-tag">{loc.printLabels.experience}</span>
+              </div>
+              <div class="print-timeline">
+                {loc.experience.map((item) => (
+                  <div class="print-timeline-item">
+                    <div class="print-timeline-dot"></div>
+                    <div class="print-timeline-content">
+                      <div class="print-timeline-top">
+                        <strong class="print-item-title">{item.title}</strong>
+                        <span class="print-item-period">{item.period}</span>
+                      </div>
+                      <div class="print-item-inst">{item.institution}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <!-- 03 // Idiomas -->
+            <section class="print-card">
+              <div class="print-section-head">
+                <span class="print-section-tag">{loc.printLabels.languages}</span>
+              </div>
+              <div class="print-lang-grid">
+                {loc.languages.map((item) => (
+                  <div class="print-lang-item">
+                    <div class="print-lang-top">
+                      <span class="print-lang-name">{item.name}</span>
+                      <span class="print-lang-level">{item.level}</span>
+                    </div>
+                    <div class="print-lang-bar-bg">
+                      <div class="print-lang-bar-fill" style={`width: ${item.percent}%;`}></div>
+                    </div>
+                    <p class="print-lang-details">{item.details}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <footer class="print-footer">
+            <span>{loc.printLabels.footerNote}</span>
+            <span class="print-page-num">{loc.printLabels.page1Of2}</span>
+          </footer>
+        </section>
+
+        <!-- ==================== PAGE 2 (CARA 2): EDUCATION, SKILLS & FEATURED PROJECTS ==================== -->
+        <section class="print-cv-page print-cv-page-2">
+          <div class="print-boreal-glow print-boreal-glow-1"></div>
+          <div class="print-boreal-glow print-boreal-glow-2"></div>
+
+          <div class="print-page-body">
+            <!-- Compact Page 2 Header -->
+            <header class="print-header-compact">
+              <div>
+                <span class="print-compact-name">{cvData.fullName}</span>
+                <span class="print-compact-sep">·</span>
+                <span class="print-compact-sub">{loc.printLabels.page2Subtitle}</span>
+              </div>
+              <span class="print-compact-email">{cvData.email}</span>
+            </header>
+
+            <!-- 04 // Educación y Certificaciones -->
+            <section class="print-card">
+              <div class="print-section-head">
+                <span class="print-section-tag">{loc.printLabels.education}</span>
+              </div>
+              <div class="print-timeline">
+                {loc.education.map((item) => (
+                  <div class="print-timeline-item">
+                    <div class="print-timeline-dot print-timeline-dot-cyan"></div>
+                    <div class="print-timeline-content">
+                      <div class="print-timeline-top">
+                        <strong class="print-item-title">{item.title}</strong>
+                        <span class="print-item-period">{item.period}</span>
+                      </div>
+                      <div class="print-item-inst">{item.institution}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <!-- 05 // Competencias y Disponibilidad -->
+            <section class="print-card">
+              <div class="print-section-head">
+                <span class="print-section-tag">{loc.printLabels.skills}</span>
+              </div>
+              <div class="print-chips-wrap">
+                {loc.highlights.map((label, idx) => {
+                  const meta = cvData.highlightMeta[idx] || { kind: 'tech' };
+                  return (
+                    <span class={`print-chip print-chip-${meta.kind}`}>
+                      {meta.showDot && <span class="print-chip-dot"></span>}
+                      <span>{label}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </section>
+
+            <!-- 06 // Proyectos Destacados -->
+            {featuredRepos.length > 0 && (
+              <section class="print-card print-projects-card">
+                <div class="print-section-head">
+                  <span class="print-section-tag">{loc.printLabels.projects}</span>
+                </div>
+                <div class="print-projects-grid">
+                  {featuredRepos.map((repo) => (
+                    <article class="print-project-item">
+                      <div class="print-project-top">
+                        <strong class="print-project-name">{repo.name}</strong>
+                        {repo.primaryLanguage && (
+                          <span class="print-project-lang">{repo.primaryLanguage}</span>
+                        )}
+                      </div>
+                      <p class="print-project-desc">
+                        {repo.description || loc.printLabels.fallbackDesc}
+                      </p>
+                      <div class="print-project-url">
+                        {repo.homepage ? repo.homepage.replace(/^https?:\/\//, '') : repo.htmlUrl.replace(/^https?:\/\//, '')}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <footer class="print-footer">
+            <span>{loc.printLabels.footerNote}</span>
+            <span class="print-page-num">{loc.printLabels.page2Of2}</span>
+          </footer>
+        </section>
+      </div>
+    );
+  })}
+</aside>
+
+<style is:global>
+  @media screen {
+    #print-cv-sheet {
+      display: none !important;
+    }
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    html,
+    body {
+      width: 210mm !important;
+      min-width: 210mm !important;
+      max-width: 210mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #03050c !important;
+      color: #f8fafc !important;
+      font-size: 16px !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      print-color-adjust: exact !important;
+      -webkit-print-color-adjust: exact !important;
+    }
+
+    body > :not(#print-cv-sheet) {
+      display: none !important;
+    }
+
+    #print-cv-sheet {
+      display: block !important;
+      width: 210mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #03050c !important;
+      color: #f8fafc !important;
+    }
+
+    html[data-lang='en'] #print-cv-sheet [data-print-lang='es'] {
+      display: none !important;
+    }
+
+    html:not([data-lang='en']) #print-cv-sheet [data-print-lang='en'] {
+      display: none !important;
+    }
+
+    .print-cv-page {
+      width: 210mm;
+      height: 296.8mm;
+      padding: 12mm 14mm 10mm;
+      box-sizing: border-box;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #03050c;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.11), transparent 42%),
+        radial-gradient(circle at 75% 92%, rgba(168, 85, 247, 0.1), transparent 45%);
+    }
+
+    .print-cv-page-1 {
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .print-cv-page-2 {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    .print-boreal-glow {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 999px;
+      z-index: 0;
+    }
+
+    .print-page-body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5mm;
+    }
+
+    /* Header Page 1 */
+    .print-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6mm;
+      padding: 4.5mm 5mm;
+      border-radius: 4mm;
+      background: rgba(11, 18, 33, 0.92);
+      border: 0.35mm solid rgba(16, 185, 129, 0.32);
+      box-shadow: inset 0 0.25mm 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .print-header-left {
+      display: flex;
+      align-items: center;
+      gap: 4.5mm;
+      min-width: 0;
+    }
+
+    .print-avatar {
+      width: 17mm;
+      height: 17mm;
+      border-radius: 3.5mm;
+      object-fit: cover;
+      border: 0.45mm solid rgba(34, 211, 238, 0.5);
+      flex-shrink: 0;
+    }
+
+    .print-identity {
+      min-width: 0;
+    }
+
+    .print-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #34d399;
+      margin-bottom: 1mm;
+    }
+
+    .print-name {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: 19pt;
+      font-weight: 800;
+      line-height: 1.08;
+      margin: 0;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+
+    .print-degree {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin: 1mm 0 0.6mm;
+    }
+
+    .print-subtitle-accent {
+      color: #22d3ee;
+      font-weight: 500;
+    }
+
+    .print-location {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    .print-contact-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4mm;
+      flex-shrink: 0;
+      padding-left: 4.5mm;
+      border-left: 0.3mm solid rgba(148, 163, 184, 0.22);
+    }
+
+    .print-contact-item {
+      display: flex;
+      align-items: baseline;
+      gap: 2mm;
+      font-size: 7.8pt;
+      line-height: 1.2;
+    }
+
+    .print-contact-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #34d399;
+      width: 14mm;
+      flex-shrink: 0;
+    }
+
+    .print-contact-val {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    /* Compact Header Page 2 */
+    .print-header-compact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3mm 4.5mm;
+      border-radius: 3mm;
+      background: rgba(11, 18, 33, 0.92);
+      border: 0.3mm solid rgba(34, 211, 238, 0.28);
+      font-size: 8.5pt;
+    }
+
+    .print-compact-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .print-compact-sep {
+      margin: 0 2mm;
+      color: #34d399;
+    }
+
+    .print-compact-sub {
+      color: #94a3b8;
+    }
+
+    .print-compact-email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.8pt;
+      color: #22d3ee;
+    }
+
+    /* Cards */
+    .print-card {
+      padding: 4mm 4.8mm;
+      border-radius: 3.5mm;
+      background: rgba(11, 18, 33, 0.9);
+      border: 0.3mm solid rgba(148, 163, 184, 0.2);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .print-section-head {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2.8mm;
+      padding-bottom: 1.6mm;
+      border-bottom: 0.25mm solid rgba(148, 163, 184, 0.16);
+    }
+
+    .print-section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #34d399;
+    }
+
+    .print-about-text {
+      margin: 0;
+      font-size: 9.2pt;
+      line-height: 1.52;
+      color: #cbd5e1;
+    }
+
+    /* Timeline */
+    .print-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 2.6mm;
+    }
+
+    .print-timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 2.8mm;
+      break-inside: avoid;
+    }
+
+    .print-timeline-dot {
+      width: 2mm;
+      height: 2mm;
+      margin-top: 1.4mm;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 0 0.7mm rgba(16, 185, 129, 0.2);
+      flex-shrink: 0;
+    }
+
+    .print-timeline-dot-cyan {
+      background: #22d3ee;
+      box-shadow: 0 0 0 0.7mm rgba(34, 211, 238, 0.2);
+    }
+
+    .print-timeline-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .print-timeline-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4mm;
+    }
+
+    .print-item-title {
+      font-size: 9.3pt;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+
+    .print-item-period {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #34d399;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .print-item-inst {
+      font-size: 8.3pt;
+      color: #94a3b8;
+      margin-top: 0.4mm;
+      line-height: 1.3;
+    }
+
+    /* Languages */
+    .print-lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+    }
+
+    .print-lang-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+      padding: 2.4mm 2.8mm;
+      border-radius: 2.4mm;
+      background: rgba(15, 23, 42, 0.75);
+      border: 0.25mm solid rgba(148, 163, 184, 0.16);
+    }
+
+    .print-lang-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+
+    .print-lang-name {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .print-lang-level {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #22d3ee;
+    }
+
+    .print-lang-bar-bg {
+      width: 100%;
+      height: 1.4mm;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .print-lang-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #22d3ee);
+    }
+
+    .print-lang-details {
+      margin: 0;
+      font-size: 7.4pt;
+      line-height: 1.3;
+      color: #94a3b8;
+    }
+
+    /* Highlights / Skills */
+    .print-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8mm;
+    }
+
+    .print-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.3mm;
+      padding: 1mm 2.6mm;
+      border-radius: 999px;
+      font-size: 7.8pt;
+      font-weight: 600;
+      border: 0.25mm solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+    }
+
+    .print-chip-lang {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .print-chip-ready {
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+    }
+
+    .print-chip-dot {
+      width: 1.3mm;
+      height: 1.3mm;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    /* Featured Projects */
+    .print-projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3mm;
+    }
+
+    .print-project-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.2mm;
+      padding: 2.6mm 3mm;
+      border-radius: 2.5mm;
+      background: rgba(15, 23, 42, 0.78);
+      border: 0.25mm solid rgba(148, 163, 184, 0.18);
+      break-inside: avoid;
+    }
+
+    .print-project-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+
+    .print-project-name {
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .print-project-lang {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt;
+      font-weight: 600;
+      color: #a855f7;
+      flex-shrink: 0;
+    }
+
+    .print-project-desc {
+      margin: 0;
+      font-size: 7.5pt;
+      line-height: 1.35;
+      color: #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .print-project-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.8pt;
+      color: #22d3ee;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Footer */
+    .print-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2.5mm;
+      border-top: 0.25mm solid rgba(148, 163, 184, 0.18);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt;
+      color: #64748b;
+    }
+
+    .print-page-num {
+      color: #34d399;
+      font-weight: 700;
+    }
+  }
+</style>

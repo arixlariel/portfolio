@@ -43,12 +43,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
-      - name: Verify build output (HTML, OG 1200x630, Thumbnails, CV, Favicons, SEO)
+      - name: Verify build output (HTML, OG 1200x630, Thumbnails, Favicons, SEO)
         run: |
           test -f dist/index.html
           test -f dist/404.html
           test -f dist/og.png
-          test -f dist/cv.pdf
           test -f dist/favicon-32x32.png
           test -f dist/favicon-192x192.png
           test -f dist/sitemap.xml
@@ -58,7 +57,7 @@ jobs:
           test -f dist/thumbs/portfolio-japon-sm.webp
           FIRST_THUMB=$(ls dist/thumbs/*.webp | head -n 1)
           test -n "$FIRST_THUMB"
-          echo "OK: Artefactos estáticos, CV, favicons de avatar, miniaturas ($FIRST_THUMB), manifest y SEO verificados"
+          echo "OK: Artefactos estáticos, favicons de avatar, miniaturas ($FIRST_THUMB), manifest y SEO verificados"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

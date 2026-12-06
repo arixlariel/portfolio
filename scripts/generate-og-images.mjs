@@ -6,7 +6,6 @@
  *  - public/favicon-192x192.png    (Icono circular 192x192 con la foto real de GitHub)
  *  - public/apple-touch-icon.png   (Icono redondeado 180x180 con la foto real de GitHub)
  *  - public/og.png                 (Tarjeta Open Graph 1200x630 PNG < 110 KB con Satori + Resvg + Sharp)
- *  - public/cv.pdf                 (Copia automática del archivo CV*.pdf más reciente de la raíz del repo)
  */
 
 import fs from 'node:fs';
@@ -56,22 +55,6 @@ async function loadSharp() {
     sharpModule = false;
   }
   return sharpModule;
-}
-
-function copyLatestCvPdf() {
-  const pdfFiles = fs
-    .readdirSync(rootDir)
-    .filter((f) => /^cv.*\.pdf$/i.test(f))
-    .map((name) => {
-      const abs = path.join(rootDir, name);
-      return { name, abs, mtime: fs.statSync(abs).mtimeMs };
-    })
-    .sort((a, b) => b.mtime - a.mtime);
-
-  if (pdfFiles.length > 0) {
-    fs.copyFileSync(pdfFiles[0].abs, path.join(publicDir, 'cv.pdf'));
-    console.log(`[cv] Copiado "${pdfFiles[0].name}" -> public/cv.pdf`);
-  }
 }
 
 async function fetchGitHubSummary() {
@@ -356,7 +339,6 @@ function buildPortfolioOgCard({ username, displayName, repoCount, liveCount, lan
 
 async function main() {
   fs.mkdirSync(publicDir, { recursive: true });
-  copyLatestCvPdf();
 
   const fonts = loadFonts();
   const summary = await fetchGitHubSummary();

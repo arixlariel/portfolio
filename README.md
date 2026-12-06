@@ -22,7 +22,7 @@ Este repositorio reúne mi carta de presentación técnica, mis proyectos destac
 | Área | Implementación | Propósito |
 | :--- | :--- | :--- |
 | **Portafolio vivo** | **Astro 5 + `<repo-showcase>`** | Pre-renderizado estático en build con reconciliación en vivo frente a la API pública de GitHub |
-| **Currículum integrado** | **[`src/config/cv.ts`](src/config/cv.ts) + `/cv.pdf`** | Sección Bento con perfil, idiomas, experiencia y formación, más copia automática del `CV*.pdf` más reciente |
+| **Currículum integrado** | **[`src/data/cv.json`](src/data/cv.json) + `<PrintCv />`** | Sección Bento con perfil, idiomas, experiencia y formación, más generación automática *on print* en formato A4 doble cara (estilo Boreal) según el idioma activo |
 | **Miniaturas 16:9** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
 | **Sistema de temas** | **6 universos visuales (`<style-switcher>`)** | 3 temas principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) con carga bajo demanda |
 | **Deeplinks y QR** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas, reflejados en el QR en tiempo real |
@@ -53,10 +53,9 @@ portfolio/
 │   ├── thumbs/                          <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
 │   ├── apple-touch-icon.png / favicon.* <-- Iconos generados automáticamente desde el avatar de GitHub
 │   ├── avatar.webp                      <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
-│   ├── cv.pdf                           <-- Copia automatizada del archivo CV*.pdf más reciente de la raíz
 │   └── og.png                           <-- Tarjeta Open Graph 1200×630 generada en build
 ├── scripts/
-│   ├── generate-og-images.mjs           <-- Genera og.png, avatar.webp, favicons y copia /cv.pdf
+│   ├── generate-og-images.mjs           <-- Genera og.png, avatar.webp y favicons
 │   ├── generate-repo-thumbs.mjs         <-- Capturas headless con Playwright y carátulas Satori + Resvg
 │   ├── refresh-self-thumb.mjs           <-- Regenera la miniatura del propio portafolio tras el build
 │   └── run-lighthouse-audit.mjs         <-- Auditoría automatizada de Lighthouse (Mobile y Desktop)
@@ -64,6 +63,7 @@ portfolio/
 │   ├── components/
 │   │   ├── CommandPalette.astro         <-- Paleta ⌘K/Ctrl+K, búsqueda fuzzy, acciones rápidas y sistema toast
 │   │   ├── CvSection.astro              <-- Sección Bento de currículum + botón de copia directa de correo
+│   │   ├── PrintCv.astro                <-- Plantilla de impresión A4 doble cara (estilo Boreal, ES/EN)
 │   │   ├── QrModal.astro                <-- Modal <dialog> con QR SVG dinámico sincronizado con el idioma activo
 │   │   ├── RepoCard.astro               <-- Tarjeta de proyecto con badges, barra de lenguajes y enlaces
 │   │   ├── RepoShowcase.astro           <-- Hero, buscador en vivo, estadísticas y reconciliación GitHub
@@ -75,6 +75,8 @@ portfolio/
 │   │   ├── i18n.ts                      <-- Diccionario bilingüe completo (ES / EN) y formateo de tiempos
 │   │   ├── site.ts                      <-- Configuración global, URLs, cuenta de GitHub y paleta de lenguajes
 │   │   └── themes.ts                    <-- Metadatos de los 6 temas (3 seleccionables + 3 secretos)
+│   ├── data/
+│   │   └── cv.json                      <-- Fuente única estructurada del CV (ES / EN) para web e impresión
 │   ├── layouts/
 │   │   └── BaseLayout.astro             <-- Layout maestro con script anti-FOUC, filtros SVG, Schema.org y scroll FX
 │   ├── pages/
@@ -90,6 +92,7 @@ portfolio/
 │       ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang y ?theme
 │       ├── dialog.ts                    <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
 │       ├── github.ts                    <-- Cliente GitHub API (build) y normalización de URLs/slugs
+│       ├── print.ts                     <-- Disparo de impresión A4 con título de documento según idioma
 │       └── qr.ts                        <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
 ├── astro.config.mjs                     <-- Configuración de Astro 5, Tailwind v4 y compresión HTML
 ├── package.json                         <-- Dependencias y pipeline npm run build
