@@ -120,6 +120,7 @@
         }
       ],
       "printLabels": {
+        "greeting": "Hola, soy ",
         "profile": "01 // PERFIL",
         "skills": "02 // COMPETENCIAS",
         "education": "03 // EDUCACIÓN Y CERTIFICACIONES",
@@ -229,6 +230,7 @@
         }
       ],
       "printLabels": {
+        "greeting": "Hi, I'm ",
         "profile": "01 // PROFILE",
         "skills": "02 // SKILLS",
         "education": "03 // EDUCATION & CERTIFICATIONS",

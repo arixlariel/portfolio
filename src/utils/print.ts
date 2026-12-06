@@ -2,7 +2,8 @@ import cvData from '@/data/cv.json';
 
 export function downloadCvPdf(): void {
   if (typeof window === 'undefined') return;
-  const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  const activeLang = document.documentElement.getAttribute('data-lang') || document.documentElement.lang;
+  const lang = activeLang === 'en' ? 'en' : 'es';
   const base = (import.meta.env.BASE_URL || '/portfolio/').replace(/\/?$/, '/');
   const href = `${base}cv-${lang}.pdf`;
   const downloadName = `${cvData.locales[lang].printDocumentTitle}.pdf`;
