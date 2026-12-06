@@ -57,7 +57,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         </div>
 
         <div class="hero-title-wrap min-w-0">
-          <h1 class="hero-title font-display text-[1.42rem] min-[400px]:text-[1.55rem] sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.12] sm:leading-[1.08]">
+          <h1 class="hero-title font-display text-[1.5rem] min-[400px]:text-[1.68rem] sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.12] sm:leading-[1.08]">
             <span data-i18n="heroGreeting" class="block sm:inline text-[var(--text-primary)]">Hola, soy </span>
             <span data-profile-username data-text={profile.name || siteConfig.displayName} class="hero-gradient-text whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
           </h1>
@@ -73,8 +73,8 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           {profile.bio || siteConfig.defaultBio}
         </p>
 
-        <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo, ES/EN, QR -->
-        <div data-hero-reveal style="--hero-step: 2;" class="hero-pills flex flex-wrap items-center gap-1 sm:gap-1.5 2xl:gap-2">
+        <!-- Action Pills: Sobre mí, CV, GitHub, LinkedIn, Selector de estilo, ES/EN, QR -->
+        <div data-hero-reveal style="--hero-step: 2;" class="hero-pills flex flex-wrap items-center gap-1.5 2xl:gap-2">
           <button
             type="button"
             data-scroll-sobre-mi
@@ -96,7 +96,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            <span data-i18n="btnCv">Descargar CV</span>
+            <span data-i18n="btnCv">CV</span>
           </a>
 
           <a
@@ -179,7 +179,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             <div data-stat-repos class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
               {repos.length}
             </div>
-            <div data-i18n="statRepos" class="text-xs font-medium text-[var(--text-muted)] mt-1">Repositorios</div>
+            <div data-i18n="statRepos" class="text-xs font-medium text-[var(--text-muted)] mt-1">Proyectos</div>
           </div>
 
           <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
