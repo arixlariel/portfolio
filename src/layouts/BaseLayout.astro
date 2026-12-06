@@ -392,7 +392,7 @@ const defaultSchema = {
 
         function flushPointerFrame() {
           pointerRaf = null;
-          if (rootEl.classList.contains('is-palette-open')) return;
+          var paletteOpen = rootEl.classList.contains('is-palette-open');
 
           var now = performance.now();
           var guardActive = now < scrollGuardUntil;
@@ -407,7 +407,7 @@ const defaultSchema = {
             activeMagnetRect = activeMagnet.isConnected ? activeMagnet.getBoundingClientRect() : null;
           }
 
-          var nextCard = !guardActive ? pendingCard : null;
+          var nextCard = !paletteOpen && !guardActive ? pendingCard : null;
           if (nextCard !== activeCard) {
             resetCard(activeCard);
             activeCard = nextCard;
@@ -417,7 +417,7 @@ const defaultSchema = {
           }
 
           // 2. Batch WRITES second (pure GPU transform + CSS custom properties, zero layout reads)
-          if (auraEl) {
+          if (auraEl && !paletteOpen) {
             if (!auraVisible) {
               auraVisible = true;
               auraEl.style.opacity = '1';
@@ -466,17 +466,19 @@ const defaultSchema = {
         document.addEventListener(
           'pointermove',
           function (e) {
-            if (window.innerWidth < 768 || e.pointerType === 'touch' || rootEl.classList.contains('is-palette-open')) return;
+            if (window.innerWidth < 768 || e.pointerType === 'touch') return;
+            var paletteOpen = rootEl.classList.contains('is-palette-open');
             lastX = e.clientX;
             lastY = e.clientY;
             var t = e.target;
             if (finePointer && t && t.closest) {
               var mag = t.closest('[data-magnetic]');
+              if (mag && paletteOpen && !mag.closest('dialog[data-palette-dialog]')) mag = null;
               pendingMagnet = mag && mag.getAttribute('aria-expanded') === 'true' ? null : mag;
             } else {
               pendingMagnet = null;
             }
-            pendingCard = t && t.closest ? t.closest('.tilt-card') : null;
+            pendingCard = !paletteOpen && t && t.closest ? t.closest('.tilt-card') : null;
             if (pointerRaf === null) {
               pointerRaf = requestAnimationFrame(flushPointerFrame);
             }
@@ -487,7 +489,7 @@ const defaultSchema = {
         document.addEventListener('pointerleave', clearActive);
         window.addEventListener('blur', clearActive);
         window.addEventListener('wheel', onScrollActivity, { passive: true });
-        window.addEventListener('scroll', onScrollActivity, { passive: true });
+        document.addEventListener('scroll', onScrollActivity, { passive: true, capture: true });
         window.addEventListener(
           'resize',
           function () {

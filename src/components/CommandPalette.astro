@@ -40,29 +40,31 @@ import { siteConfig, withBase } from '@/config/site';
         <button
           type="button"
           data-palette-clear
+          data-magnetic="3"
           hidden
           aria-label="Limpiar búsqueda"
-          class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-sm font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-pill)] cursor-pointer transition-colors shrink-0"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-sm font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-pill)] cursor-pointer shrink-0"
         >
-          ✕
+          <span data-mag-glyph aria-hidden="true">✕</span>
         </button>
         <button
           type="button"
           data-palette-run
+          data-magnetic="3.5"
           title="Ejecutar"
           aria-label="Ejecutar"
-          class="cmd-enter-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-sm font-mono font-semibold text-[var(--theme-accent)] border border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] hover:border-[var(--border-strong)] cursor-pointer transition-colors shrink-0"
+          class="cmd-enter-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-sm font-mono font-semibold text-[var(--theme-accent)] border border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] hover:border-[var(--border-strong)] cursor-pointer shrink-0"
         >
-          <span aria-hidden="true">↵</span>
+          <span data-mag-glyph aria-hidden="true">↵</span>
         </button>
       </div>
 
-      <!-- Command List (Scrollable with subtle thin scrollbar, isolated from background scroll) -->
+      <!-- Command List (Scrollable without visible scrollbar, isolated from background scroll) -->
       <div
         id="cmd-palette-list"
         data-palette-list
         role="listbox"
-        class="cmd-list-scroll flex-1 min-h-0 overflow-y-auto px-3.5 sm:px-5 pt-3.5 pb-4 space-y-5"
+        class="cmd-list-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 pt-3.5 pb-4 space-y-5"
       ></div>
 
       <!-- Keyboard Footer -->
@@ -915,9 +917,10 @@ import { siteConfig, withBase } from '@/config/site';
             <button
               type="button"
               data-palette-empty-reset
+              data-magnetic="3.5"
               class="mt-2 surface-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
             >
-              <span>${escapeHtml(dict.paletteClearSearch)}</span>
+              <span data-mag-glyph>${escapeHtml(dict.paletteClearSearch)}</span>
             </button>
           </div>
         `;
@@ -956,10 +959,11 @@ import { siteConfig, withBase } from '@/config/site';
                     id="cmd-opt-${idx}"
                     role="option"
                     data-palette-idx="${idx}"
+                    data-magnetic="3.2"
                     aria-selected="${selected ? 'true' : 'false'}"
                     class="cmd-item cmd-action-card ${selected ? 'is-selected' : ''} flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left cursor-pointer min-w-0"
                   >
-                    <span class="cmd-action-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] text-[var(--theme-accent)]">
+                    <span data-mag-glyph class="cmd-action-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] text-[var(--theme-accent)]">
                       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${item.iconSvg || ''}</svg>
                     </span>
                     <span class="text-[15px] font-semibold text-[var(--text-primary)] truncate">${highlightMatch(item.label, query)}</span>
@@ -983,6 +987,7 @@ import { siteConfig, withBase } from '@/config/site';
                     id="cmd-opt-${idx}"
                     role="option"
                     data-palette-idx="${idx}"
+                    data-magnetic="3.2"
                     aria-selected="${selected ? 'true' : 'false'}"
                     style="--sw-1:${escapeHtml(sw[0])};"
                     class="cmd-item cmd-theme-card ${selected ? 'is-selected' : ''} ${item.isCurrentTheme ? 'is-current-theme' : ''} ${item.secret ? 'is-secret-item' : ''} flex flex-col gap-2.5 px-3.5 py-3.5 rounded-2xl text-left cursor-pointer min-w-0"
@@ -990,7 +995,7 @@ import { siteConfig, withBase } from '@/config/site';
                     ${prismBar}
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <span class="flex items-center gap-2 min-w-0">
-                        <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)]">
+                        <span data-mag-glyph class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)]">
                           <svg class="w-4 h-4 shrink-0" style="color:${escapeHtml(sw[0])}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${item.iconSvg || ''}</svg>
                         </span>
                         <span class="text-[15px] font-bold text-[var(--text-primary)] truncate">${highlightMatch(item.label, query)}</span>
@@ -1019,10 +1024,11 @@ import { siteConfig, withBase } from '@/config/site';
                     id="cmd-opt-${idx}"
                     role="option"
                     data-palette-idx="${idx}"
+                    data-magnetic="2.8"
                     aria-selected="${selected ? 'true' : 'false'}"
                     class="cmd-item is-secret-item ${selected ? 'is-selected' : ''} w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl text-left cursor-pointer"
                   >
-                    <span class="text-[15px] font-bold text-[var(--theme-accent)] truncate">${highlightMatch(item.label, query)}</span>
+                    <span data-mag-glyph class="text-[15px] font-bold text-[var(--theme-accent)] truncate">${highlightMatch(item.label, query)}</span>
                     ${item.hint ? `<span class="text-xs font-mono text-[var(--text-muted)] shrink-0">${escapeHtml(item.hint)}</span>` : ''}
                   </button>
                 `;
@@ -1080,6 +1086,7 @@ import { siteConfig, withBase } from '@/config/site';
                   id="cmd-opt-${idx}"
                   role="option"
                   data-palette-idx="${idx}"
+                  data-magnetic="2.2"
                   aria-selected="${selected ? 'true' : 'false'}"
                   class="cmd-item cmd-project-row ${selected ? 'is-selected' : ''} w-full flex flex-col gap-2 px-4 py-3.5 rounded-2xl text-left cursor-pointer"
                 >
@@ -1089,7 +1096,7 @@ import { siteConfig, withBase } from '@/config/site';
                       <span class="text-[15px] sm:text-base font-bold text-[var(--text-primary)] truncate">${highlightMatch(item.label, query)}</span>
                       ${selfHtml}${webHtml}${forkHtml}${forksCountHtml}${starsHtml}
                     </div>
-                    <span class="text-xs font-mono text-[var(--theme-accent)] ${selected ? 'opacity-90' : 'opacity-0'} transition-opacity shrink-0" aria-hidden="true">↗</span>
+                    <span data-mag-glyph class="text-xs font-mono text-[var(--theme-accent)] ${selected ? 'opacity-90' : 'opacity-0'} transition-opacity shrink-0" aria-hidden="true">↗</span>
                   </div>
                   ${metaRowHtml}
                 </button>
