@@ -121,7 +121,7 @@
       ],
       "printLabels": {
         "profile": "01 // PERFIL",
-        "skills": "02 // COMPETENCIAS Y DISPONIBILIDAD",
+        "skills": "02 // COMPETENCIAS",
         "education": "03 // EDUCACIÓN Y CERTIFICACIONES",
         "experience": "04 // EXPERIENCIA",
         "languages": "05 // IDIOMAS",
@@ -230,7 +230,7 @@
       ],
       "printLabels": {
         "profile": "01 // PROFILE",
-        "skills": "02 // SKILLS & AVAILABILITY",
+        "skills": "02 // SKILLS",
         "education": "03 // EDUCATION & CERTIFICATIONS",
         "experience": "04 // EXPERIENCE",
         "languages": "05 // LANGUAGES",

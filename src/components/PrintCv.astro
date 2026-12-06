@@ -11,7 +11,7 @@ const { repos = [] } = Astro.props;
 
 const featuredRepos = repos
   .filter((r) => !r.fork)
-  .slice(0, 8);
+  .slice(0, 10);
 
 const locales = ['es', 'en'] as const;
 const avatarSrc = withBase('/avatar.webp');
@@ -24,7 +24,29 @@ const avatarSrc = withBase('/avatar.webp');
       <div class="print-cv-locale" data-print-lang={lang}>
         <!-- ==================== PAGE 1 (CARA 1): PERFIL, COMPETENCIAS, EDUCACIÓN, EXPERIENCIA E IDIOMAS ==================== -->
         <section class="print-cv-page print-cv-page-1">
-          <div class="print-aurora-ribbon" aria-hidden="true"></div>
+          <svg class="print-aurora-backdrop" viewBox="0 0 794 1122" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="printAuroraWaveA" x1="0%" y1="0%" x2="100%" y2="25%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.24" />
+                <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.14" />
+              </linearGradient>
+              <linearGradient id="printAuroraWaveB" x1="100%" y1="100%" x2="0%" y2="60%">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.18" />
+                <stop offset="55%" stop-color="#22d3ee" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.06" />
+              </linearGradient>
+            </defs>
+            <path d="M-20,115 C160,30 340,175 560,72 C690,12 760,55 820,24 L820,-10 L-20,-10 Z" fill="url(#printAuroraWaveA)" />
+            <path d="M-20,1040 C190,975 390,1095 620,1005 C710,970 770,995 820,965 L820,1140 L-20,1140 Z" fill="url(#printAuroraWaveB)" />
+            <circle cx="92" cy="84" r="1.1" fill="#e2e8f0" opacity="0.55" />
+            <circle cx="215" cy="48" r="0.9" fill="#67e8f9" opacity="0.6" />
+            <circle cx="482" cy="64" r="1.2" fill="#6ee7b7" opacity="0.5" />
+            <circle cx="670" cy="42" r="1" fill="#e2e8f0" opacity="0.5" />
+            <circle cx="742" cy="118" r="1.1" fill="#c084fc" opacity="0.45" />
+            <circle cx="135" cy="1058" r="1" fill="#67e8f9" opacity="0.45" />
+            <circle cx="645" cy="1064" r="1.1" fill="#c084fc" opacity="0.45" />
+          </svg>
 
           <div class="print-page-body print-page1-body">
             <!-- Header -->
@@ -166,7 +188,27 @@ const avatarSrc = withBase('/avatar.webp');
 
         <!-- ==================== PAGE 2 (CARA 2): PROYECTOS ==================== -->
         <section class="print-cv-page print-cv-page-2">
-          <div class="print-aurora-ribbon print-aurora-ribbon-bottom" aria-hidden="true"></div>
+          <svg class="print-aurora-backdrop" viewBox="0 0 794 1122" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="printAuroraWaveA2" x1="0%" y1="0%" x2="100%" y2="25%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+                <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.12" />
+              </linearGradient>
+              <linearGradient id="printAuroraWaveB2" x1="100%" y1="100%" x2="0%" y2="60%">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.18" />
+                <stop offset="55%" stop-color="#22d3ee" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.06" />
+              </linearGradient>
+            </defs>
+            <path d="M-20,95 C180,25 380,145 600,52 C700,15 760,40 820,18 L820,-10 L-20,-10 Z" fill="url(#printAuroraWaveA2)" />
+            <path d="M-20,1045 C210,980 420,1095 650,1010 C725,980 775,1000 820,972 L820,1140 L-20,1140 Z" fill="url(#printAuroraWaveB2)" />
+            <circle cx="110" cy="70" r="1" fill="#e2e8f0" opacity="0.5" />
+            <circle cx="340" cy="45" r="1.1" fill="#6ee7b7" opacity="0.55" />
+            <circle cx="620" cy="60" r="0.9" fill="#67e8f9" opacity="0.55" />
+            <circle cx="220" cy="1055" r="1" fill="#c084fc" opacity="0.45" />
+            <circle cx="690" cy="1068" r="1.1" fill="#67e8f9" opacity="0.45" />
+          </svg>
 
           <div class="print-page-body">
             <!-- 06 // Proyectos -->
@@ -311,18 +353,13 @@ const avatarSrc = withBase('/avatar.webp');
       page-break-after: auto;
     }
 
-    .print-aurora-ribbon {
+    .print-aurora-backdrop {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1.1mm;
-      background: linear-gradient(90deg, #34d399 0%, #22d3ee 36%, #818cf8 70%, #c084fc 100%);
-      z-index: 2;
-    }
-
-    .print-aurora-ribbon-bottom {
-      opacity: 0.85;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .print-page-body {
@@ -334,7 +371,10 @@ const avatarSrc = withBase('/avatar.webp');
     }
 
     .print-page1-body {
+      flex: 1;
+      justify-content: space-between;
       gap: 2.6mm;
+      padding-bottom: 2.6mm;
     }
 
     /* Header Page 1 */
@@ -535,8 +575,8 @@ const avatarSrc = withBase('/avatar.webp');
       height: 1.7mm;
       margin-top: 1.15mm;
       border-radius: 999px;
-      background: #34d399;
-      box-shadow: 0 0 0 0.55mm rgba(52, 211, 153, 0.22);
+      background: #22d3ee;
+      box-shadow: 0 0 0 0.55mm rgba(34, 211, 238, 0.24);
       flex-shrink: 0;
     }
 
@@ -723,7 +763,7 @@ const avatarSrc = withBase('/avatar.webp');
     .print-project-langs-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-evenly;
+      justify-content: flex-start;
       gap: 1.3mm 1.5mm;
       padding-top: 1.6mm;
       border-top: 0.2mm solid rgba(148, 163, 184, 0.14);
