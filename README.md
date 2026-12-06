@@ -22,7 +22,7 @@ Este repositorio reúne mi carta de presentación técnica, mis proyectos destac
 | Área | Implementación | Propósito |
 | :--- | :--- | :--- |
 | **Portafolio vivo** | **Astro 5 + `<repo-showcase>`** | Pre-renderizado estático en build con reconciliación en vivo frente a la API pública de GitHub |
-| **Currículum integrado** | **[`src/data/cv.json`](src/data/cv.json) + `<PrintCv />`** | Sección Bento con perfil, idiomas, experiencia y formación, más generación automática *on print* en formato A4 doble cara (estilo Boreal) según el idioma activo |
+| **Currículum integrado** | **[`src/data/cv.json`](src/data/cv.json) + `generate-cv-pdfs.mjs`** | Sección Bento con perfil, idiomas, experiencia y formación, más generación automática en build de `cv-es.pdf` y `cv-en.pdf` (A4 doble cara en estilo Aurora) |
 | **Miniaturas 16:9** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
 | **Sistema de temas** | **6 universos visuales (`<style-switcher>`)** | 3 temas principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) con carga bajo demanda |
 | **Deeplinks y QR** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas, reflejados en el QR en tiempo real |
@@ -53,8 +53,10 @@ portfolio/
 │   ├── thumbs/                          <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
 │   ├── apple-touch-icon.png / favicon.* <-- Iconos generados automáticamente desde el avatar de GitHub
 │   ├── avatar.webp                      <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
+│   ├── cv-es.pdf / cv-en.pdf            <-- PDFs A4 doble cara (estilo Aurora) generados en build desde cv.json
 │   └── og.png                           <-- Tarjeta Open Graph 1200×630 generada en build
 ├── scripts/
+│   ├── generate-cv-pdfs.mjs             <-- Renderiza cv-es.pdf y cv-en.pdf A4 en estilo Aurora con Playwright
 │   ├── generate-og-images.mjs           <-- Genera og.png, avatar.webp y favicons
 │   ├── generate-repo-thumbs.mjs         <-- Capturas headless con Playwright y carátulas Satori + Resvg
 │   ├── refresh-self-thumb.mjs           <-- Regenera la miniatura del propio portafolio tras el build
@@ -92,7 +94,7 @@ portfolio/
 │       ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang y ?theme
 │       ├── dialog.ts                    <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
 │       ├── github.ts                    <-- Cliente GitHub API (build) y normalización de URLs/slugs
-│       ├── print.ts                     <-- Disparo de impresión A4 con título de documento según idioma
+│       ├── print.ts                     <-- Descarga directa de cv-es.pdf / cv-en.pdf e impresión A4 según idioma
 │       └── qr.ts                        <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
 ├── astro.config.mjs                     <-- Configuración de Astro 5, Tailwind v4 y compresión HTML
 ├── package.json                         <-- Dependencias y pipeline npm run build

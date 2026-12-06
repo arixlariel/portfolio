@@ -5,7 +5,8 @@ dist/
 # Generated build assets
 public/og.png
 public/avatar.webp
-public/cv.pdf
+public/cv-es.pdf
+public/cv-en.pdf
 public/favicon-32x32.png
 public/favicon-192x192.png
 public/apple-touch-icon.png

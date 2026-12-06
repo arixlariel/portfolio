@@ -110,7 +110,7 @@ import { siteConfig } from '@/config/site';
   import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
   import { copyToClipboard } from '@/utils/clipboard';
   import { parseDeeplinkParams, syncDeeplinkLangInUrl } from '@/utils/deeplink';
-  import { triggerPrintCv } from '@/utils/print';
+  import { downloadCvPdf } from '@/utils/print';
   import { closeDialogGracefully, escapeHtml, wireDialogDismiss } from '@/utils/dialog';
 
   interface LangTag {
@@ -739,7 +739,7 @@ import { siteConfig } from '@/config/site';
           keywords: 'cv curriculum resume pdf descargar download imprimir print',
           action: () => {
             this.close();
-            triggerPrintCv();
+            downloadCvPdf();
           },
         },
         {

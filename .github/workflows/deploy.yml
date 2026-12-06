@@ -48,6 +48,8 @@ jobs:
           test -f dist/index.html
           test -f dist/404.html
           test -f dist/og.png
+          test -f dist/cv-es.pdf
+          test -f dist/cv-en.pdf
           test -f dist/favicon-32x32.png
           test -f dist/favicon-192x192.png
           test -f dist/sitemap.xml

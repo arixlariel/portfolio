@@ -1063,7 +1063,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                 <p data-card-desc data-is-fallback-desc="${desc ? 'false' : 'true'}" class="text-[13.5px] leading-[1.52] ${desc ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] italic'}">${safeDesc}</p>
               </div>
               <div class="space-y-3 pt-1">
-                <div data-stack-row class="flex flex-wrap items-center justify-evenly gap-y-2 gap-x-2">${renderStackChipsHtml(languages, topics)}</div>
+                <div data-stack-row class="flex flex-wrap items-center gap-1.5">${renderStackChipsHtml(languages, topics)}</div>
                 <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2.5">
                   <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
                     <span data-updated-label class="truncate">${escapeHtml(relativeTime(pushed, activeLang))}</span>
