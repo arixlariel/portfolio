@@ -358,7 +358,7 @@ const avatarSrc = withBase('/avatar.webp');
 
     .print-header-left {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 3.4mm;
       min-width: 0;
     }
@@ -380,8 +380,8 @@ const avatarSrc = withBase('/avatar.webp');
       font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
       font-size: 16.5pt;
       font-weight: 800;
-      line-height: 1.08;
-      margin: 0;
+      line-height: 1;
+      margin: -0.3mm 0 0;
       letter-spacing: -0.025em;
     }
 
@@ -390,17 +390,14 @@ const avatarSrc = withBase('/avatar.webp');
     }
 
     .print-name-gradient {
-      background: linear-gradient(110deg, #34d399 0%, #22d3ee 34%, #818cf8 68%, #c084fc 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: #34d399;
     }
 
     .print-degree {
       font-size: 8.6pt;
       font-weight: 600;
       color: #e2e8f0;
-      margin: 0.8mm 0 0.45mm;
+      margin: 0.35mm 0 0.45mm;
     }
 
     .print-location {

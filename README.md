@@ -37,8 +37,8 @@ Este repositorio reúne mi carta de presentación técnica, mis proyectos destac
 - **Motor de efectos, parallax e inclinación 3D**
   - Escenario de fondo aislado con `contain: strict` y parallax vinculado al scroll (`animation-timeline: scroll(root block)` con fallback normalizado en JS)
   - Inclinación 3D con brillo especular y micro-interacciones magnéticas activas exclusivamente en dispositivos con puntero fino (`pointer: fine`) y desactivadas automáticamente bajo `prefers-reduced-motion: reduce` o modo rendimiento móvil
-- **Pipeline de generación gráfica (`Satori` + `Resvg` + `Playwright`)**
-  - Generación automatizada en cada compilación de tarjeta Open Graph (`1200×630`), favicons, `avatar.webp` y miniaturas WebP (`640×360` y variantes `-sm.webp`) optimizadas por debajo de `30 KB`
+- **Pipeline de generación gráfica y CV PDF (`Satori` + `Resvg` + `Playwright`)**
+  - Generación automatizada en cada compilación de tarjeta Open Graph (`1200×630`), favicons, `avatar.webp`, miniaturas WebP (`640×360` y variantes `-sm.webp`) optimizadas por debajo de `30 KB` y los currículums PDF bilingües (`cv-es.pdf` y `cv-en.pdf`) en formato A4 doble cara con estilo Aurora
 
 ---
 
@@ -107,7 +107,7 @@ portfolio/
 
 El portafolio está vinculado al identificador inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios:
 
-- **Sincronización con GitHub (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks y porcentajes reales de lenguajes usados. En el navegador se vuelve a consultar la API pública de GitHub para reflejar cambios al instante sin esperar al siguiente despliegue
+- **Sincronización con GitHub (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks, porcentajes reales de lenguajes y el orden exacto de los repositorios **fijados (`Pinned`)** en el perfil. En el navegador se vuelve a consultar la API pública de GitHub respetando el orden fijado y reflejando cambios al instante sin esperar al siguiente despliegue
 - **Previews (`scripts/generate-repo-thumbs.mjs`)**: Para los repositorios con web desplegada Playwright lanza Chromium headless, espera a que la página estabilice fuentes/animaciones y genera capturas WebP (`640×360` y `420×236`). En repositorios de solo código, Satori + Resvg renderizan una carátula estilo terminal recopilando estadísticas del proyecto
 
 ---
@@ -117,6 +117,10 @@ El portafolio está vinculado al identificador inmutable de GitHub (`252066933`)
 - **Script de pintado (`BaseLayout.astro`)**: Resuelve `?lang=` (o `?theme=`) de la URL y `localStorage` antes del primer renderizado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario las necesite
 - **Deeplinks y QRs**
   - Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` así como los estilos ocultos (`?theme=voynich|antiguo|mixteca`, aplicando el tema en la sesión sin persistirlo tras recargar sin parámetro) y anclas directas (`#proyectos`, `#sobre-mi`). Con los idiomas se regenera en el cliente el SVG del código QR, ajustando el enlace copiable del pie
+- **Generación automática de CV en PDF (`generate-cv-pdfs.mjs` + `PrintCv.astro`)**:
+  - A partir de la fuente única [`src/data/cv.json`](src/data/cv.json) y los repositorios fijados de GitHub, Playwright renderiza en cada build `cv-es.pdf` y `cv-en.pdf` en **A4 doble cara** (2 carillas fijas) con el fondo real **Aurora** capturado de `.fx-aurora` y enlace clicable en contacto y proyectos
+  - **Cara 1:** cabecera con saludo, perfil, competencias, educación, experiencia e idiomas; **Cara 2:** hasta 6 repositorios fijados (`Pinned`) con capturas 16:9, descripción y porcentajes de lenguajes
+  - Al pulsar el botón **CV** (o desde `⌘K` / `Ctrl+K`), [`src/utils/print.ts`](src/utils/print.ts) detecta el idioma activo en ese momento (`ES` / `EN`) y descarga `Ariel_Bustillo_Leon_CV_ES.pdf` o `Ariel_Bustillo_Leon_CV_EN.pdf`
 - **Accesibilidad**:
   - Navegación completa por teclado (`Ctrl+K` o `⌘K` para abrir el menu de accesos directos)
   - Notificaciones tipo toast (`role="status"`, `aria-live="polite"`) al copiar el correo, enlaces, cambiar de idioma o desbloquear los estilos ocultos...

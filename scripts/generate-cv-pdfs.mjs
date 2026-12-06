@@ -68,7 +68,7 @@ async function launchBrowser() {
 }
 
 async function captureAuroraBackdrop(browser, port) {
-  const ctx = await browser.newContext({ viewport: { width: 794, height: 1122 }, deviceScaleFactor: 1.5 });
+  const ctx = await browser.newContext({ viewport: { width: 794, height: 1122 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/portfolio/?lang=es&theme=aurora`, {
     waitUntil: 'networkidle',
@@ -80,7 +80,7 @@ async function captureAuroraBackdrop(browser, port) {
       .fx-aurora { opacity: 1 !important; }
     `,
   });
-  const buf = await page.screenshot({ type: 'jpeg', quality: 82 });
+  const buf = await page.screenshot({ type: 'jpeg', quality: 72 });
   await ctx.close();
   return `data:image/jpeg;base64,${buf.toString('base64')}`;
 }
