@@ -14,6 +14,7 @@ import { siteConfig, withBase } from '@/config/site';
   <dialog
     data-palette-dialog
     closedby="any"
+    tabindex="-1"
     aria-label="Paleta de comandos"
     class="cmd-dialog"
   >
@@ -26,15 +27,14 @@ import { siteConfig, withBase } from '@/config/site';
         <input
           type="search"
           data-palette-input
-          autofocus
           role="combobox"
           aria-expanded="true"
           aria-controls="cmd-palette-list"
           aria-autocomplete="list"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Buscar proyecto o acción…"
-          aria-label="Buscar proyecto o acción…"
+          placeholder="Buscar proyecto"
+          aria-label="Buscar proyecto"
           class="flex-1 min-w-0 bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
         />
         <button
@@ -419,7 +419,7 @@ import { siteConfig, withBase } from '@/config/site';
 
   class CommandPaletteElement extends HTMLElement {
     private isOpen = false;
-    private activeIndex = 0;
+    private activeIndex = -1;
     private filteredItems: PaletteItem[] = [];
     private selfBadgeClicks = 0;
     private selfBadgeTimer: number | null = null;
@@ -439,16 +439,21 @@ import { siteConfig, withBase } from '@/config/site';
       }
       if (!this.isOpen) return;
 
+      const input = this.querySelector<HTMLInputElement>('[data-palette-input]');
+
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         if (this.filteredItems.length) {
-          this.activeIndex = (this.activeIndex + 1) % this.filteredItems.length;
+          this.activeIndex = this.activeIndex < 0 ? 0 : (this.activeIndex + 1) % this.filteredItems.length;
           this.syncActiveHighlight();
         }
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (this.filteredItems.length) {
-          this.activeIndex = (this.activeIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
+          this.activeIndex =
+            this.activeIndex < 0
+              ? this.filteredItems.length - 1
+              : (this.activeIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
           this.syncActiveHighlight();
         }
       } else if (e.key === 'Home') {
@@ -468,6 +473,15 @@ import { siteConfig, withBase } from '@/config/site';
         if (target?.closest('[data-palette-clear]')) return;
         e.preventDefault();
         this.runActive();
+      } else if (
+        input &&
+        document.activeElement !== input &&
+        e.key.length === 1 &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        input.focus();
       }
     };
 
@@ -613,7 +627,8 @@ import { siteConfig, withBase } from '@/config/site';
       const clearBtn = this.querySelector<HTMLButtonElement>('[data-palette-clear]');
 
       input?.addEventListener('input', () => {
-        this.activeIndex = 0;
+        const hasQuery = Boolean(input.value.trim());
+        this.activeIndex = hasQuery ? 0 : -1;
         if (clearBtn) clearBtn.hidden = !input.value.length;
         this.renderList();
       });
@@ -622,13 +637,13 @@ import { siteConfig, withBase } from '@/config/site';
         if (!input) return;
         input.value = '';
         clearBtn.hidden = true;
-        this.activeIndex = 0;
+        this.activeIndex = -1;
         this.renderList();
-        input.focus();
       });
 
       const listEl = this.querySelector<HTMLElement>('[data-palette-list]');
-      listEl?.addEventListener('mouseover', (e) => {
+      listEl?.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
         const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-palette-idx]');
         if (!btn) return;
         const idx = Number(btn.getAttribute('data-palette-idx') || '0');
@@ -638,14 +653,20 @@ import { siteConfig, withBase } from '@/config/site';
         }
       });
 
+      listEl?.addEventListener('mouseleave', () => {
+        if (!input?.value.trim() && this.activeIndex !== -1) {
+          this.activeIndex = -1;
+          this.syncActiveHighlight(false);
+        }
+      });
+
       listEl?.addEventListener('click', (e) => {
         if ((e.target as HTMLElement | null)?.closest('[data-palette-empty-reset]')) {
           if (input) {
             input.value = '';
             if (clearBtn) clearBtn.hidden = true;
-            this.activeIndex = 0;
+            this.activeIndex = -1;
             this.renderList();
-            input.focus();
           }
           return;
         }
@@ -654,7 +675,7 @@ import { siteConfig, withBase } from '@/config/site';
         const idx = Number(btn.getAttribute('data-palette-idx') || '0');
         const picked = this.filteredItems[idx];
         if (picked) {
-          this.close();
+          if (picked.kind !== 'project') this.close();
           picked.action();
         }
       });
@@ -682,9 +703,10 @@ import { siteConfig, withBase } from '@/config/site';
     }
 
     private runActive() {
+      if (this.activeIndex < 0) return;
       const selected = this.filteredItems[this.activeIndex];
       if (!selected) return;
-      this.close();
+      if (selected.kind !== 'project') this.close();
       selected.action();
     }
 
@@ -906,7 +928,9 @@ import { siteConfig, withBase } from '@/config/site';
       const query = (input?.value || '').trim();
       const dict = I18N_COPY[getSavedLang()];
       this.filteredItems = this.buildItems(query);
-      if (this.activeIndex >= this.filteredItems.length) this.activeIndex = 0;
+      if (this.activeIndex >= this.filteredItems.length) {
+        this.activeIndex = query ? 0 : -1;
+      }
 
       if (!this.filteredItems.length) {
         input?.removeAttribute('aria-activedescendant');
@@ -1108,7 +1132,11 @@ import { siteConfig, withBase } from '@/config/site';
         .join('');
 
       listEl.innerHTML = html;
-      input?.setAttribute('aria-activedescendant', `cmd-opt-${this.activeIndex}`);
+      if (this.activeIndex >= 0) {
+        input?.setAttribute('aria-activedescendant', `cmd-opt-${this.activeIndex}`);
+      } else {
+        input?.removeAttribute('aria-activedescendant');
+      }
     }
 
     private syncActiveHighlight(scrollIntoView = true) {
@@ -1122,7 +1150,7 @@ import { siteConfig, withBase } from '@/config/site';
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         if (active && scrollIntoView) btn.scrollIntoView({ block: 'nearest' });
       });
-      if (this.filteredItems.length) {
+      if (this.activeIndex >= 0 && this.filteredItems.length) {
         input?.setAttribute('aria-activedescendant', `cmd-opt-${this.activeIndex}`);
       } else {
         input?.removeAttribute('aria-activedescendant');
@@ -1137,7 +1165,7 @@ import { siteConfig, withBase } from '@/config/site';
 
       dialog.removeAttribute('data-closing');
       this.isOpen = true;
-      this.activeIndex = 0;
+      this.activeIndex = -1;
       if (input) input.value = '';
       if (clearBtn) clearBtn.hidden = true;
       this.syncPaletteCopy();
@@ -1147,7 +1175,8 @@ import { siteConfig, withBase } from '@/config/site';
       if (!dialog.open) {
         dialog.showModal();
       }
-      window.requestAnimationFrame(() => input?.focus());
+      // Focus dialog container (not input) so virtual keyboard does not open automatically on touch devices
+      dialog.focus({ preventScroll: true });
     }
 
     public async close() {

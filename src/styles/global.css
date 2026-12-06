@@ -2154,6 +2154,10 @@ dialog.cmd-dialog[open]:where(:not([data-closing])) {
 }
 
 /* MANDATORY: Prevent background page scroll chaining */
+dialog.cmd-dialog:focus {
+  outline: none;
+}
+
 dialog.cmd-dialog:modal {
   overscroll-behavior: contain;
 }
@@ -2320,6 +2324,71 @@ html[data-theme="mixteca"] .cmd-panel {
 
   .cmd-project-row:active {
     scale: 0.985;
+  }
+}
+
+/* Instant glitch-free theme swap guard */
+html.is-theme-swapping *,
+html.is-theme-swapping *::before,
+html.is-theme-swapping *::after {
+  transition: none !important;
+}
+
+/* Mobile & Tablet Performance Mode (Zero GPU blur/particle/parallax overhead) */
+@media (hover: none), (pointer: coarse), (max-width: 1024px) {
+  .fx-cursor-aura,
+  .tilt-glare,
+  .au-meteor,
+  .cp-traffic-streak,
+  .jp-sakura-petal,
+  .mx-jade-spark {
+    display: none !important;
+  }
+  .au-ribbon-1,
+  .au-ribbon-2,
+  .au-ribbon-3,
+  .au-twinkle-1,
+  .au-twinkle-2,
+  .cp-circuit-pulse,
+  .cp-circuit-pulse-rev,
+  .cp-perspective-grid,
+  .cp-beacon,
+  .cp-searchlight-1,
+  .cp-searchlight-2,
+  .cp-holo-sign,
+  .vy-botanical-sway,
+  .jp-lantern-sway,
+  .jp-mist,
+  .pal-sheen-beam,
+  .fx-parallax-slow,
+  .fx-parallax-mid,
+  .fx-parallax-fast,
+  .fx-scroll-spin-cw,
+  .fx-scroll-spin-ccw {
+    animation: none !important;
+    animation-timeline: none !important;
+    will-change: auto !important;
+  }
+  .fx-parallax-slow,
+  .fx-parallax-mid,
+  .fx-parallax-fast,
+  .fx-scroll-spin-cw,
+  .fx-scroll-spin-ccw {
+    transform: none !important;
+  }
+  .scroll-progress-bar {
+    will-change: auto;
+  }
+  .style-popover,
+  .portfolio-toast {
+    backdrop-filter: none !important;
+  }
+  dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(2, 4, 10, 0.78);
+    backdrop-filter: none !important;
+  }
+  .repo-card {
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.58);
   }
 }
 

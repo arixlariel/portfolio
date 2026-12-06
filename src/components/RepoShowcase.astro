@@ -581,6 +581,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     private observeMasonryCards() {
       if (!this.resizeObserver) return;
       this.resizeObserver.disconnect();
+      if (window.innerWidth < 640) return;
       this.querySelectorAll<HTMLElement>('[data-repo-card]').forEach((card) => {
         this.resizeObserver?.observe(card);
       });

@@ -381,6 +381,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
         this.syncUi(id);
       };
 
+      const isTouchOrCompact = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 1024px)').matches;
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const docWithVt = document as Document & {
         startViewTransition?: (cb: () => void) => {
@@ -390,7 +391,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
         };
       };
 
-      if (!wasTransitioning && !prefersReduced && typeof docWithVt.startViewTransition === 'function') {
+      if (!isTouchOrCompact && !wasTransitioning && !prefersReduced && typeof docWithVt.startViewTransition === 'function') {
         try {
           const TRANSITION_DURATION_MS = 820;
           const endRadius = Math.ceil(
@@ -468,15 +469,18 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
                 ? buildCircleKeyframes()
                 : buildWaveKeyframes();
 
+          root.classList.add('is-theme-swapping');
           const transition = docWithVt.startViewTransition(commitTheme);
           this.activeTransition = transition;
           transition.finished?.finally(() => {
+            root.classList.remove('is-theme-swapping');
             if (this.activeTransition === transition) {
               this.activeTransition = null;
             }
           });
           transition.ready
             .then(() => {
+              root.classList.remove('is-theme-swapping');
               document.documentElement.animate(keyframes, {
                 duration: TRANSITION_DURATION_MS,
                 easing: isWave ? 'linear' : 'cubic-bezier(0.32, 0.72, 0, 1)',
@@ -484,16 +488,23 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
                 pseudoElement: '::view-transition-new(root)',
               });
             })
-            .catch(() => {});
+            .catch(() => {
+              root.classList.remove('is-theme-swapping');
+            });
           return;
-        } catch {}
+        } catch {
+          root.classList.remove('is-theme-swapping');
+        }
       }
 
-      root.classList.add('is-switching-theme');
+      // Glitch-free instant theme swap on mobile/tablet and non-ViewTransition fallbacks
+      root.classList.add('is-theme-swapping');
       commitTheme();
-      window.setTimeout(() => {
-        root.classList.remove('is-switching-theme');
-      }, 360);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          root.classList.remove('is-theme-swapping');
+        });
+      });
     }
 
     private syncUi(activeId: string) {

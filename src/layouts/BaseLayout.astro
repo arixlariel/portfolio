@@ -241,6 +241,7 @@ const defaultSchema = {
     <script is:inline>
       (function () {
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var isTouchOrCompact = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 1024px)').matches;
         var rootEl = document.documentElement;
         var stage = document.getElementById('fx-stage');
         var auraEl = stage ? stage.querySelector('.fx-cursor-aura') : null;
@@ -264,7 +265,7 @@ const defaultSchema = {
             var progress = Math.max(0, Math.min(1, sy / maxScroll));
             progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
           }
-          if (stage && !reducedMotion && !nativeScrollTimeline) {
+          if (stage && !reducedMotion && !nativeScrollTimeline && !isTouchOrCompact) {
             stage.style.setProperty('--scroll-y', sy.toFixed(1));
             stage.style.setProperty('--scroll-shift', Math.min(sy, 1800).toFixed(1));
           }
@@ -324,7 +325,7 @@ const defaultSchema = {
           for (var p = 0; p < pending.length; p++) io.observe(pending[p]);
         })();
 
-        if (reducedMotion) return;
+        if (reducedMotion || isTouchOrCompact) return;
 
         var activeCard = null;
         var activeCardRect = null;
