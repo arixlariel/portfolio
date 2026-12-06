@@ -392,12 +392,32 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
 
       if (!wasTransitioning && !prefersReduced && typeof docWithVt.startViewTransition === 'function') {
         try {
+          const TRANSITION_DURATION_MS = 820;
           const endRadius = Math.ceil(
             Math.hypot(
               Math.max(originX, window.innerWidth - originX),
               Math.max(originY, window.innerHeight - originY),
             ),
           );
+
+          const sampleCubicBezier = (t: number, x1: number, y1: number, x2: number, y2: number): number => {
+            if (t <= 0) return 0;
+            if (t >= 1) return 1;
+            const bezierCoord = (u: number, p1: number, p2: number) => {
+              const inv = 1 - u;
+              return 3 * inv * inv * u * p1 + 3 * inv * u * u * p2 + u * u * u;
+            };
+            let lo = 0;
+            let hi = 1;
+            let u = t;
+            for (let i = 0; i < 12; i++) {
+              u = (lo + hi) * 0.5;
+              const x = bezierCoord(u, x1, x2);
+              if (x < t) lo = u;
+              else hi = u;
+            }
+            return bezierCoord(u, y1, y2);
+          };
 
           const buildCircleKeyframes = (): Keyframe[] => [
             { clipPath: `circle(2px at ${originX}px ${originY}px)` },
@@ -415,19 +435,19 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
           };
 
           const buildWaveKeyframes = (): Keyframe[] => {
-            const steps = 16;
+            const steps = 24;
             const points = 36;
             const frames: Keyframe[] = [];
             for (let s = 0; s <= steps; s++) {
-              const p = s / steps;
-              const rBase = Math.max(2, p * endRadius * 1.18);
-              const env = Math.sin(p * Math.PI);
+              const easedP = sampleCubicBezier(s / steps, 0.32, 0.72, 0, 1);
+              const rBase = 2 + easedP * (endRadius - 2);
+              const env = Math.sin(easedP * Math.PI);
               const coords: string[] = [];
               for (let i = 0; i < points; i++) {
                 const theta = (i / points) * Math.PI * 2;
                 const wave =
-                  0.105 * env * Math.sin(7 * theta + p * 5.2) +
-                  0.05 * env * Math.cos(5 * theta - p * 7.0);
+                  0.105 * env * Math.sin(7 * theta + easedP * 5.2) +
+                  0.05 * env * Math.cos(5 * theta - easedP * 7.0);
                 const r = Math.max(1, rBase * (1 + wave));
                 const px = originX + Math.cos(theta) * r;
                 const py = originY + Math.sin(theta) * r;
@@ -440,6 +460,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
             return frames;
           };
 
+          const isWave = current !== 'cyberpunk' && current !== 'aurora';
           const keyframes =
             current === 'cyberpunk'
               ? buildSquareKeyframes()
@@ -457,8 +478,8 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
           transition.ready
             .then(() => {
               document.documentElement.animate(keyframes, {
-                duration: 820,
-                easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+                duration: TRANSITION_DURATION_MS,
+                easing: isWave ? 'linear' : 'cubic-bezier(0.32, 0.72, 0, 1)',
                 fill: 'both',
                 pseudoElement: '::view-transition-new(root)',
               });
