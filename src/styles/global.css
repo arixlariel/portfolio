@@ -1839,6 +1839,11 @@ html[data-theme="mixteca"] .repo-search-input {
   transform: translateY(-1.5px);
 }
 
+[data-copy-email][data-copied] {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-accent) 45%, transparent);
+}
+
 /* ==========================================================================
    MAGNETIC TACTILE MICRO-INTERACTIONS (FINE POINTER DESKTOP)
    ========================================================================== */

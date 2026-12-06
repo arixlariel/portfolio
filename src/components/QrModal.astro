@@ -1,28 +1,15 @@
 ---
-import QRCode from 'qrcode';
 import { getFullUrl, siteConfig } from '@/config/site';
+import { buildDeeplinkUrl } from '@/utils/deeplink';
+import { buildQrSvgData } from '@/utils/qr';
 
-const portfolioUrl = `${getFullUrl('/').replace(/\/+$/, '')}/`;
-const displayUrl = portfolioUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
-
-const qr = QRCode.create(portfolioUrl, { errorCorrectionLevel: 'Q' });
-const size = qr.modules.size;
-const quiet = 4;
-const viewSize = size + quiet * 2;
-const pathParts: string[] = [];
-
-for (let r = 0; r < size; r++) {
-  for (let c = 0; c < size; c++) {
-    if (qr.modules.get(r, c)) {
-      pathParts.push(`M${c + quiet},${r + quiet}h1v1h-1z`);
-    }
-  }
-}
-
-const qrPath = pathParts.join('');
+const basePortfolioUrl = `${getFullUrl('/').replace(/\/+$/, '')}/`;
+const portfolioUrl = buildDeeplinkUrl(basePortfolioUrl, { lang: 'es' });
+const displayUrl = portfolioUrl.replace(/^https?:\/\//, '');
+const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
 ---
 
-<qr-modal data-url={portfolioUrl}>
+<qr-modal data-base-url={basePortfolioUrl} data-url={portfolioUrl}>
   <dialog
     data-qr-dialog
     closedby="any"
@@ -63,14 +50,15 @@ const qrPath = pathParts.join('');
           aria-label={`QR ${portfolioUrl}`}
           class="block w-[min(68vw,272px)] h-[min(68vw,272px)] sm:w-[296px] sm:h-[296px]"
         >
-          <rect width={viewSize} height={viewSize} fill="#ffffff" />
-          <path d={qrPath} fill="#090d16" />
+          <rect data-qr-bg width={viewSize} height={viewSize} fill="#ffffff" />
+          <path data-qr-path d={qrPath} fill="#090d16" />
         </svg>
       </div>
 
       <!-- Footer -->
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3.5 border-t border-[var(--border-subtle)]">
         <a
+          data-qr-link
           href={portfolioUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -97,7 +85,10 @@ const qrPath = pathParts.join('');
 
 <script>
   import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
+  import { copyToClipboard } from '@/utils/clipboard';
+  import { buildDeeplinkUrl } from '@/utils/deeplink';
   import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
+  import { buildQrSvgData } from '@/utils/qr';
 
   function getActiveLang(): PortfolioLang {
     const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
@@ -112,6 +103,41 @@ const qrPath = pathParts.join('');
     private get dialogEl(): HTMLDialogElement | null {
       return this.querySelector<HTMLDialogElement>('[data-qr-dialog]');
     }
+
+    private syncQrForLanguage = (lang: PortfolioLang = getActiveLang()) => {
+      const baseUrl = this.getAttribute('data-base-url') || `${window.location.origin}${window.location.pathname}`;
+      const url = buildDeeplinkUrl(baseUrl, { lang });
+      const displayUrl = url.replace(/^https?:\/\//, '');
+      const { viewSize, path } = buildQrSvgData(url);
+
+      this.setAttribute('data-url', url);
+
+      const svg = this.querySelector<SVGSVGElement>('[data-qr-svg]');
+      const bg = this.querySelector<SVGRectElement>('[data-qr-bg]');
+      const pathEl = this.querySelector<SVGPathElement>('[data-qr-path]');
+      const linkEl = this.querySelector<HTMLAnchorElement>('[data-qr-link]');
+
+      if (svg) {
+        svg.setAttribute('viewBox', `0 0 ${viewSize} ${viewSize}`);
+        svg.setAttribute('aria-label', `QR ${url}`);
+      }
+      if (bg) {
+        bg.setAttribute('width', String(viewSize));
+        bg.setAttribute('height', String(viewSize));
+      }
+      if (pathEl) {
+        pathEl.setAttribute('d', path);
+      }
+      if (linkEl) {
+        linkEl.href = url;
+        linkEl.textContent = displayUrl;
+      }
+    };
+
+    private onLangChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ lang?: PortfolioLang }>).detail;
+      this.syncQrForLanguage(detail?.lang || getActiveLang());
+    };
 
     private onGlobalClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -153,22 +179,25 @@ const qrPath = pathParts.join('');
         wireDialogDismiss(dialog, () => this.close());
       }
 
+      this.syncQrForLanguage(getActiveLang());
       this.querySelector('[data-qr-close]')?.addEventListener('click', () => this.close());
-      this.querySelector('[data-qr-copy]')?.addEventListener('click', () => {
+      this.querySelector('[data-qr-copy]')?.addEventListener('click', async () => {
         const url = this.getAttribute('data-url') || window.location.href;
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(url).catch(() => {});
+        const ok = await copyToClipboard(url);
+        if (ok) {
+          const dict = I18N_COPY[getActiveLang()];
+          win.__showPortfolioToast?.(dict.toastUrlCopied);
         }
-        const dict = I18N_COPY[getActiveLang()];
-        win.__showPortfolioToast?.(dict.toastUrlCopied);
       });
 
+      window.addEventListener('portfolio:langchange', this.onLangChange);
       document.addEventListener('click', this.onGlobalClick);
       document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
       document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
     }
 
     disconnectedCallback() {
+      window.removeEventListener('portfolio:langchange', this.onLangChange);
       document.removeEventListener('click', this.onGlobalClick);
       document.removeEventListener('wheel', this.onDocumentWheel);
       document.removeEventListener('touchmove', this.onDocumentTouchMove);
@@ -178,6 +207,8 @@ const qrPath = pathParts.join('');
     public open() {
       const dialog = this.dialogEl;
       if (!dialog) return;
+
+      this.syncQrForLanguage(getActiveLang());
 
       dialog.removeAttribute('data-closing');
       this.isOpen = true;

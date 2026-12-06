@@ -48,17 +48,21 @@ const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; 
       </div>
 
       <div class="cv-actions flex flex-wrap items-center gap-2.5">
-        <a
-          href={`mailto:${cvConfig.email}`}
+        <button
+          type="button"
+          data-copy-email={cvConfig.email}
           data-magnetic="4.5"
-          aria-label={`Enviar correo a ${cvConfig.email}`}
-          class="cta-repo-btn inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"
+          aria-label={`Copiar correo ${cvConfig.email}`}
+          class="cta-repo-btn inline-flex items-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold cursor-pointer"
         >
-          <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <svg data-email-icon-default class="w-4 h-4 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
+          <svg data-email-icon-copied hidden class="w-4 h-4 text-[var(--theme-accent)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+          </svg>
           <span>{cvConfig.email}</span>
-        </a>
+        </button>
 
         <a
           href={withBase('/cv.pdf')}
@@ -201,3 +205,54 @@ const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; 
     </div>
   </div>
 </section>
+
+<script>
+  import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
+  import { copyToClipboard } from '@/utils/clipboard';
+
+  const copyTimers = new WeakMap<HTMLElement, number>();
+
+  function getActiveLang(): PortfolioLang {
+    const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
+    if (typeof win.__getPortfolioLang === 'function') return win.__getPortfolioLang();
+    return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-copy-email');
+      if (!email) return;
+
+      const ok = await copyToClipboard(email);
+      const lang = getActiveLang();
+      const dict = I18N_COPY[lang] || I18N_COPY.es;
+
+      const win = window as unknown as {
+        __showPortfolioToast?: (msg: string, variant?: 'default' | 'star') => void;
+      };
+
+      if (ok) {
+        const defaultIcon = btn.querySelector<SVGElement>('[data-email-icon-default]');
+        const copiedIcon = btn.querySelector<SVGElement>('[data-email-icon-copied]');
+        const prevTimer = copyTimers.get(btn);
+        if (prevTimer) window.clearTimeout(prevTimer);
+
+        btn.setAttribute('data-copied', '');
+        if (defaultIcon) defaultIcon.hidden = true;
+        if (copiedIcon) copiedIcon.hidden = false;
+
+        copyTimers.set(
+          btn,
+          window.setTimeout(() => {
+            btn.removeAttribute('data-copied');
+            if (defaultIcon) defaultIcon.hidden = false;
+            if (copiedIcon) copiedIcon.hidden = true;
+            copyTimers.delete(btn);
+          }, 2000),
+        );
+
+        win.__showPortfolioToast?.(dict.toastEmailCopied);
+      }
+    });
+  });
+</script>

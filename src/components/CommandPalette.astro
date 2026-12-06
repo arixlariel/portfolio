@@ -110,6 +110,8 @@ import { siteConfig, withBase } from '@/config/site';
     type PortfolioLang,
   } from '@/config/i18n';
   import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
+  import { copyToClipboard } from '@/utils/clipboard';
+  import { parseDeeplinkParams, syncDeeplinkLangInUrl } from '@/utils/deeplink';
   import { closeDialogGracefully, escapeHtml, wireDialogDismiss } from '@/utils/dialog';
 
   interface LangTag {
@@ -195,6 +197,8 @@ import { siteConfig, withBase } from '@/config/site';
   }
 
   function getSavedLang(): PortfolioLang {
+    const deep = parseDeeplinkParams().lang;
+    if (deep === 'en' || deep === 'es') return deep;
     try {
       const raw = localStorage.getItem(LANG_STORAGE_KEY);
       if (raw === 'en' || raw === 'es') return raw;
@@ -271,6 +275,7 @@ import { siteConfig, withBase } from '@/config/site';
       try {
         localStorage.setItem(LANG_STORAGE_KEY, lang);
       } catch {}
+      syncDeeplinkLangInUrl(lang);
     }
 
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
@@ -752,10 +757,9 @@ import { siteConfig, withBase } from '@/config/site';
           label: dict.paletteCopyEmail,
           keywords: `email correo mail copiar copy contacto contact ${email}`,
           action: () => {
-            if (navigator.clipboard?.writeText) {
-              navigator.clipboard.writeText(email).catch(() => {});
-            }
-            showToast(dict.toastEmailCopied);
+            copyToClipboard(email).then((ok) => {
+              if (ok) showToast(dict.toastEmailCopied);
+            });
           },
         },
         {

@@ -65,9 +65,6 @@ const defaultSchema = {
     <!-- Synchronous Anti-FOUC Restorer (Always restores last non-secret style; secret styles expire on refresh) -->
     <script is:inline>
       (function () {
-        if (window.location.hash === '#sobre-mi' && window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
         var selectableColors = {
           aurora: '#03050C',
           cyberpunk: '#07050A',
@@ -76,14 +73,28 @@ const defaultSchema = {
         var saved = 'aurora';
         var savedColor = selectableColors.aurora;
         try {
+          var params = new URLSearchParams(window.location.search);
+          var deepTheme = params.get('theme');
+          var deepLang = params.get('lang');
+
           // Secret unlock is session-only and expires on every page refresh
           localStorage.removeItem('arixlariel-secret-themes');
           var raw = localStorage.getItem('arixlariel-portfolio-style');
-          if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
+          if (deepTheme && Object.prototype.hasOwnProperty.call(selectableColors, deepTheme)) {
+            saved = deepTheme;
+            savedColor = selectableColors[deepTheme];
+            localStorage.setItem('arixlariel-portfolio-style', deepTheme);
+          } else if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
             saved = raw;
             savedColor = selectableColors[raw];
           }
-          var savedLang = localStorage.getItem('arixlariel-portfolio-lang');
+          var savedLang =
+            deepLang === 'en' || deepLang === 'es'
+              ? deepLang
+              : localStorage.getItem('arixlariel-portfolio-lang');
+          if (deepLang === 'en' || deepLang === 'es') {
+            localStorage.setItem('arixlariel-portfolio-lang', deepLang);
+          }
           if (savedLang === 'en' || savedLang === 'es') {
             document.documentElement.lang = savedLang;
             document.documentElement.setAttribute('data-lang', savedLang);
