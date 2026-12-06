@@ -203,7 +203,7 @@ const hasAnyBadge =
 
     <!-- Tech Stack Chips + Dual Action Buttons -->
     <div class="space-y-3 pt-1">
-      <div data-stack-row class="flex flex-wrap items-center gap-1.5">
+      <div data-stack-row class="flex flex-wrap items-center justify-evenly gap-y-2 gap-x-2">
         {repo.languages.map((lang) => (
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
             <span class="w-2 h-2 rounded-full shrink-0" style={`background-color: ${lang.color};`} />
