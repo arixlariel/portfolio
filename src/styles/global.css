@@ -988,6 +988,8 @@ html[data-theme="mixteca"] .fx-mixteca {
   transform: scaleY(-1);
 }
 
+.vy-gold-mote,
+.an-sun-mote,
 .mx-jade-spark {
   position: absolute;
   width: 4px;
@@ -1659,12 +1661,24 @@ html[data-theme="voynich"] .repo-card::after {
 }
 
 html[data-theme="voynich"] .repo-card:hover {
-  outline-color: rgba(212, 175, 55, 0.36);
+  outline-color: rgba(212, 175, 55, 0.42);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 28px rgba(212, 175, 55, 0.09);
+}
+
+html[data-theme="voynich"] .repo-card:hover [data-title-link] {
+  text-shadow: 0 0 14px rgba(212, 175, 55, 0.4);
 }
 
 html[data-theme="voynich"] .repo-card:hover::after {
-  opacity: 0.9;
+  opacity: 0.92;
   transform: rotate(90deg) scale(1.18);
+}
+
+html[data-theme="voynich"] .surface-pill,
+html[data-theme="voynich"] .stat-box {
+  border-radius: 0.65rem;
 }
 
 /* --- ANTIGUO PHARAONIC CARTOUCHE & MINOAN GOLD HOVER --- */
@@ -1679,12 +1693,23 @@ html[data-theme="antiguo"] .repo-card::after {
   border-radius: 0.9rem;
   z-index: 25;
   pointer-events: none;
-  border: 1px solid rgba(232, 185, 73, 0.14);
-  transition: border-color 0.28s ease;
+  border: 1px solid rgba(232, 185, 73, 0.16);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+html[data-theme="antiguo"] .repo-card:hover {
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 26px rgba(46, 196, 182, 0.08);
+}
+
+html[data-theme="antiguo"] .repo-card:hover [data-title-link] {
+  text-shadow: 0 0 14px rgba(232, 185, 73, 0.42);
 }
 
 html[data-theme="antiguo"] .repo-card:hover::after {
-  border-color: rgba(46, 196, 182, 0.42);
+  border-color: rgba(46, 196, 182, 0.52);
+  box-shadow: inset 0 0 0 1px rgba(232, 185, 73, 0.22);
 }
 
 /* --- JAPÓN URUSHI LACQUER & KINTSUGI GOLD HOVER --- */
@@ -1723,16 +1748,38 @@ html[data-theme="mixteca"] .repo-card::after {
   z-index: 25;
   pointer-events: none;
   background:
-    linear-gradient(to right, #f59e0b 2px, transparent 2px) 0 0 / 10px 10px no-repeat,
-    linear-gradient(to bottom, #f59e0b 2px, transparent 2px) 0 0 / 10px 10px no-repeat,
-    linear-gradient(to left, #00c896 2px, transparent 2px) 100% 0 / 10px 10px no-repeat,
-    linear-gradient(to bottom, #00c896 2px, transparent 2px) 100% 0 / 10px 10px no-repeat;
+    linear-gradient(to right, #f59e0b 2px, transparent 2px) 0 0 / 11px 11px no-repeat,
+    linear-gradient(to bottom, #f59e0b 2px, transparent 2px) 0 0 / 11px 11px no-repeat,
+    linear-gradient(to left, #00c896 2px, transparent 2px) 100% 0 / 11px 11px no-repeat,
+    linear-gradient(to bottom, #00c896 2px, transparent 2px) 100% 0 / 11px 11px no-repeat,
+    linear-gradient(to right, #00c896 2px, transparent 2px) 0 100% / 11px 11px no-repeat,
+    linear-gradient(to top, #00c896 2px, transparent 2px) 0 100% / 11px 11px no-repeat,
+    linear-gradient(to left, #f59e0b 2px, transparent 2px) 100% 100% / 11px 11px no-repeat,
+    linear-gradient(to top, #f59e0b 2px, transparent 2px) 100% 100% / 11px 11px no-repeat;
   opacity: 0.28;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+html[data-theme="mixteca"] .repo-card:hover {
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 26px rgba(0, 200, 150, 0.09);
+}
+
+html[data-theme="mixteca"] .repo-card:hover [data-title-link] {
+  text-shadow: 0 0 14px rgba(0, 200, 150, 0.42);
 }
 
 html[data-theme="mixteca"] .repo-card:hover::after {
-  opacity: 0.92;
+  opacity: 0.94;
+}
+
+html[data-theme="mixteca"] .cta-live-btn,
+html[data-theme="mixteca"] .cta-repo-btn,
+html[data-theme="mixteca"] .surface-pill,
+html[data-theme="mixteca"] .stat-box,
+html[data-theme="mixteca"] .repo-search-input {
+  border-radius: 0.45rem;
 }
 
 /* ==========================================================================
@@ -1875,11 +1922,9 @@ html[data-theme="mixteca"] .repo-card:hover::after {
     box-shadow 0.28s ease;
 }
 
-/* Aurora-only clean borealis light sheen on editorial tags + .badge-self (non-Aurora themes keep their SVG hover) */
-html:not([data-theme]) .editorial-tag::after,
-html[data-theme="aurora"] .editorial-tag::after,
-html:not([data-theme]) .badge-self::after,
-html[data-theme="aurora"] .badge-self::after {
+/* Clean directional light sheen on editorial tags + .badge-self for Aurora & secret themes */
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .editorial-tag::after,
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .badge-self::after {
   content: "";
   position: absolute;
   top: 0;
@@ -1898,19 +1943,15 @@ html[data-theme="aurora"] .badge-self::after {
   transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html:not([data-theme]) .editorial-tag:hover,
-html[data-theme="aurora"] .editorial-tag:hover,
-html:not([data-theme]) .badge-self:hover,
-html[data-theme="aurora"] .badge-self:hover {
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .editorial-tag:hover,
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .badge-self:hover {
   border-color: color-mix(in srgb, var(--theme-accent) 56%, var(--border-strong));
   background: color-mix(in srgb, var(--theme-accent) 14%, var(--bg-pill-hover));
   box-shadow: 0 0 18px -5px color-mix(in srgb, var(--theme-accent) 48%, transparent);
 }
 
-html:not([data-theme]) .editorial-tag:hover::after,
-html[data-theme="aurora"] .editorial-tag:hover::after,
-html:not([data-theme]) .badge-self:hover::after,
-html[data-theme="aurora"] .badge-self:hover::after {
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .editorial-tag:hover::after,
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .badge-self:hover::after {
   transform: translate3d(205%, 0, 0) skewX(-18deg);
 }
 
@@ -2101,6 +2142,12 @@ html[data-theme="japon"] .editorial-tag {
   100% { filter: none; }
 }
 
+@keyframes svgSecretGlimmer {
+  0% { filter: none; }
+  42% { filter: drop-shadow(0 0 8px var(--theme-accent)) brightness(1.18); }
+  100% { filter: none; }
+}
+
 html:not([data-theme]) .svg-tactile-target:hover,
 html[data-theme="aurora"] .svg-tactile-target:hover,
 html:not([data-theme]) .style-trigger-btn:hover [data-active-icon],
@@ -2118,14 +2165,17 @@ html[data-theme="japon"] .style-trigger-btn:hover [data-active-icon] {
   animation: svgInkBleed 0.4s ease-out;
 }
 
-html:not([data-theme]) .hero-gradient-text.svg-tactile-target,
-html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target {
-  filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0));
+:is(html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .svg-tactile-target:hover,
+:is(html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .style-trigger-btn:hover [data-active-icon] {
+  animation: svgSecretGlimmer 0.42s ease-out;
+}
+
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .hero-gradient-text.svg-tactile-target {
+  filter: drop-shadow(0 0 0 transparent);
   transition: filter 0.3s ease;
 }
 
-html:not([data-theme]) .hero-gradient-text.svg-tactile-target::after,
-html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target::after {
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .hero-gradient-text.svg-tactile-target::after {
   content: attr(data-text);
   content: attr(data-text) / "";
   position: absolute;
@@ -2134,9 +2184,9 @@ html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target::after {
   background: linear-gradient(
     108deg,
     transparent 38%,
-    rgba(6, 214, 160, 0.65) 45%,
-    rgba(255, 255, 255, 0.96) 50%,
-    rgba(56, 189, 248, 0.78) 55%,
+    color-mix(in srgb, var(--theme-accent-2) 72%, transparent) 45%,
+    rgba(255, 255, 255, 0.94) 50%,
+    color-mix(in srgb, var(--theme-accent) 82%, transparent) 55%,
     transparent 62%
   );
   background-size: 260% 100%;
@@ -2147,14 +2197,12 @@ html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target::after {
   transition: none;
 }
 
-html:not([data-theme]) .hero-gradient-text.svg-tactile-target:hover,
-html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target:hover {
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .hero-gradient-text.svg-tactile-target:hover {
   animation: gradientShimmer 9s ease infinite;
-  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.46));
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--theme-accent) 46%, transparent));
 }
 
-html:not([data-theme]) .hero-gradient-text.svg-tactile-target:hover::after,
-html[data-theme="aurora"] .hero-gradient-text.svg-tactile-target:hover::after {
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .hero-gradient-text.svg-tactile-target:hover::after {
   background-position: 0% 0%;
   transition: background-position 0.72s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -2241,11 +2289,9 @@ html[data-theme="japon"] .hero-gradient-text.svg-tactile-target:hover {
   box-shadow: 0 6px 16px -8px rgba(168, 85, 247, 0.55);
 }
 
-/* Aurora editorial tags + .badge-self use the clean borealis sheen above instead of liquid SVG distortion */
-html:not([data-theme]) .editorial-tag.svg-tactile-target:hover,
-html[data-theme="aurora"] .editorial-tag.svg-tactile-target:hover,
-html:not([data-theme]) .badge-self.svg-tactile-target:hover,
-html[data-theme="aurora"] .badge-self.svg-tactile-target:hover {
+/* Clean sheen rules above handle hover for Aurora and secret themes */
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .editorial-tag.svg-tactile-target:hover,
+:is(html:not([data-theme]), html[data-theme="aurora"], html[data-theme="voynich"], html[data-theme="antiguo"], html[data-theme="mixteca"]) .badge-self.svg-tactile-target:hover {
   animation: none;
 }
 
@@ -2557,6 +2603,8 @@ html.is-theme-swapping *::after {
   .au-meteor,
   .cp-traffic-streak,
   .jp-sakura-petal,
+  .vy-gold-mote,
+  .an-sun-mote,
   .mx-jade-spark {
     display: none !important;
   }

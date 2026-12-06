@@ -16,6 +16,12 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
   delay: `-${((i * 1.7) % 7).toFixed(1)}s`,
   dur: `${4.5 + (i % 4) * 1.3}s`,
 }));
+
+const ceilingStars = Array.from({ length: 18 }, (_, i) => ({
+  cx: 120 + i * 82,
+  cy: 118 + (i % 3) * 26,
+  r: i % 4 === 0 ? 5 : 3.5,
+}));
 ---
 
 <!-- ========================================================================
@@ -26,13 +32,65 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
   <div class="vy-vellum-glow"></div>
   <div class="vy-folio-frame"></div>
 
-  <div class="fx-parallax-slow absolute inset-x-0 -top-6 h-[135%] opacity-46">
+  <div class="fx-parallax-slow absolute inset-x-0 -top-6 h-[135%] opacity-52">
     <svg class="w-full h-full" viewBox="0 0 1600 1200" fill="none" preserveAspectRatio="xMidYMid slice">
+      <!-- Manuscript Folio Ruling & Celestial Arcs -->
+      <g stroke="#D4AF37" stroke-opacity="0.16" stroke-width="0.9">
+        <line x1="95" y1="70" x2="1505" y2="70" />
+        <line x1="95" y1="1125" x2="1505" y2="1125" />
+        <line x1="95" y1="70" x2="95" y2="1125" stroke-dasharray="6 8" />
+        <line x1="1505" y1="70" x2="1505" y2="1125" stroke-dasharray="6 8" />
+        <ellipse cx="800" cy="600" rx="640" ry="380" stroke-dasharray="4 9" />
+        <ellipse cx="800" cy="600" rx="440" ry="260" stroke="#3E9E89" stroke-opacity="0.18" stroke-dasharray="3 7" />
+      </g>
+
+      <!-- Connecting Rosettes Ley Lines -->
       <g stroke="#D4AF37" stroke-opacity="0.34" stroke-width="1.1">
         <path d="M180 560 C 440 420, 660 640, 880 510 C 1100 380, 1260 540, 1420 640" />
         <path d="M180 568 C 440 428, 660 648, 880 518 C 1100 388, 1260 548, 1420 648" stroke="#3E9E89" stroke-opacity="0.3" />
         <path d="M260 280 C 520 390, 740 290, 1060 410" stroke-dasharray="5 5" />
         <path d="M310 860 C 610 730, 920 880, 1290 740" stroke-dasharray="6 5" />
+        <line x1="540" y1="495" x2="880" y2="514" stroke-opacity="0.25" />
+        <line x1="880" y1="514" x2="740" y2="805" stroke-opacity="0.25" />
+        <line x1="880" y1="514" x2="1160" y2="775" stroke-opacity="0.25" />
+        <line x1="540" y1="495" x2="740" y2="805" stroke="#3E9E89" stroke-opacity="0.22" stroke-dasharray="4 4" />
+      </g>
+
+      <!-- Upper-Left Zodiacal Sun-Moon Rose Diagram -->
+      <g transform="translate(275, 205)" opacity="0.52">
+        <circle cx="0" cy="0" r="88" stroke="#D4AF37" stroke-width="1" stroke-dasharray="4 4" />
+        <circle cx="0" cy="0" r="64" stroke="#3E9E89" stroke-width="1.1" />
+        <circle cx="0" cy="0" r="34" stroke="#B83B4A" stroke-width="1" />
+        <polygon points="0,-60 52,30 -52,30" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.65" />
+        <polygon points="0,60 52,-30 -52,-30" stroke="#3E9E89" stroke-width="0.9" stroke-opacity="0.65" />
+        <path d="M-12 -14 A 16 16 0 1 0 -12 14 A 11 11 0 1 1 -12 -14 Z" fill="#D4AF37" fill-opacity="0.7" />
+        <circle cx="14" cy="0" r="7" fill="#B83B4A" fill-opacity="0.6" stroke="#D4AF37" stroke-width="1" />
+      </g>
+
+      <!-- Mid-Top Lunar Phases Band -->
+      <g transform="translate(800, 148)" opacity="0.48">
+        <line x1="-220" y1="0" x2="220" y2="0" stroke="#D4AF37" stroke-width="0.8" stroke-dasharray="3 5" />
+        <circle cx="-170" cy="0" r="11" stroke="#D4AF37" stroke-width="1.1" fill="#16100B" />
+        <path d="M-85 -11 A 11 11 0 1 0 -85 11 A 7 11 0 1 1 -85 -11 Z" fill="#D4AF37" fill-opacity="0.65" />
+        <circle cx="0" cy="0" r="14" fill="#D4AF37" fill-opacity="0.22" stroke="#D4AF37" stroke-width="1.2" />
+        <circle cx="0" cy="0" r="5" fill="#B83B4A" />
+        <path d="M85 -11 A 11 11 0 1 1 85 11 A 7 11 0 1 0 85 -11 Z" fill="#3E9E89" fill-opacity="0.65" />
+        <circle cx="170" cy="0" r="11" stroke="#3E9E89" stroke-width="1.1" fill="#16100B" />
+      </g>
+
+      <!-- Alchemical Constellation Clusters -->
+      <g opacity="0.56">
+        <polyline points="540,190 615,245 680,210 745,275" stroke="#3E9E89" stroke-width="0.9" stroke-dasharray="3 4" />
+        <circle cx="540" cy="190" r="2.6" fill="#D4AF37" />
+        <circle cx="615" cy="245" r="3.2" fill="#EFE4CE" />
+        <circle cx="680" cy="210" r="2.5" fill="#3E9E89" />
+        <circle cx="745" cy="275" r="3" fill="#B83B4A" />
+
+        <polyline points="960,960 1030,905 1110,945 1185,885" stroke="#D4AF37" stroke-width="0.9" stroke-dasharray="3 4" />
+        <circle cx="960" cy="960" r="2.6" fill="#3E9E89" />
+        <circle cx="1030" cy="905" r="3" fill="#D4AF37" />
+        <circle cx="1110" cy="945" r="2.4" fill="#EFE4CE" />
+        <circle cx="1185" cy="885" r="3.2" fill="#D4AF37" />
       </g>
 
       {[
@@ -40,8 +98,9 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
         [880, 514, 68],
         [740, 805, 58],
         [1160, 775, 50],
+        [360, 685, 42],
       ].map(([cx, cy, r]) => (
-        <g transform={`translate(${cx}, ${cy})`} opacity="0.65">
+        <g transform={`translate(${cx}, ${cy})`} opacity="0.68">
           <circle cx="0" cy="0" r={r} fill="#16100B" fill-opacity="0.55" stroke="#D4AF37" stroke-width="1.1" stroke-dasharray="4 3" />
           <circle cx="0" cy="0" r={Number(r) * 0.72} stroke="#3E9E89" stroke-width="0.9" />
           <circle cx="0" cy="0" r={Number(r) * 0.35} stroke="#B83B4A" stroke-width="1" />
@@ -49,12 +108,14 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
         </g>
       ))}
 
-      <g fill="#C2AE8E" fill-opacity="0.22" font-family="Georgia, serif" font-style="italic" font-size="14" letter-spacing="3.5">
+      <g fill="#C2AE8E" fill-opacity="0.24" font-family="Georgia, serif" font-style="italic" font-size="14" letter-spacing="3.5">
+        <text x="150" y="106">✶ f.1r · qokedy · daiin · chedy · qokaiin · shedy · chol · otdar · dar</text>
         <text x="120" y="370">✶ qokedy · qokain · daiin · chedy · shedy · otdar · chol · daiin · qokeey · cheor</text>
         <text x="860" y="430">✶ dchedy · qokar · dar · cheey · qokaiin · shedy · qotedy · chol · daiin</text>
         <text x="150" y="645">✶ pchedy · qokedy · chedy · qokaiin · otaiin · chckhy · daiin · shedy · kor</text>
         <text x="820" y="685">✶ tchedy · qokeey · daiin · cheor · qokain · shedy · otdar · qokedy · dar</text>
         <text x="210" y="945">✶ qokaiin · chedy · daiin · qokeedy · shedy · chol · otar · cheey · daiin</text>
+        <text x="480" y="1055">✶ otaiin · qokedy · shedy · dar · chedy · qokain · daiin · kor · f.116v</text>
       </g>
     </svg>
   </div>
@@ -157,6 +218,13 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
     <span class="text-[10px] font-mono tracking-widest text-[#D4AF37]/60">f.102v</span>
     <span>🜂</span><span>☽</span><span>♄</span><span>❖</span><span>♋</span><span>♐</span><span>⚕</span>
   </div>
+
+  {fireflies.slice(0, 10).map((f, idx) => (
+    <div
+      class="vy-gold-mote"
+      style={`left: ${f.left}; top: ${f.top}; animation-delay: ${f.delay}; animation-duration: ${f.dur}; background-color: ${idx % 2 === 0 ? '#D4AF37' : '#3E9E89'};`}
+    />
+  ))}
 </div>
 </template>
 
@@ -187,9 +255,33 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
     </svg>
   </div>
 
-  <div class="fx-parallax-slow absolute inset-x-0 -top-4 h-[135%] opacity-46">
+  <div class="fx-parallax-slow absolute inset-x-0 -top-4 h-[135%] opacity-52">
     <svg class="w-full h-full" viewBox="0 0 1600 1200" fill="none" preserveAspectRatio="xMidYMid slice">
-      <g transform="translate(420, 42)" opacity="0.72">
+      <!-- Nut Starry Temple Ceiling Band -->
+      <g opacity="0.45">
+        {ceilingStars.map((st, idx) => (
+          <path
+            transform={`translate(${st.cx}, ${st.cy})`}
+            d={`M0 -${st.r} L${st.r * 0.28} -${st.r * 0.28} L${st.r} 0 L${st.r * 0.28} ${st.r * 0.28} L0 ${st.r} L-${st.r * 0.28} ${st.r * 0.28} L-${st.r} 0 L-${st.r * 0.28} -${st.r * 0.28} Z`}
+            fill={idx % 3 === 0 ? '#2EC4B6' : '#E8B949'}
+          />
+        ))}
+      </g>
+
+      <!-- Winged Solar Disk + Radiating Temple Sunbeams -->
+      <g transform="translate(420, 42)" opacity="0.76">
+        {[-50, -30, -15, 15, 30, 50].map((deg) => (
+          <line
+            x1="380"
+            y1="64"
+            x2={380 + Math.sin((deg * Math.PI) / 180) * 340}
+            y2={64 + Math.cos((deg * Math.PI) / 180) * 240}
+            stroke="#E8B949"
+            stroke-width="0.9"
+            stroke-opacity="0.16"
+            stroke-dasharray="8 8"
+          />
+        ))}
         <path d="M342 56 C265 26, 145 22, 28 46 C95 62, 205 68, 336 68 Z" fill="#E8B949" fill-opacity="0.2" stroke="#E8B949" stroke-width="1.5" />
         <path d="M346 68 C270 68, 165 76, 68 92 C142 98, 242 92, 342 78 Z" fill="#2EC4B6" fill-opacity="0.18" stroke="#2EC4B6" stroke-width="1.2" />
         <path d="M418 56 C495 26, 615 22, 732 46 C665 62, 555 68, 424 68 Z" fill="#E8B949" fill-opacity="0.2" stroke="#E8B949" stroke-width="1.5" />
@@ -198,21 +290,53 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
         <circle cx="380" cy="64" r="33" stroke="#E8B949" stroke-width="1" stroke-dasharray="3 4" />
       </g>
 
-      <g stroke="#E8B949" stroke-opacity="0.22" stroke-width="1">
+      <!-- Karnak Hypostyle Papyrus-Lotus Columns (Subtle Lateral Silhouettes) -->
+      <g stroke="#E8B949" stroke-opacity="0.24" stroke-width="1.3" fill="#0B1D36" fill-opacity="0.45">
+        <path d="M128 240 H172 L162 295 H138 Z M138 295 V940 H162 V295 M124 940 H176 V962 H124 Z" />
+        <path d="M1428 240 H1472 L1462 295 H1438 Z M1438 295 V940 H1462 V295 M1424 940 H1476 V962 H1424 Z" />
+        <line x1="145" y1="360" x2="155" y2="360" stroke="#2EC4B6" />
+        <line x1="145" y1="520" x2="155" y2="520" stroke="#D14936" />
+        <line x1="1445" y1="360" x2="1455" y2="360" stroke="#2EC4B6" />
+        <line x1="1445" y1="520" x2="1455" y2="520" stroke="#D14936" />
+      </g>
+
+      <!-- Sacred Scarab Khepri & Cartouche (Upper-Left) -->
+      <g transform="translate(340, 235)" opacity="0.56">
+        <rect x="-36" y="-58" width="72" height="116" rx="36" stroke="#E8B949" stroke-width="1.5" fill="#09172C" fill-opacity="0.55" />
+        <line x1="-42" y1="62" x2="42" y2="62" stroke="#E8B949" stroke-width="2" />
+        <circle cx="0" cy="-28" r="11" fill="#D14936" fill-opacity="0.55" stroke="#E8B949" stroke-width="1.2" />
+        <ellipse cx="0" cy="6" rx="15" ry="20" fill="#2EC4B6" fill-opacity="0.32" stroke="#E8B949" stroke-width="1.4" />
+        <path d="M-15 0 C-30 -16, -34 -2, -16 10 M15 0 C30 -16, 34 -2, 16 10 M-14 14 L-26 28 M14 14 L26 28" stroke="#E8B949" stroke-width="1.3" stroke-linecap="round" />
+      </g>
+
+      <!-- Ankh & Djed Pillar Medallion (Upper-Right) -->
+      <g transform="translate(1245, 240)" opacity="0.54">
+        <circle cx="0" cy="0" r="56" stroke="#2EC4B6" stroke-width="1.1" stroke-dasharray="5 4" />
+        <ellipse cx="0" cy="-18" rx="11" ry="15" stroke="#E8B949" stroke-width="2.2" />
+        <line x1="-22" y1="-2" x2="22" y2="-2" stroke="#E8B949" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="0" y1="-3" x2="0" y2="38" stroke="#E8B949" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="-12" y1="18" x2="12" y2="18" stroke="#2EC4B6" stroke-width="2" />
+        <line x1="-12" y1="26" x2="12" y2="26" stroke="#2EC4B6" stroke-width="2" />
+      </g>
+
+      <g stroke="#E8B949" stroke-opacity="0.24" stroke-width="1">
         <line x1="90" y1="360" x2="1510" y2="360" />
         <line x1="90" y1="402" x2="1510" y2="402" />
         <line x1="90" y1="680" x2="1510" y2="680" />
         <line x1="90" y1="722" x2="1510" y2="722" />
       </g>
 
-      <text x="800" y="388" text-anchor="middle" fill="#E8B949" fill-opacity="0.32" font-size="20" letter-spacing="14">
+      <text x="800" y="388" text-anchor="middle" fill="#E8B949" fill-opacity="0.34" font-size="20" letter-spacing="14">
         𓋹 𓂀 𓆣 𓇳 𐘀 𐘁 𐘂 𓅃 𓊽 𓏏 𐘃 𐘄 𐘚 𓆗 𓇯 𓊵 𐀀 𐀁 𓇼 𓁹
       </text>
-      <text x="800" y="708" text-anchor="middle" fill="#2EC4B6" fill-opacity="0.3" font-size="20" letter-spacing="14">
+      <text x="800" y="708" text-anchor="middle" fill="#2EC4B6" fill-opacity="0.32" font-size="20" letter-spacing="14">
         𐘚 𐘅 𐘆 𓇳 𓋹 𓊵 𓏙 𐀂 𐀃 𓆸 𓂀 𓅃 𐘇 𐘈 𓊽 𓆣 𐘉 𓇼
       </text>
 
-      <g transform="translate(260, 535)" opacity="0.62">
+      <!-- Minoan Sea-Wave Fresco Arc -->
+      <path d="M220 845 Q 320 812, 420 845 T 620 845 T 820 845 T 1020 845 T 1220 845 T 1380 845" stroke="#2EC4B6" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="10 6" />
+
+      <g transform="translate(260, 535)" opacity="0.64">
         <circle cx="0" cy="0" r="84" stroke="#E8B949" stroke-width="1.2" stroke-dasharray="6 4" />
         <path d="M-56 -16 Q0 -42 58 -14" stroke="#2EC4B6" stroke-width="3" stroke-linecap="round" />
         <path d="M-52 2 C-24 -22, 24 -22, 52 2 C24 24, -24 24, -52 2 Z" stroke="#E8B949" stroke-width="2.2" fill="#0B1D36" />
@@ -220,17 +344,21 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
         <path d="M-6 22 V52 C-6 62, -20 64, -24 54 M12 20 L38 48" stroke="#E8B949" stroke-width="2.2" stroke-linecap="round" />
       </g>
 
-      <g transform="translate(1310, 545)" opacity="0.62">
+      <g transform="translate(1310, 545)" opacity="0.64">
         <circle cx="0" cy="0" r="86" stroke="#D14936" stroke-width="1.4" stroke-dasharray="8 5" />
         <path d="M-54 44 L-38 -8 L-16 26 H16 L38 -8 L54 44 Z" fill="#E8B949" fill-opacity="0.18" stroke="#E8B949" stroke-width="2" />
         <path d="M0 26 V-58 M0 -32 C-24 -50, -38 -46, -38 -28 C-38 -10, -24 -6, 0 -24 C24 -42, 38 -38, 38 -28 C38 -10, 24 -6, 0 -24 Z" fill="#2EC4B6" fill-opacity="0.25" stroke="#E8B949" stroke-width="1.8" />
       </g>
 
-      <g transform="translate(0, 900)" opacity="0.55">
+      <g transform="translate(0, 900)" opacity="0.58">
         <polygon points="180,280 390,95 600,280" fill="#0C1E38" stroke="#E8B949" stroke-width="1.5" stroke-opacity="0.55" />
         <line x1="390" y1="95" x2="435" y2="280" stroke="#E8B949" stroke-width="0.9" stroke-opacity="0.35" />
         <polygon points="510,280 695,120 880,280" fill="#0A1930" stroke="#2EC4B6" stroke-width="1.3" stroke-opacity="0.45" />
         <polygon points="810,280 940,168 1070,280" fill="#0C1E38" stroke="#D14936" stroke-width="1.3" stroke-opacity="0.45" />
+        <!-- Obelisk & Twin Pylon -->
+        <polygon points="1175,280 1188,82 1198,64 1208,82 1221,280" fill="#0B1D36" stroke="#E8B949" stroke-width="1.4" stroke-opacity="0.55" />
+        <polygon points="1188,82 1198,64 1208,82" fill="#E8B949" fill-opacity="0.55" />
+        <polygon points="1280,280 1300,140 1375,140 1395,280" fill="#0A1930" stroke="#2EC4B6" stroke-width="1.2" stroke-opacity="0.45" />
       </g>
     </svg>
   </div>
@@ -262,6 +390,13 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
       ))}
     </div>
   </div>
+
+  {fireflies.slice(3, 13).map((f, idx) => (
+    <div
+      class="an-sun-mote"
+      style={`left: ${f.left}; top: ${f.top}; animation-delay: ${f.delay}; animation-duration: ${f.dur}; background-color: ${idx % 2 === 0 ? '#E8B949' : '#2EC4B6'};`}
+    />
+  ))}
 </div>
 </template>
 
@@ -293,17 +428,42 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
     </svg>
   </div>
 
-  <div class="fx-parallax-slow absolute inset-x-0 -top-4 h-[135%] opacity-48">
+  <div class="fx-parallax-slow absolute inset-x-0 -top-4 h-[135%] opacity-54">
     <svg class="w-full h-full" viewBox="0 0 1600 1200" fill="none" preserveAspectRatio="xMidYMid slice">
-      <g stroke="#E04646" stroke-opacity="0.34" stroke-width="2">
-        <path d="M80 390 H1120 V675 H420 V940 H1480" />
+      <!-- Codex Accordion Fold Vertical Dividers -->
+      <g stroke="#F59E0B" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="8 8">
+        <line x1="400" y1="50" x2="400" y2="1150" />
+        <line x1="800" y1="50" x2="800" y2="1150" />
+        <line x1="1200" y1="50" x2="1200" y2="1150" />
       </g>
-      <g stroke="#F59E0B" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="10 6">
-        <path d="M80 398 H1112 V667 H412 V948 H1480" />
+
+      <!-- Red & Gold Codex Guide Path -->
+      <g stroke="#E04646" stroke-opacity="0.38" stroke-width="2">
+        <path d="M80 180 H540 V390 H1120 V675 H420 V940 H1480" />
+      </g>
+      <g stroke="#F59E0B" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="10 6">
+        <path d="M80 188 H532 V398 H1112 V667 H412 V948 H1480" />
+      </g>
+
+      <!-- Plumed Serpent Wave & Xicalcoliuhqui Fret Band -->
+      <path d="M180 285 C 320 230, 460 340, 600 285 C 740 230, 880 340, 1020 285" stroke="#00C896" stroke-opacity="0.34" stroke-width="3" stroke-dasharray="14 6" />
+      <path d="M560 520 H660 V488 H710 V520 H810" stroke="#F59E0B" stroke-opacity="0.32" stroke-width="2" />
+      <path d="M890 835 H990 V803 H1040 V835 H1140" stroke="#00C896" stroke-opacity="0.32" stroke-width="2" />
+
+      <!-- Mixtec Tonalpohualli Day-Sign Medallions (Upper-Left & Mid-Right) -->
+      <g transform="translate(275, 180)" opacity="0.68">
+        <circle cx="0" cy="0" r="38" fill="#081A14" fill-opacity="0.75" stroke="#F59E0B" stroke-width="1.6" />
+        <circle cx="0" cy="0" r="28" stroke="#00C896" stroke-width="1.2" stroke-dasharray="4 3" />
+        <path d="M-14 6 L0 -16 L14 6 L0 16 Z" fill="#E04646" fill-opacity="0.55" stroke="#F59E0B" stroke-width="1.2" />
+      </g>
+      <g transform="translate(1240, 520)" opacity="0.65">
+        <circle cx="0" cy="0" r="44" fill="#081A14" fill-opacity="0.75" stroke="#00C896" stroke-width="1.6" />
+        <polygon points="0,-32 10,-10 32,0 10,10 0,32 -10,10 -32,0 -10,-10" fill="#F59E0B" fill-opacity="0.35" stroke="#F59E0B" stroke-width="1.3" />
+        <circle cx="0" cy="0" r="7" fill="#2DD4BF" />
       </g>
 
       {[
-        [560, 390], [860, 530], [680, 675], [1040, 810], [420, 810],
+        [560, 390], [860, 530], [680, 675], [1040, 810], [420, 810], [210, 660], [1160, 940],
       ].map(([dx, dy]) => (
         <g transform={`translate(${dx}, ${dy})`} opacity="0.72">
           <path d="M0 -42 H14 V-28 H28 V-14 H42 V14 H28 V28 H14 V42 H-14 V28 H-28 V14 H-42 V-14 H-28 V-28 H-14 Z" fill="#081A14" fill-opacity="0.7" stroke="#F59E0B" stroke-width="1.4" />
@@ -312,7 +472,15 @@ const fireflies = Array.from({ length: 16 }, (_, i) => ({
         </g>
       ))}
 
-      <g stroke="#00C896" stroke-opacity="0.3" stroke-width="1.5">
+      <!-- Codex Day-Count Dot Bars (1-to-5 Mixtec Numerals) -->
+      <g fill="#F59E0B" fill-opacity="0.48">
+        <circle cx="72" cy="360" r="4" /><circle cx="72" cy="378" r="4" /><circle cx="72" cy="396" r="4" />
+        <rect x="64" y="410" width="16" height="4" rx="1" fill="#00C896" />
+        <circle cx="1528" cy="640" r="4" /><circle cx="1528" cy="658" r="4" />
+        <rect x="1520" y="672" width="16" height="4" rx="1" fill="#E04646" />
+      </g>
+
+      <g stroke="#00C896" stroke-opacity="0.32" stroke-width="1.5">
         <path d="M26 60 V1140 M42 60 V1140" stroke="#F59E0B" stroke-opacity="0.25" />
         <path d="M1574 60 V1140 M1558 60 V1140" stroke="#F59E0B" stroke-opacity="0.25" />
       </g>
