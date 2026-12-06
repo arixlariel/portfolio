@@ -2139,11 +2139,11 @@ html[data-theme="japon"] .hero-gradient-text.svg-tactile-target:hover {
     svgInkBleed 0.4s ease-out;
 }
 
-/* CV Profile highlight chips (spaced naturally + tasteful color accents) */
+/* CV Profile highlight chips (theme-invariant high-contrast colors with 4 distinct group hues) */
 .cv-highlight-chip {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--bg-pill) 92%, transparent);
-  border: 1px solid var(--border-subtle);
+  color: #f1f5f9;
+  background: #131b2b;
+  border: 1px solid rgba(148, 163, 184, 0.34);
   transition:
     transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.22s ease,
@@ -2156,53 +2156,57 @@ html[data-theme="japon"] .hero-gradient-text.svg-tactile-target:hover {
 }
 
 .cv-highlight-chip[data-cv-chip-kind="lang"] {
-  background: color-mix(in srgb, var(--chip-color) 14%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--chip-color) 42%, var(--border-subtle));
+  color: #e0f2fe;
+  background: #0f253a;
+  border-color: rgba(56, 189, 248, 0.56);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="lang"] .cv-chip-dot {
-  background: var(--chip-color);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--chip-color) 65%, transparent);
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="lang"]:hover {
-  border-color: color-mix(in srgb, var(--chip-color) 58%, transparent);
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--chip-color) 55%, transparent);
+  border-color: rgba(56, 189, 248, 0.82);
+  box-shadow: 0 6px 16px -8px rgba(56, 189, 248, 0.55);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="tech"] {
-  background: color-mix(in srgb, var(--theme-accent) 10%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent) 30%, var(--border-subtle));
+  color: #f3e8ff;
+  background: #231639;
+  border-color: rgba(192, 132, 252, 0.56);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="tech"]:hover {
-  border-color: color-mix(in srgb, var(--theme-accent) 52%, transparent);
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--theme-accent) 46%, transparent);
+  border-color: rgba(192, 132, 252, 0.82);
+  box-shadow: 0 6px 16px -8px rgba(168, 85, 247, 0.55);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="soft"] {
-  background: color-mix(in srgb, var(--theme-accent-2) 10%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent-2) 28%, var(--border-subtle));
+  color: #fef3c7;
+  background: #2b1f0d;
+  border-color: rgba(251, 191, 36, 0.56);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="soft"]:hover {
-  border-color: color-mix(in srgb, var(--theme-accent-2) 48%, transparent);
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--theme-accent-2) 42%, transparent);
+  border-color: rgba(251, 191, 36, 0.82);
+  box-shadow: 0 6px 16px -8px rgba(245, 158, 11, 0.55);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="ready"] {
-  background: color-mix(in srgb, var(--theme-accent-3) 12%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent-3) 36%, var(--border-subtle));
+  color: #d1fae5;
+  background: #0d2921;
+  border-color: rgba(52, 211, 153, 0.58);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="ready"] .cv-chip-dot {
-  background: var(--theme-accent-3);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--theme-accent-3) 70%, transparent);
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
 }
 
 .cv-highlight-chip[data-cv-chip-kind="ready"]:hover {
-  border-color: color-mix(in srgb, var(--theme-accent-3) 58%, transparent);
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--theme-accent-3) 52%, transparent);
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 6px 16px -8px rgba(16, 185, 129, 0.58);
 }
 
 /* Aurora editorial tags + .badge-self use the clean borealis sheen above instead of liquid SVG distortion */

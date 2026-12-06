@@ -2,11 +2,11 @@
 import { cvConfig } from '@/config/cv';
 import { withBase } from '@/config/site';
 
-const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; color?: string; showDot?: boolean }> = [
-  { kind: 'lang', color: '#60a5fa', showDot: true },
-  { kind: 'lang', color: '#f43f5e', showDot: true },
-  { kind: 'lang', color: '#fbbf24', showDot: true },
-  { kind: 'lang', color: '#a78bfa', showDot: true },
+const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; showDot?: boolean }> = [
+  { kind: 'lang', showDot: true },
+  { kind: 'lang', showDot: true },
+  { kind: 'lang', showDot: true },
+  { kind: 'lang', showDot: true },
   { kind: 'tech' },
   { kind: 'tech' },
   { kind: 'tech' },
@@ -105,7 +105,6 @@ const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; 
               <span
                 data-cv-highlight-idx={idx}
                 data-cv-chip-kind={chip.kind}
-                style={chip.color ? `--chip-color: ${chip.color};` : undefined}
                 class="cv-highlight-chip inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-[12px] font-medium"
               >
                 {chip.showDot && <span class="cv-chip-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>}
