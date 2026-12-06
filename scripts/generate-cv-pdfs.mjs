@@ -67,6 +67,24 @@ async function launchBrowser() {
   }
 }
 
+async function captureAuroraBackdrop(browser, port) {
+  const ctx = await browser.newContext({ viewport: { width: 794, height: 1122 }, deviceScaleFactor: 1.5 });
+  const page = await ctx.newPage();
+  await page.goto(`http://127.0.0.1:${port}/portfolio/?lang=es&theme=aurora`, {
+    waitUntil: 'networkidle',
+  });
+  await page.addStyleTag({
+    content: `
+      main, header, footer, command-palette, qr-modal, .scroll-progress-bar { display: none !important; }
+      #fx-stage { position: fixed !important; inset: 0 !important; width: 794px !important; height: 1122px !important; }
+      .fx-aurora { opacity: 1 !important; }
+    `,
+  });
+  const buf = await page.screenshot({ type: 'jpeg', quality: 82 });
+  await ctx.close();
+  return `data:image/jpeg;base64,${buf.toString('base64')}`;
+}
+
 async function main() {
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
     throw new Error('No existe dist/index.html. Ejecuta astro build antes de generar los PDFs del CV.');
@@ -77,12 +95,19 @@ async function main() {
   const browser = await launchBrowser();
 
   try {
+    const auroraDataUri = await captureAuroraBackdrop(browser, port);
+
     for (const lang of ['es', 'en']) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(`http://127.0.0.1:${port}/portfolio/?lang=${lang}&theme=aurora`, {
         waitUntil: 'networkidle',
       });
+      await page.evaluate((src) => {
+        document.querySelectorAll('[data-aurora-bg]').forEach((img) => {
+          img.setAttribute('src', src);
+        });
+      }, auroraDataUri);
       await page.evaluate(() => document.fonts?.ready);
       await page.emulateMedia({ media: 'print' });
 
