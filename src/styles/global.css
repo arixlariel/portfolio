@@ -1541,13 +1541,13 @@ html[data-theme="cyberpunk"] [data-profile-username] {
 
 @media (max-width: 639px) {
   .hero-title {
-    font-size: clamp(1.38rem, 5.9vw, 1.78rem);
-    line-height: 1.12;
+    font-size: clamp(1.75rem, 7.6vw, 2.35rem);
+    line-height: 1.06;
   }
 
   html[data-theme="cyberpunk"] .hero-title {
-    font-size: clamp(1.08rem, 4.5vw, 1.38rem);
-    line-height: 1.15;
+    font-size: clamp(1.32rem, 5.6vw, 1.72rem);
+    line-height: 1.1;
   }
 
   html[data-theme="cyberpunk"] [data-profile-username] {
@@ -1556,7 +1556,8 @@ html[data-theme="cyberpunk"] [data-profile-username] {
 
   html[data-theme="voynich"] .hero-title,
   html[data-theme="antiguo"] .hero-title {
-    font-size: clamp(1.24rem, 5.2vw, 1.58rem);
+    font-size: clamp(1.5rem, 6.4vw, 1.98rem);
+    line-height: 1.08;
   }
 
   .hero-pills,

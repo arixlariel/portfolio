@@ -268,7 +268,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
       },
       {
         period: '2024',
-        title: 'High School Diploma in Physics, Chemistry & Technology',
+        title: 'Spanish Baccalaureate in Physics, Chemistry & Technology',
         institution: 'IES La Granja',
       },
     ],
