@@ -37,186 +37,200 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   data-built-at={String(Date.now())}
   data-built-sha={(process.env.GITHUB_SHA || 'local').slice(0, 7)}
 >
-  <!-- Prominent Balanced Hero (Left profile block matches full height of Right counters + enlarged search bar) -->
+  <!-- Prominent Balanced Hero (Aligned Avatar + Title on Mobile/Tablet, Search aligned with Pills on Desktop) -->
   <section class="relative z-30 pt-8 pb-8 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-10" aria-label="Presentación y resumen">
     <div class="max-w-[1680px] mx-auto">
-      <div class="flex flex-col lg:flex-row lg:items-stretch justify-between gap-7 lg:gap-5 2xl:gap-10">
-        <!-- Left: Large Avatar + Prominent Name/Handle + Bio + Quick Actions -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-5 2xl:gap-7 flex-1 min-w-0">
-          <div class="hero-avatar-frame w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-[26px] lg:rounded-[32px] p-[2.5px] shrink-0">
-            <img
-              data-profile-avatar
-              data-initial-avatar={profile.avatarUrl}
-              src={withBase('/avatar.webp')}
-              onerror={`this.onerror=null;this.src='${profile.avatarUrl}';`}
-              alt={`Foto de perfil de ${profile.name || siteConfig.displayName}`}
-              width="160"
-              height="160"
-              fetchpriority="high"
-              decoding="sync"
-              class="hero-avatar-img w-full h-full rounded-[24px] lg:rounded-[30px] object-cover bg-slate-900"
-            />
+      <div class="hero-grid">
+        <div class="hero-avatar hero-avatar-frame w-[84px] h-[84px] sm:w-28 sm:h-28 lg:w-40 lg:h-40 rounded-[22px] sm:rounded-[26px] lg:rounded-[32px] p-[2.5px] shrink-0">
+          <img
+            data-profile-avatar
+            data-initial-avatar={profile.avatarUrl}
+            src={withBase('/avatar.webp')}
+            onerror={`this.onerror=null;this.src='${profile.avatarUrl}';`}
+            alt={`Foto de perfil de ${profile.name || siteConfig.displayName}`}
+            width="160"
+            height="160"
+            fetchpriority="high"
+            decoding="sync"
+            class="hero-avatar-img w-full h-full rounded-[20px] sm:rounded-[24px] lg:rounded-[30px] object-cover bg-slate-900"
+          />
+        </div>
+
+        <div class="hero-title-wrap min-w-0">
+          <h1 class="hero-title font-display text-[1.42rem] min-[400px]:text-[1.55rem] sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.12] sm:leading-[1.08]">
+            <span data-i18n="heroGreeting" class="text-[var(--text-primary)]">Hola, soy </span>
+            <span data-profile-username data-text={profile.name || siteConfig.displayName} class="hero-gradient-text sm:whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
+          </h1>
+        </div>
+
+        <p
+          data-profile-bio
+          data-is-default-bio={profile.bio ? 'false' : 'true'}
+          data-hero-reveal
+          style="--hero-step: 1;"
+          class="hero-bio text-[15px] sm:text-base lg:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed"
+        >
+          {profile.bio || siteConfig.defaultBio}
+        </p>
+
+        <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo, ES/EN, QR -->
+        <div data-hero-reveal style="--hero-step: 2;" class="hero-pills flex flex-wrap items-center gap-1.5 2xl:gap-2">
+          <button
+            type="button"
+            data-scroll-sobre-mi
+            data-magnetic="4.5"
+            class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
+          >
+            <span data-i18n="btnAbout">Sobre mí</span>
+            <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↓</span>
+          </button>
+
+          <a
+            href={withBase('/cv.pdf')}
+            download={cvConfig.pdfDownloadFilename}
+            data-magnetic="4.5"
+            data-i18n-aria="btnCvAria"
+            aria-label="Descargar CV en PDF"
+            class="cta-live-btn inline-flex items-center gap-1.5 sm:gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span data-i18n="btnCv">Descargar CV</span>
+          </a>
+
+          <a
+            data-profile-github-link
+            href={profile.htmlUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic="4.5"
+            aria-label={`GitHub de ${profile.name || siteConfig.displayName}`}
+            class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              ></path>
+            </svg>
+            <span>GitHub</span>
+            <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href={siteConfig.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic="4.5"
+            aria-label={`LinkedIn de ${profile.name || siteConfig.displayName}`}
+            class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+            </svg>
+            <span>LinkedIn</span>
+            <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↗</span>
+          </a>
+
+          <StyleSwitcher />
+
+          <button
+            type="button"
+            data-lang-toggle
+            data-current-lang="es"
+            data-magnetic="4"
+            data-i18n-aria="langToggleTitle"
+            data-i18n-title="langToggleTitle"
+            title="Cambiar idioma"
+            aria-label="Cambiar idioma"
+            class="surface-pill lang-toggle-btn inline-flex items-center gap-1 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
+          >
+            <span data-lang-es class="is-active-lang">ES</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span data-lang-en>EN</span>
+          </button>
+
+          <button
+            type="button"
+            data-open-qr
+            data-magnetic="4"
+            data-i18n-aria="qrBtnAria"
+            data-i18n-title="qrBtnTitle"
+            title="Mostrar código QR de la web"
+            aria-label="Mostrar código QR de la web"
+            aria-haspopup="dialog"
+            class="surface-pill qr-trigger-btn inline-flex items-center justify-center gap-1.5 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
+          >
+            <svg data-mag-glyph class="w-4 h-4 shrink-0 text-[var(--theme-accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1" />
+            </svg>
+            <span>QR</span>
+          </button>
+        </div>
+
+        <!-- Metric Counters -->
+        <div data-hero-reveal style="--hero-step: 3;" class="hero-stats grid grid-cols-3 gap-2.5 2xl:gap-3 w-full">
+          <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+            <div data-stat-repos class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
+              {repos.length}
+            </div>
+            <div data-i18n="statRepos" class="text-xs font-medium text-[var(--text-muted)] mt-1">Repositorios</div>
           </div>
 
-          <div class="flex flex-col justify-center space-y-3 min-w-0">
-            <div>
-              <h1 class="hero-title font-display text-3xl sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.08]">
-                <span data-i18n="heroGreeting" class="text-[var(--text-primary)]">Hola, soy </span>
-                <span data-profile-username data-text={profile.name || siteConfig.displayName} class="hero-gradient-text sm:whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
-              </h1>
-              <p
-                data-profile-bio
-                data-is-default-bio={profile.bio ? 'false' : 'true'}
-                data-hero-reveal
-                style="--hero-step: 1;"
-                class="mt-2.5 text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed"
-              >
-                {profile.bio || siteConfig.defaultBio}
-              </p>
+          <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+            <div data-stat-webs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent-2)] tabular-nums">
+              {liveWebsCount}
             </div>
+            <div data-i18n="statWebs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Webs</div>
+          </div>
 
-            <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo, ES/EN -->
-            <div data-hero-reveal style="--hero-step: 2;" class="flex flex-wrap items-center gap-1.5 2xl:gap-2 pt-1">
-              <button
-                type="button"
-                data-scroll-sobre-mi
-                data-magnetic="4.5"
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
-              >
-                <span data-i18n="btnAbout">Sobre mí</span>
-                <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↓</span>
-              </button>
-
-              <a
-                href={withBase('/cv.pdf')}
-                download={cvConfig.pdfDownloadFilename}
-                data-magnetic="4.5"
-                data-i18n-aria="btnCvAria"
-                aria-label="Descargar CV en PDF"
-                class="cta-live-btn inline-flex items-center gap-1.5 sm:gap-2 h-10 px-3 2xl:px-4 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap"
-              >
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span data-i18n="btnCv">Descargar CV</span>
-              </a>
-
-              <a
-                data-profile-github-link
-                href={profile.htmlUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-magnetic="4.5"
-                aria-label={`GitHub de ${profile.name || siteConfig.displayName}`}
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
-              >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    fill-rule="evenodd"
-                    clip-rule="evenodd"
-                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                  ></path>
-                </svg>
-                <span>GitHub</span>
-                <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↗</span>
-              </a>
-
-              <a
-                href={siteConfig.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-magnetic="4.5"
-                aria-label={`LinkedIn de ${profile.name || siteConfig.displayName}`}
-                class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
-              >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                </svg>
-                <span>LinkedIn</span>
-                <span data-mag-glyph class="text-[11px] opacity-65" aria-hidden="true">↗</span>
-              </a>
-
-              <StyleSwitcher />
-
-              <button
-                type="button"
-                data-lang-toggle
-                data-current-lang="es"
-                data-magnetic="4"
-                data-i18n-aria="langToggleTitle"
-                data-i18n-title="langToggleTitle"
-                title="Cambiar idioma"
-                aria-label="Cambiar idioma"
-                class="surface-pill lang-toggle-btn inline-flex items-center gap-1 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
-              >
-                <span data-lang-es class="is-active-lang">ES</span>
-                <span class="opacity-40" aria-hidden="true">/</span>
-                <span data-lang-en>EN</span>
-              </button>
+          <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+            <div data-stat-langs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent)] tabular-nums">
+              {uniqueLanguageKeys.size}
             </div>
+            <div data-i18n="statLangs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Lenguajes</div>
           </div>
         </div>
 
-        <!-- Right: Metric Counters stacked over Enlarged Search Bar -->
-        <div class="flex flex-col justify-between gap-4 w-full lg:w-[344px] xl:w-[356px] 2xl:w-[432px] shrink-0">
-          <div data-hero-reveal style="--hero-step: 3;" class="grid grid-cols-3 gap-2.5 2xl:gap-3">
-            <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
-              <div data-stat-repos class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
-                {repos.length}
-              </div>
-              <div data-i18n="statRepos" class="text-xs font-medium text-[var(--text-muted)] mt-1">Repositorios</div>
-            </div>
-
-            <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
-              <div data-stat-webs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent-2)] tabular-nums">
-                {liveWebsCount}
-              </div>
-              <div data-i18n="statWebs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Webs</div>
-            </div>
-
-            <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
-              <div data-stat-langs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent)] tabular-nums">
-                {uniqueLanguageKeys.size}
-              </div>
-              <div data-i18n="statLangs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Lenguajes</div>
-            </div>
-          </div>
-
-          <!-- Enlarged Search Input ('/' shortcut) + Clickable Command Palette (⌘K) Trigger -->
-          <div data-hero-reveal style="--hero-step: 4;" class="relative w-full">
-            <svg
-              class="w-5 h-5 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="search"
-              data-repo-search
-              autocomplete="off"
-              spellcheck="false"
-              data-i18n-aria="searchAria"
-              data-i18n-placeholder="searchPlaceholder"
-              aria-label="Buscar repositorio"
-              placeholder="Buscar repositorio"
-              class="repo-search-input w-full h-12 pl-12 pr-20 rounded-2xl text-sm bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-all"
-            />
-            <button
-              type="button"
-              data-open-palette
-              data-magnetic="3.5"
-              data-i18n-title="openPaletteTitle"
-              data-i18n-aria="openPaletteTitle"
-              title="Abrir paleta de comandos"
-              aria-label="Abrir paleta de comandos"
-              class="cmd-trigger-btn inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
-            >
-              <span data-mag-glyph data-palette-shortcut>⌘ K</span>
-            </button>
-          </div>
+        <!-- Enlarged Search Input ('/' shortcut) + Clickable Command Palette (⌘K) Trigger -->
+        <div data-hero-reveal style="--hero-step: 4;" class="hero-search relative w-full">
+          <svg
+            class="w-5 h-5 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="search"
+            data-repo-search
+            autocomplete="off"
+            spellcheck="false"
+            data-i18n-aria="searchAria"
+            data-i18n-placeholder="searchPlaceholder"
+            aria-label="Buscar repositorio"
+            placeholder="Buscar repositorio"
+            class="repo-search-input w-full h-12 pl-12 pr-20 rounded-2xl text-sm bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-all"
+          />
+          <button
+            type="button"
+            data-open-palette
+            data-magnetic="3.5"
+            data-i18n-title="openPaletteTitle"
+            data-i18n-aria="openPaletteTitle"
+            title="Abrir paleta de comandos"
+            aria-label="Abrir paleta de comandos"
+            class="cmd-trigger-btn inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+          >
+            <span data-mag-glyph data-palette-shortcut>⌘ K</span>
+          </button>
         </div>
       </div>
     </div>

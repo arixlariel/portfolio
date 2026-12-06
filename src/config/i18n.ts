@@ -56,6 +56,12 @@ export interface I18nDictionary {
   styleTriggerPrefix: string;
   styleTriggerTitle: string;
   langToggleTitle: string;
+  qrBtnTitle: string;
+  qrBtnAria: string;
+  qrDialogAria: string;
+  qrSubtitle: string;
+  qrCopyLink: string;
+  qrCloseAria: string;
   themes: Record<ThemeId, { label: string; subtitle: string }>;
   paletteAriaLabel: string;
   palettePlaceholder: string;
@@ -89,6 +95,7 @@ export interface I18nDictionary {
   paletteFooterSelect: string;
   paletteFooterClose: string;
   toastEmailCopied: string;
+  toastUrlCopied: string;
   toastSecretUnlocked: string;
   toastLangSwitched: string;
 }
@@ -132,6 +139,12 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     styleTriggerPrefix: 'Estilo visual: ',
     styleTriggerTitle: 'Cambiar estilo visual',
     langToggleTitle: 'Cambiar idioma',
+    qrBtnTitle: 'Mostrar código QR de la web',
+    qrBtnAria: 'Mostrar código QR de la web',
+    qrDialogAria: 'Código QR de la web',
+    qrSubtitle: 'Escanea para abrir la web',
+    qrCopyLink: 'Copiar enlace',
+    qrCloseAria: 'Cerrar código QR',
     themes: {
       aurora: { label: 'Aurora', subtitle: 'Espacio & Boreal' },
       cyberpunk: { label: 'Cyberpunk', subtitle: 'Night City' },
@@ -172,6 +185,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     paletteFooterSelect: 'Ejecutar',
     paletteFooterClose: 'Cerrar',
     toastEmailCopied: 'Correo copiado al portapapeles',
+    toastUrlCopied: 'Enlace copiado al portapapeles',
     toastSecretUnlocked: 'Estilos secretos desbloqueados',
     toastLangSwitched: 'Idioma cambiado a Español',
   },
@@ -285,6 +299,12 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     styleTriggerPrefix: 'Visual style: ',
     styleTriggerTitle: 'Switch visual style',
     langToggleTitle: 'Switch language',
+    qrBtnTitle: 'Show website QR code',
+    qrBtnAria: 'Show website QR code',
+    qrDialogAria: 'Website QR code',
+    qrSubtitle: 'Scan to open the website',
+    qrCopyLink: 'Copy link',
+    qrCloseAria: 'Close QR code',
     themes: {
       aurora: { label: 'Aurora', subtitle: 'Space & Borealis' },
       cyberpunk: { label: 'Cyberpunk', subtitle: 'Night City' },
@@ -325,6 +345,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     paletteFooterSelect: 'Run',
     paletteFooterClose: 'Close',
     toastEmailCopied: 'Email copied to clipboard',
+    toastUrlCopied: 'Link copied to clipboard',
     toastSecretUnlocked: 'Secret styles unlocked',
     toastLangSwitched: 'Language switched to English',
   },

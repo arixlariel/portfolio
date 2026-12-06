@@ -98,7 +98,7 @@ const HIGHLIGHT_META: ReadonlyArray<{ kind: 'lang' | 'tech' | 'soft' | 'ready'; 
           </p>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-y-2 gap-x-2 pt-3.5 mt-auto border-t border-[var(--border-subtle)]">
+        <div class="relative z-10 flex flex-wrap items-center justify-evenly gap-y-2 gap-x-2 pt-3.5 mt-auto border-t border-[var(--border-subtle)]">
           {cvConfig.highlights.map((item, idx) => {
             const chip = HIGHLIGHT_META[idx] || { kind: 'tech' };
             return (

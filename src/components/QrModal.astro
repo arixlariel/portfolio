@@ -1,0 +1,279 @@
+---
+import QRCode from 'qrcode';
+import { getFullUrl, siteConfig } from '@/config/site';
+
+const portfolioUrl = `${getFullUrl('/').replace(/\/+$/, '')}/`;
+const displayUrl = portfolioUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+const qr = QRCode.create(portfolioUrl, { errorCorrectionLevel: 'Q' });
+const size = qr.modules.size;
+const quiet = 4;
+const viewSize = size + quiet * 2;
+const pathParts: string[] = [];
+
+for (let r = 0; r < size; r++) {
+  for (let c = 0; c < size; c++) {
+    if (qr.modules.get(r, c)) {
+      pathParts.push(`M${c + quiet},${r + quiet}h1v1h-1z`);
+    }
+  }
+}
+
+const qrPath = pathParts.join('');
+---
+
+<qr-modal data-url={portfolioUrl}>
+  <dialog
+    data-qr-dialog
+    closedby="any"
+    tabindex="-1"
+    data-i18n-aria="qrDialogAria"
+    aria-label="Código QR de la web"
+    aria-labelledby="qr-dialog-title"
+    class="qr-dialog"
+  >
+    <div class="qr-panel w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] overflow-hidden flex flex-col p-5 sm:p-6 gap-5">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="qr-dialog-title" class="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)] leading-tight">
+            {siteConfig.displayName}
+          </h2>
+          <p data-i18n="qrSubtitle" class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+            Escanea para abrir la web
+          </p>
+        </div>
+
+        <button
+          type="button"
+          data-qr-close
+          data-magnetic="3.5"
+          data-i18n-aria="qrCloseAria"
+          aria-label="Cerrar código QR"
+          class="surface-pill inline-flex items-center justify-center w-9 h-9 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+        >
+          <span data-mag-glyph aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <!-- High-Contrast QR Stage -->
+      <div class="mx-auto rounded-2xl bg-white p-3.5 sm:p-4 shadow-xl ring-1 ring-black/10">
+        <svg
+          data-qr-svg
+          viewBox={`0 0 ${viewSize} ${viewSize}`}
+          shape-rendering="crispEdges"
+          role="img"
+          aria-label={`QR ${portfolioUrl}`}
+          class="block w-[min(68vw,272px)] h-[min(68vw,272px)] sm:w-[296px] sm:h-[296px]"
+        >
+          <rect width={viewSize} height={viewSize} fill="#ffffff" />
+          <path d={qrPath} fill="#090d16" />
+        </svg>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3.5 border-t border-[var(--border-subtle)]">
+        <a
+          href={portfolioUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-xs text-[var(--theme-accent)] hover:underline truncate max-w-full"
+        >
+          {displayUrl}
+        </a>
+
+        <button
+          type="button"
+          data-qr-copy
+          data-magnetic="3.5"
+          class="surface-pill inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span data-i18n="qrCopyLink">Copiar enlace</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</qr-modal>
+
+<script>
+  import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
+
+  let supportsDisplayTransition: boolean | undefined;
+
+  function canTransitionDisplay(): boolean {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit(): boolean {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  function getActiveLang(): PortfolioLang {
+    const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
+    if (typeof win.__getPortfolioLang === 'function') return win.__getPortfolioLang();
+    return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  }
+
+  class QrModalElement extends HTMLElement {
+    private isOpen = false;
+    private lastTouchY = 0;
+    private bound = false;
+
+    private get dialogEl(): HTMLDialogElement | null {
+      return this.querySelector<HTMLDialogElement>('[data-qr-dialog]');
+    }
+
+    private onGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('[data-open-qr]')) {
+        e.preventDefault();
+        this.open();
+      }
+    };
+
+    private onDocumentWheel = (e: WheelEvent) => {
+      if (!this.isOpen) return;
+      e.preventDefault();
+    };
+
+    private onDocumentTouchStart = (e: TouchEvent) => {
+      if (!this.isOpen) return;
+      this.lastTouchY = e.touches[0]?.clientY ?? 0;
+    };
+
+    private onDocumentTouchMove = (e: TouchEvent) => {
+      if (!this.isOpen) return;
+      void this.lastTouchY;
+      e.preventDefault();
+    };
+
+    connectedCallback() {
+      if (this.bound) return;
+      this.bound = true;
+
+      const win = window as unknown as {
+        __openQrModal?: () => void;
+        __showPortfolioToast?: (msg: string, variant?: 'default' | 'star') => void;
+      };
+      win.__openQrModal = () => this.open();
+
+      const dialog = this.dialogEl;
+      if (dialog) {
+        dialog.addEventListener('close', () => {
+          this.isOpen = false;
+          dialog.removeAttribute('data-closing');
+          document.documentElement.classList.remove('is-qr-open');
+        });
+
+        dialog.addEventListener('cancel', (event) => {
+          if (!supportsTopLayerExit()) {
+            event.preventDefault();
+            this.close();
+          }
+        });
+
+        // Fallback light-dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          let pressedOutside = false;
+          const isOutsideDialog = (e: PointerEvent) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = isOutsideDialog(e);
+          });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && isOutsideDialog(e)) {
+              pressedOutside = false;
+              this.close();
+            }
+          });
+        }
+      }
+
+      this.querySelector('[data-qr-close]')?.addEventListener('click', () => this.close());
+      this.querySelector('[data-qr-copy]')?.addEventListener('click', () => {
+        const url = this.getAttribute('data-url') || window.location.href;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(url).catch(() => {});
+        }
+        const dict = I18N_COPY[getActiveLang()];
+        win.__showPortfolioToast?.(dict.toastUrlCopied);
+      });
+
+      document.addEventListener('click', this.onGlobalClick);
+      document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
+      document.addEventListener('touchstart', this.onDocumentTouchStart, { passive: true });
+      document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('click', this.onGlobalClick);
+      document.removeEventListener('wheel', this.onDocumentWheel);
+      document.removeEventListener('touchstart', this.onDocumentTouchStart);
+      document.removeEventListener('touchmove', this.onDocumentTouchMove);
+      document.documentElement.classList.remove('is-qr-open');
+    }
+
+    public open() {
+      const dialog = this.dialogEl;
+      if (!dialog) return;
+
+      dialog.removeAttribute('data-closing');
+      this.isOpen = true;
+      document.documentElement.classList.add('is-qr-open');
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      dialog.focus({ preventScroll: true });
+    }
+
+    public async close() {
+      const dialog = this.dialogEl;
+      if (!dialog || !dialog.open) {
+        this.isOpen = false;
+        document.documentElement.classList.remove('is-qr-open');
+        return;
+      }
+
+      this.isOpen = false;
+      document.documentElement.classList.remove('is-qr-open');
+
+      if (!supportsTopLayerExit()) {
+        dialog.setAttribute('data-closing', '');
+        const animations = dialog.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => window.setTimeout(r, 350)),
+          ]);
+        }
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+      }
+
+      if (dialog.open) {
+        dialog.close();
+      }
+    }
+  }
+
+  if (!customElements.get('qr-modal')) {
+    customElements.define('qr-modal', QrModalElement);
+  }
+</script>
