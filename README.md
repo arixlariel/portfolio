@@ -1,8 +1,6 @@
-# Ariel Bustillo León — Portfolio 🚀
+# Ariel Bustillo León — Portfolio 🔭
 
-Portafolio web interactivo y currículum técnico sincronizado automáticamente con mi cuenta de GitHub [`@arixlariel`](https://github.com/arixlariel) (`ID 252066933`), publicado en **[`https://arixlariel.github.io/portfolio/`](https://arixlariel.github.io/portfolio/)**.
-
-Diseñado desde cero como una aplicación estática ultrarrápida orientada a **rendimiento (Core Web Vitals / Zero CLS)**, **accesibilidad**, **automatización CI/CD** y **arquitectura modular sin frameworks de runtime en cliente**.
+Portafolio web interactivo a modo de currículum sincronizado automáticamente con mi cuenta de GitHub. Diseñado desde cero como una aplicación estática ultrarrápida orientada a **rendimiento, Zero CLS y arquitectura modular sin frameworks de runtime en el cliente para priorizar el rendimiento móvil
 
 ---
 
@@ -105,48 +103,35 @@ portfolio/
 
 ---
 
-## 4. Sincronización con GitHub y Generación de Miniaturas
+## 4. Sincronización con GitHub y Previews
 
-El portafolio está vinculado al identificador numérico inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios:
+El portafolio está vinculado al identificador inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios:
 
-- **Pre-renderizado + Reconciliación en cliente (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks y porcentajes reales de lenguajes; en el navegador se vuelve a consultar la API pública de GitHub para reflejar al instante nuevos repos, descripciones o fechas de push sin esperar al siguiente despliegue
-- **Miniaturas duales (`scripts/generate-repo-thumbs.mjs`)**:
-  - **Repositorios con web desplegada**: Playwright lanza Chromium headless, espera a que la página estabilice fuentes/animaciones y genera capturas WebP (`640×360` y `420×236`)
-  - **Repositorios de librería/código**: Satori + Resvg renderizan una carátula tipográfica estilo terminal con lenguaje dominante y estadísticas del proyecto
+- **Sincronización con GitHub (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks y porcentajes reales de lenguajes usados. En el navegador se vuelve a consultar la API pública de GitHub para reflejar cambios al instante sin esperar al siguiente despliegue
+- **Previews (`scripts/generate-repo-thumbs.mjs`)**: Para los repositorios con web desplegada Playwright lanza Chromium headless, espera a que la página estabilice fuentes/animaciones y genera capturas WebP (`640×360` y `420×236`). En repositorios de solo código, Satori + Resvg renderizan una carátula estilo terminal recopilando estadísticas del proyecto
 
 ---
 
-## 5. Sistema de Temas, i18n, Deeplinks y Accesibilidad
+## 5. Estilos, Deeplinks y Accesibilidad
 
-- **Script síncrono anti-FOUC (`BaseLayout.astro`)**: Resuelve `?lang=` / `?theme=` de la URL y `localStorage` antes del primer pintado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario activa un tema que las requiere
-- **Montaje diferido de escenas (`<template>`)**: El DOM vectorial de cada universo visual solo se inyecta en `#fx-stage` cuando ese tema está activo; los temas secretos (*Voynich*, *Antiguo*, *Mixteca*) son efímeros por sesión y se desbloquean desde la paleta de comandos o escribiendo `/secret` en el buscador
-- **Sistema de deeplinks y QR dinámico**:
-  - Soporta `?lang=es|en`, `?theme=aurora|cyberpunk|japon`, `?q=<búsqueda>` y anclas directas (`#proyectos`, `#sobre-mi`)
-  - Al cambiar de idioma se actualiza la URL con `history.replaceState` y `<qr-modal>` regenera en el cliente el SVG del código QR (`?lang=es` o `?lang=en`) junto con el enlace copiable del pie
-- **Accesibilidad y UX**:
-  - Navegación por teclado completa (`/` para buscar, `⌘K` / `Ctrl+K` para paleta de comandos, `Esc` y clic fuera para cerrar modales `<dialog>`)
-  - Región viva (`role="status"`, `aria-live="polite"`) para notificaciones toast al copiar el correo, copiar enlaces, cambiar idioma o desbloquear estilos
+- **Script de pintado (`BaseLayout.astro`)**: Resuelve `?lang=` (o `?theme=`) de la URL y `localStorage` antes del primer renderizado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario las necesite
+- **Deeplinks y QRs**
+  - Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` y anclas directas (`#proyectos`, `#sobre-mi`). Con los idiomas se regenera en el cliente el SVG del código QR, ajustando el enlace copiable del pie
+- **Accesibilidad**:
+  - Navegación completa por teclado (`Ctrl+K` o `⌘K` para abrir el menu de accesos directos)
+  - Notificaciones tipo toast (`role="status"`, `aria-live="polite"`) al copiar el correo, enlaces, cambiar de idioma o desbloquear los estilos ocultos...
 
 ---
 
-## 6. SEO, Open Graph y Rendimiento
+## 6. SEO y Rendimiento
 
-- **Datos estructurados Schema.org (JSON-LD)**: Emisión en [`src/pages/index.astro`](src/pages/index.astro) de grafos `WebSite`, `ProfilePage`, `Person` (formación, idiomas, enlaces sociales y habilidades) e `ItemList` con los proyectos publicados
-- **Metadatos sociales completos**: Tarjeta `og.png` (`1200×630`), `canonical`, `sitemap.xml`, `robots.txt` y `site.webmanifest` generados en build
-- **Modo rendimiento móvil y ahorro de batería**: En dispositivos táctiles (`hover: none`, `pointer: coarse`, `<= 1024px`) y bajo `prefers-reduced-motion: reduce`, se desactivan partículas decorativas pesadas, filtros SVG y parallax continuo para mantener `60 fps` estables
+- **Datos estructurados en `Schema.org`**: Emisión en [`src/pages/index.astro`](src/pages/index.astro) de grafos `WebSite`, `ProfilePage`, `Person` (formación, idiomas, enlaces sociales y habilidades) e `ItemList` con los proyectos publicados
+- **Metadatos configurados**: Tarjeta `og.png` (`1200×630`), `canonical`, `sitemap.xml`, `robots.txt` y `site.webmanifest` en build
+- **Pantallas táctiles**: Se desactivan partículas decorativas pesadas, filtros SVG y el parallax continuo para mantener una frecuencia de refresco estable en todo tipo de procesador
 
 ---
 
-## 7. Despliegue, CI/CD y Desarrollo Local
-
-El flujo definido en [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) ejecuta automáticamente en cada `push` a `main` y mediante cron diario a las `02:00 CET`:
-
-1. Instalación de dependencias (`Node 22`) y navegador Chromium de Playwright
-2. Ejecución de `npm run build` (generación de `og.png`, `/cv.pdf`, capturas WebP, compilación estática de Astro 5 y refresco de miniatura propia)
-3. Verificación estricta de artefactos (`index.html`, `404.html`, `og.png`, `cv.pdf`, favicons, miniaturas WebP, manifest y SEO)
-4. Publicación en **GitHub Pages** y ejecución posterior de **Lighthouse CI** en Mobile y Desktop
-
-### Desarrollo local
+## 7. Despliegue local
 
 ```bash
 git clone https://github.com/arixlariel/portfolio.git
