@@ -91,7 +91,7 @@ export interface I18nDictionary {
 export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
   es: {
     heroGreeting: 'Hola, soy ',
-    defaultBio: 'Ingeniería, web y código abierto',
+    defaultBio: 'Ingeniería y plataformas web open source',
     btnAbout: 'Sobre mí',
     btnCv: 'CV',
     btnCvAria: 'Descargar CV en PDF',
@@ -167,7 +167,7 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
   },
   en: {
     heroGreeting: "Hi, I'm ",
-    defaultBio: 'Engineering, web, and open source',
+    defaultBio: 'Engineering and open source web platforms',
     btnAbout: 'About me',
     btnCv: 'CV',
     btnCvAria: 'Download CV as PDF',

@@ -690,7 +690,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           : this.getAttribute('data-default-name') || 'Ariel Bustillo León';
       const avatarUrl = user?.avatar_url || fallbackOwner?.avatar_url;
       const githubUrl = user?.html_url || fallbackOwner?.html_url || (login ? `https://github.com/${login}` : null);
-      const defaultBio = this.getAttribute('data-default-bio') || 'Ingeniería, web y código abierto';
+      const defaultBio = this.getAttribute('data-default-bio') || 'Ingeniería y plataformas web open source';
 
       if (fullName) {
         document.title = fullName;

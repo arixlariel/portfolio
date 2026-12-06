@@ -10,9 +10,9 @@ export const siteConfig = {
   username: 'arixlariel',
   displayName: 'Ariel Bustillo León',
   title: 'Ariel Bustillo León',
-  defaultBio: 'Ingeniería, web y código abierto',
+  defaultBio: 'Ingeniería y plataformas web open source',
   description:
-    'Portafolio interactivo de ingeniería, web y código abierto de Ariel Bustillo León.',
+    'Portafolio interactivo de ingeniería y plataformas web open source de Ariel Bustillo León.',
   siteUrl: rawSite,
   basePath: normalizedBase,
   githubUrl: 'https://github.com/arixlariel',
