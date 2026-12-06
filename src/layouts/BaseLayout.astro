@@ -160,7 +160,7 @@ const defaultSchema = {
         />
       )
     }
-    <link rel="preload" as="image" type="image/webp" href={withBase('/avatar.webp')} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href={withBase('/avatar.webp')} />
     <link rel="preload" as="font" type="font/woff2" href={space700Url} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={jakarta400Url} crossorigin />
 
@@ -237,48 +237,56 @@ const defaultSchema = {
 
     <CommandPalette />
 
-    <!-- Delegated 60fps Scroll Stage Driver + 3D Perspective Tilt & Specular Glare Engine -->
+    <!-- Delegated 60fps Scroll Stage Driver + 3D Perspective Tilt & GPU Specular Glare Engine -->
     <script is:inline>
       (function () {
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var rootEl = document.documentElement;
         var stage = document.getElementById('fx-stage');
+        var auraEl = stage ? stage.querySelector('.fx-cursor-aura') : null;
         var progressBar = document.getElementById('scroll-progress-bar');
-        var nativeScrollBar =
+        var nativeScrollTimeline =
           typeof CSS !== 'undefined' &&
           typeof CSS.supports === 'function' &&
           CSS.supports('animation-timeline', 'scroll(root block)');
+
+        // Pause background animations when browser tab is hidden to save CPU/GPU
+        document.addEventListener('visibilitychange', function () {
+          rootEl.classList.toggle('is-tab-hidden', document.hidden);
+        });
 
         var scrollRaf = null;
         function syncScrollStage() {
           scrollRaf = null;
           var sy = window.scrollY || window.pageYOffset || 0;
-          if (progressBar && !nativeScrollBar) {
-            var docEl = document.documentElement;
-            var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+          if (progressBar && !nativeScrollTimeline) {
+            var maxScroll = Math.max(1, rootEl.scrollHeight - window.innerHeight);
             var progress = Math.max(0, Math.min(1, sy / maxScroll));
             progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
           }
-          if (stage && !reducedMotion) {
+          if (stage && !reducedMotion && !nativeScrollTimeline) {
             stage.style.setProperty('--scroll-y', sy.toFixed(1));
             stage.style.setProperty('--scroll-shift', Math.min(sy, 1800).toFixed(1));
           }
         }
 
-        syncScrollStage();
-        window.addEventListener(
-          'scroll',
-          function () {
-            if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
-          },
-          { passive: true },
-        );
-        window.addEventListener(
-          'resize',
-          function () {
-            if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
-          },
-          { passive: true },
-        );
+        if (!nativeScrollTimeline) {
+          syncScrollStage();
+          window.addEventListener(
+            'scroll',
+            function () {
+              if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
+            },
+            { passive: true },
+          );
+          window.addEventListener(
+            'resize',
+            function () {
+              if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
+            },
+            { passive: true },
+          );
+        }
 
         // Reveal cards progressively on scroll without delaying above-the-fold paints
         (function () {
@@ -299,7 +307,7 @@ const defaultSchema = {
             }
           }
           if (!pending.length) return;
-          document.documentElement.classList.add('has-reveal-js');
+          rootEl.classList.add('has-reveal-js');
           var io = new IntersectionObserver(
             function (entries) {
               var step = 0;
@@ -319,10 +327,13 @@ const defaultSchema = {
         if (reducedMotion) return;
 
         var activeCard = null;
+        var activeCardRect = null;
         var activeMagnet = null;
-        var tiltRaf = null;
-        var magnetRaf = null;
-        var auraRaf = null;
+        var activeMagnetRect = null;
+        var pendingCard = null;
+        var pendingMagnet = null;
+        var pointerRaf = null;
+        var auraVisible = false;
         var lastX = 0;
         var lastY = 0;
         var scrollGuardUntil = 0;
@@ -341,78 +352,113 @@ const defaultSchema = {
         }
 
         function clearActive() {
-          if (tiltRaf !== null) {
-            cancelAnimationFrame(tiltRaf);
-            tiltRaf = null;
-          }
-          if (magnetRaf !== null) {
-            cancelAnimationFrame(magnetRaf);
-            magnetRaf = null;
+          if (pointerRaf !== null) {
+            cancelAnimationFrame(pointerRaf);
+            pointerRaf = null;
           }
           if (activeCard) {
             resetCard(activeCard);
             activeCard = null;
+            activeCardRect = null;
           }
           if (activeMagnet) {
             resetMagnet(activeMagnet);
             activeMagnet = null;
+            activeMagnetRect = null;
+          }
+          pendingCard = null;
+          pendingMagnet = null;
+          if (auraEl && auraVisible) {
+            auraVisible = false;
+            auraEl.style.opacity = '0';
           }
         }
 
         function onScrollActivity() {
-          scrollGuardUntil = performance.now() + 160;
-          if (activeCard || activeMagnet || tiltRaf !== null || magnetRaf !== null) clearActive();
-        }
-
-        function applyAura() {
-          auraRaf = null;
-          if (!stage) return;
-          stage.style.setProperty('--cursor-x', lastX + 'px');
-          stage.style.setProperty('--cursor-y', lastY + 'px');
-        }
-
-        function applyMagnet() {
-          magnetRaf = null;
-          var el = activeMagnet;
-          if (!el || !el.isConnected || el.getAttribute('aria-expanded') === 'true') {
-            resetMagnet(el);
-            return;
+          scrollGuardUntil = performance.now() + 140;
+          activeCardRect = null;
+          activeMagnetRect = null;
+          if (activeCard || activeMagnet) {
+            if (activeCard) {
+              resetCard(activeCard);
+              activeCard = null;
+            }
+            if (activeMagnet) {
+              resetMagnet(activeMagnet);
+              activeMagnet = null;
+            }
           }
-          var rect = el.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          var strength = Math.min(Number(el.getAttribute('data-magnetic') || '4.5'), 7);
-          var relX = Math.max(-1, Math.min(1, (lastX - (rect.left + rect.width / 2)) / (rect.width / 2)));
-          var relY = Math.max(-1, Math.min(1, (lastY - (rect.top + rect.height / 2)) / (rect.height / 2)));
-          el.classList.add('is-magnet-active');
-          el.style.setProperty('--mag-x', (relX * strength).toFixed(2) + 'px');
-          el.style.setProperty('--mag-y', (relY * strength * 0.72).toFixed(2) + 'px');
         }
 
-        function applyTilt() {
-          tiltRaf = null;
-          if (performance.now() < scrollGuardUntil) return;
-          var card = activeCard;
-          if (!card || !card.isConnected) return;
-          var rect = card.getBoundingClientRect();
-          var w = card.offsetWidth || rect.width;
-          var h = card.offsetHeight || rect.height;
-          if (!w || !h) return;
+        function flushPointerFrame() {
+          pointerRaf = null;
+          if (rootEl.classList.contains('is-palette-open')) return;
 
-          var maxTilt = Math.min(Number(card.getAttribute('data-tilt-max') || '2.4'), 2.8);
-          var pctX = Math.max(0, Math.min(1, (lastX - (rect.left + rect.width / 2)) / w + 0.5));
-          var pctY = Math.max(0, Math.min(1, (lastY - (rect.top + rect.height / 2)) / h + 0.5));
-          var rotateY = (pctX - 0.5) * maxTilt * 2;
-          var rotateX = (0.5 - pctY) * maxTilt * 2;
+          var now = performance.now();
+          var guardActive = now < scrollGuardUntil;
 
-          card.classList.add('is-tilting');
-          card.style.transform =
-            'perspective(1200px) rotateX(' +
-            rotateX.toFixed(2) +
-            'deg) rotateY(' +
-            rotateY.toFixed(2) +
-            'deg) scale3d(1.01, 1.01, 1)';
-          card.style.setProperty('--glare-x', (pctX * 100).toFixed(1) + '%');
-          card.style.setProperty('--glare-y', (pctY * 100).toFixed(1) + '%');
+          // 1. Batch READS first (only if target changed or rect invalidated)
+          var nextMagnet = !guardActive ? pendingMagnet : null;
+          if (nextMagnet !== activeMagnet) {
+            resetMagnet(activeMagnet);
+            activeMagnet = nextMagnet;
+            activeMagnetRect = activeMagnet && activeMagnet.isConnected ? activeMagnet.getBoundingClientRect() : null;
+          } else if (activeMagnet && !activeMagnetRect && !guardActive) {
+            activeMagnetRect = activeMagnet.isConnected ? activeMagnet.getBoundingClientRect() : null;
+          }
+
+          var nextCard = !guardActive ? pendingCard : null;
+          if (nextCard !== activeCard) {
+            resetCard(activeCard);
+            activeCard = nextCard;
+            activeCardRect = activeCard && activeCard.isConnected ? activeCard.getBoundingClientRect() : null;
+          } else if (activeCard && !activeCardRect && !guardActive) {
+            activeCardRect = activeCard.isConnected ? activeCard.getBoundingClientRect() : null;
+          }
+
+          // 2. Batch WRITES second (pure GPU transform + CSS custom properties, zero layout reads)
+          if (auraEl) {
+            if (!auraVisible) {
+              auraVisible = true;
+              auraEl.style.opacity = '1';
+            }
+            auraEl.style.transform = 'translate3d(' + lastX + 'px, ' + lastY + 'px, 0)';
+          }
+
+          if (activeMagnet && activeMagnetRect && activeMagnetRect.width && activeMagnetRect.height) {
+            if (activeMagnet.getAttribute('aria-expanded') === 'true') {
+              resetMagnet(activeMagnet);
+            } else {
+              var strength = Math.min(Number(activeMagnet.getAttribute('data-magnetic') || '4.5'), 7);
+              var relX = Math.max(-1, Math.min(1, (lastX - (activeMagnetRect.left + activeMagnetRect.width / 2)) / (activeMagnetRect.width / 2)));
+              var relY = Math.max(-1, Math.min(1, (lastY - (activeMagnetRect.top + activeMagnetRect.height / 2)) / (activeMagnetRect.height / 2)));
+              activeMagnet.classList.add('is-magnet-active');
+              activeMagnet.style.setProperty('--mag-x', (relX * strength).toFixed(2) + 'px');
+              activeMagnet.style.setProperty('--mag-y', (relY * strength * 0.72).toFixed(2) + 'px');
+            }
+          }
+
+          if (activeCard && activeCardRect && activeCardRect.width && activeCardRect.height) {
+            var w = activeCardRect.width;
+            var h = activeCardRect.height;
+            var maxTilt = Math.min(Number(activeCard.getAttribute('data-tilt-max') || '2.4'), 2.8);
+            var localX = Math.max(0, Math.min(w, lastX - activeCardRect.left));
+            var localY = Math.max(0, Math.min(h, lastY - activeCardRect.top));
+            var pctX = localX / w;
+            var pctY = localY / h;
+            var rotateY = (pctX - 0.5) * maxTilt * 2;
+            var rotateX = (0.5 - pctY) * maxTilt * 2;
+
+            activeCard.classList.add('is-tilting');
+            activeCard.style.transform =
+              'perspective(1200px) rotateX(' +
+              rotateX.toFixed(2) +
+              'deg) rotateY(' +
+              rotateY.toFixed(2) +
+              'deg) scale3d(1.01, 1.01, 1)';
+            activeCard.style.setProperty('--glare-tx', localX.toFixed(1) + 'px');
+            activeCard.style.setProperty('--glare-ty', localY.toFixed(1) + 'px');
+          }
         }
 
         var finePointer = window.matchMedia('(pointer: fine)').matches;
@@ -420,32 +466,20 @@ const defaultSchema = {
         document.addEventListener(
           'pointermove',
           function (e) {
-            if (window.innerWidth < 768 || e.pointerType === 'touch') return;
+            if (window.innerWidth < 768 || e.pointerType === 'touch' || rootEl.classList.contains('is-palette-open')) return;
             lastX = e.clientX;
             lastY = e.clientY;
-            if (auraRaf === null) auraRaf = requestAnimationFrame(applyAura);
-
-            if (performance.now() < scrollGuardUntil) return;
-
-            if (finePointer) {
-              var mag = e.target && e.target.closest ? e.target.closest('[data-magnetic]') : null;
-              if (mag && mag.getAttribute('aria-expanded') === 'true') mag = null;
-              if (mag !== activeMagnet) {
-                resetMagnet(activeMagnet);
-                activeMagnet = mag;
-              }
-              if (activeMagnet && magnetRaf === null) {
-                magnetRaf = requestAnimationFrame(applyMagnet);
-              }
+            var t = e.target;
+            if (finePointer && t && t.closest) {
+              var mag = t.closest('[data-magnetic]');
+              pendingMagnet = mag && mag.getAttribute('aria-expanded') === 'true' ? null : mag;
+            } else {
+              pendingMagnet = null;
             }
-
-            var card = e.target && e.target.closest ? e.target.closest('.tilt-card') : null;
-            if (card !== activeCard) {
-              resetCard(activeCard);
-              activeCard = card;
+            pendingCard = t && t.closest ? t.closest('.tilt-card') : null;
+            if (pointerRaf === null) {
+              pointerRaf = requestAnimationFrame(flushPointerFrame);
             }
-            if (!activeCard) return;
-            if (tiltRaf === null) tiltRaf = requestAnimationFrame(applyTilt);
           },
           { passive: true },
         );
@@ -454,6 +488,14 @@ const defaultSchema = {
         window.addEventListener('blur', clearActive);
         window.addEventListener('wheel', onScrollActivity, { passive: true });
         window.addEventListener('scroll', onScrollActivity, { passive: true });
+        window.addEventListener(
+          'resize',
+          function () {
+            activeCardRect = null;
+            activeMagnetRect = null;
+          },
+          { passive: true },
+        );
       })();
     </script>
   </body>

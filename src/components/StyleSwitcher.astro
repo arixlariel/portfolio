@@ -128,14 +128,14 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
         </button>
       ))}
 
-    <!-- Secret Archive Section (Inert [hidden] until unlocked via Easter egg or Command Palette) -->
+    <!-- Secret Styles Section (Inert [hidden] until unlocked via Easter egg or Command Palette) -->
     <div
       data-secret-theme
       hidden
       class="flex items-center gap-2 px-2.5 pt-2 pb-0.5 mt-0.5 border-t border-[var(--border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--theme-accent)] select-none"
     >
       <span aria-hidden="true">✦</span>
-      <span data-i18n="paletteGroupSecret">Archivo secreto</span>
+      <span data-i18n="paletteGroupSecret">Estilos secretos</span>
     </div>
 
     {secretThemes.map((theme, idx) => (
@@ -362,7 +362,8 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
       // Pre-mount FX DOM & font link before View Transition snapshot to avoid blank frames
       win.__mountFxTheme?.(id);
 
-      // Cancel any mid-flight View Transition cleanly before starting a new one
+      // If a View Transition is already mid-flight, skip it and switch immediately without overlapping snapshots
+      const wasTransitioning = Boolean(this.activeTransition);
       try {
         this.activeTransition?.skipTransition?.();
       } catch {}
@@ -389,7 +390,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
         };
       };
 
-      if (!prefersReduced && typeof docWithVt.startViewTransition === 'function') {
+      if (!wasTransitioning && !prefersReduced && typeof docWithVt.startViewTransition === 'function') {
         try {
           const endRadius = Math.ceil(
             Math.hypot(

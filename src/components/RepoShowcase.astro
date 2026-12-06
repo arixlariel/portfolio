@@ -222,7 +222,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   </section>
 
   <!-- Wide Responsive 4-Column Interlocking Masonry Mosaic Grid -->
-  <section class="relative z-10 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10" aria-label="Listado de repositorios">
+  <section id="proyectos" class="relative z-10 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10" aria-label="Listado de repositorios">
     <div class="max-w-[1680px] mx-auto">
       <!-- Editorial Telemetry Header -->
       <div class="editorial-index-bar flex items-center gap-3 mb-4 sm:mb-5 select-none">
@@ -516,7 +516,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         const searchInput = this.querySelector<HTMLInputElement>('[data-repo-search]');
         searchInput?.addEventListener('input', () => {
           const val = searchInput.value.trim().toLowerCase();
-          if (val === '/secret' || val === '/archivo' || val === '/archive') {
+          if (val === '/secret' || val === '/secreto' || val === '/estilos-secretos') {
             searchInput.value = '';
             this.query = '';
             this.applySearch();
@@ -978,7 +978,10 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
           const stackRow = existing.querySelector<HTMLElement>('[data-stack-row]');
           if (stackRow) {
-            stackRow.innerHTML = renderStackChipsHtml(languages, topics);
+            const nextStackHtml = renderStackChipsHtml(languages, topics);
+            if (stackRow.innerHTML !== nextStackHtml) {
+              stackRow.innerHTML = nextStackHtml;
+            }
           }
 
           const webBtn = existing.querySelector<HTMLAnchorElement>('[data-web-btn]');
@@ -1091,11 +1094,18 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         } catch {}
       }
 
+      const currentDomCards = Array.from(grid.querySelectorAll<HTMLElement>('[data-repo-card]'));
+      const orderUnchanged =
+        currentDomCards.length === orderedCards.length &&
+        orderedCards.every((card, idx) => currentDomCards[idx] === card);
+
       orderedCards.forEach((card, idx) => {
         card.style.setProperty('--idx', String(idx));
         const idxEl = card.querySelector<HTMLElement>('[data-card-index]');
         if (idxEl) idxEl.textContent = String(idx + 1).padStart(2, '0');
-        grid.appendChild(card);
+        if (!orderUnchanged) {
+          grid.appendChild(card);
+        }
       });
 
       const totalCount = orderedCards.length;

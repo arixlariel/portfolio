@@ -347,18 +347,33 @@ html.is-switching-theme .stat-box {
   contain: strict;
   --scroll-y: 0;
   --scroll-shift: 0;
-  --cursor-x: 50vw;
-  --cursor-y: 30vh;
 }
 
 .fx-cursor-aura {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    560px circle at var(--cursor-x, 50vw) var(--cursor-y, 30vh),
-    var(--aura-color),
-    transparent 70%
-  );
+  top: -280px;
+  left: -280px;
+  width: 560px;
+  height: 560px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, var(--aura-color), transparent 70%);
+  transform: translate3d(50vw, 30vh, 0);
+  transition: opacity 0.28s ease;
+}
+
+@media (pointer: fine) {
+  .fx-cursor-aura {
+    will-change: transform;
+  }
+}
+
+html.is-tab-hidden .fx-stage,
+html.is-tab-hidden .fx-stage *,
+html.is-palette-open .fx-stage,
+html.is-palette-open .fx-stage * {
+  animation-play-state: paused !important;
 }
 
 .fx-layer {
@@ -388,26 +403,67 @@ html[data-theme="mixteca"] .fx-mixteca {
   display: block;
 }
 
-/* Scroll-Linked Parallax & Wheel Rotations inside isolated #fx-stage */
+/* Scroll-Linked Parallax & Wheel Rotations (Native Scroll-Driven Animations with JS fallback) */
+@keyframes fxParallaxSlow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -81px, 0); }
+}
+@keyframes fxParallaxMid {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -144px, 0); }
+}
+@keyframes fxParallaxFast {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -216px, 0); }
+}
+@keyframes fxSpinCw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(240deg); }
+}
+@keyframes fxSpinCcw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
 .fx-parallax-slow {
   transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.045px), 0);
-  will-change: transform;
 }
 .fx-parallax-mid {
   transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.08px), 0);
-  will-change: transform;
 }
 .fx-parallax-fast {
   transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.12px), 0);
-  will-change: transform;
 }
 .fx-scroll-spin-cw {
   transform: rotate(calc(var(--scroll-y, 0) * 0.12deg));
-  will-change: transform;
 }
 .fx-scroll-spin-ccw {
   transform: rotate(calc(var(--scroll-y, 0) * -0.18deg));
-  will-change: transform;
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fx-parallax-slow {
+      animation: fxParallaxSlow linear both;
+      animation-timeline: scroll(root block);
+    }
+    .fx-parallax-mid {
+      animation: fxParallaxMid linear both;
+      animation-timeline: scroll(root block);
+    }
+    .fx-parallax-fast {
+      animation: fxParallaxFast linear both;
+      animation-timeline: scroll(root block);
+    }
+    .fx-scroll-spin-cw {
+      animation: fxSpinCw linear both;
+      animation-timeline: scroll(root block);
+    }
+    .fx-scroll-spin-ccw {
+      animation: fxSpinCcw linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
 }
 
 /* ==========================================================================
@@ -478,8 +534,8 @@ html[data-theme="mixteca"] .fx-mixteca {
   50% { transform: translate3d(3%, -16px, 0) scaleY(1.12); }
 }
 @keyframes starTwinkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.82); }
-  50% { opacity: 0.95; transform: scale(1.15); }
+  0%, 100% { opacity: 0.34; }
+  50% { opacity: 0.95; }
 }
 @keyframes meteorShoot {
   0% { transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.4); opacity: 0; }
@@ -523,14 +579,17 @@ html[data-theme="mixteca"] .fx-mixteca {
 
 .au-ribbon-1 {
   transform-origin: center;
+  will-change: transform;
   animation: borealisWave1 15s ease-in-out infinite;
 }
 .au-ribbon-2 {
   transform-origin: center;
+  will-change: transform;
   animation: borealisWave2 19s ease-in-out infinite;
 }
 .au-ribbon-3 {
   transform-origin: center;
+  will-change: transform;
   animation: borealisWave1 23s ease-in-out infinite reverse;
 }
 .au-twinkle-1 {
@@ -582,8 +641,8 @@ html[data-theme="mixteca"] .fx-mixteca {
 
 /* --- 2. CYBERPUNK ANIMATIONS --- */
 @keyframes cpGridScroll {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 48px, 0 0; }
+  from { transform: perspective(460px) rotateX(68deg) translate3d(0, 0, 0); }
+  to { transform: perspective(460px) rotateX(68deg) translate3d(0, 48px, 0); }
 }
 @keyframes cpStreak {
   0% { transform: translate3d(-25vw, 0, 0); opacity: 0; }
@@ -654,8 +713,8 @@ html[data-theme="mixteca"] .fx-mixteca {
 .cp-perspective-grid {
   position: absolute;
   inset-inline: -25%;
-  bottom: -18%;
-  height: 54vh;
+  bottom: -20%;
+  height: calc(54vh + 48px);
   background-image:
     linear-gradient(to bottom, rgba(0, 240, 255, 0.18) 1px, transparent 1px),
     linear-gradient(to right, rgba(255, 0, 60, 0.16) 1px, transparent 1px);
@@ -663,6 +722,7 @@ html[data-theme="mixteca"] .fx-mixteca {
   transform: perspective(460px) rotateX(68deg);
   mask-image: linear-gradient(to top, #000 18%, transparent 92%);
   -webkit-mask-image: linear-gradient(to top, #000 18%, transparent 92%);
+  will-change: transform;
   animation: cpGridScroll 3.2s linear infinite;
 }
 
@@ -1032,8 +1092,7 @@ html[data-theme="antiguo"] .style-popover {
 
 .hero-avatar-frame {
   background: var(--hero-gradient);
-  background-size: 200% 200%;
-  animation: gradientShimmer 9s ease infinite;
+  background-size: 160% 160%;
   box-shadow: 0 16px 38px -10px color-mix(in srgb, var(--theme-accent) 34%, transparent);
 }
 
@@ -1041,18 +1100,23 @@ html[data-theme="antiguo"] .style-popover {
   position: relative;
   display: inline-block;
   background: var(--hero-gradient);
-  background-size: 220% auto;
+  background-size: 160% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradientShimmer 9s ease infinite;
 }
 
 .surface-pill {
   background: var(--bg-pill);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 150ms ease-out,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .surface-pill:hover {
@@ -1080,6 +1144,7 @@ html[data-theme="antiguo"] .style-popover {
   background: color-mix(in srgb, var(--theme-accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, transparent);
   transition:
+    scale 150ms ease-out,
     border-color 0.25s ease,
     background-color 0.25s ease,
     box-shadow 0.28s ease;
@@ -1106,7 +1171,7 @@ html[data-theme="antiguo"] .style-popover {
   content: "";
   position: absolute;
   inset: 0;
-  left: -120%;
+  left: 0;
   width: 65%;
   pointer-events: none;
   background: linear-gradient(
@@ -1115,12 +1180,12 @@ html[data-theme="antiguo"] .style-popover {
     color-mix(in srgb, var(--theme-accent) 30%, rgba(255, 255, 255, 0.22)) 50%,
     transparent 85%
   );
-  transform: skewX(-18deg);
-  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(-165%, 0, 0) skewX(-18deg);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .style-trigger-btn[data-secret-active="true"]:hover::before {
-  left: 145%;
+  transform: translate3d(235%, 0, 0) skewX(-18deg);
 }
 
 .secret-crest {
@@ -1205,6 +1270,17 @@ html[data-theme="mixteca"] .style-trigger-btn[data-secret-active="true"] {
   animation-delay: calc(var(--hero-step, 0) * 42ms);
 }
 
+.cv-deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 760px;
+}
+
+@supports not (content-visibility: auto) {
+  .cv-deferred-section {
+    contain: layout style paint;
+  }
+}
+
 .repo-card {
   --repo-accent: #6366f1;
   position: relative;
@@ -1212,7 +1288,7 @@ html[data-theme="mixteca"] .style-trigger-btn[data-secret-active="true"] {
   border: 1px solid var(--border-subtle);
   border-radius: 1.35rem;
   box-shadow: var(--shadow-card);
-  contain: layout style;
+  contain: layout style paint;
   animation: cardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(min(var(--idx, 0), 3) * 35ms);
 }
@@ -1255,18 +1331,20 @@ html.has-reveal-js [data-scroll-reveal]:not(.is-revealed) {
   content: "";
   position: absolute;
   top: 0;
-  inset-inline: 14%;
+  inset-inline: 4%;
   height: 2px;
   z-index: 25;
   pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--theme-accent), var(--theme-accent-2), transparent);
   opacity: 0;
-  transition: opacity 0.28s ease, inset-inline 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center;
+  transform: scaleX(0.72);
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .repo-card:hover::before {
   opacity: 0.95;
-  inset-inline: 4%;
+  transform: scaleX(1);
 }
 
 .tilt-card {
@@ -1297,13 +1375,30 @@ html.has-reveal-js [data-scroll-reveal]:not(.is-revealed) {
 
 .tilt-glare {
   margin: 0 !important;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tilt-glare::before {
+  content: "";
+  position: absolute;
+  top: -180px;
+  left: -180px;
+  width: 360px;
+  height: 360px;
+  border-radius: 9999px;
+  pointer-events: none;
   background: radial-gradient(
-    350px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    circle,
     color-mix(in srgb, var(--theme-accent) 18%, rgba(255, 255, 255, 0.07)),
     transparent 70%
   );
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  transform: translate3d(var(--glare-tx, 50%), var(--glare-ty, 50%), 0);
+}
+
+.tilt-card.is-tilting .tilt-glare::before {
+  will-change: transform;
 }
 
 .tilt-card:hover .tilt-glare {
@@ -1342,7 +1437,7 @@ html[data-theme="cyberpunk"] .repo-card {
 html[data-theme="cyberpunk"] .repo-card::after {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 5px;
   z-index: 25;
   pointer-events: none;
   background:
@@ -1351,7 +1446,7 @@ html[data-theme="cyberpunk"] .repo-card::after {
     linear-gradient(to left, #00f0ff 2px, transparent 2px) 100% 100% / 12px 12px no-repeat,
     linear-gradient(to top, #00f0ff 2px, transparent 2px) 100% 100% / 12px 12px no-repeat;
   opacity: 0.32;
-  transition: opacity 0.2s ease, inset 0.22s ease;
+  transition: opacity 0.2s ease, transform 0.22s ease;
 }
 
 html[data-theme="cyberpunk"] .repo-card:hover {
@@ -1363,7 +1458,7 @@ html[data-theme="cyberpunk"] .repo-card:hover {
 
 html[data-theme="cyberpunk"] .repo-card:hover::after {
   opacity: 1;
-  inset: 4px;
+  transform: scale(1.008);
 }
 
 html[data-theme="cyberpunk"] .repo-card:hover [data-title-link] {
@@ -1497,6 +1592,7 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   box-shadow: var(--cta-shadow);
   transition:
     transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 150ms ease-out,
     box-shadow 0.25s ease,
     filter 0.25s ease;
 }
@@ -1511,23 +1607,29 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   content: "";
   position: absolute;
   top: 0;
-  left: -100%;
+  left: 0;
   width: 65%;
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  transform: skewX(-20deg);
-  transition: left 0.55s ease;
+  transform: translate3d(-165%, 0, 0) skewX(-20deg);
+  transition: transform 0.55s ease;
 }
 
 .cta-live-btn:hover::before {
-  left: 145%;
+  transform: translate3d(265%, 0, 0) skewX(-20deg);
 }
 
 .cta-repo-btn {
   background: var(--bg-pill);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 150ms ease-out,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .cta-repo-btn:hover {
@@ -1544,6 +1646,7 @@ html[data-theme="mixteca"] .repo-card:hover::after {
   --mag-y: 0px;
   transition:
     transform 0.44s cubic-bezier(0.22, 1.4, 0.36, 1),
+    scale 150ms ease-out,
     background-color 0.22s ease,
     border-color 0.22s ease,
     color 0.22s ease,
@@ -1554,6 +1657,7 @@ html[data-theme="mixteca"] .repo-card:hover::after {
 [data-magnetic].is-magnet-active {
   transition:
     transform 0.09s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 150ms ease-out,
     background-color 0.22s ease,
     border-color 0.22s ease,
     color 0.22s ease,
@@ -1567,7 +1671,7 @@ html[data-theme="mixteca"] .repo-card:hover::after {
 }
 
 [data-magnetic]:active {
-  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) + 0.5px), 0) scale(0.975);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) + 0.5px), 0);
 }
 
 .style-option-btn[data-magnetic]:hover {
@@ -1575,7 +1679,7 @@ html[data-theme="mixteca"] .repo-card:hover::after {
 }
 
 .style-option-btn[data-magnetic]:active {
-  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.985);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
 }
 
 [data-magnetic] > svg,
@@ -1621,7 +1725,7 @@ html[data-theme="aurora"] .badge-self::after {
   content: "";
   position: absolute;
   top: 0;
-  left: -130%;
+  left: 0;
   width: 75%;
   height: 100%;
   pointer-events: none;
@@ -1632,8 +1736,8 @@ html[data-theme="aurora"] .badge-self::after {
     color-mix(in srgb, var(--theme-accent) 34%, transparent) 58%,
     transparent 88%
   );
-  transform: skewX(-18deg);
-  transition: left 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(-175%, 0, 0) skewX(-18deg);
+  transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html:not([data-theme]) .editorial-tag:hover,
@@ -1649,7 +1753,7 @@ html:not([data-theme]) .editorial-tag:hover::after,
 html[data-theme="aurora"] .editorial-tag:hover::after,
 html:not([data-theme]) .badge-self:hover::after,
 html[data-theme="aurora"] .badge-self:hover::after {
-  left: 145%;
+  transform: translate3d(205%, 0, 0) skewX(-18deg);
 }
 
 .editorial-crosshair {
@@ -1745,6 +1849,7 @@ html[data-theme="mixteca"] .editorial-meta-pill {
 
 .stat-box {
   position: relative;
+  contain: layout style;
   transition:
     border-color 0.24s ease,
     background-color 0.24s ease;
@@ -1989,17 +2094,6 @@ html[data-theme="aurora"] .badge-self.svg-tactile-target:hover {
   color: var(--theme-accent);
 }
 
-@keyframes cmdPanelEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -10px, 0) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @keyframes toastSlideIn {
   from {
     opacity: 0;
@@ -2011,25 +2105,81 @@ html[data-theme="aurora"] .badge-self.svg-tactile-target:hover {
   }
 }
 
-.cmd-panel {
-  position: relative;
-  animation: cmdPanelEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow:
-    0 30px 72px -14px rgba(0, 0, 0, 0.86),
-    0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+/* Native Top-Layer <dialog> Command Palette (⌘K / Ctrl K) */
+dialog.cmd-dialog {
+  margin: 0 auto;
+  margin-top: clamp(1rem, 5vh, 3.5rem);
+  padding: 0;
+  width: min(760px, calc(100vw - 1.5rem));
+  max-width: 100%;
+  max-height: min(84dvh, 780px);
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+  box-shadow: 0 30px 72px -14px rgba(0, 0, 0, 0.88);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
 }
 
-.cmd-panel::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: 10%;
-  height: 2px;
-  z-index: 20;
-  pointer-events: none;
-  background: var(--hero-gradient);
-  opacity: 0.9;
+html[data-theme="cyberpunk"] dialog.cmd-dialog {
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cmd-dialog {
+    transform: translate3d(0, -10px, 0) scale(0.975);
+  }
+}
+
+dialog.cmd-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate3d(0, 0, 0) scale(1);
+    @starting-style {
+      transform: translate3d(0, -10px, 0) scale(0.975);
+    }
+  }
+}
+
+/* MANDATORY: Prevent background page scroll chaining */
+dialog.cmd-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.cmd-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(2, 4, 10, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(2, 4, 10, 0.68);
+  backdrop-filter: blur(6px);
+  @starting-style {
+    background-color: rgba(2, 4, 10, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+.cmd-panel {
+  position: relative;
+  max-height: min(84dvh, 780px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }
 
 html[data-theme="cyberpunk"] .cmd-panel {
@@ -2040,7 +2190,6 @@ html[data-theme="cyberpunk"] .cmd-panel {
 html[data-theme="japon"] .cmd-panel {
   border-radius: 14px;
   box-shadow:
-    0 30px 72px -14px rgba(0, 0, 0, 0.88),
     inset 0 0 0 1px rgba(221, 164, 72, 0.24);
 }
 
@@ -2051,33 +2200,46 @@ html[data-theme="voynich"] .cmd-panel {
 
 html[data-theme="antiguo"] .cmd-panel {
   box-shadow:
-    0 30px 72px -14px rgba(2, 6, 15, 0.9),
     inset 0 0 0 1px rgba(46, 196, 182, 0.22);
 }
 
 html[data-theme="mixteca"] .cmd-panel {
   box-shadow:
-    0 30px 72px -14px rgba(0, 0, 0, 0.9),
     inset 0 0 0 1px rgba(0, 200, 150, 0.24);
 }
 
-.cmd-list-noscroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.cmd-list-scroll {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--border-strong) 65%, transparent) transparent;
 }
 
-.cmd-list-noscroll::-webkit-scrollbar {
-  display: none;
+.cmd-list-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cmd-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cmd-list-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border-strong) 60%, transparent);
+  border-radius: 9999px;
 }
 
 .cmd-item {
   background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
   border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
+  transition:
+    scale 150ms ease-out,
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .cmd-item.is-selected {
   background: color-mix(in srgb, var(--theme-accent) 14%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent) 46%, transparent);
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent);
   box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--theme-accent) 55%, transparent);
 }
 
@@ -2086,24 +2248,28 @@ html[data-theme="mixteca"] .cmd-panel {
   background: color-mix(in srgb, var(--theme-accent) 16%, var(--bg-pill));
 }
 
+.cmd-theme-card {
+  --sw-1: var(--theme-accent);
+}
+
 .cmd-theme-card.is-current-theme {
-  background: color-mix(in srgb, var(--theme-accent-2) 10%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent) 52%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent);
+  background: color-mix(in srgb, var(--sw-1) 12%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--sw-1) 48%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sw-1) 24%, transparent);
 }
 
 .cmd-theme-card.is-current-theme.is-selected {
-  background: color-mix(in srgb, var(--theme-accent) 18%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent) 72%, transparent);
+  background: color-mix(in srgb, var(--sw-1) 19%, var(--bg-pill));
+  border-color: color-mix(in srgb, var(--sw-1) 70%, transparent);
 }
 
 .cmd-item.is-secret-item {
-  border-color: color-mix(in srgb, var(--theme-accent-3) 32%, transparent);
+  border-color: color-mix(in srgb, var(--theme-accent-3) 34%, transparent);
 }
 
 .cmd-item.is-secret-item.is-selected {
   background: color-mix(in srgb, var(--theme-accent-3) 18%, var(--bg-pill));
-  border-color: color-mix(in srgb, var(--theme-accent-3) 56%, transparent);
+  border-color: color-mix(in srgb, var(--theme-accent-3) 58%, transparent);
 }
 
 .cmd-lang-pill {
@@ -2112,13 +2278,20 @@ html[data-theme="mixteca"] .cmd-panel {
   color: var(--text-secondary);
 }
 
+.cmd-highlight {
+  background: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  color: var(--text-primary);
+  border-radius: 0.25rem;
+  padding-inline: 0.12rem;
+}
+
 .cmd-kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.1rem 0.38rem;
+  padding: 0.14rem 0.45rem;
   border-radius: 0.35rem;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.25;
   color: var(--text-secondary);
   background: var(--bg-pill);
@@ -2135,20 +2308,42 @@ html[data-theme="mixteca"] .cmd-panel {
   transform: translate3d(0, 10px, 0) scale(0.97);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* ==========================================================================
+   UNIFORM TACTILE PRESS FEEDBACK
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:not(:disabled), a.surface-pill, a.cta-live-btn, a.cta-repo-btn, .badge-self) {
+    transition: scale 150ms ease-out;
   }
+
+  :where(button:not(:disabled), a.surface-pill, a.cta-live-btn, a.cta-repo-btn, .badge-self):active {
+    scale: 0.97;
+  }
+
+  .cmd-project-row:active {
+    scale: 0.985;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  dialog.cmd-dialog,
+  dialog.cmd-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+  .fx-stage *,
+  .pal-sheen-beam,
   .cv-progress-fill,
   .cv-scroll-divider::after,
   .scroll-progress-bar,
   .svg-tactile-target,
-  .style-trigger-btn [data-active-icon] {
+  .style-trigger-btn [data-active-icon],
+  [data-hero-reveal],
+  .repo-card,
+  [data-scroll-reveal].is-revealed,
+  .repo-thumb-shell::before {
     animation: none !important;
     animation-timeline: none !important;
     filter: none !important;
