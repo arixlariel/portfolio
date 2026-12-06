@@ -97,27 +97,7 @@ const qrPath = pathParts.join('');
 
 <script>
   import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
-
-  let supportsDisplayTransition: boolean | undefined;
-
-  function canTransitionDisplay(): boolean {
-    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
-      return false;
-    }
-    const probe = document.createElement('div');
-    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
-    document.body.appendChild(probe);
-    getComputedStyle(probe).display;
-    probe.style.display = 'none';
-    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
-    probe.remove();
-    return supportsDisplayTransition;
-  }
-
-  function supportsTopLayerExit(): boolean {
-    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
-  }
+  import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
 
   function getActiveLang(): PortfolioLang {
     const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
@@ -127,7 +107,6 @@ const qrPath = pathParts.join('');
 
   class QrModalElement extends HTMLElement {
     private isOpen = false;
-    private lastTouchY = 0;
     private bound = false;
 
     private get dialogEl(): HTMLDialogElement | null {
@@ -148,14 +127,8 @@ const qrPath = pathParts.join('');
       e.preventDefault();
     };
 
-    private onDocumentTouchStart = (e: TouchEvent) => {
-      if (!this.isOpen) return;
-      this.lastTouchY = e.touches[0]?.clientY ?? 0;
-    };
-
     private onDocumentTouchMove = (e: TouchEvent) => {
       if (!this.isOpen) return;
-      void this.lastTouchY;
       e.preventDefault();
     };
 
@@ -177,30 +150,7 @@ const qrPath = pathParts.join('');
           document.documentElement.classList.remove('is-qr-open');
         });
 
-        dialog.addEventListener('cancel', (event) => {
-          if (!supportsTopLayerExit()) {
-            event.preventDefault();
-            this.close();
-          }
-        });
-
-        // Fallback light-dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
-          let pressedOutside = false;
-          const isOutsideDialog = (e: PointerEvent) => {
-            const r = dialog.getBoundingClientRect();
-            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-          };
-          dialog.addEventListener('pointerdown', (e) => {
-            pressedOutside = isOutsideDialog(e);
-          });
-          dialog.addEventListener('pointerup', (e) => {
-            if (pressedOutside && isOutsideDialog(e)) {
-              pressedOutside = false;
-              this.close();
-            }
-          });
-        }
+        wireDialogDismiss(dialog, () => this.close());
       }
 
       this.querySelector('[data-qr-close]')?.addEventListener('click', () => this.close());
@@ -215,14 +165,12 @@ const qrPath = pathParts.join('');
 
       document.addEventListener('click', this.onGlobalClick);
       document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
-      document.addEventListener('touchstart', this.onDocumentTouchStart, { passive: true });
       document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
     }
 
     disconnectedCallback() {
       document.removeEventListener('click', this.onGlobalClick);
       document.removeEventListener('wheel', this.onDocumentWheel);
-      document.removeEventListener('touchstart', this.onDocumentTouchStart);
       document.removeEventListener('touchmove', this.onDocumentTouchMove);
       document.documentElement.classList.remove('is-qr-open');
     }
@@ -250,23 +198,7 @@ const qrPath = pathParts.join('');
 
       this.isOpen = false;
       document.documentElement.classList.remove('is-qr-open');
-
-      if (!supportsTopLayerExit()) {
-        dialog.setAttribute('data-closing', '');
-        const animations = dialog.getAnimations({ subtree: true });
-        if (animations.length > 0) {
-          await Promise.race([
-            Promise.allSettled(animations.map((a) => a.finished)),
-            new Promise((r) => window.setTimeout(r, 350)),
-          ]);
-        }
-        if (!dialog.hasAttribute('data-closing')) return;
-        dialog.removeAttribute('data-closing');
-      }
-
-      if (dialog.open) {
-        dialog.close();
-      }
+      await closeDialogGracefully(dialog);
     }
   }
 

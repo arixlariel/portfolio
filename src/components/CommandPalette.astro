@@ -110,6 +110,7 @@ import { siteConfig, withBase } from '@/config/site';
     type PortfolioLang,
   } from '@/config/i18n';
   import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
+  import { closeDialogGracefully, escapeHtml, wireDialogDismiss } from '@/utils/dialog';
 
   interface LangTag {
     name: string;
@@ -144,26 +145,6 @@ import { siteConfig, withBase } from '@/config/site';
   let toastTimer: number | null = null;
   let toastHideTimer: number | null = null;
   let secretUnlockedInSession = false;
-  let supportsDisplayTransition: boolean | undefined;
-
-  function canTransitionDisplay(): boolean {
-    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
-      return false;
-    }
-    const probe = document.createElement('div');
-    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
-    document.body.appendChild(probe);
-    getComputedStyle(probe).display;
-    probe.style.display = 'none';
-    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
-    probe.remove();
-    return supportsDisplayTransition;
-  }
-
-  function supportsTopLayerExit(): boolean {
-    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
-  }
 
   const ACTION_ICONS = {
     about:
@@ -230,14 +211,6 @@ import { siteConfig, withBase } from '@/config/site';
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase();
-  }
-
-  function escapeHtml(str: string): string {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 
   function highlightMatch(text: string, query: string): string {
@@ -595,30 +568,7 @@ import { siteConfig, withBase } from '@/config/site';
           document.documentElement.classList.remove('is-palette-open');
         });
 
-        dialog.addEventListener('cancel', (event) => {
-          if (!supportsTopLayerExit()) {
-            event.preventDefault();
-            this.close();
-          }
-        });
-
-        // Fallback light-dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
-          let pressedOutside = false;
-          const isOutsideDialog = (e: PointerEvent) => {
-            const r = dialog.getBoundingClientRect();
-            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-          };
-          dialog.addEventListener('pointerdown', (e) => {
-            pressedOutside = isOutsideDialog(e);
-          });
-          dialog.addEventListener('pointerup', (e) => {
-            if (pressedOutside && isOutsideDialog(e)) {
-              pressedOutside = false;
-              this.close();
-            }
-          });
-        }
+        wireDialogDismiss(dialog, () => this.close());
       }
 
       this.querySelector('[data-palette-run]')?.addEventListener('click', () => this.runActive());
@@ -1189,23 +1139,7 @@ import { siteConfig, withBase } from '@/config/site';
 
       this.isOpen = false;
       document.documentElement.classList.remove('is-palette-open');
-
-      if (!supportsTopLayerExit()) {
-        dialog.setAttribute('data-closing', '');
-        const animations = dialog.getAnimations({ subtree: true });
-        if (animations.length > 0) {
-          await Promise.race([
-            Promise.allSettled(animations.map((a) => a.finished)),
-            new Promise((r) => window.setTimeout(r, 350)),
-          ]);
-        }
-        if (!dialog.hasAttribute('data-closing')) return;
-        dialog.removeAttribute('data-closing');
-      }
-
-      if (dialog.open) {
-        dialog.close();
-      }
+      await closeDialogGracefully(dialog);
     }
   }
 

@@ -67,29 +67,18 @@ export interface I18nDictionary {
   paletteEmpty: string;
   paletteEmptyHint: string;
   paletteClearSearch: string;
-  paletteGroupNav: string;
   paletteGroupActions: string;
-  paletteGroupThemes: string;
   paletteGroupSecret: string;
   paletteGroupProjects: string;
   paletteCopyEmail: string;
-  paletteCopyEmailHint: string;
-  paletteSendEmail: string;
-  paletteSendEmailHint: string;
   paletteDownloadCv: string;
-  paletteGoProjects: string;
-  paletteGoProjectsHint: string;
   paletteGoAbout: string;
-  paletteGoAboutHint: string;
   paletteToggleLang: string;
   paletteToggleLangHint: string;
   paletteOpenGithub: string;
-  paletteOpenGithubHint: string;
   paletteOpenLinkedin: string;
-  paletteOpenLinkedinHint: string;
   paletteUnlockSecret: string;
   paletteUnlockSecretHint: string;
-  paletteEnterLabel: string;
   paletteFooterNav: string;
   paletteFooterSelect: string;
   paletteFooterClose: string;
@@ -156,29 +145,18 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     paletteEmpty: 'Sin resultados para esa búsqueda',
     paletteEmptyHint: 'Prueba con un proyecto o una acción rápida',
     paletteClearSearch: 'Limpiar búsqueda',
-    paletteGroupNav: 'Navegación',
     paletteGroupActions: 'Acciones rápidas',
-    paletteGroupThemes: 'Estilos visuales',
     paletteGroupSecret: 'Estilos secretos',
     paletteGroupProjects: 'Proyectos',
     paletteCopyEmail: 'Copiar correo',
-    paletteCopyEmailHint: cvConfig.email,
-    paletteSendEmail: 'Enviar correo',
-    paletteSendEmailHint: 'mailto ↗',
     paletteDownloadCv: 'Descargar CV',
-    paletteGoProjects: 'Ir a Proyectos',
-    paletteGoProjectsHint: '01 // PROYECTOS',
     paletteGoAbout: 'Ir a Sobre mí',
-    paletteGoAboutHint: '02 // PERFIL',
     paletteToggleLang: 'Cambiar a inglés',
     paletteToggleLangHint: 'ES → EN',
     paletteOpenGithub: 'GitHub',
-    paletteOpenGithubHint: '@arixlariel ↗',
     paletteOpenLinkedin: 'LinkedIn',
-    paletteOpenLinkedinHint: 'Perfil ↗',
     paletteUnlockSecret: 'Desbloquear estilos secretos',
     paletteUnlockSecretHint: 'Voynich · Antiguo · Mixteca',
-    paletteEnterLabel: 'Intro',
     paletteFooterNav: 'Navegar',
     paletteFooterSelect: 'Ejecutar',
     paletteFooterClose: 'Cerrar',
@@ -315,29 +293,18 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     paletteEmpty: 'No results for that search',
     paletteEmptyHint: 'Try a project or quick action',
     paletteClearSearch: 'Clear search',
-    paletteGroupNav: 'Navigation',
     paletteGroupActions: 'Quick actions',
-    paletteGroupThemes: 'Visual styles',
     paletteGroupSecret: 'Secret styles',
     paletteGroupProjects: 'Projects',
     paletteCopyEmail: 'Copy email',
-    paletteCopyEmailHint: cvConfig.email,
-    paletteSendEmail: 'Send email',
-    paletteSendEmailHint: 'mailto ↗',
     paletteDownloadCv: 'Download CV',
-    paletteGoProjects: 'Go to Projects',
-    paletteGoProjectsHint: '01 // PROJECTS',
     paletteGoAbout: 'Go to About me',
-    paletteGoAboutHint: '02 // PROFILE',
     paletteToggleLang: 'Switch to Spanish',
     paletteToggleLangHint: 'EN → ES',
     paletteOpenGithub: 'GitHub',
-    paletteOpenGithubHint: '@arixlariel ↗',
     paletteOpenLinkedin: 'LinkedIn',
-    paletteOpenLinkedinHint: 'Profile ↗',
     paletteUnlockSecret: 'Unlock secret styles',
     paletteUnlockSecretHint: 'Voynich · Ancient · Mixtec',
-    paletteEnterLabel: 'Enter',
     paletteFooterNav: 'Navigate',
     paletteFooterSelect: 'Run',
     paletteFooterClose: 'Close',

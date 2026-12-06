@@ -336,6 +336,12 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
 <script>
   import { formatPushElapsed, I18N_COPY, type PortfolioLang } from '@/config/i18n';
+  import { escapeHtml } from '@/utils/dialog';
+  import {
+    formatHomepageHost as hostLabel,
+    getRepoThumbSlug as thumbSlug,
+    normalizeHomepage as normalizeUrl,
+  } from '@/utils/github';
 
   interface LangShare {
     name: string;
@@ -377,38 +383,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     };
   }
 
-  function normalizeUrl(raw?: string | null): string | null {
-    const trimmed = String(raw || '').trim();
-    if (!trimmed) return null;
-    const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    try {
-      const u = new URL(withProto);
-      return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function hostLabel(url: string | null): string | null {
-    if (!url) return null;
-    try {
-      const u = new URL(url);
-      const p = u.pathname.replace(/\/+$/, '');
-      return `${u.hostname.replace(/^www\./, '')}${p}`;
-    } catch {
-      return null;
-    }
-  }
-
-  function thumbSlug(name: string): string {
-    return (
-      String(name || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9._-]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'repo'
-    );
-  }
-
   function getActiveLang(): PortfolioLang {
     const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
     if (typeof win.__getPortfolioLang === 'function') return win.__getPortfolioLang();
@@ -433,15 +407,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       month: 'short',
       year: 'numeric',
     }).format(new Date(ts));
-  }
-
-  function escapeHtml(str: string): string {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 
   function computeShares(

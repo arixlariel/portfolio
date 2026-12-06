@@ -62,146 +62,91 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
     aria-label="Estilos visuales"
     class="style-popover absolute left-0 top-[calc(100%+0.55rem)] z-50 w-[268px] sm:w-[284px] p-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] shadow-2xl backdrop-blur-xl origin-top-left flex flex-col gap-1"
   >
-    {SELECTABLE_THEMES.map((theme, idx) => (
-        <button
-          type="button"
-          role="option"
-          data-theme-option={theme.id}
-          data-magnetic="3.2"
-          aria-selected={theme.id === DEFAULT_THEME_ID ? 'true' : 'false'}
-          style={`--sw-1: ${theme.swatches[0]}; --sw-2: ${theme.swatches[1]}; --sw-3: ${theme.swatches[2]}; --pal-delay: ${idx * 0.65}s;`}
-          class="style-option-btn group/opt w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer"
-        >
-          <span class="flex items-center gap-2.5 min-w-0">
-            <span data-mag-glyph class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-all duration-250 group-hover/opt:scale-105 group-hover/opt:-rotate-3">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
+    {orderedThemes.map((theme, idx) => {
+      const isSecret = !theme.selectable;
+      const showSecretHeader = isSecret && orderedThemes[idx - 1]?.selectable !== false;
+      return (
+        <>
+          {showSecretHeader && (
+            <div
+              data-secret-theme
+              hidden
+              class="flex items-center gap-2 px-2.5 pt-2 pb-0.5 mt-0.5 border-t border-[var(--border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--theme-accent)] select-none"
+            >
+              <span aria-hidden="true">✦</span>
+              <span data-i18n="paletteGroupSecret">Estilos secretos</span>
+            </div>
+          )}
+          <button
+            type="button"
+            role="option"
+            data-theme-option={theme.id}
+            data-secret-theme={isSecret ? '' : undefined}
+            hidden={isSecret}
+            data-magnetic="3.2"
+            aria-selected={theme.id === DEFAULT_THEME_ID ? 'true' : 'false'}
+            style={`--sw-1: ${theme.swatches[0]}; --sw-2: ${theme.swatches[1]}; --sw-3: ${theme.swatches[2]}; --pal-delay: ${idx * 0.65}s;`}
+            class="style-option-btn group/opt w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer"
+          >
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span data-mag-glyph class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-all duration-250 group-hover/opt:scale-105 group-hover/opt:-rotate-3">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
+              </span>
+              <span class="flex flex-col min-w-0 leading-tight">
+                <span data-theme-label class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
+                <span data-theme-subtitle class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
+              </span>
             </span>
-            <span class="flex flex-col min-w-0 leading-tight">
-              <span data-theme-label class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
-              <span data-theme-subtitle class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
+
+            <!-- Crisp Self-Contained Vector Animated Chromatic Prism Swatch -->
+            <span data-mag-glyph class="palette-prism shrink-0" aria-hidden="true">
+              <svg class="w-[62px] h-[22px] block overflow-visible" viewBox="0 0 62 22" fill="none">
+                <defs>
+                  <clipPath id={`pal-clip-${theme.id}`}>
+                    <rect x="1" y="1" width="60" height="20" rx="6.5" />
+                  </clipPath>
+                  <linearGradient id={`pal-gloss-${theme.id}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id={`pal-sheen-${theme.id}`} x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.48" />
+                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+
+                <g clip-path={`url(#pal-clip-${theme.id})`}>
+                  <rect x="1" y="1" width="60" height="20" fill="#05070D" />
+                  <!-- 3 Angled Precision Chromatic Shards -->
+                  <polygon class="pal-shard pal-shard-1" points="0,0 23.5,0 18.5,22 0,22" fill={theme.swatches[0]} />
+                  <polygon class="pal-shard pal-shard-2" points="25.1,0 43.2,0 38.2,22 20.1,22" fill={theme.swatches[1]} />
+                  <polygon class="pal-shard pal-shard-3" points="44.8,0 62,0 62,22 39.8,22" fill={theme.swatches[2]} />
+
+                  <!-- Curved Crystal Top Specular Highlight -->
+                  <rect x="1" y="1" width="60" height="8.5" fill={`url(#pal-gloss-${theme.id})`} />
+
+                  <!-- Animated Gliding Light Sheen -->
+                  <polygon class="pal-sheen-beam" points="-22,0 -6,0 -14,22 -30,22" fill={`url(#pal-sheen-${theme.id})`} />
+                </g>
+
+                <!-- Razor-Sharp Vector Bevel Frame -->
+                <rect
+                  class="pal-frame-stroke"
+                  x="1"
+                  y="1"
+                  width="60"
+                  height="20"
+                  rx="6.5"
+                  stroke="rgba(255,255,255,0.2)"
+                  stroke-width="1"
+                />
+              </svg>
             </span>
-          </span>
-
-          <!-- Crisp Self-Contained Vector Animated Chromatic Prism Swatch -->
-          <span data-mag-glyph class="palette-prism shrink-0" aria-hidden="true">
-            <svg class="w-[62px] h-[22px] block overflow-visible" viewBox="0 0 62 22" fill="none">
-              <defs>
-                <clipPath id={`pal-clip-${theme.id}`}>
-                  <rect x="1" y="1" width="60" height="20" rx="6.5" />
-                </clipPath>
-                <linearGradient id={`pal-gloss-${theme.id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-                </linearGradient>
-                <linearGradient id={`pal-sheen-${theme.id}`} x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-                  <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.48" />
-                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-
-              <g clip-path={`url(#pal-clip-${theme.id})`}>
-                <rect x="1" y="1" width="60" height="20" fill="#05070D" />
-                <!-- 3 Angled Precision Chromatic Shards -->
-                <polygon class="pal-shard pal-shard-1" points="0,0 23.5,0 18.5,22 0,22" fill={theme.swatches[0]} />
-                <polygon class="pal-shard pal-shard-2" points="25.1,0 43.2,0 38.2,22 20.1,22" fill={theme.swatches[1]} />
-                <polygon class="pal-shard pal-shard-3" points="44.8,0 62,0 62,22 39.8,22" fill={theme.swatches[2]} />
-
-                <!-- Curved Crystal Top Specular Highlight -->
-                <rect x="1" y="1" width="60" height="8.5" fill={`url(#pal-gloss-${theme.id})`} />
-
-                <!-- Animated Gliding Light Sheen -->
-                <polygon class="pal-sheen-beam" points="-22,0 -6,0 -14,22 -30,22" fill={`url(#pal-sheen-${theme.id})`} />
-              </g>
-
-              <!-- Razor-Sharp Vector Bevel Frame -->
-              <rect
-                class="pal-frame-stroke"
-                x="1"
-                y="1"
-                width="60"
-                height="20"
-                rx="6.5"
-                stroke="rgba(255,255,255,0.2)"
-                stroke-width="1"
-              />
-            </svg>
-          </span>
-        </button>
-      ))}
-
-    <!-- Secret Styles Section (Inert [hidden] until unlocked via Easter egg or Command Palette) -->
-    <div
-      data-secret-theme
-      hidden
-      class="flex items-center gap-2 px-2.5 pt-2 pb-0.5 mt-0.5 border-t border-[var(--border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--theme-accent)] select-none"
-    >
-      <span aria-hidden="true">✦</span>
-      <span data-i18n="paletteGroupSecret">Estilos secretos</span>
-    </div>
-
-    {secretThemes.map((theme, idx) => (
-        <button
-          type="button"
-          role="option"
-          data-theme-option={theme.id}
-          data-secret-theme
-          hidden
-          data-magnetic="3.2"
-          aria-selected="false"
-          style={`--sw-1: ${theme.swatches[0]}; --sw-2: ${theme.swatches[1]}; --sw-3: ${theme.swatches[2]}; --pal-delay: ${(idx + 3) * 0.65}s;`}
-          class="style-option-btn group/opt w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer"
-        >
-          <span class="flex items-center gap-2.5 min-w-0">
-            <span data-mag-glyph class="style-opt-icon-box w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-pill)] transition-all duration-250 group-hover/opt:scale-105 group-hover/opt:-rotate-3">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={theme.iconSvg} />
-            </span>
-            <span class="flex flex-col min-w-0 leading-tight">
-              <span data-theme-label class="text-[13px] font-bold text-[var(--text-primary)] truncate">{theme.label}</span>
-              <span data-theme-subtitle class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{theme.subtitle}</span>
-            </span>
-          </span>
-
-          <span data-mag-glyph class="palette-prism shrink-0" aria-hidden="true">
-            <svg class="w-[62px] h-[22px] block overflow-visible" viewBox="0 0 62 22" fill="none">
-              <defs>
-                <clipPath id={`pal-clip-${theme.id}`}>
-                  <rect x="1" y="1" width="60" height="20" rx="6.5" />
-                </clipPath>
-                <linearGradient id={`pal-gloss-${theme.id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-                </linearGradient>
-                <linearGradient id={`pal-sheen-${theme.id}`} x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-                  <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.48" />
-                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-
-              <g clip-path={`url(#pal-clip-${theme.id})`}>
-                <rect x="1" y="1" width="60" height="20" fill="#05070D" />
-                <polygon class="pal-shard pal-shard-1" points="0,0 23.5,0 18.5,22 0,22" fill={theme.swatches[0]} />
-                <polygon class="pal-shard pal-shard-2" points="25.1,0 43.2,0 38.2,22 20.1,22" fill={theme.swatches[1]} />
-                <polygon class="pal-shard pal-shard-3" points="44.8,0 62,0 62,22 39.8,22" fill={theme.swatches[2]} />
-                <rect x="1" y="1" width="60" height="8.5" fill={`url(#pal-gloss-${theme.id})`} />
-                <polygon class="pal-sheen-beam" points="-22,0 -6,0 -14,22 -30,22" fill={`url(#pal-sheen-${theme.id})`} />
-              </g>
-
-              <rect
-                class="pal-frame-stroke"
-                x="1"
-                y="1"
-                width="60"
-                height="20"
-                rx="6.5"
-                stroke="rgba(255,255,255,0.2)"
-                stroke-width="1"
-              />
-            </svg>
-          </span>
-        </button>
-      ))}
+          </button>
+        </>
+      );
+    })}
   </div>
 </style-switcher>
 

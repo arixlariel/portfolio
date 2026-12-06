@@ -340,13 +340,12 @@ html.is-switching-theme .stat-box {
 .fx-stage {
   position: fixed;
   inset: 0;
-  height: 100lvh;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
   contain: strict;
   --scroll-y: 0;
-  --scroll-shift: 0;
+  --scroll-progress: 0;
 }
 
 .fx-cursor-aura {
@@ -408,15 +407,15 @@ html[data-theme="mixteca"] .fx-mixteca {
 /* Scroll-Linked Parallax & Wheel Rotations (Native Scroll-Driven Animations with JS fallback) */
 @keyframes fxParallaxSlow {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -108px, 0); }
+  to { transform: translate3d(0, -120px, 0); }
 }
 @keyframes fxParallaxMid {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -186px, 0); }
+  to { transform: translate3d(0, -195px, 0); }
 }
 @keyframes fxParallaxFast {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -256px, 0); }
+  to { transform: translate3d(0, -270px, 0); }
 }
 @keyframes fxSpinCw {
   from { transform: rotate(0deg); }
@@ -429,15 +428,15 @@ html[data-theme="mixteca"] .fx-mixteca {
 
 .fx-parallax-slow {
   will-change: transform;
-  transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.06px), 0);
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -120px), 0);
 }
 .fx-parallax-mid {
   will-change: transform;
-  transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.105px), 0);
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -195px), 0);
 }
 .fx-parallax-fast {
   will-change: transform;
-  transform: translate3d(0, calc(var(--scroll-shift, 0) * -0.145px), 0);
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -270px), 0);
 }
 .fx-scroll-spin-cw {
   will-change: transform;
@@ -451,15 +450,15 @@ html[data-theme="mixteca"] .fx-mixteca {
 @supports (animation-timeline: scroll(root block)) {
   @media (prefers-reduced-motion: no-preference) {
     .fx-parallax-slow {
-      animation: fxParallaxSlow cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fxParallaxSlow linear both;
       animation-timeline: scroll(root block);
     }
     .fx-parallax-mid {
-      animation: fxParallaxMid cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fxParallaxMid linear both;
       animation-timeline: scroll(root block);
     }
     .fx-parallax-fast {
-      animation: fxParallaxFast cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fxParallaxFast linear both;
       animation-timeline: scroll(root block);
     }
     .fx-scroll-spin-cw {
@@ -1393,14 +1392,7 @@ html[data-theme="mixteca"] .style-trigger-btn[data-secret-active="true"] {
 }
 
 .cv-deferred-section {
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 760px;
-}
-
-@supports not (content-visibility: auto) {
-  .cv-deferred-section {
-    contain: layout style paint;
-  }
+  contain: layout style;
 }
 
 .repo-card {
@@ -1529,7 +1521,7 @@ html.has-reveal-js [data-scroll-reveal]:not(.is-revealed) {
 
 /* --- CYBERPUNK CHAMFERED HUD GEOMETRY, SINGLE-LINE NAME & CHROMATIC HOVER --- */
 html[data-theme="cyberpunk"] .hero-title {
-  font-size: clamp(1.22rem, 2.25vw, 2.25rem);
+  font-size: clamp(1.48rem, 2.45vw, 2.25rem);
   line-height: 1.14;
   letter-spacing: -0.025em;
 }
@@ -1565,7 +1557,8 @@ html[data-theme="cyberpunk"] [data-profile-username] {
     font-size: clamp(1.24rem, 5.2vw, 1.58rem);
   }
 
-  .hero-pills {
+  .hero-pills,
+  .cv-actions {
     flex-wrap: wrap;
     flex-wrap: balance;
     justify-content: space-between;
@@ -1573,12 +1566,14 @@ html[data-theme="cyberpunk"] [data-profile-username] {
 
   .hero-pills > a,
   .hero-pills > button,
-  .hero-pills > style-switcher {
+  .hero-pills > style-switcher,
+  .cv-actions > a {
     flex: 1 1 auto;
   }
 
   .hero-pills > a,
-  .hero-pills > button {
+  .hero-pills > button,
+  .cv-actions > a {
     justify-content: center;
   }
 
@@ -2272,28 +2267,42 @@ html[data-theme="aurora"] .badge-self.svg-tactile-target:hover {
   }
 }
 
-/* Native Top-Layer <dialog> Command Palette (⌘K / Ctrl K) */
-dialog.cmd-dialog {
-  margin: 0 auto;
-  margin-top: clamp(1rem, 5vh, 3.5rem);
+/* Native Top-Layer <dialog> Modals (Command Palette ⌘K & QR Modal) */
+dialog.cmd-dialog,
+dialog.qr-dialog {
   padding: 0;
-  width: min(760px, calc(100vw - 1.5rem));
   max-width: 100%;
-  max-height: min(84dvh, 780px);
   border: 0;
-  border-radius: 1rem;
   background: transparent;
   color: inherit;
   overflow: hidden;
-  box-shadow: 0 30px 72px -14px rgba(0, 0, 0, 0.88);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.2s;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   transition-behavior: allow-discrete;
 }
 
-html[data-theme="cyberpunk"] dialog.cmd-dialog {
+dialog.cmd-dialog {
+  margin: 0 auto;
+  margin-top: clamp(1rem, 5vh, 3.5rem);
+  width: min(760px, calc(100vw - 1.5rem));
+  max-height: min(84dvh, 780px);
+  border-radius: 1rem;
+  box-shadow: 0 30px 72px -14px rgba(0, 0, 0, 0.88);
+  transition-duration: 0.2s;
+}
+
+dialog.qr-dialog {
+  margin: auto;
+  width: min(420px, calc(100vw - 1.5rem));
+  max-height: min(90dvh, 620px);
+  border-radius: 1.25rem;
+  box-shadow: 0 32px 76px -14px rgba(0, 0, 0, 0.88);
+  transition-duration: 0.24s;
+}
+
+html[data-theme="cyberpunk"] dialog.cmd-dialog,
+html[data-theme="cyberpunk"] dialog.qr-dialog {
   border-radius: 4px;
 }
 
@@ -2301,39 +2310,62 @@ html[data-theme="cyberpunk"] dialog.cmd-dialog {
   dialog.cmd-dialog {
     transform: translate3d(0, -10px, 0) scale(0.975);
   }
+  dialog.qr-dialog {
+    transform: scale(0.84);
+  }
 }
 
-dialog.cmd-dialog[open]:where(:not([data-closing])) {
+dialog.cmd-dialog[open]:where(:not([data-closing])),
+dialog.qr-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
   @starting-style {
     opacity: 0;
   }
-  @media (prefers-reduced-motion: no-preference) {
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cmd-dialog[open]:where(:not([data-closing])) {
     transform: translate3d(0, 0, 0) scale(1);
     @starting-style {
       transform: translate3d(0, -10px, 0) scale(0.975);
     }
   }
+  dialog.qr-dialog[open]:where(:not([data-closing])) {
+    transform: scale(1);
+    @starting-style {
+      transform: scale(0.84);
+    }
+  }
 }
 
 /* MANDATORY: Prevent background page scroll chaining */
-dialog.cmd-dialog:focus {
+dialog.cmd-dialog:focus,
+dialog.qr-dialog:focus {
   outline: none;
 }
 
-dialog.cmd-dialog:modal {
+dialog.cmd-dialog:modal,
+dialog.qr-dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog.cmd-dialog::backdrop {
+dialog.cmd-dialog::backdrop,
+dialog.qr-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: rgba(2, 4, 10, 0);
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.2s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
+}
+
+dialog.cmd-dialog::backdrop {
+  transition-duration: 0.2s;
+}
+
+dialog.qr-dialog::backdrop {
+  transition-duration: 0.24s;
 }
 
 dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
@@ -2345,15 +2377,33 @@ dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-.cmd-panel {
+dialog.qr-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(2, 4, 10, 0.72);
+  backdrop-filter: blur(7px);
+  @starting-style {
+    background-color: rgba(2, 4, 10, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+.cmd-panel,
+.qr-panel {
   position: relative;
-  max-height: min(84dvh, 780px);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }
 
-html[data-theme="cyberpunk"] .cmd-panel {
+.cmd-panel {
+  max-height: min(84dvh, 780px);
+}
+
+.qr-panel {
+  max-height: min(90dvh, 620px);
+}
+
+html[data-theme="cyberpunk"] .cmd-panel,
+html[data-theme="cyberpunk"] .qr-panel {
   border-radius: 4px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
 }
@@ -2365,125 +2415,24 @@ html[data-theme="cyberpunk"] .cmd-trigger-btn {
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 
-html[data-theme="japon"] .cmd-panel {
-  border-radius: 14px;
-  box-shadow:
-    inset 0 0 0 1px rgba(221, 164, 72, 0.24);
-}
-
-html[data-theme="voynich"] .cmd-panel {
-  outline: 1px solid rgba(212, 175, 55, 0.26);
-  outline-offset: -4px;
-}
-
-html[data-theme="antiguo"] .cmd-panel {
-  box-shadow:
-    inset 0 0 0 1px rgba(46, 196, 182, 0.22);
-}
-
-html[data-theme="mixteca"] .cmd-panel {
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 200, 150, 0.24);
-}
-
-/* Native Top-Layer <dialog> QR Modal */
-dialog.qr-dialog {
-  margin: auto;
-  padding: 0;
-  width: min(420px, calc(100vw - 1.5rem));
-  max-width: 100%;
-  max-height: min(90dvh, 620px);
-  border: 0;
-  border-radius: 1.25rem;
-  background: transparent;
-  color: inherit;
-  overflow: hidden;
-  box-shadow: 0 32px 76px -14px rgba(0, 0, 0, 0.88);
-  opacity: 0;
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  transition-behavior: allow-discrete;
-}
-
-html[data-theme="cyberpunk"] dialog.qr-dialog {
-  border-radius: 4px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  dialog.qr-dialog {
-    transform: scale(0.84);
-  }
-}
-
-dialog.qr-dialog[open]:where(:not([data-closing])) {
-  opacity: 1;
-  @starting-style {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(1);
-    @starting-style {
-      transform: scale(0.84);
-    }
-  }
-}
-
-dialog.qr-dialog:focus {
-  outline: none;
-}
-
-dialog.qr-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog.qr-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background-color: rgba(2, 4, 10, 0);
-  backdrop-filter: blur(0px);
-  transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: ease-out;
-  transition-behavior: allow-discrete;
-}
-
-dialog.qr-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(2, 4, 10, 0.72);
-  backdrop-filter: blur(7px);
-  @starting-style {
-    background-color: rgba(2, 4, 10, 0);
-    backdrop-filter: blur(0px);
-  }
-}
-
-.qr-panel {
-  position: relative;
-  max-height: min(90dvh, 620px);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="cyberpunk"] .qr-panel {
-  border-radius: 4px;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-}
-
+html[data-theme="japon"] .cmd-panel,
 html[data-theme="japon"] .qr-panel {
   border-radius: 14px;
   box-shadow: inset 0 0 0 1px rgba(221, 164, 72, 0.24);
 }
 
+html[data-theme="voynich"] .cmd-panel,
 html[data-theme="voynich"] .qr-panel {
   outline: 1px solid rgba(212, 175, 55, 0.26);
   outline-offset: -4px;
 }
 
+html[data-theme="antiguo"] .cmd-panel,
 html[data-theme="antiguo"] .qr-panel {
   box-shadow: inset 0 0 0 1px rgba(46, 196, 182, 0.22);
 }
 
+html[data-theme="mixteca"] .cmd-panel,
 html[data-theme="mixteca"] .qr-panel {
   box-shadow: inset 0 0 0 1px rgba(0, 200, 150, 0.24);
 }
@@ -2580,7 +2529,9 @@ html[data-theme="mixteca"] .qr-panel {
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   :where(button:not(:disabled), a.surface-pill, a.cta-live-btn, a.cta-repo-btn, .badge-self) {
-    transition: scale 150ms ease-out;
+    transition-property: scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
   }
 
   :where(button:not(:disabled), a.surface-pill, a.cta-live-btn, a.cta-repo-btn, .badge-self):active {

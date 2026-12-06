@@ -262,14 +262,14 @@ const defaultSchema = {
         function syncScrollStage() {
           scrollRaf = null;
           var sy = window.scrollY || window.pageYOffset || 0;
+          var maxScroll = Math.max(1, rootEl.scrollHeight - window.innerHeight);
+          var progress = Math.max(0, Math.min(1, sy / maxScroll));
           if (progressBar && !nativeScrollTimeline) {
-            var maxScroll = Math.max(1, rootEl.scrollHeight - window.innerHeight);
-            var progress = Math.max(0, Math.min(1, sy / maxScroll));
             progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
           }
           if (stage && !reducedMotion && !nativeScrollTimeline && !isTouchOrCompact) {
             stage.style.setProperty('--scroll-y', sy.toFixed(1));
-            stage.style.setProperty('--scroll-shift', Math.min(sy, 1800).toFixed(1));
+            stage.style.setProperty('--scroll-progress', progress.toFixed(4));
           }
         }
 
