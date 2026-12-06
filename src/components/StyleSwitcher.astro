@@ -28,22 +28,24 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
     aria-haspopup="listbox"
     aria-expanded="false"
     title="Cambiar estilo visual"
-    class="surface-pill style-trigger-btn group/trig inline-flex items-center gap-2 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
+    class="surface-pill style-trigger-btn group/trig inline-flex items-center justify-between gap-1 sm:gap-1.5 h-10 w-[114px] sm:w-[134px] px-1.5 sm:px-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
   >
-    <span data-secret-crest hidden class="secret-crest text-[11px] leading-none" aria-hidden="true">✦</span>
-    <svg
-      data-active-icon
-      class="svg-tactile-target w-4 h-4 shrink-0 text-[var(--theme-accent)] transition-transform duration-300 group-hover/trig:scale-110 group-hover/trig:rotate-[-4deg]"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      set:html={defaultTheme.iconSvg}
-    />
-    <span class="sr-only" data-i18n="styleTriggerPrefix">Estilo visual: </span>
-    <span data-active-label class="tracking-tight">{defaultTheme.label}</span>
+    <span class="inline-flex items-center gap-1 sm:gap-1.5 min-w-0">
+      <span data-secret-crest hidden class="secret-crest text-[11px] leading-none shrink-0" aria-hidden="true">✦</span>
+      <svg
+        data-active-icon
+        class="svg-tactile-target w-4 h-4 shrink-0 text-[var(--theme-accent)] transition-transform duration-300 group-hover/trig:scale-110 group-hover/trig:rotate-[-4deg]"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        set:html={defaultTheme.iconSvg}
+      />
+      <span class="sr-only" data-i18n="styleTriggerPrefix">Estilo visual: </span>
+      <span data-active-label class="tracking-tight truncate">{defaultTheme.label}</span>
+    </span>
     <svg
       data-chevron
-      class="w-3.5 h-3.5 opacity-60 transition-transform duration-200"
+      class="w-3.5 h-3.5 shrink-0 opacity-60 transition-transform duration-200"
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"

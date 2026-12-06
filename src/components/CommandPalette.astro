@@ -1101,7 +1101,7 @@ import { siteConfig, withBase } from '@/config/site';
                   : '';
 
               const metaRowHtml = langsHtml || topicsHtml
-                ? `<div class="flex flex-wrap items-center gap-1.5">${langsHtml}${topicsHtml}</div>`
+                ? `<div class="col-start-2 flex flex-wrap items-center gap-1.5">${langsHtml}${topicsHtml}</div>`
                 : '';
 
               return `
@@ -1112,19 +1112,17 @@ import { siteConfig, withBase } from '@/config/site';
                   data-palette-idx="${idx}"
                   data-magnetic="2.2"
                   aria-selected="${selected ? 'true' : 'false'}"
-                  class="cmd-item cmd-project-row ${selected ? 'is-selected' : ''} w-full flex items-start gap-2.5 px-4 py-3.5 rounded-2xl text-left cursor-pointer"
+                  class="cmd-item cmd-project-row ${selected ? 'is-selected' : ''} w-full grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-2 items-center px-4 py-3.5 rounded-2xl text-left cursor-pointer"
                 >
-                  <span class="text-xs font-mono text-[var(--text-muted)] tabular-nums shrink-0 pt-[3px]">${escapeHtml(item.projectIndex || '00')}</span>
-                  <div class="flex-1 min-w-0 flex flex-col gap-2">
-                    <div class="flex items-center justify-between gap-2 min-w-0">
-                      <div class="flex flex-wrap items-center gap-2 min-w-0">
-                        <span data-cmd-project-name class="text-[15px] sm:text-base font-bold text-[var(--text-primary)] truncate">${highlightMatch(item.label, query)}</span>
-                        ${selfHtml}${webHtml}${forkHtml}${forksCountHtml}${starsHtml}
-                      </div>
-                      <span data-mag-glyph class="text-xs font-mono text-[var(--theme-accent)] ${selected ? 'opacity-90' : 'opacity-0'} transition-opacity shrink-0" aria-hidden="true">↗</span>
+                  <span data-cmd-project-index class="text-xs font-mono text-[var(--text-muted)] tabular-nums leading-none shrink-0">${escapeHtml(item.projectIndex || '00')}</span>
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                      <span data-cmd-project-name class="text-[15px] sm:text-base font-bold text-[var(--text-primary)] leading-snug truncate">${highlightMatch(item.label, query)}</span>
+                      ${selfHtml}${webHtml}${forkHtml}${forksCountHtml}${starsHtml}
                     </div>
-                    ${metaRowHtml}
+                    <span data-mag-glyph class="text-xs font-mono text-[var(--theme-accent)] ${selected ? 'opacity-90' : 'opacity-0'} transition-opacity shrink-0" aria-hidden="true">↗</span>
                   </div>
+                  ${metaRowHtml}
                 </button>
               `;
             })

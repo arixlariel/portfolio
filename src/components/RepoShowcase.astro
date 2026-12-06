@@ -58,8 +58,8 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
         <div class="hero-title-wrap min-w-0">
           <h1 class="hero-title font-display text-[1.42rem] min-[400px]:text-[1.55rem] sm:text-[2.15rem] lg:text-[2.2rem] xl:text-[2.55rem] 2xl:text-[3.05rem] font-bold tracking-tight leading-[1.12] sm:leading-[1.08]">
-            <span data-i18n="heroGreeting" class="text-[var(--text-primary)]">Hola, soy </span>
-            <span data-profile-username data-text={profile.name || siteConfig.displayName} class="hero-gradient-text sm:whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
+            <span data-i18n="heroGreeting" class="block sm:inline text-[var(--text-primary)]">Hola, soy </span>
+            <span data-profile-username data-text={profile.name || siteConfig.displayName} class="hero-gradient-text whitespace-nowrap svg-tactile-target">{profile.name || siteConfig.displayName}</span>
           </h1>
         </div>
 
@@ -74,7 +74,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         </p>
 
         <!-- Action Pills: Sobre mí, Descargar CV, GitHub, LinkedIn, Selector de estilo, ES/EN, QR -->
-        <div data-hero-reveal style="--hero-step: 2;" class="hero-pills flex flex-wrap items-center gap-1.5 2xl:gap-2">
+        <div data-hero-reveal style="--hero-step: 2;" class="hero-pills flex flex-wrap items-center gap-1 sm:gap-1.5 2xl:gap-2">
           <button
             type="button"
             data-scroll-sobre-mi
@@ -125,7 +125,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             rel="noopener noreferrer"
             data-magnetic="4.5"
             aria-label={`LinkedIn de ${profile.name || siteConfig.displayName}`}
-            class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
+            class="surface-pill inline-flex items-center gap-1 sm:gap-1.5 h-10 px-2 sm:px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap"
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -145,7 +145,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             data-i18n-title="langToggleTitle"
             title="Cambiar idioma"
             aria-label="Cambiar idioma"
-            class="surface-pill lang-toggle-btn inline-flex items-center gap-1 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
+            class="surface-pill lang-toggle-btn inline-flex items-center gap-0.5 sm:gap-1 h-10 px-1.5 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
           >
             <span data-lang-es class="is-active-lang">ES</span>
             <span class="opacity-40" aria-hidden="true">/</span>
@@ -161,7 +161,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             title="Mostrar código QR de la web"
             aria-label="Mostrar código QR de la web"
             aria-haspopup="dialog"
-            class="surface-pill qr-trigger-btn inline-flex items-center justify-center gap-1.5 h-10 px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
+            class="surface-pill qr-trigger-btn inline-flex items-center justify-center gap-1 sm:gap-1.5 h-10 px-1.5 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer select-none"
           >
             <svg data-mag-glyph class="w-4 h-4 shrink-0 text-[var(--theme-accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1" />

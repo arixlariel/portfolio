@@ -59,7 +59,6 @@ export interface I18nDictionary {
   qrBtnTitle: string;
   qrBtnAria: string;
   qrDialogAria: string;
-  qrSubtitle: string;
   qrCopyLink: string;
   qrCloseAria: string;
   themes: Record<ThemeId, { label: string; subtitle: string }>;
@@ -142,7 +141,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     qrBtnTitle: 'Mostrar código QR de la web',
     qrBtnAria: 'Mostrar código QR de la web',
     qrDialogAria: 'Código QR de la web',
-    qrSubtitle: 'Escanea para abrir la web',
     qrCopyLink: 'Copiar enlace',
     qrCloseAria: 'Cerrar código QR',
     themes: {
@@ -302,7 +300,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     qrBtnTitle: 'Show website QR code',
     qrBtnAria: 'Show website QR code',
     qrDialogAria: 'Website QR code',
-    qrSubtitle: 'Scan to open the website',
     qrCopyLink: 'Copy link',
     qrCloseAria: 'Close QR code',
     themes: {
