@@ -1,0 +1,233 @@
+<!-- Interactive Project Preview Modal (<dialog> + lazy on-demand <iframe>) -->
+<preview-modal>
+  <dialog
+    data-preview-dialog
+    closedby="any"
+    tabindex="-1"
+    data-i18n-aria="previewDialogAria"
+    aria-label="Vista previa interactiva"
+    aria-labelledby="preview-dialog-title"
+    class="preview-dialog"
+  >
+    <div class="preview-panel w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] overflow-hidden flex flex-col">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-5 py-3 border-b border-[var(--border-subtle)] shrink-0">
+        <div class="min-w-0 flex-1">
+          <h2 id="preview-dialog-title" data-preview-title class="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight truncate">
+            Preview
+          </h2>
+          <p data-preview-url class="font-mono text-[11px] text-[var(--theme-accent)] truncate mt-0.5"></p>
+        </div>
+
+        <!-- Viewport Switcher: Desktop (1280px) / Mobile (375px) -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] shrink-0" role="group" aria-label="Viewport">
+          <button
+            type="button"
+            data-preview-mode="desktop"
+            aria-pressed="true"
+            class="preview-mode-btn is-active-mode inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+            <span data-i18n="previewDesktop">Desktop 1280px</span>
+          </button>
+          <button
+            type="button"
+            data-preview-mode="mobile"
+            aria-pressed="false"
+            class="preview-mode-btn inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="7" y="2" width="10" height="20" rx="2" />
+              <path d="M12 18h.01" />
+            </svg>
+            <span data-i18n="previewMobile">Mobile 375px</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            data-preview-external
+            href="https://github.com/arixlariel"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic="3"
+            class="cta-live-btn inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold whitespace-nowrap"
+          >
+            <span data-i18n="previewOpenTab">Abrir en pestaña nueva</span>
+            <span data-mag-glyph aria-hidden="true">↗</span>
+          </a>
+
+          <button
+            type="button"
+            data-preview-close
+            data-magnetic="3.5"
+            data-i18n-aria="previewCloseAria"
+            aria-label="Cerrar vista previa"
+            class="surface-pill inline-flex items-center justify-center w-9 h-9 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+          >
+            <span data-mag-glyph aria-hidden="true">✕</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Stage (on-demand mount; cleared on close) -->
+      <div class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 bg-[#050814]/85 flex justify-center">
+        <div
+          data-preview-frame-wrap
+          data-viewport-mode="desktop"
+          class="preview-frame-shell h-[min(70dvh,640px)] rounded-xl border border-[var(--border-subtle)] bg-[#070B16] overflow-hidden transition-[width] duration-200"
+        >
+          <div data-preview-stage class="w-full h-full"></div>
+        </div>
+      </div>
+
+      <!-- Subtle fallback hint (X-Frame-Options / CSP note) -->
+      <div class="px-4 sm:px-5 py-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)] shrink-0">
+        <span data-i18n="previewFallbackNote" class="truncate">
+          Si la web bloquea iframes (X-Frame-Options/CSP), usa «Abrir en pestaña nueva».
+        </span>
+      </div>
+    </div>
+  </dialog>
+</preview-modal>
+
+<script>
+  import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
+  import { playUiSound } from '@/utils/sound';
+
+  class PreviewModalElement extends HTMLElement {
+    private isOpen = false;
+    private bound = false;
+    private mode: 'desktop' | 'mobile' = 'desktop';
+    private activeIframe: HTMLIFrameElement | null = null;
+    private lastTrigger: HTMLElement | null = null;
+
+    private get dialogEl(): HTMLDialogElement | null {
+      return this.querySelector<HTMLDialogElement>('[data-preview-dialog]');
+    }
+
+    private setViewportMode(mode: 'desktop' | 'mobile') {
+      this.mode = mode;
+      const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
+      if (wrap) {
+        wrap.setAttribute('data-viewport-mode', mode);
+      }
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preview-mode]').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-preview-mode') === mode;
+        btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        btn.classList.toggle('is-active-mode', isCurrent);
+      });
+    }
+
+    private clearIframe() {
+      if (this.activeIframe) {
+        try {
+          this.activeIframe.src = 'about:blank';
+        } catch {}
+        this.activeIframe.remove();
+        this.activeIframe = null;
+      }
+      const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
+      if (stage) stage.innerHTML = '';
+    }
+
+    private mountIframe(name: string, url: string) {
+      this.clearIframe();
+      const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
+      if (!stage) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.loading = 'lazy';
+      iframe.src = url;
+      iframe.title = name;
+      iframe.referrerPolicy = 'no-referrer';
+      iframe.className = 'w-full h-full border-0 bg-white';
+      stage.appendChild(iframe);
+      this.activeIframe = iframe;
+    }
+
+    public open(name: string, url: string, trigger?: HTMLElement | null) {
+      const dialog = this.dialogEl;
+      if (!dialog || !url) return;
+
+      this.lastTrigger = trigger || (document.activeElement as HTMLElement | null);
+
+      const titleEl = this.querySelector<HTMLElement>('[data-preview-title]');
+      const urlEl = this.querySelector<HTMLElement>('[data-preview-url]');
+      const extEl = this.querySelector<HTMLAnchorElement>('[data-preview-external]');
+
+      if (titleEl) titleEl.textContent = name;
+      if (urlEl) urlEl.textContent = url.replace(/^https?:\/\//, '');
+      if (extEl) extEl.href = url;
+
+      this.setViewportMode('desktop');
+      this.mountIframe(name, url);
+
+      if (!dialog.open) {
+        this.isOpen = true;
+        dialog.removeAttribute('data-closing');
+        dialog.showModal();
+        playUiSound('click');
+      }
+    }
+
+    public async close() {
+      const dialog = this.dialogEl;
+      if (!dialog || (!this.isOpen && !dialog.open)) return;
+      this.isOpen = false;
+      this.clearIframe();
+      await closeDialogGracefully(dialog);
+      this.lastTrigger?.focus?.();
+      this.lastTrigger = null;
+    }
+
+    connectedCallback() {
+      if (this.bound) return;
+      this.bound = true;
+
+      const win = window as unknown as {
+        __openProjectPreview?: (name: string, url: string, trigger?: HTMLElement | null) => void;
+      };
+      win.__openProjectPreview = (name, url, trigger) => this.open(name, url, trigger);
+
+      const dialog = this.dialogEl;
+      if (dialog) {
+        wireDialogDismiss(dialog, () => void this.close());
+        dialog.addEventListener('close', () => {
+          this.isOpen = false;
+          this.clearIframe();
+        });
+      }
+
+      this.querySelector<HTMLButtonElement>('[data-preview-close]')?.addEventListener('click', () => {
+        void this.close();
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preview-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-preview-mode') === 'mobile' ? 'mobile' : 'desktop';
+          this.setViewportMode(next);
+          playUiSound('click');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        const trigger = (e.target as Element | null)?.closest<HTMLElement>('[data-preview-btn]');
+        if (!trigger) return;
+        const name = trigger.getAttribute('data-preview-name') || 'Preview';
+        const url = trigger.getAttribute('data-preview-url') || '';
+        if (url) {
+          this.open(name, url, trigger);
+        }
+      });
+    }
+  }
+
+  if (!customElements.get('preview-modal')) {
+    customElements.define('preview-modal', PreviewModalElement);
+  }
+</script>

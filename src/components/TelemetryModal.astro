@@ -1,0 +1,253 @@
+<!-- Live Performance & Telemetry HUD Modal (<dialog> via ⌘K) -->
+<telemetry-modal>
+  <dialog
+    data-telemetry-dialog
+    closedby="any"
+    tabindex="-1"
+    data-i18n-aria="telemetryDialogAria"
+    aria-label="HUD de Telemetría y Rendimiento"
+    aria-labelledby="telemetry-dialog-title"
+    class="telemetry-dialog"
+  >
+    <div class="telemetry-panel w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] overflow-hidden flex flex-col p-5 sm:p-6 gap-4">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+        <div class="min-w-0">
+          <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--theme-accent)] font-bold">
+            RUNTIME // VITALS
+          </div>
+          <h2 id="telemetry-dialog-title" data-i18n="telemetryTitle" class="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)] leading-tight truncate">
+            Telemetría en vivo
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          data-telemetry-close
+          data-magnetic="3.5"
+          data-i18n-aria="telemetryCloseAria"
+          aria-label="Cerrar telemetría"
+          class="surface-pill inline-flex items-center justify-center w-9 h-9 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+        >
+          <span data-mag-glyph aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="rounded-xl p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div data-i18n="telemetryLcp" class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">LCP</div>
+          <div data-metric-lcp class="font-display text-xl font-bold text-[var(--theme-accent-2)] tabular-nums mt-1">--</div>
+        </div>
+
+        <div class="rounded-xl p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div data-i18n="telemetryCls" class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">CLS</div>
+          <div data-metric-cls class="font-display text-xl font-bold text-[var(--theme-accent)] tabular-nums mt-1">0.000</div>
+        </div>
+
+        <div class="rounded-xl p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div data-i18n="telemetryInp" class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">INP</div>
+          <div data-metric-inp class="font-display text-xl font-bold text-[var(--text-primary)] tabular-nums mt-1">--</div>
+        </div>
+
+        <div class="rounded-xl p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div data-i18n="telemetryFps" class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">FPS en vivo</div>
+          <div data-metric-fps class="font-display text-xl font-bold text-[var(--theme-accent-2)] tabular-nums mt-1">--</div>
+        </div>
+
+        <div class="rounded-xl p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div data-i18n="telemetrySync" class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">GitHub Sync</div>
+          <div data-metric-sync class="font-mono text-xs font-semibold text-[var(--text-primary)] mt-1.5 truncate">build</div>
+        </div>
+
+        <div class="rounded-xl p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div data-i18n="telemetryEnv" class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Tema / Idioma</div>
+          <div data-metric-env class="font-mono text-xs font-semibold text-[var(--theme-accent)] mt-1.5 truncate">aurora · es</div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</telemetry-modal>
+
+<script>
+  import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
+  import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
+  import { playUiSound } from '@/utils/sound';
+
+  interface SyncState {
+    source?: 'build' | 'cache' | 'live';
+    updatedAt?: number;
+    repoCount?: number;
+  }
+
+  class TelemetryModalElement extends HTMLElement {
+    private isOpen = false;
+    private bound = false;
+    private lcpMs: number | null = null;
+    private clsScore = 0;
+    private inpMs: number | null = null;
+    private rafId: number | null = null;
+    private frameCount = 0;
+    private fpsSampleStart = 0;
+    private lastTrigger: HTMLElement | null = null;
+
+    private get dialogEl(): HTMLDialogElement | null {
+      return this.querySelector<HTMLDialogElement>('[data-telemetry-dialog]');
+    }
+
+    private setupObservers() {
+      if (typeof PerformanceObserver === 'undefined') return;
+
+      try {
+        const lcpObs = new PerformanceObserver((list) => {
+          const entries = list.getEntries();
+          const last = entries[entries.length - 1];
+          if (last) {
+            this.lcpMs = Math.round(last.startTime);
+            if (this.isOpen) this.renderMetrics();
+          }
+        });
+        lcpObs.observe({ type: 'largest-contentful-paint', buffered: true });
+      } catch {}
+
+      try {
+        const clsObs = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as Array<PerformanceEntry & { value?: number; hadRecentInput?: boolean }>) {
+            if (!entry.hadRecentInput && typeof entry.value === 'number') {
+              this.clsScore += entry.value;
+            }
+          }
+          if (this.isOpen) this.renderMetrics();
+        });
+        clsObs.observe({ type: 'layout-shift', buffered: true });
+      } catch {}
+
+      try {
+        const inpObs = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as Array<PerformanceEntry & { interactionId?: number }>) {
+            if (entry.interactionId && (this.inpMs === null || entry.duration > this.inpMs)) {
+              this.inpMs = Math.round(entry.duration);
+            }
+          }
+          if (this.isOpen) this.renderMetrics();
+        });
+        inpObs.observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
+      } catch {}
+    }
+
+    private renderMetrics(liveFps?: number) {
+      const lang: PortfolioLang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+      const dict = I18N_COPY[lang] || I18N_COPY.es;
+      const theme = document.documentElement.getAttribute('data-theme') || 'aurora';
+
+      const lcpEl = this.querySelector<HTMLElement>('[data-metric-lcp]');
+      const clsEl = this.querySelector<HTMLElement>('[data-metric-cls]');
+      const inpEl = this.querySelector<HTMLElement>('[data-metric-inp]');
+      const fpsEl = this.querySelector<HTMLElement>('[data-metric-fps]');
+      const syncEl = this.querySelector<HTMLElement>('[data-metric-sync]');
+      const envEl = this.querySelector<HTMLElement>('[data-metric-env]');
+
+      if (lcpEl) lcpEl.textContent = this.lcpMs !== null ? `${this.lcpMs} ms` : '--';
+      if (clsEl) clsEl.textContent = this.clsScore.toFixed(3);
+      if (inpEl) inpEl.textContent = this.inpMs !== null ? `${this.inpMs} ms` : '< 16 ms';
+      if (fpsEl && typeof liveFps === 'number') fpsEl.textContent = `${liveFps} fps`;
+
+      const win = window as unknown as { __portfolioSyncState?: SyncState };
+      const syncState = win.__portfolioSyncState;
+      const syncSource = syncState?.source || 'build';
+      const syncLabel =
+        syncSource === 'live'
+          ? dict.telemetrySyncLive
+          : syncSource === 'cache'
+            ? dict.telemetrySyncCache
+            : dict.telemetrySyncBuild;
+      if (syncEl) syncEl.textContent = syncLabel;
+
+      const themeLabel = dict.themes[theme as keyof typeof dict.themes]?.label || theme;
+      if (envEl) envEl.textContent = `${themeLabel} · ${lang.toUpperCase()}`;
+    }
+
+    private startFpsLoop() {
+      this.stopFpsLoop();
+      this.frameCount = 0;
+      this.fpsSampleStart = performance.now();
+
+      const tick = (now: number) => {
+        if (!this.isOpen) return;
+        this.frameCount += 1;
+        const elapsed = now - this.fpsSampleStart;
+        if (elapsed >= 500) {
+          const fps = Math.round((this.frameCount * 1000) / elapsed);
+          this.renderMetrics(fps);
+          this.frameCount = 0;
+          this.fpsSampleStart = now;
+        }
+        this.rafId = window.requestAnimationFrame(tick);
+      };
+      this.rafId = window.requestAnimationFrame(tick);
+    }
+
+    private stopFpsLoop() {
+      if (this.rafId !== null) {
+        window.cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    public open(trigger?: HTMLElement | null) {
+      const dialog = this.dialogEl;
+      if (!dialog) return;
+      this.lastTrigger = trigger || (document.activeElement as HTMLElement | null);
+
+      this.isOpen = true;
+      this.renderMetrics(60);
+      if (!dialog.open) {
+        dialog.removeAttribute('data-closing');
+        dialog.showModal();
+        playUiSound('click');
+      }
+      this.startFpsLoop();
+    }
+
+    public async close() {
+      const dialog = this.dialogEl;
+      if (!dialog || (!this.isOpen && !dialog.open)) return;
+      this.isOpen = false;
+      this.stopFpsLoop();
+      await closeDialogGracefully(dialog);
+      this.lastTrigger?.focus?.();
+      this.lastTrigger = null;
+    }
+
+    connectedCallback() {
+      if (this.bound) return;
+      this.bound = true;
+
+      this.setupObservers();
+
+      const win = window as unknown as { __openTelemetryHud?: (trigger?: HTMLElement | null) => void };
+      win.__openTelemetryHud = (trigger) => this.open(trigger);
+
+      const dialog = this.dialogEl;
+      if (dialog) {
+        wireDialogDismiss(dialog, () => void this.close());
+        dialog.addEventListener('close', () => {
+          this.isOpen = false;
+          this.stopFpsLoop();
+        });
+      }
+
+      this.querySelector<HTMLButtonElement>('[data-telemetry-close]')?.addEventListener('click', () => {
+        void this.close();
+      });
+
+      window.addEventListener('portfolio:langchange', () => {
+        if (this.isOpen) this.renderMetrics();
+      });
+    }
+  }
+
+  if (!customElements.get('telemetry-modal')) {
+    customElements.define('telemetry-modal', TelemetryModalElement);
+  }
+</script>

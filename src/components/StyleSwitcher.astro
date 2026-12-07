@@ -151,6 +151,8 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
 </style-switcher>
 
 <script>
+  import { playUiSound } from '@/utils/sound';
+
   interface ThemeMetaItem {
     id: string;
     label: string;
@@ -326,6 +328,7 @@ const orderedThemes = [...SELECTABLE_THEMES, ...secretThemes];
           } catch {}
         }
         this.syncUi(id);
+        playUiSound('theme');
       };
 
       const isTouchOrCompact = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 1024px)').matches;

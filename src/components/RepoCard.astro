@@ -251,6 +251,26 @@ const hasAnyBadge =
             <span data-mag-glyph class="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">↗</span>
           </a>
 
+          <button
+            type="button"
+            data-preview-btn
+            data-preview-name={repo.name}
+            data-preview-url={repo.homepage || ''}
+            data-magnetic="2.5"
+            data-i18n-aria="cardPreviewAria"
+            data-i18n-title="cardPreviewTitle"
+            hidden={!repo.homepage || repo.isSelfPortfolio}
+            title="Abrir vista previa interactiva"
+            aria-label="Vista previa interactiva"
+            aria-haspopup="dialog"
+            class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+
           <a
             data-repo-btn
             data-magnetic="2.5"
