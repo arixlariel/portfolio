@@ -72,7 +72,6 @@
 <script>
   import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
   import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
-  import { playUiSound } from '@/utils/sound';
 
   interface SyncState {
     source?: 'build' | 'cache' | 'live';
@@ -204,7 +203,6 @@
       if (!dialog.open) {
         dialog.removeAttribute('data-closing');
         dialog.showModal();
-        playUiSound('click');
       }
       this.startFpsLoop();
     }

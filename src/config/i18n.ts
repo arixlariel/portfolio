@@ -47,7 +47,6 @@ export interface I18nDictionary {
   previewMobile: string;
   previewOpenTab: string;
   previewCloseAria: string;
-  previewFallbackNote: string;
   cardFallbackDesc: string;
   cardForkTitle: string;
   cardForksCountTitle: string;
@@ -100,9 +99,6 @@ export interface I18nDictionary {
   telemetrySyncBuild: string;
   telemetrySyncCache: string;
   telemetrySyncLive: string;
-  activityBuilding: string;
-  soundOnAria: string;
-  soundOffAria: string;
   paletteUnlockSecret: string;
   paletteUnlockSecretHint: string;
   paletteFooterNav: string;
@@ -143,7 +139,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     previewMobile: 'Mobile 375px',
     previewOpenTab: 'Abrir en pestaña nueva',
     previewCloseAria: 'Cerrar vista previa',
-    previewFallbackNote: 'Si la web bloquea iframes (X-Frame-Options/CSP), usa «Abrir en pestaña nueva».',
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
     cardForkTitle: 'Este repositorio es un fork de otro proyecto',
     cardForksCountTitle: 'Veces que han forkeado este repositorio',
@@ -203,9 +198,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     telemetrySyncBuild: 'Build estático',
     telemetrySyncCache: 'Caché sesión',
     telemetrySyncLive: 'Live GitHub API',
-    activityBuilding: 'Construyendo ahora',
-    soundOnAria: 'Desactivar sonidos de interfaz',
-    soundOffAria: 'Activar sonidos de interfaz',
     paletteUnlockSecret: 'Desbloquear estilos secretos',
     paletteUnlockSecretHint: 'Voynich · Antiguo · Mixteca',
     paletteFooterNav: 'Navegar',
@@ -244,7 +236,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     previewMobile: 'Mobile 375px',
     previewOpenTab: 'Open in new tab',
     previewCloseAria: 'Close preview',
-    previewFallbackNote: 'If the site blocks iframes (X-Frame-Options/CSP), use "Open in new tab".',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
     cardForkTitle: 'This repository is a fork of another project',
     cardForksCountTitle: 'Times this repository has been forked',
@@ -304,9 +295,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     telemetrySyncBuild: 'Static build',
     telemetrySyncCache: 'Session cache',
     telemetrySyncLive: 'Live GitHub API',
-    activityBuilding: 'Building now',
-    soundOnAria: 'Mute UI sounds',
-    soundOffAria: 'Enable UI sounds',
     paletteUnlockSecret: 'Unlock secret styles',
     paletteUnlockSecretHint: 'Voynich · Ancient · Mixtec',
     paletteFooterNav: 'Navigate',

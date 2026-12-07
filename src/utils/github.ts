@@ -88,6 +88,16 @@ export function formatHomepageHost(url: string | null): string | null {
   }
 }
 
+export function isGitHubHostedWeb(url?: string | null): boolean {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === 'github.io' || host.endsWith('.github.io');
+  } catch {
+    return false;
+  }
+}
+
 async function fetchJsonSafe<T>(url: string, timeoutMs = 8000): Promise<T | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

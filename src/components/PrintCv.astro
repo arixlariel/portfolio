@@ -10,6 +10,8 @@ interface Props {
 const { repos = [] } = Astro.props;
 
 const featuredRepos = repos.filter((r) => r.pinned).slice(0, 6);
+const leftColRepos = featuredRepos.filter((_, idx) => idx % 2 === 0);
+const rightColRepos = featuredRepos.filter((_, idx) => idx % 2 === 1);
 
 const locales = ['es', 'en'] as const;
 const avatarSrc = withBase('/avatar.webp');
@@ -179,47 +181,51 @@ const avatarSrc = withBase('/avatar.webp');
                     <span>{loc.printLabels.projects}</span>
                   </span>
                 </div>
-                <div class="print-projects-grid print-projects-grid-page2">
-                  {featuredRepos.map((repo) => {
-                    const targetUrl = repo.homepage || repo.htmlUrl;
-                    const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
-                    return (
-                      <article class="print-project-item print-project-item-rich">
-                        <a href={targetUrl} class="print-project-thumb-link">
-                          <img
-                            src={thumbSrc}
-                            alt={repo.name}
-                            class="print-project-thumb"
-                            width="640"
-                            height="360"
-                          />
-                        </a>
-                        <div class="print-project-body">
-                          <div>
-                            <a href={targetUrl} class="print-project-name print-link">{repo.name}</a>
-                            <a href={targetUrl} class="print-project-url print-link">
-                              {targetUrl.replace(/^https?:\/\//, '')}
+                <div class="print-projects-masonry">
+                  {[leftColRepos, rightColRepos].map((colRepos) => (
+                    <div class="print-projects-col">
+                      {colRepos.map((repo) => {
+                        const targetUrl = repo.homepage || repo.htmlUrl;
+                        const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
+                        return (
+                          <article class="print-project-item print-project-item-rich">
+                            <a href={targetUrl} class="print-project-thumb-link">
+                              <img
+                                src={thumbSrc}
+                                alt={repo.name}
+                                class="print-project-thumb"
+                                width="640"
+                                height="360"
+                              />
                             </a>
-                            <p class="print-project-desc print-project-desc-rich">
-                              {repo.description || loc.printLabels.fallbackDesc}
-                            </p>
-                          </div>
+                            <div class="print-project-body">
+                              <div>
+                                <a href={targetUrl} class="print-project-name print-link">{repo.name}</a>
+                                <a href={targetUrl} class="print-project-url print-link">
+                                  {targetUrl.replace(/^https?:\/\//, '')}
+                                </a>
+                                <p class="print-project-desc print-project-desc-rich">
+                                  {repo.description || loc.printLabels.fallbackDesc}
+                                </p>
+                              </div>
 
-                          {repo.languages.length > 0 && (
-                            <div class="print-project-langs-row">
-                              {repo.languages.slice(0, 4).map((l) => (
-                                <span class="print-project-lang-chip">
-                                  <span class="print-project-lang-dot" style={`background-color: ${l.color};`}></span>
-                                  <span>{l.name}</span>
-                                  <span class="print-project-lang-pct">{Math.round(l.percent)}%</span>
-                                </span>
-                              ))}
+                              {repo.languages.length > 0 && (
+                                <div class="print-project-langs-row">
+                                  {repo.languages.slice(0, 4).map((l) => (
+                                    <span class="print-project-lang-chip">
+                                      <span class="print-project-lang-dot" style={`background-color: ${l.color};`}></span>
+                                      <span>{l.name}</span>
+                                      <span class="print-project-lang-pct">{Math.round(l.percent)}%</span>
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               </section>
             )}
@@ -503,26 +509,49 @@ const avatarSrc = withBase('/avatar.webp');
       border-radius: 999px;
       font-size: 7.7pt;
       font-weight: 600;
-      border: 0.25mm solid #26354d;
-      background: #0f172a;
-      color: #e2e8f0;
+      border: 0.25mm solid #475569;
+      background-color: #131b2b;
+      color: #f1f5f9;
+      print-color-adjust: exact !important;
+      -webkit-print-color-adjust: exact !important;
     }
 
     .print-chip-lang {
-      border-color: #10b981;
-      color: #6ee7b7;
+      border-color: #38bdf8;
+      background-color: #0f253a;
+      color: #e0f2fe;
+    }
+
+    .print-chip-lang .print-chip-dot {
+      background-color: #38bdf8;
+    }
+
+    .print-chip-tech {
+      border-color: #34d399;
+      background-color: #0d2921;
+      color: #d1fae5;
+    }
+
+    .print-chip-soft {
+      border-color: #fbbf24;
+      background-color: #2b1f0d;
+      color: #fef3c7;
     }
 
     .print-chip-ready {
-      border-color: #0ea5e9;
-      color: #67e8f9;
+      border-color: #c084fc;
+      background-color: #241338;
+      color: #f3e8ff;
+    }
+
+    .print-chip-ready .print-chip-dot {
+      background-color: #c084fc;
     }
 
     .print-chip-dot {
       width: 1.2mm;
       height: 1.2mm;
       border-radius: 999px;
-      background: currentColor;
     }
 
     /* Timeline */
@@ -641,16 +670,23 @@ const avatarSrc = withBase('/avatar.webp');
       color: #94a3b8;
     }
 
-    /* Page 2 Projects (up to 6 pinned repos in 2x3 with 16:9 thumbnails) */
+    /* Page 2 Projects (up to 6 pinned repos in true 2-column Masonry with 16:9 thumbnails) */
     .print-projects-full-card {
       padding: 3.4mm 4mm;
     }
 
-    .print-projects-grid-page2 {
+    .print-projects-masonry {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       align-items: start;
       gap: 2.8mm;
+    }
+
+    .print-projects-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2.8mm;
+      min-width: 0;
     }
 
     .print-project-item-rich {

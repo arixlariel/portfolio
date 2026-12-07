@@ -110,8 +110,8 @@ import { siteConfig } from '@/config/site';
   import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
   import { copyToClipboard } from '@/utils/clipboard';
   import { parseDeeplinkParams, syncDeeplinkLangInUrl } from '@/utils/deeplink';
+  import { isGitHubHostedWeb } from '@/utils/github';
   import { downloadCvPdf } from '@/utils/print';
-  import { playUiSound } from '@/utils/sound';
   import { closeDialogGracefully, escapeHtml, wireDialogDismiss } from '@/utils/dialog';
 
   interface LangTag {
@@ -385,10 +385,7 @@ import { siteConfig } from '@/config/site';
     });
 
     window.dispatchEvent(new CustomEvent('portfolio:langchange', { detail: { lang } }));
-    if (announce) {
-      playUiSound('lang');
-      showToast(dict.toastLangSwitched);
-    }
+    if (announce) showToast(dict.toastLangSwitched);
   }
 
   function unlockSecretThemes(silent = false) {
@@ -884,15 +881,17 @@ import { siteConfig } from '@/config/site';
 
         if (query && hasWeb && !isSelf) {
           const liveUrl = card.querySelector<HTMLAnchorElement>('[data-web-btn]')?.href || link;
-          items.push({
-            id: `preview-${name}`,
-            kind: 'action',
-            group: dict.paletteGroupActions,
-            iconSvg: ACTION_ICONS.preview,
-            label: `${dict.palettePreviewPrefix}${name}`,
-            keywords: `preview vista previa iframe modal ${name} ${searchBlob}`,
-            action: () => win.__openProjectPreview?.(name, liveUrl),
-          });
+          if (isGitHubHostedWeb(liveUrl)) {
+            items.push({
+              id: `preview-${name}`,
+              kind: 'action',
+              group: dict.paletteGroupActions,
+              iconSvg: ACTION_ICONS.preview,
+              label: `${dict.palettePreviewPrefix}${name}`,
+              keywords: `preview vista previa iframe modal ${name} ${searchBlob}`,
+              action: () => win.__openProjectPreview?.(name, liveUrl),
+            });
+          }
         }
       });
 
@@ -1162,7 +1161,6 @@ import { siteConfig } from '@/config/site';
       document.documentElement.classList.add('is-palette-open');
       if (!dialog.open) {
         dialog.showModal();
-        playUiSound('palette');
       }
       // Focus dialog container (not input) so virtual keyboard does not open automatically on touch devices
       dialog.focus({ preventScroll: true });

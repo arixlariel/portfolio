@@ -63,35 +63,15 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           </h1>
         </div>
 
-        <div class="hero-bio min-w-0">
-          <p
-            data-profile-bio
-            data-is-default-bio={profile.bio ? 'false' : 'true'}
-            data-hero-reveal
-            style="--hero-step: 1;"
-            class="text-[15px] sm:text-base lg:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed"
-          >
-            {profile.bio || siteConfig.defaultBio}
-          </p>
-          <div class="min-h-[28px] mt-1.5 flex items-center">
-            <a
-              data-live-activity-pill
-              hidden
-              href={profile.htmlUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-magnetic="2.5"
-              class="surface-pill inline-flex items-center gap-1.5 h-7 max-w-full px-2.5 rounded-full text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] truncate"
-            >
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true"></span>
-              <span data-activity-prefix class="text-[var(--theme-accent-2)] font-semibold shrink-0">Construyendo ahora</span>
-              <span class="opacity-45 shrink-0" aria-hidden="true">·</span>
-              <span data-activity-repo class="font-semibold text-[var(--text-primary)] truncate"></span>
-              <span class="opacity-45 shrink-0" aria-hidden="true">·</span>
-              <span data-activity-time class="text-[var(--text-muted)] shrink-0"></span>
-            </a>
-          </div>
-        </div>
+        <p
+          data-profile-bio
+          data-is-default-bio={profile.bio ? 'false' : 'true'}
+          data-hero-reveal
+          style="--hero-step: 1;"
+          class="hero-bio text-[15px] sm:text-base lg:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed"
+        >
+          {profile.bio || siteConfig.defaultBio}
+        </p>
 
         <!-- Action Pills: Sobre mí, CV, GitHub, LinkedIn, Selector de estilo, ES/EN, QR -->
         <div data-hero-reveal style="--hero-step: 2;" class="hero-pills flex flex-wrap items-center gap-1.5 2xl:gap-2">
@@ -190,27 +170,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1" />
             </svg>
             <span>QR</span>
-          </button>
-
-          <button
-            type="button"
-            data-sound-toggle
-            data-magnetic="4"
-            aria-pressed="false"
-            title="Activar sonidos de interfaz"
-            aria-label="Activar sonidos de interfaz"
-            class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 select-none"
-          >
-            <svg data-sound-icon-off data-mag-glyph class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="22" y1="9" x2="16" y2="15" />
-              <line x1="16" y1="9" x2="22" y2="15" />
-            </svg>
-            <svg data-sound-icon-on hidden data-mag-glyph class="w-4 h-4 shrink-0 text-[var(--theme-accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
           </button>
         </div>
 
@@ -381,9 +340,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   import {
     formatHomepageHost as hostLabel,
     getRepoThumbSlug as thumbSlug,
+    isGitHubHostedWeb,
     normalizeHomepage as normalizeUrl,
   } from '@/utils/github';
-  import { isSoundEnabled, playUiSound, toggleSound } from '@/utils/sound';
 
   interface LangShare {
     name: string;
@@ -500,7 +459,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
     private bound = false;
     private masonryRaf: number | null = null;
     private resizeObserver: ResizeObserver | null = null;
-    private lastActivity: { repoName: string; href: string; createdAt: string } | null = null;
 
     private onResize = () => {
       this.scheduleMasonryLayout();
@@ -508,8 +466,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
     private onLangChange = () => {
       this.refreshRelativeTimestamps();
-      this.renderLiveActivity();
-      this.syncSoundButton();
       if (this.query) this.applySearch();
       this.scheduleMasonryLayout();
     };
@@ -563,21 +519,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           document.getElementById('sobre-mi')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
-        this.syncSoundButton();
-        this.querySelector<HTMLButtonElement>('[data-sound-toggle]')?.addEventListener('click', () => {
-          toggleSound();
-          this.syncSoundButton();
-        });
-
-        this.addEventListener('click', (e) => {
-          const target = e.target as Element | null;
-          if (!target) return;
-          if (target.closest('[data-sound-toggle], [data-lang-toggle], [data-open-palette], [data-preview-btn]')) return;
-          if (target.closest('.surface-pill, .cta-live-btn, .cta-repo-btn')) {
-            playUiSound('click');
-          }
-        });
-
         const win = window as unknown as {
           __portfolioSyncState?: { source: 'build' | 'cache' | 'live'; updatedAt: number; repoCount: number };
         };
@@ -589,7 +530,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
         this.initMasonry();
         this.scheduleGitHubReconciliation();
-        this.scheduleLiveActivityFetch();
       }
 
       this.scheduleMasonryLayout();
@@ -815,114 +755,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       };
       if (document.readyState === 'complete') run();
       else window.addEventListener('load', run, { once: true });
-    }
-
-    private syncSoundButton() {
-      const btn = this.querySelector<HTMLButtonElement>('[data-sound-toggle]');
-      if (!btn) return;
-      const enabled = isSoundEnabled();
-      const lang = getActiveLang();
-      const dict = I18N_COPY[lang] || I18N_COPY.es;
-      const label = enabled ? dict.soundOnAria : dict.soundOffAria;
-
-      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-      btn.setAttribute('aria-label', label);
-      btn.setAttribute('title', label);
-
-      const offIcon = btn.querySelector<SVGElement>('[data-sound-icon-off]');
-      const onIcon = btn.querySelector<SVGElement>('[data-sound-icon-on]');
-      if (offIcon) offIcon.hidden = enabled;
-      if (onIcon) onIcon.hidden = !enabled;
-    }
-
-    private renderLiveActivity() {
-      const pill = this.querySelector<HTMLAnchorElement>('[data-live-activity-pill]');
-      if (!pill) return;
-      if (!this.lastActivity) {
-        pill.hidden = true;
-        return;
-      }
-      const lang = getActiveLang();
-      const dict = I18N_COPY[lang] || I18N_COPY.es;
-      const prefixEl = pill.querySelector<HTMLElement>('[data-activity-prefix]');
-      const repoEl = pill.querySelector<HTMLElement>('[data-activity-repo]');
-      const timeEl = pill.querySelector<HTMLElement>('[data-activity-time]');
-      if (prefixEl) prefixEl.textContent = dict.activityBuilding;
-      if (repoEl) repoEl.textContent = this.lastActivity.repoName;
-      if (timeEl) timeEl.textContent = relativeTime(this.lastActivity.createdAt, lang);
-      pill.href = this.lastActivity.href;
-      pill.hidden = false;
-    }
-
-    private scheduleLiveActivityFetch() {
-      const fetchActivity = async () => {
-        const cacheKey = 'arixlariel-live-activity-v1';
-        try {
-          const cached = sessionStorage.getItem(cacheKey);
-          if (cached) {
-            const parsed = JSON.parse(cached) as {
-              ts: number;
-              activity: { repoName: string; href: string; createdAt: string } | null;
-            };
-            if (parsed && Date.now() - parsed.ts < 5 * 60 * 1000) {
-              this.lastActivity = parsed.activity;
-              this.renderLiveActivity();
-              return;
-            }
-          }
-        } catch {}
-
-        try {
-          const res = await fetch('https://api.github.com/users/arixlariel/events/public?per_page=10', {
-            headers: { Accept: 'application/vnd.github+json' },
-          });
-          if (!res.ok) return;
-          const events = (await res.json()) as Array<{
-            type?: string;
-            created_at?: string;
-            repo?: { name?: string };
-            payload?: { head?: string };
-          }>;
-          if (!Array.isArray(events)) return;
-          const push = events.find((ev) => ev && ev.type === 'PushEvent' && ev.repo?.name);
-          if (!push || !push.repo?.name) {
-            this.lastActivity = null;
-            this.renderLiveActivity();
-            return;
-          }
-          const fullRepo = push.repo.name;
-          const shortName = fullRepo.split('/').pop() || fullRepo;
-          const head = push.payload?.head;
-          const href = head
-            ? `https://github.com/${fullRepo}/commit/${head}`
-            : `https://github.com/${fullRepo}`;
-          const activity = {
-            repoName: shortName,
-            href,
-            createdAt: push.created_at || new Date().toISOString(),
-          };
-          this.lastActivity = activity;
-          this.renderLiveActivity();
-          try {
-            sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), activity }));
-          } catch {}
-        } catch {
-          // Remain cleanly hidden on network failure
-        }
-      };
-
-      const trigger = () => {
-        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
-          .requestIdleCallback;
-        if (typeof ric === 'function') {
-          ric(() => void fetchActivity(), { timeout: 2500 });
-        } else {
-          window.setTimeout(() => void fetchActivity(), 1400);
-        }
-      };
-
-      if (document.readyState === 'complete') trigger();
-      else window.addEventListener('load', trigger, { once: true });
     }
 
     private async reconcileWithGitHub() {
@@ -1161,6 +993,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           const previewBtn = existing.querySelector<HTMLButtonElement>('[data-preview-btn]');
           const repoBtn = existing.querySelector<HTMLAnchorElement>('[data-repo-btn]');
           const repoBtnLabel = existing.querySelector<HTMLElement>('[data-repo-btn-label]');
+          const canPreview = isGitHubHostedWeb(homepage) && !isSelf;
           if (webBtn) {
             webBtn.setAttribute('aria-label', `Web de ${r.name}`);
             webBtn.setAttribute('href', homepage || htmlUrl);
@@ -1169,7 +1002,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           if (previewBtn) {
             previewBtn.setAttribute('data-preview-name', r.name);
             previewBtn.setAttribute('data-preview-url', homepage || '');
-            previewBtn.hidden = !homepage || isSelf;
+            previewBtn.hidden = !canPreview;
           }
           if (repoBtn) {
             repoBtn.setAttribute('href', htmlUrl);
@@ -1257,7 +1090,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                   </div>
                   <div class="flex items-center gap-2.5">
                     <a data-web-btn data-magnetic="2.5" ${!homepage ? 'hidden' : ''} href="${safeHome || safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Web de ${safeName}" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span data-i18n="cardWebBtn">${escapeHtml(dict.cardWebBtn)}</span><span data-mag-glyph>↗</span></a>
-                    <button type="button" data-preview-btn data-preview-name="${safeName}" data-preview-url="${safeHome}" data-magnetic="2.5" data-i18n-aria="cardPreviewAria" data-i18n-title="cardPreviewTitle" ${!homepage || isSelf ? 'hidden' : ''} title="${escapeHtml(dict.cardPreviewTitle)}" aria-label="${escapeHtml(dict.cardPreviewAria)}" aria-haspopup="dialog" class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                    <button type="button" data-preview-btn data-preview-name="${safeName}" data-preview-url="${safeHome}" data-magnetic="2.5" data-i18n-aria="cardPreviewAria" data-i18n-title="cardPreviewTitle" ${!isGitHubHostedWeb(homepage) || isSelf ? 'hidden' : ''} title="${escapeHtml(dict.cardPreviewTitle)}" aria-label="${escapeHtml(dict.cardPreviewAria)}" aria-haspopup="dialog" class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
                     <a data-repo-btn data-magnetic="2.5" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Repositorio de ${safeName}" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label data-i18n="cardRepoBtn">${escapeHtml(dict.cardRepoBtn)}</span><span data-mag-glyph>↗</span></a>
                   </div>
                 </div>
