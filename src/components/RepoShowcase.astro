@@ -78,6 +78,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           <button
             type="button"
             data-scroll-sobre-mi
+            data-scroll-target="sobre-mi"
             data-magnetic="4.5"
             class="surface-pill inline-flex items-center gap-1.5 h-10 px-2.5 2xl:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
           >
@@ -175,12 +176,16 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
 
         <!-- Metric Counters -->
         <div data-hero-reveal style="--hero-step: 3;" class="hero-stats grid grid-cols-3 gap-2.5 2xl:gap-3 w-full">
-          <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+          <button
+            type="button"
+            data-scroll-target="proyectos"
+            class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center cursor-pointer"
+          >
             <div data-stat-repos class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
               {repos.length}
             </div>
             <div data-i18n="statRepos" class="text-xs font-medium text-[var(--text-muted)] mt-1">Proyectos</div>
-          </div>
+          </button>
 
           <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
             <div data-stat-webs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent-2)] tabular-nums">
@@ -189,12 +194,16 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             <div data-i18n="statWebs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Webs</div>
           </div>
 
-          <div class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+          <button
+            type="button"
+            data-scroll-target="sobre-mi"
+            class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center cursor-pointer"
+          >
             <div data-stat-langs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent)] tabular-nums">
               {uniqueLanguageKeys.size}
             </div>
             <div data-i18n="statLangs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Lenguajes</div>
-          </div>
+          </button>
         </div>
 
         <!-- Enlarged Search Input ('/' shortcut) + Clickable Command Palette (⌘K) Trigger -->
@@ -237,7 +246,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   </section>
 
   <!-- Wide Responsive 4-Column Interlocking Masonry Mosaic Grid -->
-  <section id="proyectos" class="relative z-10 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10" aria-label="Listado de repositorios">
+  <section id="proyectos" class="scroll-mt-6 sm:scroll-mt-8 relative z-10 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10" aria-label="Listado de repositorios">
     <div class="max-w-[1680px] mx-auto">
       <!-- Editorial Telemetry Header -->
       <div class="editorial-index-bar flex items-center gap-3 mb-4 sm:mb-5 select-none">
@@ -515,8 +524,13 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           this.applySearch();
         });
 
-        this.querySelector<HTMLButtonElement>('[data-scroll-sobre-mi]')?.addEventListener('click', () => {
-          document.getElementById('sobre-mi')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.querySelectorAll<HTMLButtonElement>('[data-scroll-target]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-scroll-target');
+            if (targetId) {
+              document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
         });
 
         const win = window as unknown as {

@@ -41,11 +41,12 @@ portfolio/
 │   └── workflows/
 │       └── deploy.yml                    <-- Build Astro 5, Playwright, GitHub Pages, Cron 02:00 CET y Lighthouse
 ├── public/
-│   ├── thumbs/                           <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
-│   ├── apple-touch-icon.png / favicon.*  <-- Iconos generados automáticamente desde el avatar de GitHub
-│   ├── avatar.webp                       <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
-│   ├── cv-es.pdf / cv-en.pdf             <-- PDFs A4 doble cara (estilo Aurora) generados en build desde cv.json
-│   └── og.png                            <-- Tarjeta Open Graph 1200×630 generada en build
+│   ├── thumbs/                          <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
+│   ├── apple-touch-icon.png             <-- Icono iOS generado desde el avatar de GitHub
+│   ├── avatar.webp                      <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
+│   ├── cv-en.pdf / cv-es.pdf            <-- PDFs A4 doble cara (estilo Aurora) generados en build desde cv.json
+│   ├── favicon-192x192.png / 32x32.png  <-- Favicons generados automáticamente desde el avatar de GitHub
+│   └── og.png                           <-- Tarjeta Open Graph 1200×630 generada en build
 ├── scripts/
 │   ├── generate-cv-pdfs.mjs              <-- Renderiza cv-es.pdf y cv-en.pdf con Playwright
 │   ├── generate-og-images.mjs            <-- Genera og.png, avatar.webp y favicons
@@ -54,14 +55,16 @@ portfolio/
 │   └── run-lighthouse-audit.mjs          <-- Auditoría automatizada de Lighthouse (Mobile y Desktop)
 ├── src/
 │   ├── components/
-│   │   ├── CommandPalette.astro          <-- Menú de comandos
-│   │   ├── CvSection.astro               <-- Sección de currículum + botón de copia directa de correo
-│   │   ├── PrintCv.astro                 <-- Plantilla de impresión
-│   │   ├── QrModal.astro                 <-- Modal <dialog> con QR SVG dinámico sincronizado con el idioma activo
-│   │   ├── RepoCard.astro                <-- Tarjeta de proyecto
-│   │   ├── RepoShowcase.astro            <-- Hero, buscador en vivo, estadísticas y reconciliación con GitHub
-│   │   ├── StyleSwitcher.astro           <-- Selector de estilos visuales con previsualizadores vectoriales
-│   │   ├── ThemeBackgroundFx.astro       <-- Escenas vectoriales y partículas para Aurora, Cyberpunk y Japón
+│   │   ├── CommandPalette.astro         <-- Menú de comandos
+│   │   ├── CvSection.astro              <-- Sección de currículum + botón de copia directa de correo
+│   │   ├── PreviewModal.astro           <-- Modal <dialog> de vista previa interactiva escalada (1280×800 / 375×812)
+│   │   ├── PrintCv.astro                <-- Plantilla de impresión
+│   │   ├── QrModal.astro                <-- Modal <dialog> con QR SVG dinámico sincronizado con el idioma activo
+│   │   ├── RepoCard.astro               <-- Tarjeta de proyecto
+│   │   ├── RepoShowcase.astro           <-- Hero, buscador en vivo, estadísticas y reconciliación con GitHub
+│   │   ├── StyleSwitcher.astro          <-- Selector de estilos visuales con previsualizadores vectoriales
+│   │   ├── TelemetryModal.astro         <-- Performance HUD (<dialog> con LCP, INP, CLS, FCP, FPS y tema/idioma)
+│   │   ├── ThemeBackgroundFx.astro      <-- Escenas vectoriales y partículas para Aurora, Cyberpunk y Japón
 │   │   └── ThemeBackgroundFxHidden.astro <-- Escenas bajo demanda para Voynich, Antiguo y Mixteca
 │   ├── config/
 │   │   ├── cv.ts                         <-- Fuente de datos del currículum
@@ -79,17 +82,20 @@ portfolio/
 │   │   ├── site.webmanifest.ts           <-- Manifiesto PWA dinámico
 │   │   └── sitemap.xml.ts                <-- Sitemap XML generado en compilación
 │   ├── styles/
-│   │   └── global.css                    <-- Design tokens, animaciones por tema, parallax y modo rendimiento móvil
-│   └── utils/
-│       ├── clipboard.ts                  <-- Copiado al portapapeles con fallback legacy y restauración de foco
-│       ├── deeplink.ts                   <-- Lectura, construcción y sincronización de ?lang y ?theme
-│       ├── dialog.ts                     <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
-│       ├── github.ts                     <-- Cliente GitHub API (build) y normalización de URLs/slugs
-│       ├── print.ts                      <-- Descarga directa de cv-es.pdf / cv-en.pdf e impresión A4 según idioma
-│       └── qr.ts                         <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
-├── astro.config.mjs                      <-- Configuración de Astro 5, Tailwind 4 y compresión HTML
-├── package.json                          <-- Dependencias y pipeline npm run build
-└── tsconfig.json                         <-- TypeScript estricto y alias @/
+│   │   └── global.css                   <-- Design tokens, animaciones por tema, parallax y modo rendimiento móvil
+│   ├── utils/
+│   │   ├── clipboard.ts                 <-- Copiado al portapapeles con fallback legacy y restauración de foco
+│   │   ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang y ?theme
+│   │   ├── dialog.ts                    <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
+│   │   ├── github.ts                    <-- Cliente GitHub API (build) y normalización de URLs/slugs
+│   │   ├── print.ts                     <-- Descarga directa de cv-es.pdf / cv-en.pdf e impresión A4 según idioma
+│   │   └── qr.ts                        <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
+│   └── env.d.ts                         <-- Tipos globales de Astro
+├── README.md                            <-- Documentación técnica del proyecto
+├── astro.config.mjs                     <-- Configuración de Astro 5, Tailwind 4 y compresión HTML
+├── package-lock.json                    <-- Lockfile de dependencias
+├── package.json                         <-- Dependencias y pipeline npm run build
+└── tsconfig.json                        <-- TypeScript estricto y alias @/
 ```
 
 ---
