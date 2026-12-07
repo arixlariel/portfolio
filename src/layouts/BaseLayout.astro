@@ -300,7 +300,7 @@ const defaultSchema = {
         }
 
         if (!nativeScrollTimeline) {
-          syncScrollStage();
+          scrollRaf = requestAnimationFrame(syncScrollStage);
           window.addEventListener(
             'scroll',
             function () {
@@ -317,7 +317,7 @@ const defaultSchema = {
           );
         }
 
-        // Reveal cards progressively on scroll without delaying above-the-fold paints
+        // Reveal below-the-fold cards progressively via pure async IntersectionObserver (zero forced reflow)
         (function () {
           var els = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-reveal]'));
           if (!els.length) return;
@@ -325,17 +325,6 @@ const defaultSchema = {
             for (var i = 0; i < els.length; i++) els[i].classList.add('is-revealed');
             return;
           }
-          var vh = window.innerHeight || 900;
-          var pending = [];
-          for (var j = 0; j < els.length; j++) {
-            var el = els[j];
-            if (el.getBoundingClientRect().top < vh + 40) {
-              el.classList.add('is-revealed');
-            } else {
-              pending.push(el);
-            }
-          }
-          if (!pending.length) return;
           rootEl.classList.add('has-reveal-js');
           var io = new IntersectionObserver(
             function (entries) {
@@ -350,7 +339,7 @@ const defaultSchema = {
             },
             { threshold: 0.05, rootMargin: '60px 0px' },
           );
-          for (var p = 0; p < pending.length; p++) io.observe(pending[p]);
+          for (var p = 0; p < els.length; p++) io.observe(els[p]);
         })();
 
         if (reducedMotion || isTouchOrCompact) return;
@@ -419,9 +408,22 @@ const defaultSchema = {
           }
         }
 
+        function isAnyModalOpen() {
+          return (
+            rootEl.classList.contains('is-palette-open') ||
+            rootEl.classList.contains('is-qr-open') ||
+            rootEl.classList.contains('is-preview-open') ||
+            rootEl.classList.contains('is-telemetry-open')
+          );
+        }
+
         function flushPointerFrame() {
           pointerRaf = null;
-          var modalOpen = rootEl.classList.contains('is-palette-open') || rootEl.classList.contains('is-qr-open');
+          var modalOpen = isAnyModalOpen();
+          if (modalOpen && auraEl && auraVisible) {
+            auraVisible = false;
+            auraEl.style.opacity = '0';
+          }
 
           var now = performance.now();
           var guardActive = now < scrollGuardUntil;
@@ -496,7 +498,7 @@ const defaultSchema = {
           'pointermove',
           function (e) {
             if (window.innerWidth < 768 || e.pointerType === 'touch') return;
-            var modalOpen = rootEl.classList.contains('is-palette-open') || rootEl.classList.contains('is-qr-open');
+            var modalOpen = isAnyModalOpen();
             lastX = e.clientX;
             lastY = e.clientY;
             var t = e.target;

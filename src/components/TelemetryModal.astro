@@ -203,6 +203,7 @@
       this.lastTrigger = trigger || (document.activeElement as HTMLElement | null);
 
       this.isOpen = true;
+      document.documentElement.classList.add('is-telemetry-open');
       this.renderMetrics(60);
       if (!dialog.open) {
         dialog.removeAttribute('data-closing');
@@ -216,9 +217,17 @@
       if (!dialog || (!this.isOpen && !dialog.open)) return;
       this.isOpen = false;
       this.stopFpsLoop();
+      document.documentElement.classList.remove('is-telemetry-open');
       await closeDialogGracefully(dialog);
-      this.lastTrigger?.focus?.();
+      if (this.lastTrigger?.isConnected) {
+        this.lastTrigger.focus();
+      }
       this.lastTrigger = null;
+    }
+
+    disconnectedCallback() {
+      this.stopFpsLoop();
+      document.documentElement.classList.remove('is-telemetry-open');
     }
 
     connectedCallback() {
@@ -236,6 +245,7 @@
         dialog.addEventListener('close', () => {
           this.isOpen = false;
           this.stopFpsLoop();
+          document.documentElement.classList.remove('is-telemetry-open');
         });
       }
 

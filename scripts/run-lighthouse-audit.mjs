@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 const TARGET_URL = process.argv[2] || 'https://arixlariel.github.io/portfolio/';
 const OUTPUT_DIR = '/tmp/lighthouse-reports';
 const STRICT_MODE = process.env.LIGHTHOUSE_STRICT !== '0';
+const MAX_RUNS = Math.max(1, Math.min(5, Number(process.env.LIGHTHOUSE_MAX_RUNS || 3) || 3));
 
 function sanitizeAnnotation(value) {
   return String(value ?? '')
@@ -74,8 +75,14 @@ function extractItemSummary(audit) {
   return '';
 }
 
-function runSinglePreset(preset, chromePath) {
-  const outPath = path.join(OUTPUT_DIR, `lh-${preset}.json`);
+function medianOf(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+function runSinglePass(preset, chromePath, attempt) {
+  const outPath = path.join(OUTPUT_DIR, `lh-${preset}-run${attempt}.json`);
   const lighthouseCli = path.resolve('node_modules/lighthouse/cli/index.js');
   const args = [
     lighthouseCli,
@@ -89,7 +96,7 @@ function runSinglePreset(preset, chromePath) {
     args.push('--preset=desktop');
   }
 
-  console.log(`\n=== Running Lighthouse (${preset}) against ${TARGET_URL} ===`);
+  console.log(`\n=== Running Lighthouse (${preset}, pass ${attempt}/${MAX_RUNS}) against ${TARGET_URL} ===`);
   execFileSync(process.execPath, args, {
     stdio: 'inherit',
     env: { ...process.env, CHROME_PATH: chromePath },
@@ -114,15 +121,51 @@ function runSinglePreset(preset, chromePath) {
     dom: audits['dom-size']?.displayValue || audits['dom-size-insight']?.displayValue || '-',
   };
 
-  const summaryMsg =
-    `Perf=${scores.performance} A11y=${scores.accessibility} BP=${scores.bestPractices} SEO=${scores.seo}` +
-    ` | FCP=${metrics.fcp} LCP=${metrics.lcp} TBT=${metrics.tbt} CLS=${metrics.cls} SI=${metrics.si} DOM=${metrics.dom}`;
-  console.log(`[${preset.toUpperCase()}] ${summaryMsg}`);
-  annotate('notice', `Lighthouse ${preset.toUpperCase()} Summary`, summaryMsg);
-
   const failingAudits = Object.entries(audits)
     .filter(([, a]) => a && typeof a.score === 'number' && a.score < 1)
     .sort(([, a], [, b]) => a.score - b.score);
+
+  console.log(
+    `[${preset.toUpperCase()} #${attempt}] Perf=${scores.performance} A11y=${scores.accessibility} BP=${scores.bestPractices} SEO=${scores.seo}` +
+      ` | FCP=${metrics.fcp} LCP=${metrics.lcp} TBT=${metrics.tbt} CLS=${metrics.cls} SI=${metrics.si}`,
+  );
+
+  return { preset, scores, metrics, failingAudits };
+}
+
+function runSinglePreset(preset, chromePath) {
+  const passes = [];
+  for (let attempt = 1; attempt <= MAX_RUNS; attempt++) {
+    const pass = runSinglePass(preset, chromePath, attempt);
+    passes.push(pass);
+    const all100 = Object.values(pass.scores).every((v) => v >= 100);
+    if (all100 && attempt === 1) {
+      break;
+    }
+  }
+
+  const medianScores = {
+    performance: medianOf(passes.map((p) => p.scores.performance)),
+    accessibility: medianOf(passes.map((p) => p.scores.accessibility)),
+    bestPractices: medianOf(passes.map((p) => p.scores.bestPractices)),
+    seo: medianOf(passes.map((p) => p.scores.seo)),
+  };
+
+  // Pick representative pass closest to median performance for detailed diagnostics
+  const representative = [...passes].sort(
+    (a, b) =>
+      Math.abs(a.scores.performance - medianScores.performance) -
+      Math.abs(b.scores.performance - medianScores.performance),
+  )[0];
+  const metrics = representative.metrics;
+  const failingAudits = representative.failingAudits;
+
+  const summaryMsg =
+    `Perf=${medianScores.performance} A11y=${medianScores.accessibility} BP=${medianScores.bestPractices} SEO=${medianScores.seo}` +
+    ` (median of ${passes.length} pass${passes.length > 1 ? 'es' : ''})` +
+    ` | FCP=${metrics.fcp} LCP=${metrics.lcp} TBT=${metrics.tbt} CLS=${metrics.cls} SI=${metrics.si} DOM=${metrics.dom}`;
+  console.log(`[${preset.toUpperCase()} FINAL] ${summaryMsg}`);
+  annotate('notice', `Lighthouse ${preset.toUpperCase()} Summary`, summaryMsg);
 
   console.log(`[${preset.toUpperCase()}] Audits with score < 1: ${failingAudits.length}`);
   if (failingAudits.length > 0) {
@@ -146,7 +189,7 @@ function runSinglePreset(preset, chromePath) {
     annotate('warning', `LH ${preset}: ${id}`, detailLine);
   }
 
-  return { preset, scores, metrics, failingCount: failingAudits.length };
+  return { preset, scores: medianScores, metrics, failingCount: failingAudits.length };
 }
 
 async function main() {

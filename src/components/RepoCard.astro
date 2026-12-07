@@ -1,5 +1,5 @@
 ---
-import { isGitHubHostedWeb, type PortfolioRepo } from '@/utils/github';
+import type { PortfolioRepo } from '@/utils/github';
 
 interface Props {
   repo: PortfolioRepo;
@@ -24,7 +24,7 @@ const primaryTargetUrl = repo.homepage || repo.htmlUrl;
 const showForkedCount = !repo.fork && repo.forksCount > 0;
 const hasAnyBadge =
   repo.pinned || repo.isSelfPortfolio || Boolean(repo.homepage) || repo.fork || showForkedCount || repo.stars > 0;
-const canPreview = isGitHubHostedWeb(repo.homepage) && !repo.isSelfPortfolio;
+const canPreview = repo.preview.available;
 ---
 
 <article
@@ -256,7 +256,8 @@ const canPreview = isGitHubHostedWeb(repo.homepage) && !repo.isSelfPortfolio;
             type="button"
             data-preview-btn
             data-preview-name={repo.name}
-            data-preview-url={repo.homepage || ''}
+            data-preview-url={repo.preview.url || ''}
+            data-preview-thumb={repo.thumbUrl}
             data-magnetic="2.5"
             data-i18n-aria="cardPreviewAria"
             data-i18n-title="cardPreviewTitle"

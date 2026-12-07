@@ -14,6 +14,9 @@ import { Resvg } from '@resvg/resvg-js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const thumbsDir = path.join(rootDir, 'public', 'thumbs');
+const srcManifestPath = path.join(rootDir, 'src', 'data', 'preview-manifest.json');
+const publicManifestPath = path.join(rootDir, 'public', 'preview-manifest.json');
+const PORTFOLIO_ORIGIN = (process.env.SITE_URL || 'https://arixlariel.github.io').replace(/\/+$/, '').toLowerCase();
 
 const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';
@@ -63,6 +66,99 @@ function normalizeHomepage(raw) {
     return parsed.href;
   } catch {
     return null;
+  }
+}
+
+function cspSourceAllowsOrigin(source, targetOrigin, pageOrigin) {
+  const token = String(source || '').trim().toLowerCase();
+  if (!token) return false;
+  if (token === "'none'") return false;
+  if (token === '*') return true;
+  if (token === 'https:') return targetOrigin.startsWith('https://');
+  if (token === 'http:') return targetOrigin.startsWith('http://');
+  if (token === "'self'") return targetOrigin === pageOrigin;
+  try {
+    const targetUrl = new URL(targetOrigin);
+    if (token.startsWith('https://') || token.startsWith('http://')) {
+      const cleaned = token.replace(/\/+$/, '');
+      if (cleaned.includes('*.')) {
+        const [scheme, rest] = cleaned.split('://');
+        if (`${scheme}:` !== targetUrl.protocol) return false;
+        const suffix = rest.slice(1); // .domain.tld
+        return targetUrl.hostname.toLowerCase().endsWith(suffix);
+      }
+      return cleaned === targetOrigin;
+    }
+    if (token.startsWith('*.')) {
+      return targetUrl.hostname.toLowerCase().endsWith(token.slice(1));
+    }
+    return token === targetUrl.hostname.toLowerCase() || token === targetUrl.host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+function isBlockedByCsp(cspHeader, pageOrigin) {
+  if (!cspHeader) return false;
+  const directives = String(cspHeader)
+    .split(/[,;]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  for (const dir of directives) {
+    if (!/^frame-ancestors(\s|$)/i.test(dir)) continue;
+    const sources = dir
+      .replace(/^frame-ancestors/i, '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (sources.length === 0) return true;
+    const allowed = sources.some((src) => cspSourceAllowsOrigin(src, PORTFOLIO_ORIGIN, pageOrigin));
+    if (!allowed) return true;
+  }
+  return false;
+}
+
+async function probeEmbeddability(url) {
+  const checkedAt = new Date().toISOString();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      headers: {
+        'User-Agent': 'arixlariel-portfolio-preview-probe/1.0',
+        Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+      },
+      signal: controller.signal,
+    });
+    const finalUrl = res.url || url;
+    const httpStatus = res.status;
+    res.body?.cancel?.().catch(() => {});
+
+    if (httpStatus < 200 || httpStatus >= 400) {
+      return { url, finalUrl, mode: 'unavailable', httpStatus, reason: 'http-error', checkedAt };
+    }
+
+    const pageOrigin = new URL(finalUrl).origin.toLowerCase();
+    const xfo = String(res.headers.get('x-frame-options') || '').trim().toLowerCase();
+    if (xfo.includes('deny')) {
+      return { url, finalUrl, mode: 'blocked', httpStatus, reason: 'x-frame-options', checkedAt };
+    }
+    if (xfo.includes('sameorigin') && pageOrigin !== PORTFOLIO_ORIGIN) {
+      return { url, finalUrl, mode: 'blocked', httpStatus, reason: 'x-frame-options', checkedAt };
+    }
+
+    const csp = res.headers.get('content-security-policy');
+    if (csp && isBlockedByCsp(csp, pageOrigin)) {
+      return { url, finalUrl, mode: 'blocked', httpStatus, reason: 'csp-frame-ancestors', checkedAt };
+    }
+
+    return { url, finalUrl, mode: 'iframe', httpStatus, checkedAt };
+  } catch {
+    return { url, finalUrl: url, mode: 'unavailable', httpStatus: null, reason: 'network-error', checkedAt };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -395,6 +491,8 @@ async function main() {
   }
 
   let cursor = 0;
+  const manifestEntries = {};
+
   async function worker() {
     while (cursor < repos.length) {
       const repo = repos[cursor++];
@@ -403,6 +501,27 @@ async function main() {
       const outPath = path.join(thumbsDir, `${slug}.webp`);
       const outSmPath = path.join(thumbsDir, `${slug}-sm.webp`);
       const homepage = normalizeHomepage(repo.homepage);
+
+      if (homepage) {
+        if (isSelfPortfolio) {
+          manifestEntries[slug] = {
+            slug,
+            url: homepage,
+            finalUrl: homepage,
+            mode: 'blocked',
+            httpStatus: 200,
+            reason: 'self-portfolio',
+            checkedAt: new Date().toISOString(),
+          };
+        } else {
+          const probe = await probeEmbeddability(homepage);
+          manifestEntries[slug] = { slug, ...probe };
+          console.log(
+            `[probe] ${probe.mode.toUpperCase().padEnd(11)} ${repo.name} (${probe.finalUrl})` +
+              `${probe.reason ? ` [${probe.reason}]` : ''}`,
+          );
+        }
+      }
 
       if (homepage && browser && !(skipSelfLiveCapture && isSelfPortfolio)) {
         try {
@@ -440,7 +559,30 @@ async function main() {
   if (browser) {
     await browser.close();
   }
-  console.log(`[thumbs] OK: ${repos.length} miniaturas WebP generadas en public/thumbs/`);
+
+  const sortedEntries = Object.fromEntries(
+    Object.keys(manifestEntries)
+      .sort()
+      .map((k) => [k, manifestEntries[k]]),
+  );
+  const manifestPayload = JSON.stringify(
+    {
+      generatedAt: new Date().toISOString(),
+      origin: PORTFOLIO_ORIGIN,
+      entries: sortedEntries,
+    },
+    null,
+    2,
+  ) + '\n';
+
+  fs.mkdirSync(path.dirname(srcManifestPath), { recursive: true });
+  fs.mkdirSync(path.dirname(publicManifestPath), { recursive: true });
+  fs.writeFileSync(srcManifestPath, manifestPayload, 'utf8');
+  fs.writeFileSync(publicManifestPath, manifestPayload, 'utf8');
+  const iframeCount = Object.values(sortedEntries).filter((e) => e.mode === 'iframe').length;
+  console.log(
+    `[thumbs] OK: ${repos.length} miniaturas WebP generadas en public/thumbs/ | preview-manifest: ${iframeCount}/${Object.keys(sortedEntries).length} embeddables`,
+  );
 }
 
 main().catch((err) => {

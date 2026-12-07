@@ -142,10 +142,10 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             data-lang-toggle
             data-current-lang="es"
             data-magnetic="4"
-            data-i18n-aria="langToggleTitle"
+            data-i18n-aria="langToggleAria"
             data-i18n-title="langToggleTitle"
             title="Cambiar idioma"
-            aria-label="Cambiar idioma"
+            aria-label="ES / EN — Cambiar idioma"
             class="surface-pill lang-toggle-btn inline-flex items-center gap-0.5 sm:gap-1 h-10 px-1.5 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap cursor-pointer select-none"
           >
             <span data-lang-es class="is-active-lang">ES</span>
@@ -274,23 +274,11 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         {repos.map((repo, idx) => <RepoCard repo={repo} index={idx} />)}
       </div>
 
-      <!-- Sync portfolio preview, OS shortcut label & strict Left-to-Right Chronological Masonry pass (0 CLS) -->
+      <!-- Sync portfolio preview, OS shortcut label & strict Left-to-Right Chronological Masonry pass (0 CLS, 0 forced reflow) -->
       <script is:inline>
         (function () {
           var isMac = document.documentElement.getAttribute('data-os-mac') === '1';
           var scLabel = isMac ? '⌘ K' : 'Ctrl K';
-          document.querySelectorAll('[data-palette-shortcut]').forEach(function (el) {
-            el.textContent = scLabel;
-          });
-          if (window.__syncPortfolioThumb) {
-            window.__syncPortfolioThumb(document.documentElement.getAttribute('data-theme'));
-          }
-          var imgs = document.querySelectorAll('.repo-thumb-shell img');
-          for (var m = 0; m < imgs.length; m++) {
-            if (imgs[m].complete && imgs[m].naturalWidth > 0 && imgs[m].parentElement) {
-              imgs[m].parentElement.classList.add('is-thumb-ready');
-            }
-          }
           var grid = document.querySelector('[data-repo-grid]');
           var colCount = window.matchMedia('(min-width: 1280px)').matches
             ? 4
@@ -299,13 +287,36 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
               : window.matchMedia('(min-width: 640px)').matches
                 ? 2
                 : 1;
-          if (!grid || colCount === 1) return;
-          grid.classList.add('is-masonry');
-          var cards = grid.querySelectorAll('[data-repo-card]');
-          var heights = new Array(cards.length);
-          for (var i = 0; i < cards.length; i++) {
-            heights[i] = !cards[i].hidden ? cards[i].offsetHeight : 0;
+
+          // Phase 1: Batch READS before any DOM mutation to avoid forced synchronous reflow
+          var cards = grid && colCount > 1 ? grid.querySelectorAll('[data-repo-card]') : null;
+          var heights = null;
+          if (cards && cards.length) {
+            heights = new Array(cards.length);
+            for (var i = 0; i < cards.length; i++) {
+              heights[i] = !cards[i].hidden ? cards[i].offsetHeight : 0;
+            }
           }
+          var imgs = document.querySelectorAll('.repo-thumb-shell img');
+          var readyParents = [];
+          for (var m = 0; m < imgs.length; m++) {
+            if (imgs[m].complete && imgs[m].naturalWidth > 0 && imgs[m].parentElement) {
+              readyParents.push(imgs[m].parentElement);
+            }
+          }
+
+          // Phase 2: Batch WRITES
+          document.querySelectorAll('[data-palette-shortcut]').forEach(function (el) {
+            if (el.textContent !== scLabel) el.textContent = scLabel;
+          });
+          if (window.__syncPortfolioThumb) {
+            window.__syncPortfolioThumb(document.documentElement.getAttribute('data-theme'));
+          }
+          for (var r = 0; r < readyParents.length; r++) {
+            readyParents[r].classList.add('is-thumb-ready');
+          }
+          if (!grid || !cards || !heights || colCount === 1) return;
+          grid.classList.add('is-masonry');
           var colCursor = new Array(colCount);
           for (var c = 0; c < colCount; c++) colCursor[c] = 1;
           var visIdx = 0;
@@ -349,8 +360,8 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   import {
     formatHomepageHost as hostLabel,
     getRepoThumbSlug as thumbSlug,
-    isGitHubHostedWeb,
     normalizeHomepage as normalizeUrl,
+    resolveRepoPreview,
   } from '@/utils/github';
 
   interface LangShare {
@@ -1007,7 +1018,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           const previewBtn = existing.querySelector<HTMLButtonElement>('[data-preview-btn]');
           const repoBtn = existing.querySelector<HTMLAnchorElement>('[data-repo-btn]');
           const repoBtnLabel = existing.querySelector<HTMLElement>('[data-repo-btn-label]');
-          const canPreview = isGitHubHostedWeb(homepage) && !isSelf;
+          const previewInfo = resolveRepoPreview(r.name, homepage, isSelf);
           if (webBtn) {
             webBtn.setAttribute('aria-label', `Web de ${r.name}`);
             webBtn.setAttribute('href', homepage || htmlUrl);
@@ -1015,8 +1026,9 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           }
           if (previewBtn) {
             previewBtn.setAttribute('data-preview-name', r.name);
-            previewBtn.setAttribute('data-preview-url', homepage || '');
-            previewBtn.hidden = !canPreview;
+            previewBtn.setAttribute('data-preview-url', previewInfo.url || '');
+            previewBtn.setAttribute('data-preview-thumb', `${baseThumbs}${thumbSlug(r.name)}.webp`);
+            previewBtn.hidden = !previewInfo.available;
           }
           if (repoBtn) {
             repoBtn.setAttribute('href', htmlUrl);
@@ -1041,6 +1053,8 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
           const slug = thumbSlug(r.name);
           const activeTheme = document.documentElement.getAttribute('data-theme') || 'aurora';
           const useJaponPreview = isSelf && activeTheme === 'aurora';
+          const previewInfo = resolveRepoPreview(r.name, homepage, isSelf);
+          const safePreviewUrl = previewInfo.url ? escapeHtml(previewInfo.url) : '';
           const thumbSrc = escapeHtml(useJaponPreview ? `${baseThumbs}portfolio-japon.webp` : `${baseThumbs}${slug}.webp`);
           const thumbSmSrc = escapeHtml(
             useJaponPreview ? `${baseThumbs}portfolio-japon-sm.webp` : `${baseThumbs}${slug}-sm.webp`,
@@ -1104,7 +1118,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                   </div>
                   <div class="flex items-center gap-2.5">
                     <a data-web-btn data-magnetic="2.5" ${!homepage ? 'hidden' : ''} href="${safeHome || safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Web de ${safeName}" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span data-i18n="cardWebBtn">${escapeHtml(dict.cardWebBtn)}</span><span data-mag-glyph>↗</span></a>
-                    <button type="button" data-preview-btn data-preview-name="${safeName}" data-preview-url="${safeHome}" data-magnetic="2.5" data-i18n-aria="cardPreviewAria" data-i18n-title="cardPreviewTitle" ${!isGitHubHostedWeb(homepage) || isSelf ? 'hidden' : ''} title="${escapeHtml(dict.cardPreviewTitle)}" aria-label="${escapeHtml(dict.cardPreviewAria)}" aria-haspopup="dialog" class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                    <button type="button" data-preview-btn data-preview-name="${safeName}" data-preview-url="${safePreviewUrl}" data-preview-thumb="${thumbSrc}" data-magnetic="2.5" data-i18n-aria="cardPreviewAria" data-i18n-title="cardPreviewTitle" ${!previewInfo.available ? 'hidden' : ''} title="${escapeHtml(dict.cardPreviewTitle)}" aria-label="${escapeHtml(dict.cardPreviewAria)}" aria-haspopup="dialog" class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
                     <a data-repo-btn data-magnetic="2.5" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Repositorio de ${safeName}" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label data-i18n="cardRepoBtn">${escapeHtml(dict.cardRepoBtn)}</span><span data-mag-glyph>↗</span></a>
                   </div>
                 </div>

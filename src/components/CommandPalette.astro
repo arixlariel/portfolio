@@ -110,7 +110,6 @@ import { siteConfig } from '@/config/site';
   import { PORTFOLIO_THEMES, type ThemeId } from '@/config/themes';
   import { copyToClipboard } from '@/utils/clipboard';
   import { parseDeeplinkParams, syncDeeplinkLangInUrl } from '@/utils/deeplink';
-  import { isGitHubHostedWeb } from '@/utils/github';
   import { downloadCvPdf } from '@/utils/print';
   import { closeDialogGracefully, escapeHtml, wireDialogDismiss } from '@/utils/dialog';
 
@@ -377,7 +376,7 @@ import { siteConfig } from '@/config/site';
     document.querySelectorAll<HTMLElement>('[data-lang-toggle]').forEach((btn) => {
       btn.setAttribute('data-current-lang', lang);
       btn.setAttribute('title', dict.langToggleTitle);
-      btn.setAttribute('aria-label', dict.langToggleTitle);
+      btn.setAttribute('aria-label', dict.langToggleAria);
       const esSpan = btn.querySelector<HTMLElement>('[data-lang-es]');
       const enSpan = btn.querySelector<HTMLElement>('[data-lang-en]');
       if (esSpan) esSpan.classList.toggle('is-active-lang', lang === 'es');
@@ -408,6 +407,23 @@ import { siteConfig } from '@/config/site';
     private selfBadgeTimer: number | null = null;
     private lastTouchY = 0;
     private bound = false;
+    private scrollGuardAttached = false;
+
+    private attachScrollGuard() {
+      if (this.scrollGuardAttached) return;
+      this.scrollGuardAttached = true;
+      document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
+      document.addEventListener('touchstart', this.onDocumentTouchStart, { passive: true });
+      document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
+    }
+
+    private detachScrollGuard() {
+      if (!this.scrollGuardAttached) return;
+      this.scrollGuardAttached = false;
+      document.removeEventListener('wheel', this.onDocumentWheel);
+      document.removeEventListener('touchstart', this.onDocumentTouchStart);
+      document.removeEventListener('touchmove', this.onDocumentTouchMove);
+    }
 
     private get dialogEl(): HTMLDialogElement | null {
       return this.querySelector<HTMLDialogElement>('[data-palette-dialog]');
@@ -574,6 +590,7 @@ import { siteConfig } from '@/config/site';
       if (dialog) {
         dialog.addEventListener('close', () => {
           this.isOpen = false;
+          this.detachScrollGuard();
           dialog.removeAttribute('data-closing');
           document.documentElement.classList.remove('is-palette-open');
         });
@@ -635,8 +652,7 @@ import { siteConfig } from '@/config/site';
         const idx = Number(btn.getAttribute('data-palette-idx') || '0');
         const picked = this.filteredItems[idx];
         if (picked) {
-          if (picked.kind !== 'project') this.close();
-          picked.action();
+          void this.executeItem(picked);
         }
       });
 
@@ -647,27 +663,27 @@ import { siteConfig } from '@/config/site';
 
       document.addEventListener('keydown', this.onGlobalKeyDown);
       document.addEventListener('click', this.onGlobalClick);
-      document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
-      document.addEventListener('touchstart', this.onDocumentTouchStart, { passive: true });
-      document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
-      this.syncPaletteCopy();
     }
 
     disconnectedCallback() {
       document.removeEventListener('keydown', this.onGlobalKeyDown);
       document.removeEventListener('click', this.onGlobalClick);
-      document.removeEventListener('wheel', this.onDocumentWheel);
-      document.removeEventListener('touchstart', this.onDocumentTouchStart);
-      document.removeEventListener('touchmove', this.onDocumentTouchMove);
+      this.detachScrollGuard();
       document.documentElement.classList.remove('is-palette-open');
+    }
+
+    private async executeItem(item: PaletteItem) {
+      if (item.kind !== 'project') {
+        await this.close();
+      }
+      item.action();
     }
 
     private runActive() {
       if (this.activeIndex < 0) return;
       const selected = this.filteredItems[this.activeIndex];
       if (!selected) return;
-      if (selected.kind !== 'project') this.close();
-      selected.action();
+      void this.executeItem(selected);
     }
 
     private syncPaletteCopy() {
@@ -709,7 +725,10 @@ import { siteConfig } from '@/config/site';
       const win = window as unknown as {
         __applyPortfolioTheme?: (id: string, x?: number, y?: number) => void;
         __openTelemetryHud?: () => void;
-        __openProjectPreview?: (name: string, url: string) => void;
+        __openProjectPreview?: (
+          nameOrOpts: string | { name: string; url: string; thumbUrl?: string },
+          url?: string,
+        ) => void;
       };
 
       const items: PaletteItem[] = [];
@@ -880,8 +899,10 @@ import { siteConfig } from '@/config/site';
         });
 
         if (query && hasWeb && !isSelf) {
-          const liveUrl = card.querySelector<HTMLAnchorElement>('[data-web-btn]')?.href || link;
-          if (isGitHubHostedWeb(liveUrl)) {
+          const previewBtn = card.querySelector<HTMLButtonElement>('[data-preview-btn]');
+          const liveUrl = previewBtn?.getAttribute('data-preview-url') || '';
+          const thumbUrl = previewBtn?.getAttribute('data-preview-thumb') || undefined;
+          if (previewBtn && !previewBtn.hidden && liveUrl) {
             items.push({
               id: `preview-${name}`,
               kind: 'action',
@@ -889,7 +910,7 @@ import { siteConfig } from '@/config/site';
               iconSvg: ACTION_ICONS.preview,
               label: `${dict.palettePreviewPrefix}${name}`,
               keywords: `preview vista previa iframe modal ${name} ${searchBlob}`,
-              action: () => win.__openProjectPreview?.(name, liveUrl),
+              action: () => win.__openProjectPreview?.({ name, url: liveUrl, thumbUrl }),
             });
           }
         }
@@ -1158,6 +1179,7 @@ import { siteConfig } from '@/config/site';
       this.syncPaletteCopy();
       this.renderList();
 
+      this.attachScrollGuard();
       document.documentElement.classList.add('is-palette-open');
       if (!dialog.open) {
         dialog.showModal();
@@ -1170,11 +1192,13 @@ import { siteConfig } from '@/config/site';
       const dialog = this.dialogEl;
       if (!dialog || !dialog.open) {
         this.isOpen = false;
+        this.detachScrollGuard();
         document.documentElement.classList.remove('is-palette-open');
         return;
       }
 
       this.isOpen = false;
+      this.detachScrollGuard();
       document.documentElement.classList.remove('is-palette-open');
       await closeDialogGracefully(dialog);
     }

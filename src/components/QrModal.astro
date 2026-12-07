@@ -99,12 +99,16 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
   class QrModalElement extends HTMLElement {
     private isOpen = false;
     private bound = false;
+    private renderedLang: PortfolioLang = 'es';
+    private scrollGuardAttached = false;
 
     private get dialogEl(): HTMLDialogElement | null {
       return this.querySelector<HTMLDialogElement>('[data-qr-dialog]');
     }
 
-    private syncQrForLanguage = (lang: PortfolioLang = getActiveLang()) => {
+    private syncQrForLanguage = (targetLang?: PortfolioLang) => {
+      const lang = targetLang || getActiveLang();
+      this.renderedLang = lang;
       const baseUrl = this.getAttribute('data-base-url') || `${window.location.origin}${window.location.pathname}`;
       const url = buildDeeplinkUrl(baseUrl, { lang });
       const displayUrl = url.replace(/^https?:\/\//, '');
@@ -135,8 +139,12 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
     };
 
     private onLangChange = (e: Event) => {
+      if (!this.isOpen) return;
       const detail = (e as CustomEvent<{ lang?: PortfolioLang }>).detail;
-      this.syncQrForLanguage(detail?.lang || getActiveLang());
+      const nextLang = detail?.lang || getActiveLang();
+      if (nextLang !== this.renderedLang) {
+        this.syncQrForLanguage(nextLang);
+      }
     };
 
     private onGlobalClick = (e: MouseEvent) => {
@@ -158,6 +166,20 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
       e.preventDefault();
     };
 
+    private attachScrollGuard() {
+      if (this.scrollGuardAttached) return;
+      this.scrollGuardAttached = true;
+      document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
+      document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
+    }
+
+    private detachScrollGuard() {
+      if (!this.scrollGuardAttached) return;
+      this.scrollGuardAttached = false;
+      document.removeEventListener('wheel', this.onDocumentWheel);
+      document.removeEventListener('touchmove', this.onDocumentTouchMove);
+    }
+
     connectedCallback() {
       if (this.bound) return;
       this.bound = true;
@@ -172,6 +194,7 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
       if (dialog) {
         dialog.addEventListener('close', () => {
           this.isOpen = false;
+          this.detachScrollGuard();
           dialog.removeAttribute('data-closing');
           document.documentElement.classList.remove('is-qr-open');
         });
@@ -179,7 +202,6 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
         wireDialogDismiss(dialog, () => this.close());
       }
 
-      this.syncQrForLanguage(getActiveLang());
       this.querySelector('[data-qr-close]')?.addEventListener('click', () => this.close());
       this.querySelector('[data-qr-copy]')?.addEventListener('click', async () => {
         const url = this.getAttribute('data-url') || window.location.href;
@@ -192,15 +214,12 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
 
       window.addEventListener('portfolio:langchange', this.onLangChange);
       document.addEventListener('click', this.onGlobalClick);
-      document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
-      document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
     }
 
     disconnectedCallback() {
       window.removeEventListener('portfolio:langchange', this.onLangChange);
       document.removeEventListener('click', this.onGlobalClick);
-      document.removeEventListener('wheel', this.onDocumentWheel);
-      document.removeEventListener('touchmove', this.onDocumentTouchMove);
+      this.detachScrollGuard();
       document.documentElement.classList.remove('is-qr-open');
     }
 
@@ -208,10 +227,14 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
       const dialog = this.dialogEl;
       if (!dialog) return;
 
-      this.syncQrForLanguage(getActiveLang());
+      const activeLang = getActiveLang();
+      if (activeLang !== this.renderedLang) {
+        this.syncQrForLanguage(activeLang);
+      }
 
       dialog.removeAttribute('data-closing');
       this.isOpen = true;
+      this.attachScrollGuard();
       document.documentElement.classList.add('is-qr-open');
       if (!dialog.open) {
         dialog.showModal();
@@ -223,11 +246,13 @@ const { viewSize, path: qrPath } = buildQrSvgData(portfolioUrl);
       const dialog = this.dialogEl;
       if (!dialog || !dialog.open) {
         this.isOpen = false;
+        this.detachScrollGuard();
         document.documentElement.classList.remove('is-qr-open');
         return;
       }
 
       this.isOpen = false;
+      this.detachScrollGuard();
       document.documentElement.classList.remove('is-qr-open');
       await closeDialogGracefully(dialog);
     }

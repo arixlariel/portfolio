@@ -1,4 +1,24 @@
 import { getLanguageColor, siteConfig, withBase } from '@/config/site';
+import previewManifestRaw from '@/data/preview-manifest.json';
+
+export type PreviewCapabilityMode = 'iframe' | 'blocked' | 'unavailable';
+
+export interface PreviewManifestEntry {
+  slug: string;
+  url: string;
+  finalUrl: string;
+  mode: PreviewCapabilityMode;
+  httpStatus: number | null;
+  reason?: string;
+  checkedAt: string;
+}
+
+export interface RepoPreviewInfo {
+  available: boolean;
+  mode: PreviewCapabilityMode;
+  url: string | null;
+  reason?: string;
+}
 
 export interface LanguageShare {
   name: string;
@@ -19,6 +39,7 @@ export interface PortfolioRepo {
   htmlUrl: string;
   homepage: string | null;
   homepageHost: string | null;
+  preview: RepoPreviewInfo;
   isSelfPortfolio: boolean;
   pinned: boolean;
   pinnedOrder: number;
@@ -96,6 +117,49 @@ export function isGitHubHostedWeb(url?: string | null): boolean {
   } catch {
     return false;
   }
+}
+
+const PREVIEW_MANIFEST_ENTRIES: Record<string, PreviewManifestEntry> =
+  ((previewManifestRaw as { entries?: Record<string, PreviewManifestEntry> })?.entries ?? {}) as Record<
+    string,
+    PreviewManifestEntry
+  >;
+
+export function resolveRepoPreview(
+  repoName: string,
+  homepage: string | null,
+  isSelfPortfolio: boolean,
+  manifestMap: Record<string, PreviewManifestEntry> = PREVIEW_MANIFEST_ENTRIES,
+): RepoPreviewInfo {
+  if (isSelfPortfolio) {
+    return { available: false, mode: 'blocked', url: null, reason: 'self-portfolio' };
+  }
+  if (!homepage) {
+    return { available: false, mode: 'unavailable', url: null, reason: 'no-homepage' };
+  }
+
+  const slug = getRepoThumbSlug(repoName);
+  const entry = manifestMap[slug];
+  if (entry) {
+    if (entry.mode === 'iframe') {
+      return {
+        available: true,
+        mode: 'iframe',
+        url: entry.finalUrl || homepage,
+      };
+    }
+    return {
+      available: false,
+      mode: entry.mode,
+      url: entry.finalUrl || homepage,
+      reason: entry.reason,
+    };
+  }
+
+  if (isGitHubHostedWeb(homepage)) {
+    return { available: true, mode: 'iframe', url: homepage };
+  }
+  return { available: false, mode: 'blocked', url: homepage, reason: 'unverified-origin' };
 }
 
 async function fetchJsonSafe<T>(url: string, timeoutMs = 8000): Promise<T | null> {
@@ -259,6 +323,7 @@ export async function fetchPortfolioData(): Promise<{
       const slug = getRepoThumbSlug(nameStr);
       const pinnedOrder = pinnedOrderMap.get(nameStr.toLowerCase()) ?? -1;
       const pinned = pinnedOrder >= 0;
+      const preview = resolveRepoPreview(nameStr, homepage, isSelfPortfolio);
 
       return {
         id: Number(r.id) || 0,
@@ -272,6 +337,7 @@ export async function fetchPortfolioData(): Promise<{
         htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${r.name}`),
         homepage,
         homepageHost: formatHomepageHost(homepage),
+        preview,
         isSelfPortfolio,
         pinned,
         pinnedOrder,

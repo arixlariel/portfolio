@@ -1,26 +1,50 @@
-<!-- Interactive Project Preview Modal (<dialog> + lazy on-demand <iframe> for GitHub-hosted webs) -->
+<!-- Interactive Project Preview Modal (<dialog> + eager on-demand 1:1 <iframe> with resilient lifecycle) -->
 <preview-modal>
   <dialog
     data-preview-dialog
     closedby="any"
     tabindex="-1"
     data-i18n-aria="previewDialogAria"
-    aria-label="Vista previa interactiva"
+    aria-label="Vista previa interactiva del proyecto"
     aria-labelledby="preview-dialog-title"
     class="preview-dialog"
   >
     <div class="preview-panel w-full h-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] overflow-hidden flex flex-col">
       <!-- Top Bar -->
-      <div class="flex flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-[var(--border-subtle)] shrink-0">
+      <div class="flex flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] shrink-0">
         <div class="min-w-0 flex-1">
-          <h2 id="preview-dialog-title" data-preview-title class="font-display text-sm sm:text-base font-bold text-[var(--text-primary)] leading-tight truncate">
-            Preview
-          </h2>
+          <div class="flex items-center gap-2 min-w-0">
+            <span
+              data-preview-status-dot
+              data-status="loading"
+              class="preview-status-dot w-2 h-2 rounded-full shrink-0"
+              aria-hidden="true"
+            ></span>
+            <h2
+              id="preview-dialog-title"
+              data-preview-title
+              class="font-display text-sm sm:text-base font-bold text-[var(--text-primary)] leading-tight truncate"
+            >
+              Preview
+            </h2>
+            <span
+              data-preview-live-pill
+              hidden
+              data-i18n="previewLiveBadge"
+              class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30 shrink-0"
+            >
+              En vivo
+            </span>
+          </div>
           <p data-preview-url class="hidden sm:block font-mono text-[11px] text-[var(--theme-accent)] truncate mt-0.5"></p>
         </div>
 
-        <!-- Viewport Switcher: Desktop / Mobile — hidden on mobile viewports -->
-        <div class="hidden md:inline-flex items-center p-0.5 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] shrink-0" role="group" aria-label="Viewport">
+        <!-- Viewport Switcher: Desktop (1:1 Native) / Mobile 390px Device Frame — hidden on real mobile viewports -->
+        <div
+          class="hidden md:inline-flex items-center p-0.5 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] shrink-0"
+          role="group"
+          aria-label="Viewport"
+        >
           <button
             type="button"
             data-preview-mode="desktop"
@@ -31,7 +55,7 @@
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <path d="M8 21h8M12 17v4" />
             </svg>
-            <span data-i18n="previewDesktop">Desktop 1280px</span>
+            <span data-i18n="previewDesktop">Desktop</span>
           </button>
           <button
             type="button"
@@ -43,11 +67,45 @@
               <rect x="7" y="2" width="10" height="20" rx="2" />
               <path d="M12 18h.01" />
             </svg>
-            <span data-i18n="previewMobile">Mobile 375px</span>
+            <span data-i18n="previewMobile">Mobile 390px</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Action Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            data-preview-reload
+            data-magnetic="3"
+            data-i18n-aria="previewReloadAria"
+            data-i18n-title="previewReloadAria"
+            aria-label="Recargar vista previa"
+            title="Recargar vista previa"
+            class="surface-pill inline-flex items-center justify-center w-8 h-8 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+          >
+            <svg data-preview-reload-icon data-mag-glyph class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            data-preview-expand
+            data-magnetic="3"
+            aria-pressed="false"
+            aria-label="Expandir vista previa"
+            title="Expandir vista previa"
+            class="surface-pill hidden md:inline-flex items-center justify-center w-8 h-8 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+          >
+            <svg data-preview-expand-icon data-mag-glyph class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+            <svg data-preview-collapse-icon data-mag-glyph hidden class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
+            </svg>
+          </button>
+
           <a
             data-preview-external
             href="https://github.com/arixlariel"
@@ -77,14 +135,114 @@
         </div>
       </div>
 
-      <!-- Iframe Stage (scaled virtual viewport fitted inside compact modal card) -->
-      <div data-preview-stage-outer class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/85">
+      <!-- Native 1:1 Iframe Stage (zero CSS transform scaling) -->
+      <div data-preview-stage-outer class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/90">
         <div
           data-preview-frame-wrap
           data-viewport-mode="desktop"
           class="preview-frame-shell bg-[#070B16]"
         >
-          <div data-preview-stage class="w-full h-full relative overflow-hidden"></div>
+          <!-- Device Top Chrome (visible only in Desktop -> Mobile 390px mode) -->
+          <div class="preview-device-bar" aria-hidden="true">
+            <span class="preview-device-pill"></span>
+          </div>
+
+          <!-- Inner Viewport Box -->
+          <div class="preview-viewport-box relative flex-1 min-h-0 w-full overflow-hidden">
+            <!-- Mounted Iframe Target -->
+            <div data-preview-stage class="w-full h-full relative"></div>
+
+            <!-- Dark Shimmer Loading Overlay -->
+            <div
+              data-preview-loader
+              class="preview-overlay-layer absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#070B16]"
+              role="status"
+              aria-live="polite"
+            >
+              <div class="preview-progress-track absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-white/5">
+                <div class="preview-progress-bar h-full w-2/5"></div>
+              </div>
+              <div class="preview-spinner w-9 h-9 rounded-full border-2 border-white/10 border-t-[var(--theme-accent)] mb-3.5" aria-hidden="true"></div>
+              <p data-i18n="previewLoading" class="font-display text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+                Cargando vista previa interactiva…
+              </p>
+              <p data-preview-loader-host class="font-mono text-xs text-[var(--text-muted)] mt-1 truncate max-w-[90%]"></p>
+              <div
+                data-preview-slow
+                hidden
+                class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200"
+              >
+                <span data-i18n="previewSlowHint">La carga está tardando más de lo habitual.</span>
+                <a
+                  data-preview-slow-link
+                  href="https://github.com/arixlariel"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold underline underline-offset-2 text-[var(--theme-accent)]"
+                >
+                  <span data-i18n="previewOpenTab">Abrir en pestaña nueva</span> ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Resilient Error / Timeout / Offline Fallback Overlay -->
+            <div
+              data-preview-fallback
+              hidden
+              class="preview-overlay-layer absolute inset-0 z-30 flex flex-col items-center justify-center p-5 sm:p-8 text-center bg-[#070B16] overflow-y-auto"
+              role="alert"
+            >
+              <div class="w-full max-w-md space-y-4">
+                <div
+                  data-preview-fallback-thumb-wrap
+                  hidden
+                  class="relative aspect-[16/9] w-full rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[#090E1D] shadow-xl"
+                >
+                  <img
+                    data-preview-fallback-img
+                    src=""
+                    alt=""
+                    class="w-full h-full object-cover object-top opacity-90"
+                  />
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B16]/75 via-transparent to-transparent"></div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <p data-i18n="previewErrorTitle" class="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                    No se pudo cargar la vista previa interactiva
+                  </p>
+                  <p data-i18n="previewErrorDesc" class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                    El sitio tardó demasiado en responder, estás sin conexión o su servidor restringe la inserción.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    data-preview-retry
+                    class="surface-pill inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                      <path d="M21 3v6h-6" />
+                    </svg>
+                    <span data-i18n="previewRetry">Reintentar</span>
+                  </button>
+
+                  <a
+                    data-preview-fallback-ext
+                    href="https://github.com/arixlariel"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="cta-live-btn inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-bold"
+                  >
+                    <span data-i18n="previewOpenTab">Abrir en pestaña nueva</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -92,69 +250,132 @@
 </preview-modal>
 
 <script>
+  import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
   import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
 
-  const VIRTUAL_VIEWPORTS = {
-    desktop: { width: 1280, height: 800 },
-    mobile: { width: 375, height: 812 },
-  } as const;
+  export interface PreviewOpenOptions {
+    name: string;
+    url: string;
+    thumbUrl?: string;
+    trigger?: HTMLElement | null;
+  }
+
+  const SLOW_HINT_DELAY_MS = 4000;
+  const LOAD_TIMEOUT_MS = 12000;
+
+  function getActiveLang(): PortfolioLang {
+    const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
+    if (typeof win.__getPortfolioLang === 'function') return win.__getPortfolioLang();
+    return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  }
 
   class PreviewModalElement extends HTMLElement {
     private isOpen = false;
+    private isExpanded = false;
     private bound = false;
+    private scrollGuardAttached = false;
     private currentMode: 'desktop' | 'mobile' = 'desktop';
+    private currentOpts: PreviewOpenOptions | null = null;
     private activeIframe: HTMLIFrameElement | null = null;
     private lastTrigger: HTMLElement | null = null;
-    private resizeObserver: ResizeObserver | null = null;
+    private loadToken = 0;
+    private mountRaf: number | null = null;
+    private slowTimer: number | null = null;
+    private timeoutTimer: number | null = null;
 
     private get dialogEl(): HTMLDialogElement | null {
       return this.querySelector<HTMLDialogElement>('[data-preview-dialog]');
     }
 
-    private updateScale() {
-      const outer = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
-      const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
-      const iframe = this.activeIframe;
-      if (!outer || !wrap) return;
+    private onDocumentWheel = (e: WheelEvent) => {
+      if (!this.isOpen) return;
+      const fallback = this.querySelector<HTMLElement>('[data-preview-fallback]');
+      if (fallback && !fallback.hidden && e.target instanceof Node && fallback.contains(e.target)) {
+        return;
+      }
+      e.preventDefault();
+    };
 
-      const target = VIRTUAL_VIEWPORTS[this.currentMode];
-      const styles = getComputedStyle(outer);
-      const availW = Math.max(120, outer.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight));
-      const availH = Math.max(120, outer.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom));
+    private onDocumentTouchMove = (e: TouchEvent) => {
+      if (!this.isOpen) return;
+      const fallback = this.querySelector<HTMLElement>('[data-preview-fallback]');
+      if (fallback && !fallback.hidden && e.target instanceof Node && fallback.contains(e.target)) {
+        return;
+      }
+      e.preventDefault();
+    };
 
-      const scale = Math.min(availW / target.width, availH / target.height, 1);
-      const visualW = Math.floor(target.width * scale);
-      const visualH = Math.floor(target.height * scale);
+    private onKeyDown = (e: KeyboardEvent) => {
+      if (!this.isOpen) return;
+      if (
+        (e.key === 'r' || e.key === 'R') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !['INPUT', 'TEXTAREA'].includes((document.activeElement as HTMLElement)?.tagName || '')
+      ) {
+        e.preventDefault();
+        this.reload();
+      }
+    };
 
-      wrap.style.width = `${visualW}px`;
-      wrap.style.height = `${visualH}px`;
+    private attachScrollGuard() {
+      if (this.scrollGuardAttached) return;
+      this.scrollGuardAttached = true;
+      document.addEventListener('wheel', this.onDocumentWheel, { passive: false });
+      document.addEventListener('touchmove', this.onDocumentTouchMove, { passive: false });
+      document.addEventListener('keydown', this.onKeyDown);
+    }
 
-      if (iframe) {
-        iframe.style.position = 'absolute';
-        iframe.style.top = '0';
-        iframe.style.left = '0';
-        iframe.style.width = `${target.width}px`;
-        iframe.style.height = `${target.height}px`;
-        iframe.style.transformOrigin = 'top left';
-        iframe.style.transform = `scale(${scale})`;
+    private detachScrollGuard() {
+      if (!this.scrollGuardAttached) return;
+      this.scrollGuardAttached = false;
+      document.removeEventListener('wheel', this.onDocumentWheel);
+      document.removeEventListener('touchmove', this.onDocumentTouchMove);
+      document.removeEventListener('keydown', this.onKeyDown);
+    }
+
+    private clearTimers() {
+      if (this.mountRaf !== null) {
+        cancelAnimationFrame(this.mountRaf);
+        this.mountRaf = null;
+      }
+      if (this.slowTimer !== null) {
+        window.clearTimeout(this.slowTimer);
+        this.slowTimer = null;
+      }
+      if (this.timeoutTimer !== null) {
+        window.clearTimeout(this.timeoutTimer);
+        this.timeoutTimer = null;
       }
     }
 
-    private startObserving() {
-      this.stopObserving();
-      const outer = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
-      if (!outer || typeof ResizeObserver === 'undefined') return;
-      this.resizeObserver = new ResizeObserver(() => {
-        if (this.isOpen) this.updateScale();
-      });
-      this.resizeObserver.observe(outer);
+    private setStatus(status: 'loading' | 'live' | 'error') {
+      const dot = this.querySelector<HTMLElement>('[data-preview-status-dot]');
+      const livePill = this.querySelector<HTMLElement>('[data-preview-live-pill]');
+      if (dot) dot.setAttribute('data-status', status);
+      if (livePill) livePill.hidden = status !== 'live';
     }
 
-    private stopObserving() {
-      if (this.resizeObserver) {
-        this.resizeObserver.disconnect();
-        this.resizeObserver = null;
+    private syncExpandButton() {
+      const dialog = this.dialogEl;
+      const btn = this.querySelector<HTMLButtonElement>('[data-preview-expand]');
+      const expandIcon = this.querySelector<SVGElement>('[data-preview-expand-icon]');
+      const collapseIcon = this.querySelector<SVGElement>('[data-preview-collapse-icon]');
+      const dict = I18N_COPY[getActiveLang()] || I18N_COPY.es;
+      const label = this.isExpanded ? dict.previewCollapseAria : dict.previewExpandAria;
+
+      if (dialog) {
+        if (this.isExpanded) dialog.setAttribute('data-expanded', 'true');
+        else dialog.removeAttribute('data-expanded');
       }
+      if (btn) {
+        btn.setAttribute('aria-pressed', this.isExpanded ? 'true' : 'false');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
+      if (expandIcon) expandIcon.hidden = this.isExpanded;
+      if (collapseIcon) collapseIcon.hidden = !this.isExpanded;
     }
 
     private setViewportMode(mode: 'desktop' | 'mobile') {
@@ -169,13 +390,31 @@
         btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
         btn.classList.toggle('is-active-mode', isCurrent);
       });
-
-      if (this.isOpen) {
-        this.updateScale();
-      }
     }
 
-    private clearIframe() {
+    private showLoader(displayHost: string) {
+      const loader = this.querySelector<HTMLElement>('[data-preview-loader]');
+      const slow = this.querySelector<HTMLElement>('[data-preview-slow]');
+      const hostEl = this.querySelector<HTMLElement>('[data-preview-loader-host]');
+      const fallback = this.querySelector<HTMLElement>('[data-preview-fallback]');
+      if (hostEl) hostEl.textContent = displayHost;
+      if (slow) slow.hidden = true;
+      if (fallback) fallback.hidden = true;
+      if (loader) loader.hidden = false;
+      this.setStatus('loading');
+    }
+
+    private showFallback() {
+      this.clearTimers();
+      this.destroyIframeNode();
+      const loader = this.querySelector<HTMLElement>('[data-preview-loader]');
+      const fallback = this.querySelector<HTMLElement>('[data-preview-fallback]');
+      if (loader) loader.hidden = true;
+      if (fallback) fallback.hidden = false;
+      this.setStatus('error');
+    }
+
+    private destroyIframeNode() {
       if (this.activeIframe) {
         try {
           this.activeIframe.src = 'about:blank';
@@ -185,64 +424,159 @@
       }
       const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
       if (stage) stage.innerHTML = '';
-      const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
-      if (wrap) {
-        wrap.style.width = '';
-        wrap.style.height = '';
-      }
     }
 
-    private mountIframe(name: string, url: string) {
+    private clearIframe() {
+      this.loadToken += 1;
+      this.clearTimers();
+      this.destroyIframeNode();
+    }
+
+    private mountIframe(opts: PreviewOpenOptions) {
       this.clearIframe();
+      const token = this.loadToken;
+      const displayHost = opts.url.replace(/^https?:\/\//, '');
+      this.showLoader(displayHost);
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        this.showFallback();
+        return;
+      }
+
       const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
       if (!stage) return;
 
       const iframe = document.createElement('iframe');
-      iframe.loading = 'lazy';
-      iframe.src = url;
-      iframe.title = name;
-      iframe.scrolling = 'yes';
+      iframe.loading = 'eager';
+      iframe.title = opts.name;
       iframe.referrerPolicy = 'no-referrer';
-      iframe.className = 'block border-0 bg-white';
+      iframe.allow = 'fullscreen; autoplay; clipboard-write; gamepad';
+      iframe.className = 'preview-iframe';
+
+      iframe.addEventListener('load', () => {
+        if (token !== this.loadToken || !this.isOpen) return;
+        this.clearTimers();
+        iframe.classList.add('is-loaded');
+        const loader = this.querySelector<HTMLElement>('[data-preview-loader]');
+        if (loader) loader.hidden = true;
+        this.setStatus('live');
+      });
+
+      iframe.addEventListener('error', () => {
+        if (token !== this.loadToken || !this.isOpen) return;
+        this.showFallback();
+      });
+
+      this.slowTimer = window.setTimeout(() => {
+        if (token !== this.loadToken || !this.isOpen) return;
+        const slow = this.querySelector<HTMLElement>('[data-preview-slow]');
+        if (slow) slow.hidden = false;
+      }, SLOW_HINT_DELAY_MS);
+
+      this.timeoutTimer = window.setTimeout(() => {
+        if (token !== this.loadToken || !this.isOpen) return;
+        this.showFallback();
+      }, LOAD_TIMEOUT_MS);
+
+      iframe.src = opts.url;
       stage.appendChild(iframe);
       this.activeIframe = iframe;
     }
 
-    public open(name: string, url: string, trigger?: HTMLElement | null) {
-      const dialog = this.dialogEl;
-      if (!dialog || !url) return;
+    public reload() {
+      if (!this.isOpen || !this.currentOpts) return;
+      const icon = this.querySelector<SVGElement>('[data-preview-reload-icon]');
+      if (icon) {
+        icon.classList.remove('is-spinning');
+        void icon.getBoundingClientRect();
+        icon.classList.add('is-spinning');
+      }
+      this.mountIframe(this.currentOpts);
+    }
 
-      this.lastTrigger = trigger || (document.activeElement as HTMLElement | null);
+    public open(nameOrOpts: string | PreviewOpenOptions, urlArg?: string, triggerArg?: HTMLElement | null) {
+      const dialog = this.dialogEl;
+      const opts: PreviewOpenOptions =
+        typeof nameOrOpts === 'string'
+          ? { name: nameOrOpts, url: urlArg || '', trigger: triggerArg }
+          : nameOrOpts;
+
+      if (!dialog || !opts.url) return;
+
+      this.currentOpts = opts;
+      this.lastTrigger = opts.trigger || (document.activeElement as HTMLElement | null);
 
       const titleEl = this.querySelector<HTMLElement>('[data-preview-title]');
       const urlEl = this.querySelector<HTMLElement>('[data-preview-url]');
       const extEl = this.querySelector<HTMLAnchorElement>('[data-preview-external]');
+      const slowExtEl = this.querySelector<HTMLAnchorElement>('[data-preview-slow-link]');
+      const fbExtEl = this.querySelector<HTMLAnchorElement>('[data-preview-fallback-ext]');
+      const fbThumbWrap = this.querySelector<HTMLElement>('[data-preview-fallback-thumb-wrap]');
+      const fbImg = this.querySelector<HTMLImageElement>('[data-preview-fallback-img]');
 
-      if (titleEl) titleEl.textContent = name;
-      if (urlEl) urlEl.textContent = url.replace(/^https?:\/\//, '');
-      if (extEl) extEl.href = url;
+      const displayUrl = opts.url.replace(/^https?:\/\//, '');
+      if (titleEl) titleEl.textContent = opts.name;
+      if (urlEl) urlEl.textContent = displayUrl;
+      if (extEl) extEl.href = opts.url;
+      if (slowExtEl) slowExtEl.href = opts.url;
+      if (fbExtEl) fbExtEl.href = opts.url;
+
+      if (fbThumbWrap && fbImg) {
+        if (opts.thumbUrl) {
+          fbImg.src = opts.thumbUrl;
+          fbImg.alt = opts.name;
+          fbThumbWrap.hidden = false;
+        } else {
+          fbThumbWrap.hidden = true;
+        }
+      }
 
       const initialMode = window.innerWidth < 768 ? 'mobile' : 'desktop';
+      this.isExpanded = false;
+      this.syncExpandButton();
       this.setViewportMode(initialMode);
-      this.mountIframe(name, url);
+      this.clearIframe();
+      this.showLoader(displayUrl);
+
+      this.isOpen = true;
+      document.documentElement.classList.add('is-preview-open');
+      this.attachScrollGuard();
 
       if (!dialog.open) {
-        this.isOpen = true;
         dialog.removeAttribute('data-closing');
         dialog.showModal();
       }
-      this.updateScale();
-      this.startObserving();
+      dialog.focus({ preventScroll: true });
+
+      const openToken = this.loadToken;
+      this.mountRaf = requestAnimationFrame(() => {
+        this.mountRaf = null;
+        if (!this.isOpen || openToken !== this.loadToken || !this.currentOpts) return;
+        this.mountIframe(this.currentOpts);
+      });
     }
 
     public async close() {
       const dialog = this.dialogEl;
-      if (!dialog || (!this.isOpen && !dialog.open)) return;
+      if (!dialog || (!this.isOpen && !dialog.open)) {
+        this.isOpen = false;
+        this.isExpanded = false;
+        this.clearIframe();
+        this.detachScrollGuard();
+        document.documentElement.classList.remove('is-preview-open');
+        return;
+      }
+
       this.isOpen = false;
-      this.stopObserving();
+      this.isExpanded = false;
       this.clearIframe();
+      this.detachScrollGuard();
+      document.documentElement.classList.remove('is-preview-open');
       await closeDialogGracefully(dialog);
-      this.lastTrigger?.focus?.();
+      this.syncExpandButton();
+      if (this.lastTrigger?.isConnected) {
+        this.lastTrigger.focus();
+      }
       this.lastTrigger = null;
     }
 
@@ -251,22 +585,43 @@
       this.bound = true;
 
       const win = window as unknown as {
-        __openProjectPreview?: (name: string, url: string, trigger?: HTMLElement | null) => void;
+        __openProjectPreview?: (
+          nameOrOpts: string | PreviewOpenOptions,
+          url?: string,
+          trigger?: HTMLElement | null,
+        ) => void;
       };
-      win.__openProjectPreview = (name, url, trigger) => this.open(name, url, trigger);
+      win.__openProjectPreview = (nameOrOpts, url, trigger) => this.open(nameOrOpts, url, trigger);
 
       const dialog = this.dialogEl;
       if (dialog) {
         wireDialogDismiss(dialog, () => void this.close());
         dialog.addEventListener('close', () => {
           this.isOpen = false;
-          this.stopObserving();
+          this.isExpanded = false;
           this.clearIframe();
+          this.detachScrollGuard();
+          document.documentElement.classList.remove('is-preview-open');
+          dialog.removeAttribute('data-closing');
+          this.syncExpandButton();
         });
       }
 
       this.querySelector<HTMLButtonElement>('[data-preview-close]')?.addEventListener('click', () => {
         void this.close();
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-preview-reload]')?.addEventListener('click', () => {
+        this.reload();
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-preview-retry]')?.addEventListener('click', () => {
+        this.reload();
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-preview-expand]')?.addEventListener('click', () => {
+        this.isExpanded = !this.isExpanded;
+        this.syncExpandButton();
       });
 
       this.querySelectorAll<HTMLButtonElement>('[data-preview-mode]').forEach((btn) => {
@@ -281,19 +636,28 @@
         if (!trigger) return;
         const name = trigger.getAttribute('data-preview-name') || 'Preview';
         const url = trigger.getAttribute('data-preview-url') || '';
+        const thumbUrl = trigger.getAttribute('data-preview-thumb') || undefined;
         if (url) {
-          this.open(name, url, trigger);
+          this.open({ name, url, thumbUrl, trigger });
         }
+      });
+
+      window.addEventListener('portfolio:langchange', () => {
+        this.syncExpandButton();
       });
 
       window.addEventListener('resize', () => {
         if (!this.isOpen) return;
         if (window.innerWidth < 768 && this.currentMode !== 'mobile') {
           this.setViewportMode('mobile');
-        } else {
-          this.updateScale();
         }
       });
+    }
+
+    disconnectedCallback() {
+      this.clearIframe();
+      this.detachScrollGuard();
+      document.documentElement.classList.remove('is-preview-open');
     }
   }
 
