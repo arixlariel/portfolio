@@ -77,14 +77,14 @@
         </div>
       </div>
 
-      <!-- Iframe Stage (on-demand mount; exact remaining flex height with zero bottom clipping) -->
-      <div class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/85 flex justify-center overflow-hidden">
+      <!-- Iframe Stage (scaled virtual viewport fitted inside compact modal card) -->
+      <div data-preview-stage-outer class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/85">
         <div
           data-preview-frame-wrap
           data-viewport-mode="desktop"
-          class="preview-frame-shell h-full bg-[#070B16] overflow-hidden transition-[width] duration-200"
+          class="preview-frame-shell bg-[#070B16]"
         >
-          <div data-preview-stage class="w-full h-full"></div>
+          <div data-preview-stage class="w-full h-full relative overflow-hidden"></div>
         </div>
       </div>
     </div>
@@ -94,17 +94,71 @@
 <script>
   import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
 
+  const VIRTUAL_VIEWPORTS = {
+    desktop: { width: 1280, height: 800 },
+    mobile: { width: 375, height: 812 },
+  } as const;
+
   class PreviewModalElement extends HTMLElement {
     private isOpen = false;
     private bound = false;
+    private currentMode: 'desktop' | 'mobile' = 'desktop';
     private activeIframe: HTMLIFrameElement | null = null;
     private lastTrigger: HTMLElement | null = null;
+    private resizeObserver: ResizeObserver | null = null;
 
     private get dialogEl(): HTMLDialogElement | null {
       return this.querySelector<HTMLDialogElement>('[data-preview-dialog]');
     }
 
-    private setViewportMode(mode: 'desktop' | 'mobile' | 'full') {
+    private updateScale() {
+      const outer = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
+      const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
+      const iframe = this.activeIframe;
+      if (!outer || !wrap) return;
+
+      const target = VIRTUAL_VIEWPORTS[this.currentMode];
+      const styles = getComputedStyle(outer);
+      const availW = Math.max(120, outer.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight));
+      const availH = Math.max(120, outer.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom));
+
+      const scale = Math.min(availW / target.width, availH / target.height, 1);
+      const visualW = Math.floor(target.width * scale);
+      const visualH = Math.floor(target.height * scale);
+
+      wrap.style.width = `${visualW}px`;
+      wrap.style.height = `${visualH}px`;
+
+      if (iframe) {
+        iframe.style.position = 'absolute';
+        iframe.style.top = '0';
+        iframe.style.left = '0';
+        iframe.style.width = `${target.width}px`;
+        iframe.style.height = `${target.height}px`;
+        iframe.style.transformOrigin = 'top left';
+        iframe.style.transform = `scale(${scale})`;
+      }
+    }
+
+    private startObserving() {
+      this.stopObserving();
+      const outer = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
+      if (!outer || typeof ResizeObserver === 'undefined') return;
+      this.resizeObserver = new ResizeObserver(() => {
+        if (this.isOpen) this.updateScale();
+      });
+      this.resizeObserver.observe(outer);
+    }
+
+    private stopObserving() {
+      if (this.resizeObserver) {
+        this.resizeObserver.disconnect();
+        this.resizeObserver = null;
+      }
+    }
+
+    private setViewportMode(mode: 'desktop' | 'mobile') {
+      this.currentMode = mode;
       const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
       if (wrap) {
         wrap.setAttribute('data-viewport-mode', mode);
@@ -115,6 +169,10 @@
         btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
         btn.classList.toggle('is-active-mode', isCurrent);
       });
+
+      if (this.isOpen) {
+        this.updateScale();
+      }
     }
 
     private clearIframe() {
@@ -127,6 +185,11 @@
       }
       const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
       if (stage) stage.innerHTML = '';
+      const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
+      if (wrap) {
+        wrap.style.width = '';
+        wrap.style.height = '';
+      }
     }
 
     private mountIframe(name: string, url: string) {
@@ -140,7 +203,7 @@
       iframe.title = name;
       iframe.scrolling = 'yes';
       iframe.referrerPolicy = 'no-referrer';
-      iframe.className = 'w-full h-full block border-0 bg-white';
+      iframe.className = 'block border-0 bg-white';
       stage.appendChild(iframe);
       this.activeIframe = iframe;
     }
@@ -159,8 +222,8 @@
       if (urlEl) urlEl.textContent = url.replace(/^https?:\/\//, '');
       if (extEl) extEl.href = url;
 
-      const isMobileViewport = window.innerWidth < 768;
-      this.setViewportMode(isMobileViewport ? 'full' : 'desktop');
+      const initialMode = window.innerWidth < 768 ? 'mobile' : 'desktop';
+      this.setViewportMode(initialMode);
       this.mountIframe(name, url);
 
       if (!dialog.open) {
@@ -168,12 +231,15 @@
         dialog.removeAttribute('data-closing');
         dialog.showModal();
       }
+      this.updateScale();
+      this.startObserving();
     }
 
     public async close() {
       const dialog = this.dialogEl;
       if (!dialog || (!this.isOpen && !dialog.open)) return;
       this.isOpen = false;
+      this.stopObserving();
       this.clearIframe();
       await closeDialogGracefully(dialog);
       this.lastTrigger?.focus?.();
@@ -194,6 +260,7 @@
         wireDialogDismiss(dialog, () => void this.close());
         dialog.addEventListener('close', () => {
           this.isOpen = false;
+          this.stopObserving();
           this.clearIframe();
         });
       }
@@ -221,12 +288,10 @@
 
       window.addEventListener('resize', () => {
         if (!this.isOpen) return;
-        const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
-        const currentMode = wrap?.getAttribute('data-viewport-mode');
-        if (window.innerWidth < 768) {
-          if (currentMode !== 'full') this.setViewportMode('full');
-        } else if (currentMode === 'full') {
-          this.setViewportMode('desktop');
+        if (window.innerWidth < 768 && this.currentMode !== 'mobile') {
+          this.setViewportMode('mobile');
+        } else {
+          this.updateScale();
         }
       });
     }
