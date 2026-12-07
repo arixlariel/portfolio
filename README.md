@@ -1,6 +1,6 @@
 # Ariel Bustillo León — Portfolio 🔭
 
-Portafolio web **interactivo** a modo de currículum sincronizado automáticamente con mi cuenta de GitHub. Diseñado desde cero como una aplicación estática ultrarrápida orientada a rendimiento, **Zero CLS** y arquitectura modular sin frameworks de runtime en el cliente para priorizar el rendimiento móvil.
+**Portafolio web interactivo** a modo de currículum sincronizado automáticamente con mi cuenta de GitHub. Diseñado desde cero como una aplicación estática ultrarrápida orientada a rendimiento, **Zero CLS** y arquitectura modular sin frameworks de runtime en el cliente para priorizar el rendimiento móvil.
 
 ---
 
@@ -22,23 +22,14 @@ Esta web reúne mi carta de presentación, mis proyectos destacados y mi curríc
 | Área | Implementación | Propósito |
 | :--- | :--- | :--- |
 | **Portafolio** | **Astro 5 + `<repo-showcase>`** | Pre-renderizado estático en build y sincronización con la API pública de GitHub |
-| **Currículum** | **[`src/data/cv.json`](src/data/cv.json) + `generate-cv-pdfs.mjs`** | Perfil, competencias, idiomas, educación y certificaciones, experiencia, idiomas y proyectos. Generación automática en build de `CV-ES.pdf` y `CV-EN.pdf` (A4 doble cara en estilo Aurora) |
+| **Currículum** | **[`src/data/cv.json`](src/data/cv.json) + `generate-cv-pdfs.mjs`** | Perfil, competencias, idiomas, educación y certificaciones, experiencia, idiomas y proyectos. Generación automática en build de `CV-ES.pdf` y `CV-EN.pdf` (A4 Aurora) |
 | **Miniaturas** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
 | **Estilos** | **`<style-switcher>`** | 3 estilos principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) |
-| **Deeplinks y QR** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas, reflejados en el QR en tiempo real |
-| **Calidad continua** | **GitHub Actions + Lighthouse CI** | Despliegue automático en GitHub Pages, cron diario y auditoría Lighthouse en Mobile y Desktop |
+| **Deeplinks** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas reflejadas en los QR |
+| **Calidad** | **GitHub Actions + Lighthouse** | Despliegue automático en GitHub Pages, cron diario y auditoría Lighthouse para Mobile y Desktop |
 
-- **Astro 5 + Tailwind CSS 4 (`@tailwindcss/vite`)**
-  - Generación estática (`output: 'static'`) con hojas de estilo inline (`inlineStylesheets: 'always'`) para eliminar peticiones bloqueantes en el primer pintado
-  - Diseño CSS-first con variables semánticas (`@theme` y custom properties por tema), grid Masonry adaptable de hasta 4 columnas (`max-w-[1680px]`) y *Zero CLS*
-- **Web Components nativos y TypeScript estricto**
-  - Toda la interactividad en cliente se encapsula en Custom Elements sin dependencias de runtime (`<repo-showcase>`, `<style-switcher>`, `<command-palette>`, `<qr-modal>`), reduciendo el JavaScript enviado al navegador
-  - Helpers compartidos en `src/utils/` para portapapeles (`Async Clipboard` + fallback `execCommand`), deeplinks (`URLSearchParams`), modales nativos `<dialog>` (`showModal()` + `closedby="any"`), cliente GitHub y generación de SVG QR
-- **Motor de efectos, parallax e inclinación 3D**
-  - Escenario de fondo aislado con `contain: strict` y parallax vinculado al scroll (`animation-timeline: scroll(root block)` con fallback normalizado en JS)
-  - Inclinación 3D con brillo especular y micro-interacciones magnéticas activas exclusivamente en dispositivos con puntero fino (`pointer: fine`) y desactivadas automáticamente bajo `prefers-reduced-motion: reduce` o modo rendimiento móvil
-- **Pipeline de generación gráfica y CV PDF (`Satori` + `Resvg` + `Playwright`)**
-  - Generación automatizada en cada compilación de tarjeta Open Graph (`1200×630`), favicons, `avatar.webp`, miniaturas WebP (`640×360` y variantes `-sm.webp`) optimizadas por debajo de `30 KB` y los currículums PDF bilingües (`cv-es.pdf` y `cv-en.pdf`) en formato A4 doble cara con estilo Aurora
+- **Astro 5 estático, Tailwind CSS-first 4, Web Components nativos y TypeScript estricto**
+- **Fondos parallax, tarjets con inclinación 3D y brillo especular, botones magnéticos e integración con Open Graph**
 
 ---
 
