@@ -29,7 +29,7 @@ Esta web reúne mi carta de presentación, mis proyectos destacados y mi curríc
 | **Calidad** | **GitHub Actions + Lighthouse** | Despliegue automático en GitHub Pages, cron diario y auditoría Lighthouse para Mobile y Desktop |
 
 - **Astro 5 estático, Tailwind CSS-first 4, Web Components nativos y TypeScript estricto**.
-- **Fondos parallax, tarjets con inclinación 3D y brillo especular, botones magnéticos e integración Open Graph**.
+- **Fondos parallax, tarjets con inclinación 3D y brillo especular, botones magnéticos y Open Graph**.
 
 ---
 
@@ -39,57 +39,57 @@ Esta web reúne mi carta de presentación, mis proyectos destacados y mi curríc
 portfolio/
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml                   <-- Build Astro 5, Playwright, GitHub Pages, Cron 02:00 CET y Lighthouse CI
+│       └── deploy.yml                    <-- Build Astro 5, Playwright, GitHub Pages, Cron 02:00 CET y Lighthouse
 ├── public/
-│   ├── thumbs/                          <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
-│   ├── apple-touch-icon.png / favicon.* <-- Iconos generados automáticamente desde el avatar de GitHub
-│   ├── avatar.webp                      <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
-│   ├── cv-es.pdf / cv-en.pdf            <-- PDFs A4 doble cara (estilo Aurora) generados en build desde cv.json
-│   └── og.png                           <-- Tarjeta Open Graph 1200×630 generada en build
+│   ├── thumbs/                           <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
+│   ├── apple-touch-icon.png / favicon.*  <-- Iconos generados automáticamente desde el avatar de GitHub
+│   ├── avatar.webp                       <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
+│   ├── cv-es.pdf / cv-en.pdf             <-- PDFs A4 doble cara (estilo Aurora) generados en build desde cv.json
+│   └── og.png                            <-- Tarjeta Open Graph 1200×630 generada en build
 ├── scripts/
-│   ├── generate-cv-pdfs.mjs             <-- Renderiza cv-es.pdf y cv-en.pdf A4 en estilo Aurora con Playwright
-│   ├── generate-og-images.mjs           <-- Genera og.png, avatar.webp y favicons
-│   ├── generate-repo-thumbs.mjs         <-- Capturas headless con Playwright y carátulas Satori + Resvg
-│   ├── refresh-self-thumb.mjs           <-- Regenera la miniatura del propio portafolio tras el build
-│   └── run-lighthouse-audit.mjs         <-- Auditoría automatizada de Lighthouse (Mobile y Desktop)
+│   ├── generate-cv-pdfs.mjs              <-- Renderiza cv-es.pdf y cv-en.pdf con Playwright
+│   ├── generate-og-images.mjs            <-- Genera og.png, avatar.webp y favicons
+│   ├── generate-repo-thumbs.mjs          <-- Capturas headless con Playwright y carátulas Satori + Resvg
+│   ├── refresh-self-thumb.mjs            <-- Regenera la miniatura del propio portafolio tras el build
+│   └── run-lighthouse-audit.mjs          <-- Auditoría automatizada de Lighthouse (Mobile y Desktop)
 ├── src/
 │   ├── components/
-│   │   ├── CommandPalette.astro         <-- Paleta ⌘K/Ctrl+K, búsqueda fuzzy, acciones rápidas y sistema toast
-│   │   ├── CvSection.astro              <-- Sección Bento de currículum + botón de copia directa de correo
-│   │   ├── PrintCv.astro                <-- Plantilla de impresión A4 doble cara (estilo Boreal, ES/EN)
-│   │   ├── QrModal.astro                <-- Modal <dialog> con QR SVG dinámico sincronizado con el idioma activo
-│   │   ├── RepoCard.astro               <-- Tarjeta de proyecto con badges, barra de lenguajes y enlaces
-│   │   ├── RepoShowcase.astro           <-- Hero, buscador en vivo, estadísticas y reconciliación GitHub
-│   │   ├── StyleSwitcher.astro          <-- Selector de estilos visuales con previsualizadores vectoriales
-│   │   ├── ThemeBackgroundFx.astro      <-- Escenas vectoriales y partículas para Aurora, Cyberpunk y Japón
+│   │   ├── CommandPalette.astro          <-- Menú de comandos
+│   │   ├── CvSection.astro               <-- Sección de currículum + botón de copia directa de correo
+│   │   ├── PrintCv.astro                 <-- Plantilla de impresión
+│   │   ├── QrModal.astro                 <-- Modal <dialog> con QR SVG dinámico sincronizado con el idioma activo
+│   │   ├── RepoCard.astro                <-- Tarjeta de proyecto
+│   │   ├── RepoShowcase.astro            <-- Hero, buscador en vivo, estadísticas y reconciliación con GitHub
+│   │   ├── StyleSwitcher.astro           <-- Selector de estilos visuales con previsualizadores vectoriales
+│   │   ├── ThemeBackgroundFx.astro       <-- Escenas vectoriales y partículas para Aurora, Cyberpunk y Japón
 │   │   └── ThemeBackgroundFxHidden.astro <-- Escenas bajo demanda para Voynich, Antiguo y Mixteca
 │   ├── config/
-│   │   ├── cv.ts                        <-- Fuente de datos del currículum (perfil, experiencia, formación, idiomas)
-│   │   ├── i18n.ts                      <-- Diccionario bilingüe completo (ES / EN) y formateo de tiempos
-│   │   ├── site.ts                      <-- Configuración global, URLs, cuenta de GitHub y paleta de lenguajes
-│   │   └── themes.ts                    <-- Metadatos de los 6 temas (3 seleccionables + 3 secretos)
+│   │   ├── cv.ts                         <-- Fuente de datos del currículum
+│   │   ├── i18n.ts                       <-- Diccionario bilingüe completo y formateo de tiempos
+│   │   ├── site.ts                       <-- Configuración global, URLs, cuenta de GitHub y paleta de lenguajes
+│   │   └── themes.ts                     <-- Metadatos de los 6 temas (3 seleccionables + 3 secretos)
 │   ├── data/
-│   │   └── cv.json                      <-- Fuente única estructurada del CV (ES / EN) para web e impresión
+│   │   └── cv.json                       <-- Fuente única estructurada del CV para web e impresión
 │   ├── layouts/
-│   │   └── BaseLayout.astro             <-- Layout maestro con script anti-FOUC, filtros SVG, Schema.org y scroll FX
+│   │   └── BaseLayout.astro              <-- Layout maestro con script anti-FOUC, filtros SVG, Schema.org y scroll FX
 │   ├── pages/
-│   │   ├── 404.astro                    <-- Página de error 404 integrada con el sistema de temas
-│   │   ├── index.astro                  <-- Portada principal + datos estructurados JSON-LD (Person / ItemList)
-│   │   ├── robots.txt.ts                <-- Generación dinámica de directivas para rastreadores
-│   │   ├── site.webmanifest.ts          <-- Manifiesto PWA dinámico
-│   │   └── sitemap.xml.ts               <-- Sitemap XML generado en compilación
+│   │   ├── 404.astro                     <-- Página de error 404 integrada con el sistema de temas
+│   │   ├── index.astro                   <-- Portada principal + datos estructurados JSON-LD (Person / ItemList)
+│   │   ├── robots.txt.ts                 <-- Generación dinámica de directivas para rastreadores
+│   │   ├── site.webmanifest.ts           <-- Manifiesto PWA dinámico
+│   │   └── sitemap.xml.ts                <-- Sitemap XML generado en compilación
 │   ├── styles/
-│   │   └── global.css                   <-- Design tokens, animaciones por tema, parallax y modo rendimiento móvil
+│   │   └── global.css                    <-- Design tokens, animaciones por tema, parallax y modo rendimiento móvil
 │   └── utils/
-│       ├── clipboard.ts                 <-- Copiado al portapapeles con fallback legacy y restauración de foco
-│       ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang y ?theme
-│       ├── dialog.ts                    <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
-│       ├── github.ts                    <-- Cliente GitHub API (build) y normalización de URLs/slugs
-│       ├── print.ts                     <-- Descarga directa de cv-es.pdf / cv-en.pdf e impresión A4 según idioma
-│       └── qr.ts                        <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
-├── astro.config.mjs                     <-- Configuración de Astro 5, Tailwind v4 y compresión HTML
-├── package.json                         <-- Dependencias y pipeline npm run build
-└── tsconfig.json                        <-- TypeScript estricto y alias @/
+│       ├── clipboard.ts                  <-- Copiado al portapapeles con fallback legacy y restauración de foco
+│       ├── deeplink.ts                   <-- Lectura, construcción y sincronización de ?lang y ?theme
+│       ├── dialog.ts                     <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
+│       ├── github.ts                     <-- Cliente GitHub API (build) y normalización de URLs/slugs
+│       ├── print.ts                      <-- Descarga directa de cv-es.pdf / cv-en.pdf e impresión A4 según idioma
+│       └── qr.ts                         <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
+├── astro.config.mjs                      <-- Configuración de Astro 5, Tailwind 4 y compresión HTML
+├── package.json                          <-- Dependencias y pipeline npm run build
+└── tsconfig.json                         <-- TypeScript estricto y alias @/
 ```
 
 ---
