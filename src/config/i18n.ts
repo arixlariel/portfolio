@@ -93,12 +93,9 @@ export interface I18nDictionary {
   telemetryLcp: string;
   telemetryCls: string;
   telemetryInp: string;
+  telemetryFcp: string;
   telemetryFps: string;
-  telemetrySync: string;
   telemetryEnv: string;
-  telemetrySyncBuild: string;
-  telemetrySyncCache: string;
-  telemetrySyncLive: string;
   paletteUnlockSecret: string;
   paletteUnlockSecretHint: string;
   paletteFooterNav: string;
@@ -192,12 +189,9 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     telemetryLcp: 'LCP',
     telemetryCls: 'CLS',
     telemetryInp: 'INP',
+    telemetryFcp: 'FCP',
     telemetryFps: 'FPS',
-    telemetrySync: 'GitHub Sync',
     telemetryEnv: 'Tema / Idioma',
-    telemetrySyncBuild: 'Build estático',
-    telemetrySyncCache: 'Caché sesión',
-    telemetrySyncLive: 'GitHub API',
     paletteUnlockSecret: 'Desbloquear estilos secretos',
     paletteUnlockSecretHint: 'Voynich · Antiguo · Mixteca',
     paletteFooterNav: 'Navegar',
@@ -289,12 +283,9 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     telemetryLcp: 'LCP',
     telemetryCls: 'CLS',
     telemetryInp: 'INP',
+    telemetryFcp: 'FCP',
     telemetryFps: 'FPS',
-    telemetrySync: 'GitHub Sync',
     telemetryEnv: 'Theme / Language',
-    telemetrySyncBuild: 'Static build',
-    telemetrySyncCache: 'Session cache',
-    telemetrySyncLive: 'GitHub API',
     paletteUnlockSecret: 'Unlock secret styles',
     paletteUnlockSecretHint: 'Voynich · Ancient · Mixtec',
     paletteFooterNav: 'Navigate',
