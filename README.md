@@ -1,6 +1,6 @@
 # Ariel Bustillo León — Portfolio 🔭
 
-Portafolio web interactivo a modo de currículum sincronizado automáticamente con mi cuenta de GitHub. Diseñado desde cero como una aplicación estática ultrarrápida orientada a **rendimiento, Zero CLS y arquitectura modular sin frameworks de runtime en el cliente para priorizar el rendimiento móvil
+Portafolio web **interactivo** a modo de currículum sincronizado automáticamente con mi cuenta de GitHub. Diseñado desde cero como una aplicación estática ultrarrápida orientada a rendimiento, **Zero CLS** y arquitectura modular sin frameworks de runtime en el cliente para priorizar el rendimiento móvil.
 
 ---
 
@@ -17,14 +17,14 @@ Portafolio web interactivo a modo de currículum sincronizado automáticamente c
 
 ## 1. Tecnologías e Integraciones
 
-Este repositorio reúne mi carta de presentación técnica, mis proyectos destacados y mi currículum en un único portal bilingüe (**ES / EN**) con descarga directa del CV en PDF, búsqueda instantánea, paleta de comandos (`⌘K` / `Ctrl+K`), copiado directo de correo al portapapeles y compartición mediante código **QR dinámico**.
+Esta web reúne mi carta de presentación, mis proyectos destacados y mi currículum completo en un único portal bilingüe (**ES / EN**) con descarga directa y generación del CV en PDF.
 
 | Área | Implementación | Propósito |
 | :--- | :--- | :--- |
-| **Portafolio vivo** | **Astro 5 + `<repo-showcase>`** | Pre-renderizado estático en build con reconciliación en vivo frente a la API pública de GitHub |
-| **Currículum integrado** | **[`src/data/cv.json`](src/data/cv.json) + `generate-cv-pdfs.mjs`** | Sección Bento con perfil, idiomas, experiencia y formación, más generación automática en build de `cv-es.pdf` y `cv-en.pdf` (A4 doble cara en estilo Aurora) |
-| **Miniaturas 16:9** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
-| **Sistema de temas** | **6 universos visuales (`<style-switcher>`)** | 3 temas principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) con carga bajo demanda |
+| **Portafolio** | **Astro 5 + `<repo-showcase>`** | Pre-renderizado estático en build y sincronización con la API pública de GitHub |
+| **Currículum** | **[`src/data/cv.json`](src/data/cv.json) + `generate-cv-pdfs.mjs`** | Perfil, competencias, idiomas, educación y certificaciones, experiencia, idiomas y proyectos. Generación automática en build de `CV-ES.pdf` y `CV-EN.pdf` (A4 doble cara en estilo Aurora) |
+| **Miniaturas** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
+| **Estilos** | **`<style-switcher>`** | 3 estilos principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) |
 | **Deeplinks y QR** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas, reflejados en el QR en tiempo real |
 | **Calidad continua** | **GitHub Actions + Lighthouse CI** | Despliegue automático en GitHub Pages, cron diario y auditoría Lighthouse en Mobile y Desktop |
 
@@ -105,33 +105,30 @@ portfolio/
 
 ## 3. Sincronización con GitHub y Previews
 
-El portafolio está vinculado al identificador inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios:
+El portafolio está vinculado a mi identificador inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios.
 
-- **Sincronización con GitHub (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks, porcentajes reales de lenguajes y el orden exacto de los repositorios **fijados (`Pinned`)** en el perfil. En el navegador se vuelve a consultar la API pública de GitHub respetando el orden fijado y reflejando cambios al instante sin esperar al siguiente despliegue
-- **Previews (`scripts/generate-repo-thumbs.mjs`)**: Para los repositorios con web desplegada Playwright lanza Chromium headless, espera a que la página estabilice fuentes/animaciones y genera capturas WebP (`640×360` y `420×236`). En repositorios de solo código, Satori + Resvg renderizan una carátula estilo terminal recopilando estadísticas del proyecto
+- **Sincronización con GitHub (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks, porcentajes reales de lenguajes y el orden exacto de los repositorios **fijados (`Pinned`)** en el perfil. En el navegador se vuelve a consultar la API pública de GitHub respetando el orden fijado y reflejando cambios al instante sin esperar al siguiente despliegue.
+- **Previews (`scripts/generate-repo-thumbs.mjs`)**: Para los repositorios con web desplegada Playwright lanza Chromium headless, espera a que la página estabilice fuentes/animaciones y genera capturas WebP (`640×360` y `420×236`). En repositorios de solo código, Satori + Resvg renderizan una carátula estilo terminal recopilando estadísticas del proyecto.
 
 ---
 
 ## 4. Estilos, Deeplinks y Accesibilidad
 
-- **Script de pintado (`BaseLayout.astro`)**: Resuelve `?lang=` (o `?theme=`) de la URL y `localStorage` antes del primer renderizado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario las necesite
-- **Deeplinks y QRs**
-  - Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` así como los estilos ocultos (`?theme=voynich|antiguo|mixteca`, aplicando el tema en la sesión sin persistirlo tras recargar sin parámetro) y anclas directas (`#proyectos`, `#sobre-mi`). Con los idiomas se regenera en el cliente el SVG del código QR, ajustando el enlace copiable del pie
+- **Script de pintado (`BaseLayout.astro`)**: Resuelve `?lang=` (o `?theme=`) de la URL y `localStorage` antes del primer renderizado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario las necesite.
+- **Deeplinks y QRs**: Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` así como los estilos ocultos `?theme=voynich|antiguo|mixteca`, aplicando el tema en la sesión sin persistirlo tras recargar. También se soportan anclas directas como `#proyectos` o `#sobre-mi`, y con los idiomas se regenera en el cliente el SVG del código QR y se ajusta el enlace copiable del pie.
 - **Generación automática de CV en PDF (`generate-cv-pdfs.mjs` + `PrintCv.astro`)**:
   - A partir de la fuente única [`src/data/cv.json`](src/data/cv.json) y los repositorios fijados de GitHub, Playwright renderiza en cada build `cv-es.pdf` y `cv-en.pdf` en **A4 doble cara** (2 carillas fijas) con el fondo real **Aurora** capturado de `.fx-aurora` y enlace clicable en contacto y proyectos
   - **Cara 1:** cabecera con saludo, perfil, competencias, educación, experiencia e idiomas; **Cara 2:** hasta 6 repositorios fijados (`Pinned`) con capturas 16:9, descripción y porcentajes de lenguajes
   - Al pulsar el botón **CV** (o desde `⌘K` / `Ctrl+K`), [`src/utils/print.ts`](src/utils/print.ts) detecta el idioma activo en ese momento (`ES` / `EN`) y descarga `Ariel_Bustillo_Leon_CV_ES.pdf` o `Ariel_Bustillo_Leon_CV_EN.pdf`
-- **Accesibilidad**:
-  - Navegación completa por teclado (`Ctrl+K` o `⌘K` para abrir el menu de accesos directos)
-  - Notificaciones tipo toast (`role="status"`, `aria-live="polite"`) al copiar el correo, enlaces, cambiar de idioma o desbloquear los estilos ocultos...
+- **Accesibilidad**: Navegación completa por teclado (`Ctrl+K` o `⌘ K` para abrir el menu de accesos directos) y notificaciones tipo toast (`role="status"`, `aria-live="polite"`) al copiar el correo, enlaces, cambiar de idioma o desbloquear los estilos ocultos...
 
 ---
 
 ## 5. SEO y Rendimiento
 
-- **Datos estructurados en `Schema.org`**: Emisión en [`src/pages/index.astro`](src/pages/index.astro) de grafos `WebSite`, `ProfilePage`, `Person` (formación, idiomas, enlaces sociales y habilidades) e `ItemList` con los proyectos publicados
-- **Metadatos configurados**: Tarjeta `og.png` (`1200×630`), `canonical`, `sitemap.xml`, `robots.txt` y `site.webmanifest` en build
-- **Pantallas táctiles**: Se desactivan partículas decorativas pesadas, filtros SVG y el parallax continuo para mantener una frecuencia de refresco estable en todo tipo de procesador
+- **Datos estructurados en `Schema.org`**: Emisión en [`src/pages/index.astro`](src/pages/index.astro) de `WebSite`, `ProfilePage`, `Person` (formación, idiomas, enlaces sociales y habilidades) e `ItemList` con los proyectos publicados.
+- **Metadatos**: Tarjeta `og.png` (`1200×630`), `canonical`, `sitemap.xml`, `robots.txt` y `site.webmanifest` en build.
+- **Pantallas táctiles**: Se desactivan partículas decorativas pesadas, filtros SVG y el parallax continuo para mantener una frecuencia de refresco estable en todo tipo de dispositivo.
 
 ---
 
