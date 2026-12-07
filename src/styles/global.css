@@ -2357,12 +2357,30 @@ dialog.qr-dialog {
 
 dialog.preview-dialog {
   margin: auto;
-  width: min(1320px, calc(100vw - 1.5rem));
-  height: min(92dvh, 880px);
-  max-height: min(92dvh, 880px);
-  border-radius: 1.25rem;
+  width: calc(100vw - 1.5rem);
+  max-width: calc(100vw - 1.5rem);
+  height: calc(100dvh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  border-radius: 1rem;
   box-shadow: 0 32px 76px -14px rgba(0, 0, 0, 0.88);
   transition-duration: 0.24s;
+}
+
+@media (max-width: 767px) {
+  dialog.preview-dialog {
+    margin: 0;
+    width: 100dvw;
+    max-width: 100dvw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .preview-panel {
+    border-radius: 0 !important;
+    border-width: 0 !important;
+    clip-path: none !important;
+  }
 }
 
 dialog.telemetry-dialog {
@@ -2500,21 +2518,29 @@ dialog.telemetry-dialog[open]:where(:not([data-closing]))::backdrop {
   max-height: 100%;
 }
 
-.preview-frame-shell[data-viewport-mode="full"] {
-  width: 100%;
-  height: 100%;
+.preview-stage-outer {
+  padding: 0;
 }
 
+.preview-stage-outer:has(.preview-frame-shell[data-viewport-mode="mobile"]) {
+  padding: 0.5rem 1rem;
+}
+
+.preview-frame-shell[data-viewport-mode="full"],
 .preview-frame-shell[data-viewport-mode="desktop"] {
   width: 100%;
-  max-width: 1280px;
+  max-width: none;
   height: 100%;
+  border: 0;
+  border-radius: 0;
 }
 
 .preview-frame-shell[data-viewport-mode="mobile"] {
   width: 375px;
   max-width: 100%;
   height: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
 }
 
 .telemetry-panel {
@@ -2533,10 +2559,13 @@ dialog.telemetry-dialog[open]:where(:not([data-closing]))::backdrop {
 
 html[data-theme="cyberpunk"] .cmd-panel,
 html[data-theme="cyberpunk"] .qr-panel,
-html[data-theme="cyberpunk"] .preview-panel,
 html[data-theme="cyberpunk"] .telemetry-panel {
   border-radius: 4px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+
+html[data-theme="cyberpunk"] .preview-panel {
+  border-radius: 4px;
 }
 
 html[data-theme="cyberpunk"] .cmd-item,

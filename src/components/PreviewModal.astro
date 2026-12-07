@@ -11,52 +11,56 @@
   >
     <div class="preview-panel w-full h-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] overflow-hidden flex flex-col">
       <!-- Top Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-5 py-3 border-b border-[var(--border-subtle)] shrink-0">
+      <div class="flex flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-[var(--border-subtle)] shrink-0">
         <div class="min-w-0 flex-1">
-          <h2 id="preview-dialog-title" data-preview-title class="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight truncate">
+          <h2 id="preview-dialog-title" data-preview-title class="font-display text-sm sm:text-base font-bold text-[var(--text-primary)] leading-tight truncate">
             Preview
           </h2>
-          <p data-preview-url class="font-mono text-[11px] text-[var(--theme-accent)] truncate mt-0.5"></p>
+          <p data-preview-url class="hidden sm:block font-mono text-[11px] text-[var(--theme-accent)] truncate mt-0.5"></p>
         </div>
 
-        <!-- Viewport Switcher: Desktop (1280px) / Mobile (375px) — hidden on mobile viewports -->
-        <div class="hidden md:inline-flex items-center p-1 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] shrink-0" role="group" aria-label="Viewport">
+        <!-- Viewport Switcher: Desktop / Mobile — hidden on mobile viewports -->
+        <div class="hidden md:inline-flex items-center p-0.5 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] shrink-0" role="group" aria-label="Viewport">
           <button
             type="button"
             data-preview-mode="desktop"
             aria-pressed="true"
-            class="preview-mode-btn is-active-mode inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors"
+            class="preview-mode-btn is-active-mode inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors"
           >
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <path d="M8 21h8M12 17v4" />
             </svg>
-            <span data-i18n="previewDesktop">Desktop 1280px</span>
+            <span data-i18n="previewDesktop">Desktop</span>
           </button>
           <button
             type="button"
             data-preview-mode="mobile"
             aria-pressed="false"
-            class="preview-mode-btn inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors"
+            class="preview-mode-btn inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors"
           >
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="7" y="2" width="10" height="20" rx="2" />
               <path d="M12 18h.01" />
             </svg>
-            <span data-i18n="previewMobile">Mobile 375px</span>
+            <span data-i18n="previewMobile">Mobile</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <a
             data-preview-external
             href="https://github.com/arixlariel"
             target="_blank"
             rel="noopener noreferrer"
             data-magnetic="3"
-            class="cta-live-btn inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold whitespace-nowrap"
+            data-i18n-aria="previewOpenTab"
+            data-i18n-title="previewOpenTab"
+            aria-label="Abrir en pestaña nueva"
+            title="Abrir en pestaña nueva"
+            class="cta-live-btn inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl text-xs font-bold whitespace-nowrap"
           >
-            <span data-i18n="previewOpenTab">Abrir en pestaña nueva</span>
+            <span data-i18n="previewOpenTab" class="hidden sm:inline">Abrir en pestaña nueva</span>
             <span data-mag-glyph aria-hidden="true">↗</span>
           </a>
 
@@ -66,7 +70,7 @@
             data-magnetic="3.5"
             data-i18n-aria="previewCloseAria"
             aria-label="Cerrar vista previa"
-            class="surface-pill inline-flex items-center justify-center w-9 h-9 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+            class="surface-pill inline-flex items-center justify-center w-8 h-8 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
             <span data-mag-glyph aria-hidden="true">✕</span>
           </button>
@@ -74,11 +78,11 @@
       </div>
 
       <!-- Iframe Stage (on-demand mount; exact remaining flex height with zero bottom clipping) -->
-      <div class="flex-1 min-h-0 p-2.5 sm:p-4 bg-[#050814]/85 flex justify-center overflow-hidden">
+      <div class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/85 flex justify-center overflow-hidden">
         <div
           data-preview-frame-wrap
           data-viewport-mode="desktop"
-          class="preview-frame-shell h-full rounded-xl border border-[var(--border-subtle)] bg-[#070B16] overflow-hidden transition-[width] duration-200"
+          class="preview-frame-shell h-full bg-[#070B16] overflow-hidden transition-[width] duration-200"
         >
           <div data-preview-stage class="w-full h-full"></div>
         </div>
@@ -212,6 +216,17 @@
         const url = trigger.getAttribute('data-preview-url') || '';
         if (url) {
           this.open(name, url, trigger);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!this.isOpen) return;
+        const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
+        const currentMode = wrap?.getAttribute('data-viewport-mode');
+        if (window.innerWidth < 768) {
+          if (currentMode !== 'full') this.setViewportMode('full');
+        } else if (currentMode === 'full') {
+          this.setViewportMode('desktop');
         }
       });
     }
