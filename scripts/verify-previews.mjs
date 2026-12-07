@@ -18,6 +18,95 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const captureDir = (process.env.PREVIEW_CAPTURE_DIR || '').trim();
+const LIVE_NETWORK = process.env.PREVIEW_LIVE_NETWORK === '1';
+
+function sanitizeAnnotation(value) {
+  return String(value ?? '')
+    .replace(/%/g, '%25')
+    .replace(/\r/g, '%0D')
+    .replace(/\n/g, '%0A')
+    .slice(0, 700);
+}
+
+function buildFixtureHtml(slug, targetUrl) {
+  return `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fixture Preview — ${slug}</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 150vh;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0b1224;
+        color: #f8fafc;
+        padding: 24px;
+      }
+      .card {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: #111a33;
+      }
+      button {
+        margin-top: 12px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 0;
+        background: #22d3ee;
+        color: #030712;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>${slug}</h1>
+      <p>${targetUrl}</p>
+      <button type="button" onclick="this.textContent='Clicked!'">Interact</button>
+    </main>
+  </body>
+</html>`;
+}
+
+async function setupDeterministicRoutes(context, embeddableEntries) {
+  const state = { simulateOffline: false };
+  if (LIVE_NETWORK) return state;
+
+  const entryByUrl = new Map();
+  for (const entry of embeddableEntries) {
+    if (entry.url) entryByUrl.set(entry.url, entry);
+    if (entry.finalUrl) entryByUrl.set(entry.finalUrl, entry);
+  }
+
+  await context.route('**/*', async (route) => {
+    const reqUrl = route.request().url();
+    if (reqUrl.startsWith('http://127.0.0.1:') || reqUrl.startsWith('http://localhost:') || reqUrl === 'about:blank') {
+      return route.continue();
+    }
+    if (state.simulateOffline) {
+      return route.abort('internetdisconnected');
+    }
+    const matched = entryByUrl.get(reqUrl) || embeddableEntries.find((e) => reqUrl.startsWith(e.finalUrl || e.url));
+    if (matched) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/html; charset=utf-8',
+        body: buildFixtureHtml(matched.slug, reqUrl),
+      });
+    }
+    // Keep external API/background calls deterministic without touching live network
+    return route.abort();
+  });
+
+  return state;
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -119,11 +208,12 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.ok(manifest && typeof manifest.entries === 'object', 'preview-manifest.json must contain entries');
 
-  const embeddableSlugs = Object.values(manifest.entries)
-    .filter((e) => e.mode === 'iframe')
-    .map((e) => e.slug);
+  const embeddableEntries = Object.values(manifest.entries).filter((e) => e.mode === 'iframe');
+  const embeddableSlugs = embeddableEntries.map((e) => e.slug);
   assert.ok(embeddableSlugs.length > 0, 'Expected at least 1 embeddable preview entry in manifest');
-  console.log(`[verify-previews] Manifest loaded: ${embeddableSlugs.length} embeddable (${embeddableSlugs.join(', ')})`);
+  console.log(
+    `[verify-previews] Manifest loaded (${LIVE_NETWORK ? 'LIVE_NETWORK' : 'DETERMINISTIC_FIXTURE'}): ${embeddableSlugs.length} embeddable (${embeddableSlugs.join(', ')})`,
+  );
 
   const { server, port } = await startDistServer();
   const baseUrl = `http://127.0.0.1:${port}/portfolio/`;
@@ -137,9 +227,10 @@ async function main() {
     // =========================================================================
     {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const routeState = await setupDeterministicRoutes(context, embeddableEntries);
       const page = await context.newPage();
       const pageErrors = [];
-      page.on('pageerror', (err) => pageErrors.push(err.message));
+      page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
@@ -247,6 +338,7 @@ async function main() {
       await page.waitForTimeout(300);
 
       // Test Resilient Offline Fallback + Retry recovery
+      routeState.simulateOffline = true;
       await context.setOffline(true);
       await visibleBtns[0].click();
       await page.waitForSelector('[data-preview-fallback]:not([hidden])', { timeout: 5000 });
@@ -256,6 +348,7 @@ async function main() {
       assert.equal(fbM.fallbackHidden, false, 'Fallback overlay must be visible when offline');
       await maybeShot(page, 'after-desktop-offline-fallback');
 
+      routeState.simulateOffline = false;
       await context.setOffline(false);
       await page.locator('[data-preview-retry]').click();
       await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
@@ -272,9 +365,10 @@ async function main() {
     // =========================================================================
     {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      await setupDeterministicRoutes(context, embeddableEntries);
       const page = await context.newPage();
       const pageErrors = [];
-      page.on('pageerror', (err) => pageErrors.push(err.message));
+      page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
       const firstBtn = page.locator('[data-preview-btn]:not([hidden])').first();
@@ -300,9 +394,10 @@ async function main() {
     // =========================================================================
     {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setupDeterministicRoutes(context, embeddableEntries);
       const page = await context.newPage();
       const pageErrors = [];
-      page.on('pageerror', (err) => pageErrors.push(err.message));
+      page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
       const btns = await page.locator('[data-preview-btn]:not([hidden])').all();
@@ -336,6 +431,10 @@ async function main() {
 }
 
 main().catch((err) => {
+  const msg = err?.stack || err?.message || String(err);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    process.stdout.write(`::error title=verify-previews::${sanitizeAnnotation(msg)}\n`);
+  }
   console.error('[verify-previews] FAIL:', err);
   process.exit(1);
 });
