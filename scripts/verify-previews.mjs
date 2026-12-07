@@ -3,8 +3,8 @@
  * Suite E2E Playwright para verificar el sistema de Previews Interactivas 1:1:
  *  - Verifica dist/preview-manifest.json y consistencia con botones visibles
  *  - Valida Desktop (1440x900), Laptop (1280x720) y Mobile (390x844)
- *  - Aserta renderizado 1:1 estricto (transform === 'none', cero recorte subpíxel)
- *  - Prueba conmutador Desktop/Mobile 390px, Expand, Reload, Close/Escape
+ *  - Aserta renderizado 1:1 estricto (transform === 'none', apertura maximizada, resolución Desktop)
+ *  - Prueba conmutador Desktop/Mobile 390px, Reload, Close/Escape
  *  - Prueba handoff desde CommandPalette (⌘K), i18n ES/EN y fallback offline + Retry
  */
 
@@ -174,7 +174,6 @@ async function readPreviewMetrics(page) {
     const iframe = dlg?.querySelector('iframe.preview-iframe');
     const loader = dlg?.querySelector('[data-preview-loader]');
     const fallback = dlg?.querySelector('[data-preview-fallback]');
-    const statusDot = dlg?.querySelector('[data-preview-status-dot]');
     const switcher = dlg?.querySelector('[role="group"][aria-label="Viewport"]');
     const rect = (el) => {
       if (!el) return null;
@@ -184,9 +183,11 @@ async function readPreviewMetrics(page) {
     return {
       isPreviewOpenClass: html.classList.contains('is-preview-open'),
       dialogOpen: Boolean(dlg?.open),
-      expanded: dlg?.getAttribute('data-expanded') === 'true',
       mode: wrap?.getAttribute('data-viewport-mode') || null,
-      status: statusDot?.getAttribute('data-status') || null,
+      hasStatusDot: Boolean(dlg?.querySelector('[data-preview-status-dot]')),
+      hasLivePill: Boolean(dlg?.querySelector('[data-preview-live-pill]')),
+      hasExpandBtn: Boolean(dlg?.querySelector('[data-preview-expand]')),
+      desktopResText: dlg?.querySelector('[data-preview-desktop-res]')?.textContent?.trim() || '',
       loaderHidden: Boolean(loader?.hidden),
       fallbackHidden: Boolean(fallback?.hidden),
       switcherVisible: switcher ? getComputedStyle(switcher).display !== 'none' : false,
@@ -223,7 +224,7 @@ async function main() {
     browser = await launchBrowser();
 
     // =========================================================================
-    // 1. DESKTOP (1440x900): Full lifecycle, 1:1 geometry, Mobile 390px, Expand, Reload, ⌘K, i18n, Offline fallback
+    // 1. DESKTOP (1440x900): Full lifecycle, 1:1 maximized geometry, Mobile 390px, Reload, ⌘K, i18n, Offline fallback
     // =========================================================================
     {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -256,12 +257,24 @@ async function main() {
         const m = await readPreviewMetrics(page);
         assert.equal(m.dialogOpen, true, `[${name}] dialog must be open`);
         assert.equal(m.isPreviewOpenClass, true, `[${name}] html.is-preview-open must be set`);
-        assert.equal(m.status, 'live', `[${name}] status must be live`);
+        assert.equal(m.hasStatusDot, false, `[${name}] status dot must be removed`);
+        assert.equal(m.hasLivePill, false, `[${name}] live pill must be removed`);
+        assert.equal(m.hasExpandBtn, false, `[${name}] expand button must be removed`);
+        assert.equal(m.iframeLoadedClass, true, `[${name}] iframe must be marked is-loaded`);
         assert.equal(m.loaderHidden, true, `[${name}] loader must hide after load`);
         assert.equal(m.fallbackHidden, true, `[${name}] fallback must remain hidden`);
         assert.equal(m.iframeLoadingAttr, 'eager', `[${name}] iframe must load eagerly on demand`);
         assert.equal(m.iframeTransform, 'none', `[${name}] iframe must render 1:1 with transform: none`);
-        assert.ok(m.iframeRect.w >= 1100, `[${name}] Desktop 1440 iframe width (${m.iframeRect.w}) must be >= 1100px`);
+        assert.ok(m.dlgRect.w >= 1400, `[${name}] Desktop 1440 dialog width (${m.dlgRect.w}) must open maximized (>= 1400px)`);
+        assert.ok(m.dlgRect.h >= 870, `[${name}] Desktop 1440 dialog height (${m.dlgRect.h}) must open maximized (>= 870px)`);
+        assert.ok(m.iframeRect.w >= 1400, `[${name}] Desktop 1440 iframe width (${m.iframeRect.w}) must be >= 1400px`);
+        assert.ok(m.iframeRect.h >= 815, `[${name}] Desktop 1440 iframe height (${m.iframeRect.h}) must be >= 815px`);
+        assert.match(m.desktopResText, /^\d+×\d+$/, `[${name}] Desktop resolution badge must match W×H, got "${m.desktopResText}"`);
+        const [resW, resH] = m.desktopResText.split('×').map(Number);
+        assert.ok(
+          Math.abs(resW - Math.round(m.iframeRect.w)) <= 2 && Math.abs(resH - Math.round(m.iframeRect.h)) <= 2,
+          `[${name}] Desktop resolution badge (${m.desktopResText}) must match iframe viewport (${Math.round(m.iframeRect.w)}×${Math.round(m.iframeRect.h)})`,
+        );
         assert.ok(
           Math.abs(m.iframeRect.w - m.stageRect.w) <= 1.5,
           `[${name}] iframe width (${m.iframeRect.w}) must match stage width (${m.stageRect.w}) without border clipping`,
@@ -284,23 +297,17 @@ async function main() {
           );
           await maybeShot(page, `after-desktop-${name}-mobile390`);
 
-          // Return to Desktop mode and test Expand / Restore
+          // Return to Desktop mode
           await page.locator('[data-preview-mode="desktop"]').click();
           await page.waitForTimeout(300);
-          const beforeW = (await readPreviewMetrics(page)).dlgRect.w;
-          await page.locator('[data-preview-expand]').click();
-          await page.waitForTimeout(350);
-          const expandedM = await readPreviewMetrics(page);
-          assert.equal(expandedM.expanded, true, 'Dialog should enter expanded state');
-          assert.ok(expandedM.dlgRect.w > beforeW, `Expanded width (${expandedM.dlgRect.w}) must exceed default (${beforeW})`);
-          await page.locator('[data-preview-expand]').click();
-          await page.waitForTimeout(300);
-          assert.equal((await readPreviewMetrics(page)).expanded, false, 'Dialog should restore default size');
 
           // Test Reload button
           await page.locator('[data-preview-reload]').click();
           await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-          assert.equal((await readPreviewMetrics(page)).status, 'live', 'Reload must return to live status');
+          const reloadedM = await readPreviewMetrics(page);
+          assert.equal(reloadedM.iframeLoadedClass, true, 'Reload must mark iframe as loaded');
+          assert.equal(reloadedM.loaderHidden, true, 'Reload must hide loader');
+          assert.equal(reloadedM.fallbackHidden, true, 'Reload must keep fallback hidden');
         }
 
         await page.locator('[data-preview-close]').click();
@@ -344,20 +351,24 @@ async function main() {
       await page.waitForSelector('[data-preview-fallback]:not([hidden])', { timeout: 5000 });
       await page.waitForTimeout(320);
       const fbM = await readPreviewMetrics(page);
-      assert.equal(fbM.status, 'error', 'Offline open must immediately transition to error fallback');
       assert.equal(fbM.fallbackHidden, false, 'Fallback overlay must be visible when offline');
+      assert.equal(fbM.loaderHidden, true, 'Loader must be hidden when offline fallback shows');
+      assert.equal(fbM.iframeCount, 0, 'Offline open must destroy iframe node');
       await maybeShot(page, 'after-desktop-offline-fallback');
 
       routeState.simulateOffline = false;
       await context.setOffline(false);
       await page.locator('[data-preview-retry]').click();
       await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-      assert.equal((await readPreviewMetrics(page)).status, 'live', 'Retry after reconnecting must load live preview');
+      const retryM = await readPreviewMetrics(page);
+      assert.equal(retryM.iframeLoadedClass, true, 'Retry after reconnecting must load live preview');
+      assert.equal(retryM.loaderHidden, true, 'Retry must hide loader after loading');
+      assert.equal(retryM.fallbackHidden, true, 'Retry must hide fallback after loading');
       await page.locator('[data-preview-close]').click();
 
       assert.equal(pageErrors.length, 0, `Unexpected desktop pageerrors: ${pageErrors.join(' | ')}`);
       await context.close();
-      console.log('[verify-previews] PASS Desktop (1440x900) — all embeds, 390px device frame, Expand, Reload, ⌘K, i18n, Offline+Retry');
+      console.log('[verify-previews] PASS Desktop (1440x900) — all embeds, maximized 1:1, 390px device frame, Reload, ⌘K, i18n, Offline+Retry');
     }
 
     // =========================================================================
@@ -379,7 +390,8 @@ async function main() {
 
       const m = await readPreviewMetrics(page);
       assert.equal(m.iframeTransform, 'none', 'Laptop 1280x720 must render 1:1 with transform: none');
-      assert.ok(m.iframeRect.w >= 1150, `Laptop 1280x720 iframe width (${m.iframeRect.w}) must fill modal without dead pillarboxes`);
+      assert.ok(m.iframeRect.w >= 1240, `Laptop 1280x720 iframe width (${m.iframeRect.w}) must fill maximized modal (>= 1240px)`);
+      assert.ok(m.iframeRect.h >= 635, `Laptop 1280x720 iframe height (${m.iframeRect.h}) must maximize vertical space (>= 635px)`);
       await maybeShot(page, `after-laptop1280-${name}`);
 
       await page.locator('[data-preview-close]').click();

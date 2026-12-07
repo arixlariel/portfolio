@@ -48,14 +48,11 @@ export interface I18nDictionary {
   previewOpenTab: string;
   previewCloseAria: string;
   previewReloadAria: string;
-  previewExpandAria: string;
-  previewCollapseAria: string;
   previewLoading: string;
   previewSlowHint: string;
   previewErrorTitle: string;
   previewErrorDesc: string;
   previewRetry: string;
-  previewLiveBadge: string;
   cardFallbackDesc: string;
   cardForkTitle: string;
   cardForksCountTitle: string;
@@ -147,14 +144,11 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     previewOpenTab: 'Abrir en pestaña nueva',
     previewCloseAria: 'Cerrar vista previa',
     previewReloadAria: 'Recargar vista previa',
-    previewExpandAria: 'Expandir vista previa',
-    previewCollapseAria: 'Restaurar tamaño',
     previewLoading: 'Cargando vista previa interactiva…',
     previewSlowHint: 'La carga está tardando más de lo habitual.',
     previewErrorTitle: 'No se pudo cargar la vista previa interactiva',
     previewErrorDesc: 'El sitio tardó demasiado en responder, estás sin conexión o su servidor restringe la inserción.',
     previewRetry: 'Reintentar',
-    previewLiveBadge: 'En vivo',
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
     cardForkTitle: 'Este repositorio es un fork de otro proyecto',
     cardForksCountTitle: 'Veces que han forkeado este repositorio',
@@ -251,14 +245,11 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     previewOpenTab: 'Open in new tab',
     previewCloseAria: 'Close preview',
     previewReloadAria: 'Reload preview',
-    previewExpandAria: 'Expand preview',
-    previewCollapseAria: 'Restore size',
     previewLoading: 'Loading interactive preview…',
     previewSlowHint: 'Loading is taking longer than usual.',
     previewErrorTitle: 'Could not load interactive preview',
     previewErrorDesc: 'The site took too long to respond, you are offline, or its server restricts embedding.',
     previewRetry: 'Retry',
-    previewLiveBadge: 'Live',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
     cardForkTitle: 'This repository is a fork of another project',
     cardForksCountTitle: 'Times this repository has been forked',

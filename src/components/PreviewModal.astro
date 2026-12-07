@@ -11,15 +11,9 @@
   >
     <div class="preview-panel w-full h-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-popover)] overflow-hidden flex flex-col">
       <!-- Top Bar -->
-      <div class="flex flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] shrink-0">
+      <div class="flex flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-[var(--border-subtle)] shrink-0">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 min-w-0">
-            <span
-              data-preview-status-dot
-              data-status="loading"
-              class="preview-status-dot w-2 h-2 rounded-full shrink-0"
-              aria-hidden="true"
-            ></span>
             <h2
               id="preview-dialog-title"
               data-preview-title
@@ -27,14 +21,6 @@
             >
               Preview
             </h2>
-            <span
-              data-preview-live-pill
-              hidden
-              data-i18n="previewLiveBadge"
-              class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/30 shrink-0"
-            >
-              En vivo
-            </span>
           </div>
           <p data-preview-url class="hidden sm:block font-mono text-[11px] text-[var(--theme-accent)] truncate mt-0.5"></p>
         </div>
@@ -56,6 +42,7 @@
               <path d="M8 21h8M12 17v4" />
             </svg>
             <span data-i18n="previewDesktop">Desktop</span>
+            <span data-preview-desktop-res class="opacity-75 font-normal tabular-nums"></span>
           </button>
           <button
             type="button"
@@ -89,23 +76,6 @@
             </svg>
           </button>
 
-          <button
-            type="button"
-            data-preview-expand
-            data-magnetic="3"
-            aria-pressed="false"
-            aria-label="Expandir vista previa"
-            title="Expandir vista previa"
-            class="surface-pill hidden md:inline-flex items-center justify-center w-8 h-8 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
-          >
-            <svg data-preview-expand-icon data-mag-glyph class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-            </svg>
-            <svg data-preview-collapse-icon data-mag-glyph hidden class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
-            </svg>
-          </button>
-
           <a
             data-preview-external
             href="https://github.com/arixlariel"
@@ -136,7 +106,7 @@
       </div>
 
       <!-- Native 1:1 Iframe Stage (zero CSS transform scaling) -->
-      <div data-preview-stage-outer class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/90">
+      <div data-preview-stage-outer data-viewport-mode="desktop" class="preview-stage-outer flex-1 min-h-0 bg-[#050814]/90">
         <div
           data-preview-frame-wrap
           data-viewport-mode="desktop"
@@ -250,7 +220,6 @@
 </preview-modal>
 
 <script>
-  import { I18N_COPY, type PortfolioLang } from '@/config/i18n';
   import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
 
   export interface PreviewOpenOptions {
@@ -263,15 +232,8 @@
   const SLOW_HINT_DELAY_MS = 4000;
   const LOAD_TIMEOUT_MS = 12000;
 
-  function getActiveLang(): PortfolioLang {
-    const win = window as unknown as { __getPortfolioLang?: () => PortfolioLang };
-    if (typeof win.__getPortfolioLang === 'function') return win.__getPortfolioLang();
-    return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
-  }
-
   class PreviewModalElement extends HTMLElement {
     private isOpen = false;
-    private isExpanded = false;
     private bound = false;
     private scrollGuardAttached = false;
     private currentMode: 'desktop' | 'mobile' = 'desktop';
@@ -282,6 +244,7 @@
     private mountRaf: number | null = null;
     private slowTimer: number | null = null;
     private timeoutTimer: number | null = null;
+    private stageResizeObserver: ResizeObserver | null = null;
 
     private get dialogEl(): HTMLDialogElement | null {
       return this.querySelector<HTMLDialogElement>('[data-preview-dialog]');
@@ -350,37 +313,40 @@
       }
     }
 
-    private setStatus(status: 'loading' | 'live' | 'error') {
-      const dot = this.querySelector<HTMLElement>('[data-preview-status-dot]');
-      const livePill = this.querySelector<HTMLElement>('[data-preview-live-pill]');
-      if (dot) dot.setAttribute('data-status', status);
-      if (livePill) livePill.hidden = status !== 'live';
+    private syncDesktopResolution() {
+      const stageOuter = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
+      const resEl = this.querySelector<HTMLElement>('[data-preview-desktop-res]');
+      if (!stageOuter || !resEl) return;
+      const w = Math.round(stageOuter.clientWidth);
+      const h = Math.round(stageOuter.clientHeight);
+      if (w > 0 && h > 0) {
+        resEl.textContent = `${w}×${h}`;
+      }
     }
 
-    private syncExpandButton() {
-      const dialog = this.dialogEl;
-      const btn = this.querySelector<HTMLButtonElement>('[data-preview-expand]');
-      const expandIcon = this.querySelector<SVGElement>('[data-preview-expand-icon]');
-      const collapseIcon = this.querySelector<SVGElement>('[data-preview-collapse-icon]');
-      const dict = I18N_COPY[getActiveLang()] || I18N_COPY.es;
-      const label = this.isExpanded ? dict.previewCollapseAria : dict.previewExpandAria;
+    private attachStageObserver() {
+      if (this.stageResizeObserver || typeof ResizeObserver === 'undefined') return;
+      const stageOuter = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
+      if (!stageOuter) return;
+      this.stageResizeObserver = new ResizeObserver(() => {
+        if (this.isOpen) this.syncDesktopResolution();
+      });
+      this.stageResizeObserver.observe(stageOuter);
+    }
 
-      if (dialog) {
-        if (this.isExpanded) dialog.setAttribute('data-expanded', 'true');
-        else dialog.removeAttribute('data-expanded');
-      }
-      if (btn) {
-        btn.setAttribute('aria-pressed', this.isExpanded ? 'true' : 'false');
-        btn.setAttribute('aria-label', label);
-        btn.setAttribute('title', label);
-      }
-      if (expandIcon) expandIcon.hidden = this.isExpanded;
-      if (collapseIcon) collapseIcon.hidden = !this.isExpanded;
+    private detachStageObserver() {
+      if (!this.stageResizeObserver) return;
+      this.stageResizeObserver.disconnect();
+      this.stageResizeObserver = null;
     }
 
     private setViewportMode(mode: 'desktop' | 'mobile') {
       this.currentMode = mode;
+      const stageOuter = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
       const wrap = this.querySelector<HTMLElement>('[data-preview-frame-wrap]');
+      if (stageOuter) {
+        stageOuter.setAttribute('data-viewport-mode', mode);
+      }
       if (wrap) {
         wrap.setAttribute('data-viewport-mode', mode);
       }
@@ -401,7 +367,6 @@
       if (slow) slow.hidden = true;
       if (fallback) fallback.hidden = true;
       if (loader) loader.hidden = false;
-      this.setStatus('loading');
     }
 
     private showFallback() {
@@ -411,7 +376,6 @@
       const fallback = this.querySelector<HTMLElement>('[data-preview-fallback]');
       if (loader) loader.hidden = true;
       if (fallback) fallback.hidden = false;
-      this.setStatus('error');
     }
 
     private destroyIframeNode() {
@@ -459,7 +423,6 @@
         iframe.classList.add('is-loaded');
         const loader = this.querySelector<HTMLElement>('[data-preview-loader]');
         if (loader) loader.hidden = true;
-        this.setStatus('live');
       });
 
       iframe.addEventListener('error', () => {
@@ -532,8 +495,6 @@
       }
 
       const initialMode = window.innerWidth < 768 ? 'mobile' : 'desktop';
-      this.isExpanded = false;
-      this.syncExpandButton();
       this.setViewportMode(initialMode);
       this.clearIframe();
       this.showLoader(displayUrl);
@@ -547,11 +508,13 @@
         dialog.showModal();
       }
       dialog.focus({ preventScroll: true });
+      this.attachStageObserver();
 
       const openToken = this.loadToken;
       this.mountRaf = requestAnimationFrame(() => {
         this.mountRaf = null;
         if (!this.isOpen || openToken !== this.loadToken || !this.currentOpts) return;
+        this.syncDesktopResolution();
         this.mountIframe(this.currentOpts);
       });
     }
@@ -560,20 +523,19 @@
       const dialog = this.dialogEl;
       if (!dialog || (!this.isOpen && !dialog.open)) {
         this.isOpen = false;
-        this.isExpanded = false;
         this.clearIframe();
         this.detachScrollGuard();
+        this.detachStageObserver();
         document.documentElement.classList.remove('is-preview-open');
         return;
       }
 
       this.isOpen = false;
-      this.isExpanded = false;
       this.clearIframe();
       this.detachScrollGuard();
+      this.detachStageObserver();
       document.documentElement.classList.remove('is-preview-open');
       await closeDialogGracefully(dialog);
-      this.syncExpandButton();
       if (this.lastTrigger?.isConnected) {
         this.lastTrigger.focus();
       }
@@ -598,12 +560,11 @@
         wireDialogDismiss(dialog, () => void this.close());
         dialog.addEventListener('close', () => {
           this.isOpen = false;
-          this.isExpanded = false;
           this.clearIframe();
           this.detachScrollGuard();
+          this.detachStageObserver();
           document.documentElement.classList.remove('is-preview-open');
           dialog.removeAttribute('data-closing');
-          this.syncExpandButton();
         });
       }
 
@@ -617,11 +578,6 @@
 
       this.querySelector<HTMLButtonElement>('[data-preview-retry]')?.addEventListener('click', () => {
         this.reload();
-      });
-
-      this.querySelector<HTMLButtonElement>('[data-preview-expand]')?.addEventListener('click', () => {
-        this.isExpanded = !this.isExpanded;
-        this.syncExpandButton();
       });
 
       this.querySelectorAll<HTMLButtonElement>('[data-preview-mode]').forEach((btn) => {
@@ -642,12 +598,9 @@
         }
       });
 
-      window.addEventListener('portfolio:langchange', () => {
-        this.syncExpandButton();
-      });
-
       window.addEventListener('resize', () => {
         if (!this.isOpen) return;
+        this.syncDesktopResolution();
         if (window.innerWidth < 768 && this.currentMode !== 'mobile') {
           this.setViewportMode('mobile');
         }
@@ -657,6 +610,7 @@
     disconnectedCallback() {
       this.clearIframe();
       this.detachScrollGuard();
+      this.detachStageObserver();
       document.documentElement.classList.remove('is-preview-open');
     }
   }

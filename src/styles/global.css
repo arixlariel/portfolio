@@ -2368,28 +2368,21 @@ dialog.qr-dialog {
 
 dialog.preview-dialog {
   margin: auto;
-  width: min(1400px, calc(100vw - 2rem));
-  height: min(90dvh, 880px);
-  max-height: min(90dvh, 880px);
-  border-radius: 1.25rem;
+  width: calc(100vw - 1rem);
+  height: calc(100dvh - 1rem);
+  max-height: calc(100dvh - 1rem);
+  border-radius: 1.125rem;
   box-shadow: 0 32px 76px -14px rgba(0, 0, 0, 0.88);
-  transition-property: opacity, transform, width, height, display, overlay;
+  transition-property: opacity, transform, display, overlay;
   transition-duration: 0.22s;
 }
 
-dialog.preview-dialog[data-expanded="true"] {
-  width: calc(100vw - 1.5rem);
-  height: calc(100dvh - 1.5rem);
-  max-height: calc(100dvh - 1.5rem);
-}
-
 @media (max-width: 767px) {
-  dialog.preview-dialog,
-  dialog.preview-dialog[data-expanded="true"] {
+  dialog.preview-dialog {
     margin: auto;
-    width: calc(100vw - 1rem);
-    height: calc(100dvh - 1.5rem);
-    max-height: calc(100dvh - 1.5rem);
+    width: calc(100vw - 0.75rem);
+    height: calc(100dvh - 0.75rem);
+    max-height: calc(100dvh - 0.75rem);
     border-radius: 1rem;
   }
 }
@@ -2545,7 +2538,7 @@ dialog.telemetry-dialog[open]:where(:not([data-closing]))::backdrop {
 }
 
 @media (min-width: 768px) {
-  .preview-stage-outer {
+  .preview-stage-outer[data-viewport-mode="mobile"] {
     padding: 0.75rem;
   }
 }
@@ -2570,13 +2563,6 @@ dialog.telemetry-dialog[open]:where(:not([data-closing]))::backdrop {
 }
 
 @media (min-width: 768px) {
-  .preview-frame-shell {
-    border-radius: 0.75rem;
-    box-shadow:
-      0 0 0 1px var(--border-subtle),
-      0 20px 50px -16px rgba(0, 0, 0, 0.78);
-  }
-
   .preview-frame-shell[data-viewport-mode="mobile"] {
     width: min(390px, 100%);
     height: min(844px, 100%);
@@ -2618,22 +2604,6 @@ dialog.telemetry-dialog[open]:where(:not([data-closing]))::backdrop {
   opacity: 1;
 }
 
-.preview-status-dot[data-status="loading"] {
-  background: #f59e0b;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
-  animation: previewPulse 1.1s ease-in-out infinite;
-}
-
-.preview-status-dot[data-status="live"] {
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
-}
-
-.preview-status-dot[data-status="error"] {
-  background: #f43f5e;
-  box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
-}
-
 .preview-spinner {
   animation: previewSpin 0.8s linear infinite;
 }
@@ -2650,16 +2620,6 @@ dialog.telemetry-dialog[open]:where(:not([data-closing]))::backdrop {
 @keyframes previewSpin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes previewPulse {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
   }
 }
 
