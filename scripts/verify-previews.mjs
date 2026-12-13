@@ -223,7 +223,14 @@ async function main() {
       assert.equal(await page.locator('#psychedelic-cursor').count(), 1, 'Expected #psychedelic-cursor canvas');
       await page.mouse.move(480, 320);
       await page.mouse.move(540, 360, { steps: 6 });
-      await page.waitForTimeout(320);
+      await page.waitForFunction(
+        () => {
+          const c = document.getElementById('psychedelic-cursor');
+          if (!c?.dataset.eyeX) return false;
+          return Math.hypot(Number(c.dataset.eyeX) - 540, Number(c.dataset.eyeY) - 360) >= 26;
+        },
+        { timeout: 6000 },
+      );
       const orbitMetrics = await page.evaluate(() => {
         const c = document.getElementById('psychedelic-cursor');
         return {
@@ -240,7 +247,10 @@ async function main() {
       const cvBtnBox = await page.locator('.hud-cv-btn').boundingBox();
       assert.ok(cvBtnBox, 'Expected .hud-cv-btn boundingBox');
       await page.mouse.move(cvBtnBox.x + cvBtnBox.width / 2, cvBtnBox.y + cvBtnBox.height / 2, { steps: 8 });
-      await page.waitForTimeout(420);
+      await page.waitForFunction(
+        () => document.getElementById('psychedelic-cursor')?.dataset.dodging === '1',
+        { timeout: 6000 },
+      );
       const dodgeMetrics = await page.evaluate(() => {
         const c = document.getElementById('psychedelic-cursor');
         return {
@@ -263,7 +273,10 @@ async function main() {
       for (let ci = 0; ci < 5; ci++) {
         await page.mouse.click(480, 340);
       }
-      await page.waitForTimeout(160);
+      await page.waitForFunction(
+        () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'superstar',
+        { timeout: 6000 },
+      );
       const superMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
       assert.equal(superMode, 'superstar', '5 rapid clicks must trigger superstar transformation');
       await maybeShot(page, 'desktop-cursor-superstar');
@@ -272,7 +285,10 @@ async function main() {
       for (let si = 0; si < 9; si++) {
         await page.mouse.move(si % 2 === 0 ? 400 : 640, 350);
       }
-      await page.waitForTimeout(160);
+      await page.waitForFunction(
+        () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'dizzy',
+        { timeout: 6000 },
+      );
       const dizzyMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
       assert.equal(dizzyMode, 'dizzy', 'Vigorous mouse shake must trigger dizzy spiral transformation');
       await maybeShot(page, 'desktop-cursor-dizzy');
@@ -385,7 +401,14 @@ async function main() {
       // Quickies section check (corkboard pinboard, draggable infinite ribbons, shuffle & pause controls)
       await page.locator('#quickies').scrollIntoViewIfNeeded();
       await page.mouse.move(480, 320);
-      await page.waitForTimeout(450);
+      await page.waitForFunction(
+        (prev) => {
+          const cur = document.getElementById('psychedelic-cursor')?.dataset.bodyColor || '';
+          return Boolean(cur) && cur !== prev;
+        },
+        orbitMetrics.bodyColor,
+        { timeout: 6000 },
+      );
       const midScrollColor = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.bodyColor || '');
       assert.notEqual(midScrollColor, orbitMetrics.bodyColor, 'Cursor colors must shift smoothly with scroll');
       assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Quickies must render all 14 highlights');
