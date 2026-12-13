@@ -31,3 +31,4 @@
 - Keep progressive gradient interpolation tokens (`--in-oklab` / `--in-oklch` via `@supports`) in `src/styles/global.css` for safe modern gradient interpolation.
 - Never animate `linear-gradient` directly for smooth theme cross-fades; layer day/night faces and drive opacity + `color-mix()` via continuous `--quiet-progress`.
 - For infinite draggable ribbons, clone groups dynamically past `2.2 × viewport + groupW` and wrap offset modulo `groupW` inside `[-groupW, 0)` so zero end-of-line gaps can ever appear.
+- Keep `LIGHTHOUSE_STRICT=1` (100/100 all 4 categories on Mobile & Desktop): avoid low-opacity ink (`< 4.5:1` contrast) on pastel notes (use `#3A3A46`), load Google Fonts non-blocking (`rel="preload" as="style"`), and verify GitHub Actions deploy + Lighthouse conclusion via GitHub API after pushing.

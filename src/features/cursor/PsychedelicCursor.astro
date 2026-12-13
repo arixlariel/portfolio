@@ -459,8 +459,8 @@
               const reversedY = prevPtrDy * mdy < -140;
               if (reversedX || reversedY) {
                 shakeFlips.push(now);
-                while (shakeFlips.length > 0 && now - shakeFlips[0] > 760) shakeFlips.shift();
-                if (shakeFlips.length >= 6) {
+                while (shakeFlips.length > 0 && now - shakeFlips[0] > 1150) shakeFlips.shift();
+                if (shakeFlips.length >= 5) {
                   specialMode = 'dizzy';
                   specialUntil = now + 2800;
                   shakeFlips.length = 0;

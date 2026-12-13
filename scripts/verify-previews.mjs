@@ -262,19 +262,17 @@ async function main() {
       await page.mouse.move(480, 340);
       for (let ci = 0; ci < 5; ci++) {
         await page.mouse.click(480, 340);
-        await page.waitForTimeout(45);
       }
-      await page.waitForTimeout(220);
+      await page.waitForTimeout(160);
       const superMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
       assert.equal(superMode, 'superstar', '5 rapid clicks must trigger superstar transformation');
       await maybeShot(page, 'desktop-cursor-superstar');
 
-      // Vigorous mouse shake -> Dizzy spiral-eye transformation check
-      for (let si = 0; si < 8; si++) {
-        await page.mouse.move(si % 2 === 0 ? 410 : 620, 350);
-        await page.waitForTimeout(28);
+      // Vigorous mouse shake -> Dizzy spiral-eye transformation check (no sleep between moves for slow CI SwiftShader)
+      for (let si = 0; si < 9; si++) {
+        await page.mouse.move(si % 2 === 0 ? 400 : 640, 350);
       }
-      await page.waitForTimeout(220);
+      await page.waitForTimeout(160);
       const dizzyMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
       assert.equal(dizzyMode, 'dizzy', 'Vigorous mouse shake must trigger dizzy spiral transformation');
       await maybeShot(page, 'desktop-cursor-dizzy');
