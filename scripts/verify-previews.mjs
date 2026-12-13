@@ -284,10 +284,20 @@ async function main() {
       assert.equal(superMode, 'superstar', '5 rapid clicks must trigger superstar transformation');
       await maybeShot(page, 'desktop-cursor-superstar');
 
-      // Vigorous mouse shake -> Dizzy spiral-eye transformation check (no sleep between moves for slow CI SwiftShader)
-      for (let si = 0; si < 9; si++) {
-        await page.mouse.move(si % 2 === 0 ? 400 : 640, 350);
-      }
+      // Vigorous mouse shake -> Dizzy spiral-eye transformation check
+      // Dispatch rapid mouse PointerEvents in-page so slow Linux software WebGL frames cannot stretch inter-move CDP RTTs past the 1150ms shake window
+      await page.evaluate(() => {
+        for (let si = 0; si < 9; si++) {
+          document.body.dispatchEvent(
+            new PointerEvent('pointermove', {
+              pointerType: 'mouse',
+              clientX: si % 2 === 0 ? 400 : 640,
+              clientY: 350,
+              bubbles: true,
+            }),
+          );
+        }
+      });
       await page.waitForFunction(
         () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'dizzy',
         undefined,
