@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const TARGET_URL = process.argv[2] || 'https://arixlariel.github.io/portfolio/';
+const TARGET_URL =
+  process.argv[2] ||
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/` : '') ||
+  'https://portfolio.vercel.app/';
 const OUTPUT_DIR = '/tmp/lighthouse-reports';
 const STRICT_MODE = process.env.LIGHTHOUSE_STRICT !== '0';
 const MAX_RUNS = Math.max(1, Math.min(5, Number(process.env.LIGHTHOUSE_MAX_RUNS || 3) || 3));

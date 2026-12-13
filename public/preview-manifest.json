@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-12-13T19:23:11.841Z",
+  "origin": "https://portfolio.vercel.app",
+  "entries": {
+    "dr8p": {
+      "slug": "dr8p",
+      "url": "https://arixlariel.github.io/DR8P/",
+      "finalUrl": "https://arixlariel.github.io/DR8P/",
+      "mode": "iframe",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-13T19:22:40.917Z"
+    },
+    "flags-flags": {
+      "slug": "flags-flags",
+      "url": "https://arixlariel.github.io/flags-flags/",
+      "finalUrl": "https://arixlariel.github.io/flags-flags/",
+      "mode": "iframe",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-13T19:22:50.782Z"
+    },
+    "gdgoc-uhu-cybertrainer": {
+      "slug": "gdgoc-uhu-cybertrainer",
+      "url": "https://gdguhu.com/cybertrainer",
+      "finalUrl": "https://gdguhu.com/cybertrainer/",
+      "mode": "blocked",
+      "httpStatus": 200,
+      "reason": "x-frame-options",
+      "checkedAt": "2026-12-13T19:22:42.192Z"
+    },
+    "gdgoc-uhu-gateway": {
+      "slug": "gdgoc-uhu-gateway",
+      "url": "https://gdguhu.com/",
+      "finalUrl": "https://gdguhu.com/",
+      "mode": "blocked",
+      "httpStatus": 200,
+      "reason": "x-frame-options",
+      "checkedAt": "2026-12-13T19:22:40.929Z"
+    },
+    "gdgoc-uhu-openbadges": {
+      "slug": "gdgoc-uhu-openbadges",
+      "url": "https://gdguhu.com/openbadges",
+      "finalUrl": "https://gdguhu.com/openbadges/",
+      "mode": "blocked",
+      "httpStatus": 200,
+      "reason": "x-frame-options",
+      "checkedAt": "2026-12-13T19:22:40.923Z"
+    },
+    "google-campus": {
+      "slug": "google-campus",
+      "url": "https://arixlariel.github.io/Google-Campus/",
+      "finalUrl": "https://arixlariel.github.io/Google-Campus/",
+      "mode": "iframe",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-13T19:22:51.191Z"
+    },
+    "portfolio": {
+      "slug": "portfolio",
+      "url": "https://arixlariel.github.io/portfolio/",
+      "finalUrl": "https://arixlariel.github.io/portfolio/",
+      "mode": "blocked",
+      "httpStatus": 200,
+      "reason": "self-portfolio",
+      "checkedAt": "2026-12-13T19:22:40.912Z"
+    },
+    "volley165": {
+      "slug": "volley165",
+      "url": "https://arixlariel.github.io/Volley165/",
+      "finalUrl": "https://arixlariel.github.io/Volley165/",
+      "mode": "iframe",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-13T19:23:01.311Z"
+    }
+  }
+}

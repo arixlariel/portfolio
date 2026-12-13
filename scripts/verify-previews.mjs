@@ -103,7 +103,7 @@ const MIME_TYPES = {
 function startDistServer() {
   const server = http.createServer((req, res) => {
     const rawPath = (req.url || '/').split('?')[0];
-    const cleanRel = rawPath.replace(/^\/portfolio(?=\/|$)/, '') || '/';
+    const cleanRel = rawPath === '/' ? '/' : rawPath;
     let target = path.join(distDir, cleanRel === '/' ? 'index.html' : cleanRel);
     if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
       target = path.join(distDir, 'index.html');
@@ -202,7 +202,7 @@ async function main() {
   console.log(`[verify-previews] Manifest loaded (${embeddableEntries.length} embeddable entries)`);
 
   const { server, port } = await startDistServer();
-  const baseUrl = `http://127.0.0.1:${port}/portfolio/`;
+  const baseUrl = `http://127.0.0.1:${port}/`;
   let browser = null;
 
   try {
@@ -679,11 +679,98 @@ async function main() {
       const footerSig = (await page.locator('.quiet-sig').textContent())?.trim() || '';
       assert.equal(footerSig, 'ARIEL BUSTILLO LEÓN', `Footer signature must not include year, got: ${footerSig}`);
       assert.equal(/\d{4}/.test(footerSig), false, 'Footer signature must not contain a 4-digit year');
+
+      // Contact statement copy + editorial inline contact form (required subject + /api/contact + mailto fallback)
+      const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
+      assert.ok(
+        contactStatementEs.includes('Menos ruido, más producto'),
+        `Expected updated ES contact statement, got: ${contactStatementEs}`,
+      );
+      const contactLayoutDesktop = await page.evaluate(() => {
+        const form = document.getElementById('contact-form');
+        const r = form?.getBoundingClientRect();
+        return {
+          hasForm: Boolean(form),
+          overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          inViewportX: r ? r.left >= 0 && r.right <= window.innerWidth + 1 : false,
+        };
+      });
+      assert.equal(contactLayoutDesktop.hasForm, true, 'Expected #contact-form in #contact');
+      assert.equal(contactLayoutDesktop.overflowX, false, 'Desktop #contact must have zero horizontal overflow');
+      assert.equal(contactLayoutDesktop.inViewportX, true, 'Desktop #contact-form must stay within viewport');
       await maybeShot(page, 'desktop-contact-quiet');
+
+      // 1) Missing required subject must block submit and flag aria-invalid="true"
+      let contactCalls = 0;
+      let capturedPayload = null;
+      let contactFailNext = false;
+      await page.route('**/api/contact', async (route) => {
+        contactCalls += 1;
+        capturedPayload = route.request().postDataJSON();
+        if (contactFailNext) {
+          return route.fulfill({
+            status: 503,
+            contentType: 'application/json',
+            body: JSON.stringify({ ok: false, error: 'not_configured' }),
+          });
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true }),
+        });
+      });
+
+      await page.fill('#contact-email', 'hello@example.com');
+      await page.fill('#contact-message', 'Hola Ariel, quiero proponerte un proyecto web.');
+      await page.locator('[data-contact-submit]').click();
+      assert.equal(contactCalls, 0, 'Submitting without required subject must NOT call /api/contact');
+      assert.equal(
+        await page.locator('#contact-subject').getAttribute('aria-invalid'),
+        'true',
+        'Empty required subject must be flagged aria-invalid="true"',
+      );
+
+      // 2) Complete form with subject -> sends JSON to /api/contact and resets cleanly
+      await page.fill('#contact-subject', 'Propuesta de producto');
+      await page.locator('[data-contact-submit]').click();
+      await page.waitForFunction(
+        () => document.querySelector('[data-contact-status]')?.getAttribute('data-state') === 'success',
+        undefined,
+        { timeout: 4000 },
+      );
+      assert.equal(contactCalls, 1, 'Valid form submission must POST to /api/contact');
+      assert.equal(capturedPayload?.email, 'hello@example.com');
+      assert.equal(capturedPayload?.subject, 'Propuesta de producto');
+      assert.equal(capturedPayload?.message, 'Hola Ariel, quiero proponerte un proyecto web.');
+      assert.equal(await page.locator('#contact-subject').inputValue(), '', 'Form must reset after successful send');
+
+      // 3) Upstream 503 error -> shows error status and pre-filled mailto fallback
+      contactFailNext = true;
+      await page.fill('#contact-email', 'dev@example.com');
+      await page.fill('#contact-subject', 'Consulta rápida');
+      await page.fill('#contact-message', 'Probando fallback de correo en caso de fallo.');
+      await page.locator('[data-contact-submit]').click();
+      await page.waitForFunction(
+        () => document.querySelector('[data-contact-status]')?.getAttribute('data-state') === 'error',
+        undefined,
+        { timeout: 4000 },
+      );
+      const fallbackHref = await page.locator('[data-contact-mailto]:not([hidden])').getAttribute('href');
+      assert.ok(
+        fallbackHref?.startsWith('mailto:') && fallbackHref.includes('Consulta'),
+        `Expected pre-filled mailto fallback link, got: ${fallbackHref}`,
+      );
+      await page.unroute('**/api/contact');
 
       // ES -> EN switch check
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(180);
+      const contactStatementEn = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
+      assert.ok(
+        contactStatementEn.includes('Less noise, more product'),
+        `Expected updated EN contact statement, got: ${contactStatementEn}`,
+      );
       const quickiesHeadingEn = await page.locator('#quickies-heading').textContent();
       assert.equal(quickiesHeadingEn?.trim(), 'About me, fast.');
       const eduTitleEn = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
@@ -756,6 +843,24 @@ async function main() {
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
       await page.waitForTimeout(260);
       await maybeShot(page, 'mobile-pinboard');
+
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--quiet-progress') || '0') > 0.85,
+        undefined,
+        { timeout: 6000 },
+      );
+      const mobContact = await page.evaluate(() => {
+        const form = document.getElementById('contact-form');
+        const r = form?.getBoundingClientRect();
+        return {
+          overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          inViewportX: r ? r.left >= 0 && r.right <= window.innerWidth + 1 : false,
+        };
+      });
+      assert.equal(mobContact.overflowX, false, 'Mobile 390px #contact must have zero horizontal overflow');
+      assert.equal(mobContact.inViewportX, true, 'Mobile 390px #contact-form must stay inside viewport');
+      await maybeShot(page, 'mobile-contact-quiet');
 
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
       await openProjectPreview(page, new RegExp(firstEmbedSlug, 'i'));

@@ -1,0 +1,66 @@
+name: Portfolio CI (Build & E2E)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'portfolio-ci-${{ github.ref }}'
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Full Build & Playwright E2E
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Chromium for live repository screenshots & E2E
+        run: npx playwright install --with-deps chromium
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build Open Graph card, live screenshots, static Astro 5 site, and CV PDFs
+        env:
+          SITE_URL: ${{ vars.VERCEL_PRODUCTION_URL || 'https://portfolio.vercel.app' }}
+          BASE_PATH: "/"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run build
+
+      - name: Verify build output and Vercel serverless function
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/og.png
+          test -f dist/cv-es.pdf
+          test -f dist/cv-en.pdf
+          test -f dist/favicon-32x32.png
+          test -f dist/favicon-192x192.png
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
+          test -f dist/site.webmanifest
+          test -f dist/preview-manifest.json
+          test -f dist/thumbs/portfolio.webp
+          test -f dist/thumbs/portfolio-sm.webp
+          test -f api/contact.ts
+          test -f vercel.json
+          echo "OK: Static artifacts, CV PDFs, thumbnails, SEO files, and Vercel contact API verified"
+
+      - name: Verify Studio Portfolio & Contact Form E2E (Desktop, Adaptive Fit & Mobile)
+        run: node scripts/verify-previews.mjs

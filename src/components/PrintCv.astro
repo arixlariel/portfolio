@@ -1,6 +1,6 @@
 ---
 import cvData from '@/data/cv.json';
-import { withBase } from '@/config/site';
+import { getFullUrl, siteConfig, withBase } from '@/config/site';
 import type { PortfolioRepo } from '@/utils/github';
 
 interface Props {
@@ -15,6 +15,8 @@ const rightColRepos = featuredRepos.filter((_, idx) => idx % 2 === 1);
 
 const locales = ['es', 'en'] as const;
 const avatarSrc = withBase('/avatar.webp');
+const portfolioHref = getFullUrl('/');
+const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (siteConfig.basePath || '');
 ---
 
 <aside id="print-cv-sheet" aria-hidden="true">
@@ -162,7 +164,7 @@ const avatarSrc = withBase('/avatar.webp');
           </div>
 
           <footer class="print-footer">
-            <a href={cvData.portfolioUrl} class="print-footer-url print-link">{loc.printLabels.footerUrl}</a>
+            <a href={portfolioHref} class="print-footer-url print-link">{portfolioDisplayUrl}</a>
             <span class="print-page-num">{loc.printLabels.page1Of2}</span>
           </footer>
         </section>
@@ -232,7 +234,7 @@ const avatarSrc = withBase('/avatar.webp');
           </div>
 
           <footer class="print-footer">
-            <a href={cvData.portfolioUrl} class="print-footer-url print-link">{loc.printLabels.footerUrl}</a>
+            <a href={portfolioHref} class="print-footer-url print-link">{portfolioDisplayUrl}</a>
             <span class="print-page-num">{loc.printLabels.page2Of2}</span>
           </footer>
         </section>

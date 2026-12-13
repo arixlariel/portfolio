@@ -37,7 +37,7 @@ const MIME_TYPES = {
 function startDistServer() {
   const server = http.createServer((req, res) => {
     const rawPath = (req.url || '/').split('?')[0];
-    const cleanRel = rawPath.replace(/^\/portfolio(?=\/|$)/, '') || '/';
+    const cleanRel = rawPath === '/' ? '/' : rawPath;
     let target = path.join(distDir, cleanRel === '/' ? 'index.html' : cleanRel);
     if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
       target = path.join(distDir, 'index.html');
@@ -80,7 +80,7 @@ async function main() {
     for (const lang of ['es', 'en']) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
-      await page.goto(`http://127.0.0.1:${port}/portfolio/?lang=${lang}`, {
+      await page.goto(`http://127.0.0.1:${port}/?lang=${lang}`, {
         waitUntil: 'networkidle',
       });
       await page.evaluate(() => document.fonts?.ready);

@@ -34,6 +34,22 @@ export interface StudioDictionary {
   contactStatementEm: string;
   contactStatementTail: string;
   contactEmailAria: string;
+  contactCopyHint: string;
+  contactFormEmailLabel: string;
+  contactFormEmailPlaceholder: string;
+  contactFormEmailError: string;
+  contactFormSubjectLabel: string;
+  contactFormSubjectPlaceholder: string;
+  contactFormSubjectError: string;
+  contactFormMessageLabel: string;
+  contactFormMessagePlaceholder: string;
+  contactFormMessageError: string;
+  contactFormSubmit: string;
+  contactFormSending: string;
+  contactFormSuccess: string;
+  contactFormError: string;
+  contactFormRateLimit: string;
+  contactFormMailtoFallback: string;
   contactDossierBtn: string;
   contactPdfBtn: string;
   cvDialogTitle: string;
@@ -87,10 +103,26 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     quickiesExperienceTitle: 'Experiencia',
     quickiesEducationTitle: 'Educación',
     contactTag: '03 // CONTACTO',
-    contactStatementLead: 'Fuera del ruido: ',
-    contactStatementEm: 'ingeniería y plataformas web open source',
-    contactStatementTail: ', luthería de guitarras eléctricas y voleibol desde Huelva.',
+    contactStatementLead: 'Menos ruido, ',
+    contactStatementEm: 'más producto',
+    contactStatementTail: ': escríbeme si quieres que construyamos algo juntos.',
     contactEmailAria: `Copiar correo ${cvData.email}`,
+    contactCopyHint: 'Clic para copiar',
+    contactFormEmailLabel: 'Tu correo',
+    contactFormEmailPlaceholder: 'tu@email.com',
+    contactFormEmailError: 'Introduce un correo electrónico válido.',
+    contactFormSubjectLabel: 'Asunto',
+    contactFormSubjectPlaceholder: 'Proyecto, colaboración o puesto',
+    contactFormSubjectError: 'El asunto es obligatorio (mínimo 2 caracteres).',
+    contactFormMessageLabel: 'Mensaje',
+    contactFormMessagePlaceholder: 'Cuéntame qué tienes en mente…',
+    contactFormMessageError: 'Escribe un mensaje breve (mínimo 5 caracteres).',
+    contactFormSubmit: 'Enviar mensaje →',
+    contactFormSending: 'Enviando…',
+    contactFormSuccess: 'Mensaje enviado. Te responderé pronto.',
+    contactFormError: 'No se pudo enviar automáticamente. Puedes abrir tu cliente de correo con el mensaje listo.',
+    contactFormRateLimit: 'Demasiados envíos recientes. Espera unos minutos o usa el correo directo.',
+    contactFormMailtoFallback: 'Abrir en mi app de correo ↗',
     contactDossierBtn: 'Dossier CV ↗',
     contactPdfBtn: 'Descargar PDF ↓',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
@@ -143,10 +175,26 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     quickiesExperienceTitle: 'Experience',
     quickiesEducationTitle: 'Education',
     contactTag: '03 // CONTACT',
-    contactStatementLead: 'Away from the noise: ',
-    contactStatementEm: 'engineering and open source web platforms',
-    contactStatementTail: ', electric guitar lutherie, and volleyball from Huelva.',
+    contactStatementLead: 'Less noise, ',
+    contactStatementEm: 'more product',
+    contactStatementTail: ': drop me a line if you want to build something together.',
     contactEmailAria: `Copy email ${cvData.email}`,
+    contactCopyHint: 'Click to copy',
+    contactFormEmailLabel: 'Your email',
+    contactFormEmailPlaceholder: 'you@email.com',
+    contactFormEmailError: 'Enter a valid email address.',
+    contactFormSubjectLabel: 'Subject',
+    contactFormSubjectPlaceholder: 'Project, collaboration, or role',
+    contactFormSubjectError: 'Subject is required (at least 2 characters).',
+    contactFormMessageLabel: 'Message',
+    contactFormMessagePlaceholder: 'Tell me what you have in mind…',
+    contactFormMessageError: 'Write a brief message (at least 5 characters).',
+    contactFormSubmit: 'Send message →',
+    contactFormSending: 'Sending…',
+    contactFormSuccess: 'Message sent. I will get back to you soon.',
+    contactFormError: 'Could not send automatically. You can open your email app with the message pre-filled.',
+    contactFormRateLimit: 'Too many recent messages. Wait a few minutes or use direct email.',
+    contactFormMailtoFallback: 'Open in email app ↗',
     contactDossierBtn: 'CV Dossier ↗',
     contactPdfBtn: 'Download PDF ↓',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
@@ -214,6 +262,15 @@ export function applyStudioLang(lang: PortfolioLang): void {
     const val = dict[key];
     if (typeof val === 'string') {
       el.setAttribute('title', val);
+    }
+  });
+
+  document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder') as keyof StudioDictionary | null;
+    if (!key) return;
+    const val = dict[key];
+    if (typeof val === 'string') {
+      el.placeholder = val;
     }
   });
 

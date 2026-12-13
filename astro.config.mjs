@@ -1,8 +1,12 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
-const SITE_URL = process.env.SITE_URL || 'https://arixlariel.github.io';
-const BASE_PATH = process.env.BASE_PATH || '/portfolio';
+const resolvedSite =
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+  'https://portfolio.vercel.app';
+const SITE_URL = resolvedSite.replace(/\/+$/, '');
+const BASE_PATH = process.env.BASE_PATH || '/';
 
 export default defineConfig({
   site: SITE_URL,

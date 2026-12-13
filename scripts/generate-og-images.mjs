@@ -23,6 +23,12 @@ const OG_HEIGHT = 630;
 const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';
 const FALLBACK_AVATAR = 'https://avatars.githubusercontent.com/u/252066933?v=4';
+const SITE_URL = (
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+  'https://portfolio.vercel.app'
+).replace(/\/+$/, '');
+const SITE_DISPLAY_HOST = SITE_URL.replace(/^https?:\/\//, '');
 
 function h(type, props, ...children) {
   const flat = children.flat().filter((c) => c !== null && c !== undefined && c !== false);
@@ -202,7 +208,7 @@ function buildPortfolioOgCard({ username, displayName, repoCount, liveCount, lan
             fontWeight: 600,
           },
         },
-        `${username}.github.io/portfolio`,
+        SITE_DISPLAY_HOST,
       ),
     ),
     h(

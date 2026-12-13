@@ -1,5 +1,10 @@
-const rawSite = (process.env.SITE_URL || import.meta.env.SITE || 'https://arixlariel.github.io').replace(/\/+$/, '');
-const rawBase = process.env.BASE_PATH || import.meta.env.BASE_URL || '/portfolio';
+const rawSite = (
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+  import.meta.env.SITE ||
+  'https://portfolio.vercel.app'
+).replace(/\/+$/, '');
+const rawBase = process.env.BASE_PATH || import.meta.env.BASE_URL || '/';
 const normalizedBase =
   !rawBase || rawBase === '/'
     ? ''

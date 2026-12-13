@@ -16,7 +16,13 @@ const rootDir = path.resolve(__dirname, '..');
 const thumbsDir = path.join(rootDir, 'public', 'thumbs');
 const srcManifestPath = path.join(rootDir, 'src', 'data', 'preview-manifest.json');
 const publicManifestPath = path.join(rootDir, 'public', 'preview-manifest.json');
-const PORTFOLIO_ORIGIN = (process.env.SITE_URL || 'https://arixlariel.github.io').replace(/\/+$/, '').toLowerCase();
+const PORTFOLIO_ORIGIN = (
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+  'https://portfolio.vercel.app'
+)
+  .replace(/\/+$/, '')
+  .toLowerCase();
 
 const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';

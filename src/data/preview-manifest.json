@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T18:38:10.495Z",
-  "origin": "https://arixlariel.github.io",
+  "generatedAt": "2026-12-13T19:23:11.841Z",
+  "origin": "https://portfolio.vercel.app",
   "entries": {
     "dr8p": {
       "slug": "dr8p",
@@ -8,7 +8,7 @@
       "finalUrl": "https://arixlariel.github.io/DR8P/",
       "mode": "iframe",
       "httpStatus": 200,
-      "checkedAt": "2026-12-13T18:38:00.792Z"
+      "checkedAt": "2026-12-13T19:22:40.917Z"
     },
     "flags-flags": {
       "slug": "flags-flags",
@@ -16,7 +16,7 @@
       "finalUrl": "https://arixlariel.github.io/flags-flags/",
       "mode": "iframe",
       "httpStatus": 200,
-      "checkedAt": "2026-12-13T18:38:04.243Z"
+      "checkedAt": "2026-12-13T19:22:50.782Z"
     },
     "gdgoc-uhu-cybertrainer": {
       "slug": "gdgoc-uhu-cybertrainer",
@@ -25,7 +25,7 @@
       "mode": "blocked",
       "httpStatus": 200,
       "reason": "x-frame-options",
-      "checkedAt": "2026-12-13T18:38:01.209Z"
+      "checkedAt": "2026-12-13T19:22:42.192Z"
     },
     "gdgoc-uhu-gateway": {
       "slug": "gdgoc-uhu-gateway",
@@ -34,7 +34,7 @@
       "mode": "blocked",
       "httpStatus": 200,
       "reason": "x-frame-options",
-      "checkedAt": "2026-12-13T18:38:00.794Z"
+      "checkedAt": "2026-12-13T19:22:40.929Z"
     },
     "gdgoc-uhu-openbadges": {
       "slug": "gdgoc-uhu-openbadges",
@@ -43,7 +43,7 @@
       "mode": "blocked",
       "httpStatus": 200,
       "reason": "x-frame-options",
-      "checkedAt": "2026-12-13T18:38:00.793Z"
+      "checkedAt": "2026-12-13T19:22:40.923Z"
     },
     "google-campus": {
       "slug": "google-campus",
@@ -51,7 +51,7 @@
       "finalUrl": "https://arixlariel.github.io/Google-Campus/",
       "mode": "iframe",
       "httpStatus": 200,
-      "checkedAt": "2026-12-13T18:38:04.528Z"
+      "checkedAt": "2026-12-13T19:22:51.191Z"
     },
     "portfolio": {
       "slug": "portfolio",
@@ -60,7 +60,7 @@
       "mode": "blocked",
       "httpStatus": 200,
       "reason": "self-portfolio",
-      "checkedAt": "2026-12-13T18:38:00.790Z"
+      "checkedAt": "2026-12-13T19:22:40.912Z"
     },
     "volley165": {
       "slug": "volley165",
@@ -68,7 +68,7 @@
       "finalUrl": "https://arixlariel.github.io/Volley165/",
       "mode": "iframe",
       "httpStatus": 200,
-      "checkedAt": "2026-12-13T18:38:05.078Z"
+      "checkedAt": "2026-12-13T19:23:01.311Z"
     }
   }
 }
