@@ -4,21 +4,18 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="404 | Ariel Bustillo León" noIndex={true}>
-  <section class="flex-1 flex items-center justify-center px-4 py-20">
-    <div class="repo-card max-w-md w-full p-8 sm:p-10 text-center space-y-4">
-      <div class="font-display text-6xl font-bold hero-gradient-text leading-none">404</div>
-      <h1 class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+  <section class="min-h-screen flex items-center justify-center px-6 py-20">
+    <div class="clay-card max-w-lg w-full p-8 sm:p-10 text-center space-y-5">
+      <div class="font-mono text-6xl font-bold leading-none">404</div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="font-family: var(--font-display);">
         Página no encontrada
       </h1>
-      <p class="text-sm text-[var(--text-secondary)]">
+      <p class="text-sm sm:text-base opacity-80">
         Esta ruta no existe en el portafolio. Vuelve al inicio para explorar todos los proyectos y repositorios.
       </p>
       <div class="pt-2">
-        <a
-          href={withBase('/')}
-          class="cta-live-btn inline-flex items-center justify-center gap-2 h-10 px-6 rounded-full text-xs sm:text-sm font-bold"
-        >
-          <span>← Volver al portafolio</span>
+        <a href={withBase('/')} class="clay-btn clay-btn-primary">
+          ← Volver al portafolio
         </a>
       </div>
     </div>

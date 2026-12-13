@@ -3,19 +3,14 @@ import '@fontsource/plus-jakarta-sans/latin-400.css';
 import '@fontsource/plus-jakarta-sans/latin-500.css';
 import '@fontsource/plus-jakarta-sans/latin-600.css';
 import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/space-grotesk/latin-500.css';
 import '@fontsource/space-grotesk/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-600.css';
 
-import jakarta400Url from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2?url';
-import space700Url from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
-
 import '@/styles/global.css';
-import CommandPalette from '@/components/CommandPalette.astro';
 import PreviewModal from '@/components/PreviewModal.astro';
-import QrModal from '@/components/QrModal.astro';
-import TelemetryModal from '@/components/TelemetryModal.astro';
-import ThemeBackgroundFx from '@/components/ThemeBackgroundFx.astro';
+import ClayStage from '@/features/webgl-clay/ClayStage.astro';
 import { getFullUrl, siteConfig, withBase } from '@/config/site';
 
 interface Props {
@@ -58,48 +53,17 @@ const defaultSchema = {
 ---
 
 <!doctype html>
-<html lang="es" data-theme="aurora">
+<html lang="es" data-lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#03050C" />
+    <meta name="theme-color" content="#FFF8DC" />
 
-    <!-- Synchronous Anti-FOUC Restorer (Always restores last non-secret style; secret styles expire on refresh) -->
     <script is:inline>
       (function () {
-        var selectableColors = {
-          aurora: '#03050C',
-          cyberpunk: '#07050A',
-          japon: '#0C0A0E',
-        };
-        var allThemeColors = {
-          aurora: '#03050C',
-          cyberpunk: '#07050A',
-          japon: '#0C0A0E',
-          voynich: '#100C09',
-          antiguo: '#071222',
-          mixteca: '#06100D',
-        };
-        var saved = 'aurora';
-        var savedColor = selectableColors.aurora;
         try {
           var params = new URLSearchParams(window.location.search);
-          var deepTheme = params.get('theme');
           var deepLang = params.get('lang');
-
-          // Secret unlock is session-only and expires on every page refresh
-          localStorage.removeItem('arixlariel-secret-themes');
-          var raw = localStorage.getItem('arixlariel-portfolio-style');
-          if (deepTheme && Object.prototype.hasOwnProperty.call(allThemeColors, deepTheme)) {
-            saved = deepTheme;
-            savedColor = allThemeColors[deepTheme];
-            if (Object.prototype.hasOwnProperty.call(selectableColors, deepTheme)) {
-              localStorage.setItem('arixlariel-portfolio-style', deepTheme);
-            }
-          } else if (raw && Object.prototype.hasOwnProperty.call(selectableColors, raw)) {
-            saved = raw;
-            savedColor = selectableColors[raw];
-          }
           var savedLang =
             deepLang === 'en' || deepLang === 'es'
               ? deepLang
@@ -112,54 +76,6 @@ const defaultSchema = {
             document.documentElement.setAttribute('data-lang', savedLang);
           }
         } catch (e) {}
-
-        var navPlat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-        var navUa = navigator.userAgent || '';
-        var isMacOs =
-          (/mac/i.test(navPlat) || (/macintosh|mac os x/i.test(navUa) && !/iphone|ipad|ipod/i.test(navUa))) &&
-          !/iphone|ipad|ipod|android|windows|linux/i.test(navPlat);
-        document.documentElement.setAttribute('data-os-mac', isMacOs ? '1' : '0');
-
-        document.documentElement.setAttribute('data-theme', saved);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', savedColor);
-
-        var extraFonts = {
-          cyberpunk: 'https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap',
-          japon: 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&display=swap',
-          voynich: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap',
-          antiguo: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap',
-        };
-        window.__mountFxTheme = function (themeId) {
-          if (!themeId || themeId === 'aurora') return;
-          var fontUrl = extraFonts[themeId];
-          if (fontUrl && !document.querySelector('link[href="' + fontUrl + '"]')) {
-            var fontLink = document.createElement('link');
-            fontLink.rel = 'stylesheet';
-            fontLink.href = fontUrl;
-            fontLink.setAttribute('data-theme-font', themeId);
-            document.head.appendChild(fontLink);
-          }
-          var fxStage = document.getElementById('fx-stage');
-          if (!fxStage || fxStage.querySelector('.fx-' + themeId)) return;
-          var tpl = fxStage.querySelector('template[data-fx-template="' + themeId + '"]');
-          if (tpl && tpl.content) {
-            fxStage.appendChild(tpl.content.cloneNode(true));
-          }
-        };
-        window.__syncPortfolioThumb = function (themeId) {
-          var isAurora = !themeId || themeId === 'aurora';
-          var card = document.querySelector('[data-self-portfolio="true"]');
-          if (!card) return;
-          var img = card.querySelector('a[data-thumb-link] img');
-          if (!img) return;
-          var nextSrc = isAurora ? img.getAttribute('data-thumb-japon') : img.getAttribute('data-thumb-aurora');
-          var nextSm = isAurora ? img.getAttribute('data-thumb-japon-sm') : img.getAttribute('data-thumb-aurora-sm');
-          if (nextSrc && nextSm) {
-            img.src = nextSrc;
-            img.srcset = nextSm + ' 320w, ' + nextSrc + ' 640w';
-          }
-        };
       })();
     </script>
 
@@ -170,7 +86,13 @@ const defaultSchema = {
     <meta name="author" content={siteConfig.displayName} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Preload LCP thumbnail, avatar & primary self-hosted WOFF2 fonts (prioritizing LCP on Slow 4G) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+
     {
       preloadImageUrl && (
         <link
@@ -184,23 +106,17 @@ const defaultSchema = {
         />
       )
     }
-    <link rel="preload" as="image" type="image/webp" href={withBase('/avatar.webp')} />
-    <link rel="preload" as="font" type="font/woff2" href={space700Url} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={jakarta400Url} crossorigin />
 
-    <!-- Browser Tab Favicons, Web App Manifest & Sitemap -->
     <link rel="manifest" href={withBase('/site.webmanifest')} />
     <link data-favicon rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32x32.png')} />
     <link data-favicon rel="icon" type="image/png" sizes="192x192" href={withBase('/favicon-192x192.png')} />
     <link data-favicon rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
 
-    <!-- Primary SEO -->
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
 
-    <!-- Open Graph (1200x630) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteConfig.displayName} />
     <meta property="og:locale" content="es_ES" />
@@ -214,322 +130,79 @@ const defaultSchema = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
 
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalUrl} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Schema.org Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(schemaData || defaultSchema)} />
   </head>
 
-  <body class="min-h-screen flex flex-col antialiased selection:bg-[var(--theme-accent)]/25 selection:text-[var(--text-primary)]">
-    <!-- Zero-Layout Theme Micro-Filter Defs (Activated transiently on :hover only) -->
-    <svg
-      aria-hidden="true"
-      width="0"
-      height="0"
-      style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"
-    >
-      <defs>
-        <filter id="fx-liquid-aurora" x="-8%" y="-8%" width="116%" height="116%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.025 0.06" numOctaves="1" seed="3" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="fx-glitch-cyber" x="-10%" y="-10%" width="120%" height="120%">
-          <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feOffset in="r" dx="1.8" dy="0" result="rShift" />
-          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
-          <feOffset in="gb" dx="-1.8" dy="0" result="gbShift" />
-          <feBlend in="rShift" in2="gbShift" mode="screen" />
-        </filter>
-        <filter id="fx-ink-japon" x="-8%" y="-8%" width="116%" height="116%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="2" seed="7" result="inkNoise" />
-          <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="3.2" xChannelSelector="R" yChannelSelector="B" />
-        </filter>
-      </defs>
-    </svg>
+  <body>
+    <ClayStage />
 
-    <!-- 6-World Scroll-Reactive Animated Background Stage -->
-    <ThemeBackgroundFx />
-
-    <main class="relative z-10 flex-1 flex flex-col">
+    <main id="top" class="relative z-10 flex-1 flex flex-col">
       <slot />
     </main>
 
-    <CommandPalette />
-    <QrModal />
     <PreviewModal />
-    <TelemetryModal />
+    <slot name="overlays" />
     <slot name="print-cv" />
 
-    <!-- Delegated 60fps Scroll Stage Driver + 3D Perspective Tilt & GPU Specular Glare Engine -->
-    <script is:inline>
-      (function () {
-        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var isTouchOrCompact = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 1024px)').matches;
-        var rootEl = document.documentElement;
-        var stage = document.getElementById('fx-stage');
-        var auraEl = stage ? stage.querySelector('.fx-cursor-aura') : null;
-        var progressBar = document.getElementById('scroll-progress-bar');
-        var nativeScrollTimeline =
-          typeof CSS !== 'undefined' &&
-          typeof CSS.supports === 'function' &&
-          CSS.supports('animation-timeline', 'scroll(root block)');
+    <div id="studio-toast" class="studio-toast" role="status" aria-live="polite"></div>
 
-        // Pause background animations when browser tab is hidden to save CPU/GPU
-        document.addEventListener('visibilitychange', function () {
-          rootEl.classList.toggle('is-tab-hidden', document.hidden);
-        });
+    <script>
+      import {
+        LANG_STORAGE_KEY,
+        STUDIO_I18N,
+        applyStudioLang,
+        getActiveLang,
+        type PortfolioLang,
+      } from '@/features/i18n/studio-i18n';
 
-        var scrollRaf = null;
-        function syncScrollStage() {
-          scrollRaf = null;
-          var sy = window.scrollY || window.pageYOffset || 0;
-          var maxScroll = Math.max(1, rootEl.scrollHeight - window.innerHeight);
-          var progress = Math.max(0, Math.min(1, sy / maxScroll));
-          if (progressBar && !nativeScrollTimeline) {
-            progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
-          }
-          if (stage && !reducedMotion && !nativeScrollTimeline && !isTouchOrCompact) {
-            stage.style.setProperty('--scroll-y', sy.toFixed(1));
-            stage.style.setProperty('--scroll-progress', progress.toFixed(4));
-          }
-        }
+      let toastTimer: number | null = null;
+      const toastEl = document.getElementById('studio-toast');
 
-        if (!nativeScrollTimeline) {
-          scrollRaf = requestAnimationFrame(syncScrollStage);
-          window.addEventListener(
-            'scroll',
-            function () {
-              if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
-            },
-            { passive: true },
-          );
-          window.addEventListener(
-            'resize',
-            function () {
-              if (scrollRaf === null) scrollRaf = requestAnimationFrame(syncScrollStage);
-            },
-            { passive: true },
-          );
-        }
+      function showToast(msg: string) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        if (toastTimer !== null) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+          toastTimer = null;
+        }, 2300);
+      }
 
-        // Reveal below-the-fold cards progressively via pure async IntersectionObserver (zero forced reflow)
-        (function () {
-          var els = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-reveal]'));
-          if (!els.length) return;
-          if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-            for (var i = 0; i < els.length; i++) els[i].classList.add('is-revealed');
-            return;
-          }
-          rootEl.classList.add('has-reveal-js');
-          var io = new IntersectionObserver(
-            function (entries) {
-              var step = 0;
-              for (var k = 0; k < entries.length; k++) {
-                if (!entries[k].isIntersecting) continue;
-                var target = entries[k].target;
-                target.style.setProperty('--reveal-step', String(Math.min(step++, 4)));
-                target.classList.add('is-revealed');
-                io.unobserve(target);
-              }
-            },
-            { threshold: 0.05, rootMargin: '60px 0px' },
-          );
-          for (var p = 0; p < els.length; p++) io.observe(els[p]);
-        })();
+      const win = window as unknown as {
+        __showPortfolioToast?: (msg: string) => void;
+        __getPortfolioLang?: () => PortfolioLang;
+        __setPortfolioLang?: (lang: PortfolioLang) => void;
+      };
 
-        if (reducedMotion || isTouchOrCompact) return;
+      win.__showPortfolioToast = showToast;
+      win.__getPortfolioLang = getActiveLang;
+      win.__setPortfolioLang = (next: PortfolioLang) => {
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, next);
+        } catch {}
+        applyStudioLang(next);
+        showToast(STUDIO_I18N[next].toastLangSwitched);
+      };
 
-        var activeCard = null;
-        var activeCardRect = null;
-        var activeMagnet = null;
-        var activeMagnetRect = null;
-        var pendingCard = null;
-        var pendingMagnet = null;
-        var pointerRaf = null;
-        var auraVisible = false;
-        var lastX = 0;
-        var lastY = 0;
-        var scrollGuardUntil = 0;
+      // Sync initial DOM if saved lang is 'en'
+      const initialLang = getActiveLang();
+      if (initialLang === 'en') {
+        applyStudioLang('en');
+      }
 
-        function resetCard(card) {
-          if (!card) return;
-          card.classList.remove('is-tilting');
-          card.style.transform = '';
-        }
-
-        function resetMagnet(el) {
-          if (!el) return;
-          el.classList.remove('is-magnet-active');
-          el.style.setProperty('--mag-x', '0px');
-          el.style.setProperty('--mag-y', '0px');
-        }
-
-        function clearActive() {
-          if (pointerRaf !== null) {
-            cancelAnimationFrame(pointerRaf);
-            pointerRaf = null;
-          }
-          if (activeCard) {
-            resetCard(activeCard);
-            activeCard = null;
-            activeCardRect = null;
-          }
-          if (activeMagnet) {
-            resetMagnet(activeMagnet);
-            activeMagnet = null;
-            activeMagnetRect = null;
-          }
-          pendingCard = null;
-          pendingMagnet = null;
-          if (auraEl && auraVisible) {
-            auraVisible = false;
-            auraEl.style.opacity = '0';
-          }
-        }
-
-        function onScrollActivity() {
-          scrollGuardUntil = performance.now() + 140;
-          activeCardRect = null;
-          activeMagnetRect = null;
-          if (activeCard || activeMagnet) {
-            if (activeCard) {
-              resetCard(activeCard);
-              activeCard = null;
-            }
-            if (activeMagnet) {
-              resetMagnet(activeMagnet);
-              activeMagnet = null;
-            }
-          }
-        }
-
-        function isAnyModalOpen() {
-          return (
-            rootEl.classList.contains('is-palette-open') ||
-            rootEl.classList.contains('is-qr-open') ||
-            rootEl.classList.contains('is-preview-open') ||
-            rootEl.classList.contains('is-telemetry-open')
-          );
-        }
-
-        function flushPointerFrame() {
-          pointerRaf = null;
-          var modalOpen = isAnyModalOpen();
-          if (modalOpen && auraEl && auraVisible) {
-            auraVisible = false;
-            auraEl.style.opacity = '0';
-          }
-
-          var now = performance.now();
-          var guardActive = now < scrollGuardUntil;
-
-          // 1. Batch READS first (only if target changed or rect invalidated)
-          var nextMagnet = !guardActive ? pendingMagnet : null;
-          if (nextMagnet !== activeMagnet) {
-            resetMagnet(activeMagnet);
-            activeMagnet = nextMagnet;
-            activeMagnetRect = activeMagnet && activeMagnet.isConnected ? activeMagnet.getBoundingClientRect() : null;
-          } else if (activeMagnet && !activeMagnetRect && !guardActive) {
-            activeMagnetRect = activeMagnet.isConnected ? activeMagnet.getBoundingClientRect() : null;
-          }
-
-          var nextCard = !modalOpen && !guardActive ? pendingCard : null;
-          if (nextCard !== activeCard) {
-            resetCard(activeCard);
-            activeCard = nextCard;
-            activeCardRect = activeCard && activeCard.isConnected ? activeCard.getBoundingClientRect() : null;
-          } else if (activeCard && !activeCardRect && !guardActive) {
-            activeCardRect = activeCard.isConnected ? activeCard.getBoundingClientRect() : null;
-          }
-
-          // 2. Batch WRITES second (pure GPU transform + CSS custom properties, zero layout reads)
-          if (auraEl && !modalOpen) {
-            if (!auraVisible) {
-              auraVisible = true;
-              auraEl.style.opacity = '1';
-            }
-            auraEl.style.transform = 'translate3d(' + lastX + 'px, ' + lastY + 'px, 0)';
-          }
-
-          if (activeMagnet && activeMagnetRect && activeMagnetRect.width && activeMagnetRect.height) {
-            if (activeMagnet.getAttribute('aria-expanded') === 'true') {
-              resetMagnet(activeMagnet);
-            } else {
-              var strength = Math.min(Number(activeMagnet.getAttribute('data-magnetic') || '4.5'), 7);
-              var relX = Math.max(-1, Math.min(1, (lastX - (activeMagnetRect.left + activeMagnetRect.width / 2)) / (activeMagnetRect.width / 2)));
-              var relY = Math.max(-1, Math.min(1, (lastY - (activeMagnetRect.top + activeMagnetRect.height / 2)) / (activeMagnetRect.height / 2)));
-              activeMagnet.classList.add('is-magnet-active');
-              activeMagnet.style.setProperty('--mag-x', (relX * strength).toFixed(2) + 'px');
-              activeMagnet.style.setProperty('--mag-y', (relY * strength * 0.72).toFixed(2) + 'px');
-            }
-          }
-
-          if (activeCard && activeCardRect && activeCardRect.width && activeCardRect.height) {
-            var w = activeCardRect.width;
-            var h = activeCardRect.height;
-            var maxTilt = Math.min(Number(activeCard.getAttribute('data-tilt-max') || '2.4'), 2.8);
-            var localX = Math.max(0, Math.min(w, lastX - activeCardRect.left));
-            var localY = Math.max(0, Math.min(h, lastY - activeCardRect.top));
-            var pctX = localX / w;
-            var pctY = localY / h;
-            var rotateY = (pctX - 0.5) * maxTilt * 2;
-            var rotateX = (0.5 - pctY) * maxTilt * 2;
-
-            activeCard.classList.add('is-tilting');
-            activeCard.style.transform =
-              'perspective(1200px) rotateX(' +
-              rotateX.toFixed(2) +
-              'deg) rotateY(' +
-              rotateY.toFixed(2) +
-              'deg) scale3d(1.01, 1.01, 1)';
-            activeCard.style.setProperty('--glare-tx', localX.toFixed(1) + 'px');
-            activeCard.style.setProperty('--glare-ty', localY.toFixed(1) + 'px');
-          }
-        }
-
-        var finePointer = window.matchMedia('(pointer: fine)').matches;
-
-        document.addEventListener(
-          'pointermove',
-          function (e) {
-            if (window.innerWidth < 768 || e.pointerType === 'touch') return;
-            var modalOpen = isAnyModalOpen();
-            lastX = e.clientX;
-            lastY = e.clientY;
-            var t = e.target;
-            if (finePointer && t && t.closest) {
-              var mag = t.closest('[data-magnetic]');
-              if (mag && modalOpen && !mag.closest('dialog[open]')) mag = null;
-              pendingMagnet = mag && mag.getAttribute('aria-expanded') === 'true' ? null : mag;
-            } else {
-              pendingMagnet = null;
-            }
-            pendingCard = !modalOpen && t && t.closest ? t.closest('.tilt-card') : null;
-            if (pointerRaf === null) {
-              pointerRaf = requestAnimationFrame(flushPointerFrame);
-            }
-          },
-          { passive: true },
-        );
-
-        document.addEventListener('pointerleave', clearActive);
-        window.addEventListener('blur', clearActive);
-        window.addEventListener('wheel', onScrollActivity, { passive: true });
-        document.addEventListener('scroll', onScrollActivity, { passive: true, capture: true });
-        window.addEventListener(
-          'resize',
-          function () {
-            activeCardRect = null;
-            activeMagnetRect = null;
-          },
-          { passive: true },
-        );
-      })();
+      document.addEventListener('click', (e) => {
+        const toggle = (e.target as Element | null)?.closest('[data-lang-toggle]');
+        if (!toggle) return;
+        const next: PortfolioLang = getActiveLang() === 'es' ? 'en' : 'es';
+        win.__setPortfolioLang?.(next);
+      });
     </script>
   </body>
 </html>

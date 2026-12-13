@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "check": "tsc --noEmit",
     "build": "node scripts/generate-og-images.mjs && node scripts/generate-repo-thumbs.mjs --skip-self && astro build && node scripts/refresh-self-thumb.mjs && node scripts/generate-cv-pdfs.mjs",
     "preview": "astro preview",
-    "test:previews": "node scripts/verify-previews.mjs"
+    "test:previews": "node scripts/verify-previews.mjs",
+    "test:e2e": "node scripts/verify-previews.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.7",
@@ -24,6 +26,7 @@
     "@types/qrcode": "^1.5.6",
     "playwright": "^1.52.0",
     "qrcode": "^1.5.4",
-    "satori": "^0.63.2"
+    "satori": "^0.63.2",
+    "typescript": "^5.9.3"
   }
 }

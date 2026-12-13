@@ -1,0 +1,673 @@
+---
+import type { PortfolioRepo } from '@/utils/github';
+
+interface Props {
+  repos: PortfolioRepo[];
+}
+
+const { repos } = Astro.props;
+
+const serializedRepos = repos.map((repo, idx) => ({
+  index: String(idx + 1).padStart(2, '0'),
+  name: repo.name,
+  description: repo.description,
+  htmlUrl: repo.htmlUrl,
+  homepage: repo.homepage,
+  thumbUrl: repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl,
+  isSelfPortfolio: repo.isSelfPortfolio,
+  stars: repo.stars,
+  languages: repo.languages.slice(0, 4).map((l) => ({
+    name: l.name,
+    percent: Math.round(l.percent),
+    color: l.color,
+  })),
+  preview: repo.preview,
+}));
+---
+
+<section id="works" class="works-section" aria-labelledby="works-heading">
+  <div class="studio-shell">
+    <div class="works-head">
+      <h2 id="works-heading" class="section-tag">
+        <span data-i18n="worksTag">01 // PROYECTOS</span>
+        <span>({String(repos.length).padStart(2, '0')})</span>
+      </h2>
+      <span class="works-hint" data-i18n="worksHint">CLICK PARA EXPANDIR</span>
+    </div>
+
+    <div id="works-stage" class="works-stage">
+      <div id="clay-list" class="clay-list">
+        {repos.map((repo, idx) => {
+          const num = String(idx + 1).padStart(2, '0');
+          const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
+          const topLangs = repo.languages.slice(0, 2).map((l) => `${l.name} ${Math.round(l.percent)}%`).join(' · ');
+          return (
+            <button
+              type="button"
+              class="clay-row"
+              data-work-row={idx}
+              data-thumb={thumbSrc}
+            >
+              <span class="row-idx">{num}</span>
+              <span class="row-title-wrap">
+                <span class="clay-name">{repo.name}</span>
+                {repo.isSelfPortfolio && (
+                  <span class="row-badge row-badge-self" data-i18n="cardSelf">Este sitio</span>
+                )}
+                {!repo.isSelfPortfolio && repo.homepage && (
+                  <span class="row-badge row-badge-live" data-i18n="cardLive">Web</span>
+                )}
+              </span>
+              <span class="row-desc">
+                {repo.description || 'Repositorio en desarrollo — explora el código fuente en GitHub.'}
+              </span>
+              <span class="row-meta">
+                <span>{topLangs || repo.primaryLanguage || 'Open Source'}</span>
+                <span class="row-arrow" aria-hidden="true">→</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <!-- Full Project Card: enters from right, knocks vertically overlapping rows out to the left -->
+      <article id="knockout-card" class="knockout-card" aria-hidden="true">
+        <div class="ko-topbar">
+          <button id="ko-back" type="button" class="ko-back-btn" data-i18n="koBack">← Volver</button>
+          <span id="ko-index" class="ko-index">PROYECTO // 01</span>
+        </div>
+
+        <div class="ko-content">
+          <div class="ko-media">
+            <img id="ko-img" src="" alt="" loading="lazy" decoding="async" />
+          </div>
+
+          <div class="ko-info">
+            <h3 id="ko-title" class="ko-title"></h3>
+            <p id="ko-desc" class="ko-desc"></p>
+            <div id="ko-stack" class="ko-stack"></div>
+
+            <div class="ko-actions">
+              <a
+                id="ko-web"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="clay-btn clay-btn-primary"
+                data-i18n="koOpenWeb"
+              >
+                Abrir Web ↗
+              </a>
+              <button
+                id="ko-preview"
+                type="button"
+                class="clay-btn clay-btn-dark"
+                data-preview-btn
+                data-preview-name=""
+                data-preview-url=""
+                data-preview-thumb=""
+                hidden
+              >
+                <span data-i18n="koPreviewBtn">Vista previa 1:1</span>
+              </button>
+              <a
+                id="ko-repo"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="clay-btn"
+                data-i18n="koOpenRepo"
+              >
+                Repositorio ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div id="clay-preview" class="clay-preview" aria-hidden="true">
+    <img id="clay-preview-img" src="" alt="" />
+  </div>
+</section>
+
+<script id="works-data" type="application/json" set:html={JSON.stringify(serializedRepos)} />
+
+<style>
+  .works-section {
+    padding-top: clamp(72px, 10vh, 128px);
+    padding-bottom: clamp(88px, 12vh, 148px);
+    overflow-x: clip;
+  }
+
+  .works-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+
+  .works-hint {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+  }
+
+  .works-stage {
+    position: relative;
+    overflow: visible;
+    transition: min-height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .clay-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .clay-row {
+    width: 100%;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 3px solid #111114;
+    border-radius: 20px;
+    box-shadow: 5px 5px 0 #111114;
+    padding: 20px 26px;
+    display: grid;
+    grid-template-columns: 52px minmax(200px, 0.95fr) minmax(0, 1.35fr) auto;
+    align-items: center;
+    gap: 20px;
+    text-align: left;
+    color: #111114;
+    cursor: pointer;
+    will-change: transform, opacity;
+    transition:
+      transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.42s ease,
+      background-color 0.16s ease;
+  }
+
+  .clay-row:hover {
+    transform: translate(-4px, -4px);
+    background: var(--accent);
+  }
+
+  .clay-row.is-knocked {
+    transform: translate3d(-118vw, 18px, 0) rotate(-7deg) !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .clay-row.is-receded {
+    opacity: 0.34;
+    transform: scale(0.985);
+  }
+
+  .row-idx {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.84rem;
+    opacity: 0.65;
+  }
+
+  .row-title-wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .clay-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.22rem, 2.2vw, 1.95rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .row-badge {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border: 2px solid #111114;
+    border-radius: 999px;
+    background: #FFFFFF;
+  }
+
+  .row-badge-live {
+    background: #B8FF2C;
+  }
+
+  .row-badge-self {
+    background: #FFD600;
+  }
+
+  .row-desc {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .row-arrow {
+    font-size: 1.1rem;
+    transition: transform 0.16s ease;
+  }
+
+  .clay-row:hover .row-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Floating hover preview */
+  .clay-preview {
+    position: fixed;
+    right: clamp(20px, 4vw, 56px);
+    top: 50%;
+    transform: translateY(-50%) scale(0.94);
+    width: clamp(260px, 24vw, 390px);
+    aspect-ratio: 16 / 9;
+    border: 3.5px solid #111114;
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 #111114;
+    background: #141418;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 25;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .clay-preview.is-visible {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+
+  .clay-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+
+  /* Knockout Project Card */
+  .knockout-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 30;
+    background: var(--surface-solid);
+    color: #111114;
+    border: 4px solid #111114;
+    border-radius: 26px;
+    box-shadow: 12px 12px 0 #111114;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(115vw, 0, 0) rotate(3deg);
+    will-change: transform, opacity;
+    transition:
+      transform 0.62s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.35s ease;
+  }
+
+  .knockout-card.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  .ko-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    background: var(--accent);
+    border-bottom: 3.5px solid #111114;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.78rem;
+    transition: background-color 0.45s ease;
+  }
+
+  .ko-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #111114;
+    color: #FFFFFF;
+    border: 2.5px solid #111114;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .ko-back-btn:hover {
+    background: #FFFFFF;
+    color: #111114;
+    transform: translateX(-3px);
+  }
+
+  .ko-content {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: clamp(22px, 3vw, 40px);
+    padding: clamp(22px, 3.2vw, 38px);
+    align-items: center;
+  }
+
+  .ko-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 3.5px solid #111114;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #111114;
+    box-shadow: 6px 6px 0 #111114;
+  }
+
+  .ko-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+
+  .ko-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 0 0 14px;
+  }
+
+  .ko-desc {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #2A2A32;
+    margin: 0 0 20px;
+  }
+
+  .ko-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 26px;
+  }
+
+  .ko-stack :global(.ko-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border: 2px solid #111114;
+    border-radius: 999px;
+    background: #FFF8DC;
+  }
+
+  .ko-stack :global(.ko-dot) {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 1.5px solid #111114;
+  }
+
+  .ko-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 1100px) {
+    .clay-row {
+      grid-template-columns: 44px 1fr auto;
+    }
+    .row-desc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .ko-content {
+      grid-template-columns: 1fr;
+    }
+    .clay-preview {
+      display: none;
+    }
+    .clay-row {
+      grid-template-columns: 38px 1fr;
+      padding: 16px 18px;
+    }
+    .row-meta {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
+
+  interface WorkItem {
+    index: string;
+    name: string;
+    description: string;
+    htmlUrl: string;
+    homepage: string | null;
+    thumbUrl: string;
+    isSelfPortfolio: boolean;
+    stars: number;
+    languages: Array<{ name: string; percent: number; color: string }>;
+    preview: {
+      available: boolean;
+      mode: string;
+      url: string | null;
+      minHeight?: number;
+    };
+  }
+
+  const dataEl = document.getElementById('works-data');
+  const stage = document.getElementById('works-stage');
+  const koCard = document.getElementById('knockout-card');
+  const koBack = document.getElementById('ko-back');
+  const koIndex = document.getElementById('ko-index');
+  const koImg = document.getElementById('ko-img') as HTMLImageElement | null;
+  const koTitle = document.getElementById('ko-title');
+  const koDesc = document.getElementById('ko-desc');
+  const koStack = document.getElementById('ko-stack');
+  const koWeb = document.getElementById('ko-web') as HTMLAnchorElement | null;
+  const koRepo = document.getElementById('ko-repo') as HTMLAnchorElement | null;
+  const koPreview = document.getElementById('ko-preview') as HTMLButtonElement | null;
+  const hoverPreview = document.getElementById('clay-preview');
+  const hoverPreviewImg = document.getElementById('clay-preview-img') as HTMLImageElement | null;
+
+  const works: WorkItem[] = dataEl?.textContent ? JSON.parse(dataEl.textContent) : [];
+  const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-row]'));
+  let activeIndex = -1;
+
+  function updateKnockoutContent(item: WorkItem) {
+    const dict = STUDIO_I18N[getActiveLang()];
+    if (koIndex) koIndex.textContent = `${dict.koProjectPrefix} // ${item.index}`;
+    if (koTitle) koTitle.textContent = item.name;
+    if (koDesc) koDesc.textContent = item.description || dict.cardFallbackDesc;
+    if (koImg) {
+      koImg.src = item.thumbUrl;
+      koImg.alt = item.name;
+    }
+    if (koStack) {
+      koStack.innerHTML = '';
+      for (const lang of item.languages) {
+        const pill = document.createElement('span');
+        pill.className = 'ko-pill';
+        const dot = document.createElement('span');
+        dot.className = 'ko-dot';
+        dot.style.backgroundColor = lang.color;
+        pill.appendChild(dot);
+        pill.appendChild(document.createTextNode(`${lang.name} ${lang.percent}%`));
+        koStack.appendChild(pill);
+      }
+    }
+    if (koWeb) {
+      if (item.homepage) {
+        koWeb.href = item.homepage;
+        koWeb.hidden = false;
+      } else {
+        koWeb.hidden = true;
+      }
+    }
+    if (koRepo) {
+      koRepo.href = item.htmlUrl;
+    }
+    if (koPreview) {
+      if (item.preview?.available && item.preview.url) {
+        koPreview.hidden = false;
+        koPreview.setAttribute('data-preview-name', item.name);
+        koPreview.setAttribute('data-preview-url', item.preview.url);
+        koPreview.setAttribute('data-preview-thumb', item.thumbUrl);
+        if (item.preview.minHeight) {
+          koPreview.setAttribute('data-preview-min-height', String(item.preview.minHeight));
+        } else {
+          koPreview.removeAttribute('data-preview-min-height');
+        }
+      } else {
+        koPreview.hidden = true;
+      }
+    }
+  }
+
+  function openKnockoutCard(idx: number) {
+    const item = works[idx];
+    const clickedRow = rows[idx];
+    if (!item || !clickedRow || !stage || !koCard) return;
+
+    activeIndex = idx;
+    hoverPreview?.classList.remove('is-visible');
+    updateKnockoutContent(item);
+
+    const cardHeight = koCard.offsetHeight || 440;
+    const totalHeight = stage.offsetHeight;
+    let cardTop = clickedRow.offsetTop;
+    if (cardTop + cardHeight > totalHeight) {
+      cardTop = Math.max(0, totalHeight - cardHeight);
+    }
+
+    koCard.style.top = `${cardTop}px`;
+    stage.style.minHeight = `${Math.max(totalHeight, cardTop + cardHeight + 16)}px`;
+
+    const pad = 14;
+    const koTop = cardTop - pad;
+    const koBottom = cardTop + cardHeight + pad;
+
+    let knockStep = 0;
+    rows.forEach((row) => {
+      const rTop = row.offsetTop;
+      const rBottom = rTop + row.offsetHeight;
+      const overlaps = rBottom > koTop && rTop < koBottom;
+
+      row.classList.remove('is-knocked', 'is-receded');
+      if (overlaps) {
+        row.style.transitionDelay = `${knockStep * 42}ms`;
+        row.classList.add('is-knocked');
+        knockStep += 1;
+      } else {
+        row.style.transitionDelay = '0ms';
+        row.classList.add('is-receded');
+      }
+    });
+
+    koCard.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => {
+      koCard.classList.add('is-open');
+    });
+  }
+
+  function closeKnockoutCard() {
+    if (activeIndex === -1 || !koCard || !stage) return;
+    const triggerRow = rows[activeIndex];
+    activeIndex = -1;
+
+    koCard.classList.remove('is-open');
+    koCard.setAttribute('aria-hidden', 'true');
+    stage.style.minHeight = '';
+
+    let returnStep = 0;
+    rows.forEach((row) => {
+      if (row.classList.contains('is-knocked')) {
+        row.style.transitionDelay = `${returnStep * 34}ms`;
+        returnStep += 1;
+      } else {
+        row.style.transitionDelay = '0ms';
+      }
+      row.classList.remove('is-knocked', 'is-receded');
+    });
+
+    triggerRow?.focus({ preventScroll: true });
+  }
+
+  rows.forEach((row, idx) => {
+    row.addEventListener('pointerenter', () => {
+      if (activeIndex !== -1 || !hoverPreview || !hoverPreviewImg) return;
+      const thumb = row.getAttribute('data-thumb');
+      if (thumb) {
+        hoverPreviewImg.src = thumb;
+        hoverPreviewImg.alt = works[idx]?.name || '';
+        hoverPreview.classList.add('is-visible');
+      }
+    });
+
+    row.addEventListener('pointerleave', () => {
+      hoverPreview?.classList.remove('is-visible');
+    });
+
+    row.addEventListener('click', () => {
+      openKnockoutCard(idx);
+    });
+  });
+
+  koBack?.addEventListener('click', closeKnockoutCard);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeIndex !== -1 && !document.documentElement.classList.contains('is-preview-open')) {
+      closeKnockoutCard();
+    }
+  });
+
+  window.addEventListener('studio:langchange', () => {
+    if (activeIndex !== -1 && works[activeIndex]) {
+      updateKnockoutContent(works[activeIndex]);
+    }
+  });
+</script>

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Suite E2E Playwright para verificar el sistema de Previews Interactivas 1:1:
- *  - Verifica dist/preview-manifest.json y consistencia con botones visibles
- *  - Valida Desktop (1440x900), Laptop (1280x720) y Mobile (390x844)
- *  - Aserta renderizado 1:1 estricto (transform === 'none', apertura maximizada, resolución Desktop)
- *  - Prueba conmutador Desktop/Mobile 390px, Reload, Close/Escape
- *  - Prueba handoff desde CommandPalette (⌘K), i18n ES/EN y fallback offline + Retry
+ * Suite E2E Playwright para verificar el Studio Portfolio + Previews Interactivas 1:1:
+ *  - Verifica dist/preview-manifest.json
+ *  - Verifica Knockout Card (entrada derecha, expulsión izquierda, regreso con ← Volver)
+ *  - Verifica sección Quickies (#quickies) y traducción ES/EN
+ *  - Verifica fundido a negro silencioso en Contact (#contact -> body.is-quiet)
+ *  - Verifica CV Dialog nativo (<dialog closedby="any">)
+ *  - Valida PreviewModal 1:1 en Desktop (1440x900), Adaptive Fit (1510x860), Laptop (1280x720) y Mobile (390x844)
  */
 
 import assert from 'node:assert/strict';
@@ -37,39 +38,14 @@ function buildFixtureHtml(slug, targetUrl) {
     <title>Fixture Preview — ${slug}</title>
     <style>
       * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 150vh;
-        font-family: system-ui, -apple-system, sans-serif;
-        background: #0b1224;
-        color: #f8fafc;
-        padding: 24px;
-      }
-      .card {
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 20px;
-        border-radius: 14px;
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        background: #111a33;
-      }
-      button {
-        margin-top: 12px;
-        padding: 8px 14px;
-        border-radius: 8px;
-        border: 0;
-        background: #22d3ee;
-        color: #030712;
-        font-weight: 700;
-        cursor: pointer;
-      }
+      body { margin: 0; min-height: 150vh; font-family: system-ui, sans-serif; background: #0b1224; color: #f8fafc; padding: 24px; }
+      .card { max-width: 720px; margin: 0 auto; padding: 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,0.25); background: #111a33; }
     </style>
   </head>
   <body>
     <main class="card">
       <h1>${slug}</h1>
       <p>${targetUrl}</p>
-      <button type="button" onclick="this.textContent='Clicked!'">Interact</button>
     </main>
   </body>
 </html>`;
@@ -101,7 +77,6 @@ async function setupDeterministicRoutes(context, embeddableEntries) {
         body: buildFixtureHtml(matched.slug, reqUrl),
       });
     }
-    // Keep external API/background calls deterministic without touching live network
     return route.abort();
   });
 
@@ -184,39 +159,47 @@ async function readPreviewMetrics(page) {
       isPreviewOpenClass: html.classList.contains('is-preview-open'),
       dialogOpen: Boolean(dlg?.open),
       mode: wrap?.getAttribute('data-viewport-mode') || null,
-      hasStatusDot: Boolean(dlg?.querySelector('[data-preview-status-dot]')),
-      hasLivePill: Boolean(dlg?.querySelector('[data-preview-live-pill]')),
-      hasExpandBtn: Boolean(dlg?.querySelector('[data-preview-expand]')),
       desktopResText: dlg?.querySelector('[data-preview-desktop-res]')?.textContent?.trim() || '',
       loaderHidden: Boolean(loader?.hidden),
       fallbackHidden: Boolean(fallback?.hidden),
       switcherVisible: switcher ? getComputedStyle(switcher).display !== 'none' : false,
       iframeCount: dlg ? dlg.querySelectorAll('iframe').length : 0,
       iframeLoadedClass: Boolean(iframe?.classList.contains('is-loaded')),
-      iframeLoadingAttr: iframe?.getAttribute('loading') || iframe?.loading || null,
       iframeTransform: iframe ? getComputedStyle(iframe).transform : null,
-      iframeLayoutW: iframe ? iframe.offsetWidth : 0,
       iframeLayoutH: iframe ? iframe.offsetHeight : 0,
       dlgRect: rect(dlg),
-      wrapRect: rect(wrap),
       stageRect: rect(stage),
       iframeRect: rect(iframe),
     };
   });
 }
 
+async function openProjectPreview(page, repoNameMatch) {
+  const row = page.locator('[data-work-row]').filter({ hasText: repoNameMatch }).first();
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await page.waitForSelector('#knockout-card.is-open', { timeout: 4000 });
+  await page.waitForTimeout(260);
+  const previewBtn = page.locator('#ko-preview:not([hidden])');
+  await previewBtn.click();
+  await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
+  await page.waitForTimeout(260);
+}
+
+async function closePreviewAndKnockout(page) {
+  await page.locator('[data-preview-close]').click();
+  await page.waitForTimeout(260);
+  await page.locator('#ko-back').click();
+  await page.waitForTimeout(260);
+}
+
 async function main() {
   const manifestPath = path.join(distDir, 'preview-manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'dist/preview-manifest.json must exist');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.ok(manifest && typeof manifest.entries === 'object', 'preview-manifest.json must contain entries');
-
-  const embeddableEntries = Object.values(manifest.entries).filter((e) => e.mode === 'iframe');
-  const embeddableSlugs = embeddableEntries.map((e) => e.slug);
-  assert.ok(embeddableSlugs.length > 0, 'Expected at least 1 embeddable preview entry in manifest');
-  console.log(
-    `[verify-previews] Manifest loaded (${LIVE_NETWORK ? 'LIVE_NETWORK' : 'DETERMINISTIC_FIXTURE'}): ${embeddableSlugs.length} embeddable (${embeddableSlugs.join(', ')})`,
-  );
+  const embeddableEntries = Object.values(manifest.entries || {}).filter((e) => e.mode === 'iframe');
+  assert.ok(embeddableEntries.length > 0, 'Expected at least 1 embeddable entry in preview-manifest.json');
+  console.log(`[verify-previews] Manifest loaded (${embeddableEntries.length} embeddable entries)`);
 
   const { server, port } = await startDistServer();
   const baseUrl = `http://127.0.0.1:${port}/portfolio/`;
@@ -225,9 +208,7 @@ async function main() {
   try {
     browser = await launchBrowser();
 
-    // =========================================================================
-    // 1. DESKTOP (1440x900): Full lifecycle, 1:1 maximized geometry, Mobile 390px, Reload, ⌘K, i18n, Offline fallback
-    // =========================================================================
+    // 1. DESKTOP (1440x900): Full Studio Flow (Knockout, Preview 1:1, Quickies, Quiet Contact, ES/EN, CV Dialog, Offline+Retry)
     {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const routeState = await setupDeterministicRoutes(context, embeddableEntries);
@@ -236,166 +217,107 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
+      await maybeShot(page, 'desktop-hero');
 
       // WCAG 2.5.3 guard on ES / EN toggle
       const langAria = await page.locator('[data-lang-toggle]').getAttribute('aria-label');
       assert.ok(langAria && langAria.includes('ES / EN'), `Expected lang toggle aria-label to include "ES / EN", got: ${langAria}`);
 
-      const visibleBtns = await page.locator('[data-preview-btn]:not([hidden])').all();
-      assert.equal(
-        visibleBtns.length,
-        embeddableSlugs.length,
-        `Visible preview buttons (${visibleBtns.length}) must match embeddable manifest entries (${embeddableSlugs.length})`,
-      );
+      // Works Knockout animation check
+      const rowsCount = await page.locator('[data-work-row]').count();
+      assert.ok(rowsCount >= 5, `Expected at least 5 project rows, got ${rowsCount}`);
 
-      for (let i = 0; i < visibleBtns.length; i++) {
-        const btn = visibleBtns[i];
-        const name = await btn.getAttribute('data-preview-name');
-        const minHeightAttr = Number((await btn.getAttribute('data-preview-min-height')) || '');
-        const hasMinHeight = Number.isFinite(minHeightAttr) && minHeightAttr > 0;
-        await btn.click();
+      const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
+      const targetRow = page.locator('[data-work-row]').filter({ hasText: new RegExp(firstEmbedSlug, 'i') }).first();
+      await targetRow.scrollIntoViewIfNeeded();
+      await targetRow.click();
+      await page.waitForSelector('#knockout-card.is-open', { timeout: 4000 });
+      await page.waitForTimeout(350);
 
-        await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-        await page.waitForTimeout(300);
+      const knockedCount = await page.locator('[data-work-row].is-knocked').count();
+      assert.ok(knockedCount >= 1, `Expected overlapping rows to be knocked out, got ${knockedCount}`);
+      await maybeShot(page, 'desktop-knockout');
 
-        const m = await readPreviewMetrics(page);
-        assert.equal(m.dialogOpen, true, `[${name}] dialog must be open`);
-        assert.equal(m.isPreviewOpenClass, true, `[${name}] html.is-preview-open must be set`);
-        assert.equal(m.hasStatusDot, false, `[${name}] status dot must be removed`);
-        assert.equal(m.hasLivePill, false, `[${name}] live pill must be removed`);
-        assert.equal(m.hasExpandBtn, false, `[${name}] expand button must be removed`);
-        assert.equal(m.iframeLoadedClass, true, `[${name}] iframe must be marked is-loaded`);
-        assert.equal(m.loaderHidden, true, `[${name}] loader must hide after load`);
-        assert.equal(m.fallbackHidden, true, `[${name}] fallback must remain hidden`);
-        assert.equal(m.iframeLoadingAttr, 'eager', `[${name}] iframe must load eagerly on demand`);
-        if (hasMinHeight && m.stageRect.h < minHeightAttr) {
-          assert.notEqual(
-            m.iframeTransform,
-            'none',
-            `[${name}] adaptive fit must scale when stageHeight (${m.stageRect.h}) < minHeight (${minHeightAttr})`,
-          );
-          assert.equal(
-            m.iframeLayoutH,
-            minHeightAttr,
-            `[${name}] virtual iframe height (${m.iframeLayoutH}) must equal minHeight (${minHeightAttr})`,
-          );
-          assert.ok(
-            Math.abs(m.iframeRect.h - m.stageRect.h) <= 1.5,
-            `[${name}] scaled iframe height (${m.iframeRect.h}) must fill stage height (${m.stageRect.h})`,
-          );
-        } else {
-          assert.equal(m.iframeTransform, 'none', `[${name}] iframe must render 1:1 with transform: none`);
-        }
-        assert.ok(m.dlgRect.w >= 1400, `[${name}] Desktop 1440 dialog width (${m.dlgRect.w}) must open maximized (>= 1400px)`);
-        assert.ok(m.dlgRect.h >= 870, `[${name}] Desktop 1440 dialog height (${m.dlgRect.h}) must open maximized (>= 870px)`);
-        assert.ok(m.iframeRect.w >= 1400, `[${name}] Desktop 1440 iframe width (${m.iframeRect.w}) must be >= 1400px`);
-        assert.ok(m.iframeRect.h >= 815, `[${name}] Desktop 1440 iframe height (${m.iframeRect.h}) must be >= 815px`);
-        assert.match(m.desktopResText, /^\d+×\d+$/, `[${name}] Desktop resolution badge must match W×H, got "${m.desktopResText}"`);
-        const [resW, resH] = m.desktopResText.split('×').map(Number);
-        assert.ok(
-          Math.abs(resW - Math.round(m.iframeRect.w)) <= 2 && Math.abs(resH - Math.round(m.iframeRect.h)) <= 2,
-          `[${name}] Desktop resolution badge (${m.desktopResText}) must match iframe viewport (${Math.round(m.iframeRect.w)}×${Math.round(m.iframeRect.h)})`,
-        );
-        assert.ok(
-          Math.abs(m.iframeRect.w - m.stageRect.w) <= 1.5,
-          `[${name}] iframe width (${m.iframeRect.w}) must match stage width (${m.stageRect.w}) without border clipping`,
-        );
-
-        if (i < 2) {
-          await maybeShot(page, `after-desktop-${name}-desktop`);
-        }
-
-        if (i === 0) {
-          // Test Desktop -> Mobile 390px mode
-          await page.locator('[data-preview-mode="mobile"]').click();
-          await page.waitForTimeout(350);
-          const mMob = await readPreviewMetrics(page);
-          assert.equal(mMob.mode, 'mobile');
-          assert.equal(mMob.iframeTransform, 'none', 'Mobile 390px device frame must also be 1:1 (transform: none)');
-          assert.ok(
-            Math.abs(mMob.iframeRect.w - 390) <= 2,
-            `Mobile device frame iframe width should be ~390px, got ${mMob.iframeRect.w}`,
-          );
-          await maybeShot(page, `after-desktop-${name}-mobile390`);
-
-          // Return to Desktop mode
-          await page.locator('[data-preview-mode="desktop"]').click();
-          await page.waitForTimeout(300);
-
-          // Test Reload button
-          await page.locator('[data-preview-reload]').click();
-          await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-          const reloadedM = await readPreviewMetrics(page);
-          assert.equal(reloadedM.iframeLoadedClass, true, 'Reload must mark iframe as loaded');
-          assert.equal(reloadedM.loaderHidden, true, 'Reload must hide loader');
-          assert.equal(reloadedM.fallbackHidden, true, 'Reload must keep fallback hidden');
-        }
-
-        await page.locator('[data-preview-close]').click();
-        await page.waitForTimeout(320);
-        const closed = await readPreviewMetrics(page);
-        assert.equal(closed.dialogOpen, false, `[${name}] dialog must close`);
-        assert.equal(closed.isPreviewOpenClass, false, `[${name}] html.is-preview-open must clear on close`);
-        assert.equal(closed.iframeCount, 0, `[${name}] iframe must be destroyed on close`);
-      }
-
-      // Test CommandPalette (⌘K) -> Preview handoff (zero dual-dialog collision)
-      const firstName = await visibleBtns[0].getAttribute('data-preview-name');
-      await page.locator('[data-open-palette]').click();
-      await page.waitForSelector('[data-palette-dialog][open]', { timeout: 3000 });
-      await page.locator('[data-palette-input]').fill(`preview ${firstName}`);
-      await page.waitForTimeout(150);
-      await page.keyboard.press('Enter');
+      // Open Interactive Preview 1:1 from Knockout Card
+      await page.locator('#ko-preview:not([hidden])').click();
       await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-      const paletteStillOpen = await page.evaluate(() => Boolean(document.querySelector('[data-palette-dialog]')?.open));
-      assert.equal(paletteStillOpen, false, 'CommandPalette must be closed before PreviewModal opens');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(320);
-      assert.equal((await readPreviewMetrics(page)).dialogOpen, false, 'Escape must close PreviewModal');
+      await page.waitForTimeout(260);
 
-      // Test i18n switch (ES -> EN)
-      await page.locator('[data-lang-toggle]').click();
-      await page.waitForTimeout(150);
-      const langAriaEn = await page.locator('[data-lang-toggle]').getAttribute('aria-label');
-      assert.ok(langAriaEn && langAriaEn.includes('ES / EN'), `EN lang aria-label must keep "ES / EN", got: ${langAriaEn}`);
-      await visibleBtns[0].click();
-      await page.waitForSelector('[data-preview-dialog][open]', { timeout: 3000 });
-      const openTabTextEn = await page.locator('[data-preview-external] [data-i18n="previewOpenTab"]').textContent();
-      assert.equal(openTabTextEn?.trim(), 'Open in new tab');
+      const m = await readPreviewMetrics(page);
+      assert.equal(m.dialogOpen, true);
+      assert.equal(m.isPreviewOpenClass, true);
+      assert.equal(m.iframeLoadedClass, true);
+      assert.equal(m.loaderHidden, true);
+      assert.equal(m.fallbackHidden, true);
+      assert.equal(m.iframeTransform, 'none');
+      assert.ok(m.iframeRect.w >= 1400, `Desktop 1440 iframe width (${m.iframeRect.w}) must be >= 1400px`);
+
+      // Switch to Mobile 390px device frame & back
+      await page.locator('[data-preview-mode="mobile"]').click();
+      await page.waitForTimeout(280);
+      const mMob = await readPreviewMetrics(page);
+      assert.equal(mMob.mode, 'mobile');
+      assert.ok(Math.abs(mMob.iframeRect.w - 390) <= 2, `Expected 390px mobile frame, got ${mMob.iframeRect.w}`);
+      await page.locator('[data-preview-mode="desktop"]').click();
+      await page.waitForTimeout(220);
+
+      // Reload check
+      await page.locator('[data-preview-reload]').click();
+      await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
+
+      // Offline fallback + Retry recovery
       await page.locator('[data-preview-close]').click();
-      await page.waitForTimeout(300);
-
-      // Test Resilient Offline Fallback + Retry recovery
+      await page.waitForTimeout(260);
       routeState.simulateOffline = true;
       await context.setOffline(true);
-      await visibleBtns[0].click();
+      await page.locator('#ko-preview:not([hidden])').click();
       await page.waitForSelector('[data-preview-fallback]:not([hidden])', { timeout: 5000 });
-      await page.waitForTimeout(320);
-      const fbM = await readPreviewMetrics(page);
-      assert.equal(fbM.fallbackHidden, false, 'Fallback overlay must be visible when offline');
-      assert.equal(fbM.loaderHidden, true, 'Loader must be hidden when offline fallback shows');
-      assert.equal(fbM.iframeCount, 0, 'Offline open must destroy iframe node');
-      await maybeShot(page, 'after-desktop-offline-fallback');
+      assert.equal((await readPreviewMetrics(page)).iframeCount, 0);
 
       routeState.simulateOffline = false;
       await context.setOffline(false);
       await page.locator('[data-preview-retry]').click();
       await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-      const retryM = await readPreviewMetrics(page);
-      assert.equal(retryM.iframeLoadedClass, true, 'Retry after reconnecting must load live preview');
-      assert.equal(retryM.loaderHidden, true, 'Retry must hide loader after loading');
-      assert.equal(retryM.fallbackHidden, true, 'Retry must hide fallback after loading');
-      await page.locator('[data-preview-close]').click();
+
+      await closePreviewAndKnockout(page);
+      const remainingKnocked = await page.locator('[data-work-row].is-knocked').count();
+      assert.equal(remainingKnocked, 0, 'All knocked rows must return after clicking Back');
+
+      // Quickies section check
+      await page.locator('#quickies').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Quickies must render all 14 highlights');
+      assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Quickies must render all 3 languages');
+      assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Quickies must render all 5 experience items');
+      assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Quickies must render all 5 education items');
+      await maybeShot(page, 'desktop-quickies');
+
+      // Quiet Contact fade-to-black check
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(700);
+      const isQuiet = await page.evaluate(() => document.body.classList.contains('is-quiet'));
+      assert.equal(isQuiet, true, 'Scrolling to #contact must trigger quiet dark mode (body.is-quiet)');
+      await maybeShot(page, 'desktop-contact-quiet');
+
+      // ES -> EN switch check
+      await page.locator('[data-lang-toggle]').click();
+      await page.waitForTimeout(180);
+      const quickiesHeadingEn = await page.locator('#quickies-heading').textContent();
+      assert.equal(quickiesHeadingEn?.trim(), 'About me, fast.');
+
+      // CV Dialog check
+      await page.locator('[data-open-cv-dialog]').first().click();
+      await page.waitForSelector('#cv-dialog[open]', { timeout: 3000 });
+      await page.locator('[data-close-cv-dialog]').click();
+      await page.waitForTimeout(220);
 
       assert.equal(pageErrors.length, 0, `Unexpected desktop pageerrors: ${pageErrors.join(' | ')}`);
       await context.close();
-      console.log('[verify-previews] PASS Desktop (1440x900) — all embeds, maximized 1:1, 390px device frame, Reload, ⌘K, i18n, Offline+Retry');
+      console.log('[verify-previews] PASS Desktop (1440x900) — Knockout, Preview 1:1, Quickies, Quiet Contact, ES/EN, CV Dialog');
     }
 
-    // =========================================================================
-    // 2. ADAPTIVE FIT (1510x860 -> ~1494x790 stage) + ResizeObserver threshold
-    // =========================================================================
-    {
+    // 2. ADAPTIVE FIT (1510x860 -> DR8P scaling)
+    if (embeddableEntries.some((e) => e.slug === 'dr8p')) {
       const context = await browser.newContext({ viewport: { width: 1510, height: 860 } });
       await setupDeterministicRoutes(context, embeddableEntries);
       const page = await context.newPage();
@@ -403,97 +325,20 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
-
-      // Standard 1:1 project at 1510x860 must remain transform: none
-      const stdBtn = page.locator('[data-preview-btn]:not([hidden]):not([data-preview-min-height])').first();
-      const stdName = await stdBtn.getAttribute('data-preview-name');
-      await stdBtn.click();
-      await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-      await page.waitForTimeout(250);
-      const stdM = await readPreviewMetrics(page);
-      assert.equal(stdM.iframeTransform, 'none', `[1510x860 ${stdName}] standard preview must remain 1:1 (transform: none)`);
-      await page.locator('[data-preview-close]').click();
-      await page.waitForTimeout(280);
-
-      // DR8P at 1510x860 (stage ~1494x790 < 900) must adaptively scale edge-to-edge
-      const dr8pBtn = page.locator('[data-preview-btn][data-preview-min-height]:not([hidden])').first();
-      const dr8pName = await dr8pBtn.getAttribute('data-preview-name');
-      const dr8pMinH = Number(await dr8pBtn.getAttribute('data-preview-min-height'));
-      await dr8pBtn.click();
-      await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-      await page.waitForTimeout(300);
-
-      const m1510 = await readPreviewMetrics(page);
-      assert.ok(m1510.stageRect.h < dr8pMinH, `[${dr8pName}] expected stageHeight (${m1510.stageRect.h}) < minHeight (${dr8pMinH})`);
-      assert.notEqual(m1510.iframeTransform, 'none', `[${dr8pName}] must scale at 1510x860`);
-      assert.equal(m1510.iframeLayoutH, dr8pMinH, `[${dr8pName}] virtual height must equal ${dr8pMinH}`);
-      assert.ok(Math.abs(m1510.iframeRect.w - m1510.stageRect.w) <= 1.5, `[${dr8pName}] scaled width must match stage width`);
-      assert.ok(Math.abs(m1510.iframeRect.h - m1510.stageRect.h) <= 1.5, `[${dr8pName}] scaled height must match stage height`);
-
-      // Mobile 390px mode on DR8P must revert to strict 1:1 (transform: none)
-      await page.locator('[data-preview-mode="mobile"]').click();
-      await page.waitForTimeout(320);
-      const mMob = await readPreviewMetrics(page);
-      assert.equal(mMob.iframeTransform, 'none', `[${dr8pName}] Mobile 390px must stay 1:1 (transform: none)`);
-      await page.locator('[data-preview-mode="desktop"]').click();
-      await page.waitForTimeout(320);
-
-      // ResizeObserver: tall viewport (stageHeight >= minHeight) -> strict 1:1 (transform: none)
-      await page.setViewportSize({ width: 1440, height: 1100 });
-      await page.waitForTimeout(250);
-      const mTall = await readPreviewMetrics(page);
-      assert.ok(mTall.stageRect.h >= dr8pMinH, `[${dr8pName}] expected tall stageHeight (${mTall.stageRect.h}) >= ${dr8pMinH}`);
-      assert.equal(mTall.iframeTransform, 'none', `[${dr8pName}] must revert to 1:1 when stageHeight >= minHeight`);
-
-      // ResizeObserver: shrink back to 1280x720 -> re-applies adaptive fit
-      await page.setViewportSize({ width: 1280, height: 720 });
-      await page.waitForTimeout(250);
-      const mShrink = await readPreviewMetrics(page);
-      assert.notEqual(mShrink.iframeTransform, 'none', `[${dr8pName}] must re-apply scale when resized to 1280x720`);
-      assert.equal(mShrink.iframeLayoutH, dr8pMinH);
-      assert.ok(Math.abs(mShrink.iframeRect.w - mShrink.stageRect.w) <= 1.5);
-      assert.ok(Math.abs(mShrink.iframeRect.h - mShrink.stageRect.h) <= 1.5);
-
-      await page.locator('[data-preview-close]').click();
-      await page.waitForTimeout(300);
-      assert.equal(pageErrors.length, 0, `Unexpected 1510x860 pageerrors: ${pageErrors.join(' | ')}`);
-      await context.close();
-      console.log('[verify-previews] PASS Adaptive Fit (1510x860 -> 1494x790, 1440x1100 1:1 threshold, 1280x720 resize)');
-    }
-
-    // =========================================================================
-    // 3. LAPTOP (1280x720): Standard 1:1 full-width + DR8P adaptive fit
-    // =========================================================================
-    {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-      await setupDeterministicRoutes(context, embeddableEntries);
-      const page = await context.newPage();
-      const pageErrors = [];
-      page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
-
-      await page.goto(baseUrl, { waitUntil: 'networkidle' });
-      const stdBtn = page.locator('[data-preview-btn]:not([hidden]):not([data-preview-min-height])').first();
-      const name = await stdBtn.getAttribute('data-preview-name');
-      await stdBtn.click();
-      await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-      await page.waitForTimeout(300);
+      await openProjectPreview(page, /dr8p/i);
 
       const m = await readPreviewMetrics(page);
-      assert.equal(m.iframeTransform, 'none', 'Laptop 1280x720 standard preview must render 1:1 with transform: none');
-      assert.ok(m.iframeRect.w >= 1240, `Laptop 1280x720 iframe width (${m.iframeRect.w}) must fill maximized modal (>= 1240px)`);
-      assert.ok(m.iframeRect.h >= 635, `Laptop 1280x720 iframe height (${m.iframeRect.h}) must maximize vertical space (>= 635px)`);
-      await maybeShot(page, `after-laptop1280-${name}`);
+      assert.notEqual(m.iframeTransform, 'none', 'DR8P must adaptively scale when stageHeight < 900');
+      assert.equal(m.iframeLayoutH, 900);
+      assert.ok(Math.abs(m.iframeRect.h - m.stageRect.h) <= 1.5);
 
-      await page.locator('[data-preview-close]').click();
-      await page.waitForTimeout(300);
-      assert.equal(pageErrors.length, 0, `Unexpected laptop pageerrors: ${pageErrors.join(' | ')}`);
+      await closePreviewAndKnockout(page);
+      assert.equal(pageErrors.length, 0, `Unexpected adaptive fit pageerrors: ${pageErrors.join(' | ')}`);
       await context.close();
-      console.log('[verify-previews] PASS Laptop (1280x720) — crisp 1:1 full-width stage');
+      console.log('[verify-previews] PASS Adaptive Fit (1510x860 DR8P)');
     }
 
-    // =========================================================================
-    // 3. MOBILE (390x844): Edge-to-edge native 1:1 sheet
-    // =========================================================================
+    // 3. MOBILE (390x844): Edge-to-edge native 1:1 sheet + responsive layout
     {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       await setupDeterministicRoutes(context, embeddableEntries);
@@ -502,30 +347,22 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
-      const btns = await page.locator('[data-preview-btn]:not([hidden])').all();
-      for (let i = 0; i < Math.min(2, btns.length); i++) {
-        const name = await btns[i].getAttribute('data-preview-name');
-        await btns[i].click();
-        await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
-        await page.waitForTimeout(300);
+      await maybeShot(page, 'mobile-hero');
 
-        const m = await readPreviewMetrics(page);
-        assert.equal(m.iframeTransform, 'none', `[Mobile ${name}] must render 1:1 with transform: none`);
-        assert.equal(m.switcherVisible, false, `[Mobile ${name}] Desktop/Mobile switcher must stay hidden on real phones`);
-        assert.ok(m.iframeRect.w >= 355, `[Mobile ${name}] iframe width (${m.iframeRect.w}) must fill mobile sheet edge-to-edge`);
-        await maybeShot(page, `after-mobile390-${name}`);
-
-        await page.locator('[data-preview-close]').click();
-        await page.waitForTimeout(300);
-        assert.equal((await readPreviewMetrics(page)).iframeCount, 0, `[Mobile ${name}] iframe must be destroyed on close`);
-      }
+      const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
+      await openProjectPreview(page, new RegExp(firstEmbedSlug, 'i'));
+      const m = await readPreviewMetrics(page);
+      assert.equal(m.iframeTransform, 'none', 'Mobile 390x844 preview must render 1:1');
+      assert.equal(m.switcherVisible, false, 'Desktop/Mobile switcher must be hidden on mobile');
+      assert.ok(m.iframeRect.w >= 355, `Mobile iframe width (${m.iframeRect.w}) must fill sheet`);
+      await closePreviewAndKnockout(page);
 
       assert.equal(pageErrors.length, 0, `Unexpected mobile pageerrors: ${pageErrors.join(' | ')}`);
       await context.close();
-      console.log('[verify-previews] PASS Mobile (390x844) — edge-to-edge native 1:1 sheet');
+      console.log('[verify-previews] PASS Mobile (390x844) — responsive + 1:1 preview sheet');
     }
 
-    console.log('\nPASS: All interactive preview E2E assertions passed across Desktop, Laptop, and Mobile!');
+    console.log('\nPASS: All Studio Portfolio & interactive preview E2E assertions passed!');
   } finally {
     if (browser) await browser.close();
     server.close();

@@ -1,0 +1,448 @@
+---
+import cvData from '@/data/cv.json';
+import { withBase } from '@/config/site';
+
+const loc = cvData.locales.es;
+const highlightMeta = cvData.highlightMeta;
+---
+
+<section id="quickies" class="quickies-section" aria-labelledby="quickies-heading">
+  <div class="studio-shell">
+    <div class="quickies-head">
+      <div class="quickies-head-left">
+        <span class="section-tag" data-i18n="quickiesTag">02 // QUICKIES</span>
+        <h2 id="quickies-heading" class="quickies-title" data-i18n="quickiesTitle">
+          Sobre mí, sin rodeos.
+        </h2>
+        <p class="quickies-sub" data-i18n="quickiesSubtitle">
+          Todo el perfil, stack, idiomas y trayectoria condensados antes de bajar las luces.
+        </p>
+      </div>
+
+      <div class="quickies-head-actions">
+        <button type="button" data-print-cv class="clay-btn clay-btn-dark" data-i18n="quickiesDownloadCv">
+          Descargar CV PDF ↓
+        </button>
+      </div>
+    </div>
+
+    <div class="quickies-bento">
+      <!-- 02.1 Profile + Highlights -->
+      <article class="clay-card q-card q-profile">
+        <div class="q-card-top">
+          <div class="q-id-row">
+            <img
+              src={withBase('/avatar.webp')}
+              alt={cvData.fullName}
+              width="56"
+              height="56"
+              loading="lazy"
+              decoding="async"
+              class="q-avatar"
+            />
+            <div>
+              <h3 class="q-heading" data-i18n="quickiesProfileTitle">Perfil</h3>
+              <span class="q-location" data-i18n="cvLocation">{loc.location}</span>
+            </div>
+          </div>
+          <span class="q-index">02.1</span>
+        </div>
+
+        <p class="q-about" data-i18n="cvAbout">{loc.about}</p>
+
+        <div class="q-chips-block">
+          <span class="q-mini-label" data-i18n="quickiesStackTitle">Competencias &amp; Señales</span>
+          <div class="q-chips">
+            {loc.highlights.map((label, idx) => {
+              const meta = highlightMeta[idx] || { kind: 'tech' };
+              return (
+                <span
+                  class={`q-chip q-chip-${meta.kind}`}
+                  data-cv-highlight-idx={idx}
+                >
+                  {meta.showDot && <span class="q-dot" aria-hidden="true"></span>}
+                  <span data-cv-highlight-label>{label}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </article>
+
+      <!-- 02.2 Languages -->
+      <article class="clay-card q-card q-langs">
+        <div class="q-card-top">
+          <h3 class="q-heading" data-i18n="quickiesLanguagesTitle">Idiomas</h3>
+          <span class="q-index">02.2</span>
+        </div>
+
+        <div class="q-lang-list">
+          {loc.languages.map((lang, idx) => (
+            <div class="q-lang-item" data-cv-lang-idx={idx}>
+              <div class="q-lang-row">
+                <strong class="q-lang-name" data-cv-lang-name>{lang.name}</strong>
+                <span class="q-lang-level" data-cv-lang-level>{lang.level}</span>
+              </div>
+              <div class="q-lang-track" aria-hidden="true">
+                <div class="q-lang-fill" style={`width: ${lang.percent}%;`}></div>
+              </div>
+              <p class="q-lang-details" data-cv-lang-details>{lang.details}</p>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <!-- 02.3 Experience -->
+      <article class="clay-card q-card q-exp">
+        <div class="q-card-top">
+          <h3 class="q-heading" data-i18n="quickiesExperienceTitle">Experiencia</h3>
+          <span class="q-index">02.3</span>
+        </div>
+
+        <ul class="q-timeline">
+          {loc.experience.map((item, idx) => (
+            <li class="q-tl-item" data-cv-exp-idx={idx}>
+              <div class="q-tl-main">
+                <strong class="q-tl-title" data-cv-item-title>{item.title}</strong>
+                <span class="q-tl-inst" data-cv-item-inst>{item.institution}</span>
+              </div>
+              <span class="q-tl-period" data-cv-item-period>{item.period}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <!-- 02.4 Education -->
+      <article class="clay-card q-card q-edu">
+        <div class="q-card-top">
+          <h3 class="q-heading" data-i18n="quickiesEducationTitle">Educación y certificaciones</h3>
+          <span class="q-index">02.4</span>
+        </div>
+
+        <ul class="q-timeline">
+          {loc.education.map((item, idx) => (
+            <li class="q-tl-item" data-cv-edu-idx={idx}>
+              <div class="q-tl-main">
+                <strong class="q-tl-title" data-cv-item-title>{item.title}</strong>
+                <span class="q-tl-inst" data-cv-item-inst>{item.institution}</span>
+              </div>
+              <span class="q-tl-period" data-cv-item-period>{item.period}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quickies-section {
+    padding-top: clamp(64px, 9vh, 110px);
+    padding-bottom: clamp(110px, 14vh, 170px);
+  }
+
+  .quickies-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 34px;
+  }
+
+  .quickies-head-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .quickies-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.1rem, 4.6vw, 4.1rem);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+
+  .quickies-sub {
+    margin: 0;
+    max-width: 58ch;
+    font-size: clamp(0.96rem, 1.3vw, 1.12rem);
+    line-height: 1.5;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .quickies-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .q-card {
+    padding: clamp(22px, 2.6vw, 30px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .q-profile {
+    grid-column: span 7;
+  }
+
+  .q-langs {
+    grid-column: span 5;
+  }
+
+  .q-exp,
+  .q-edu {
+    grid-column: span 6;
+  }
+
+  .q-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .q-id-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .q-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    border: 2.5px solid #111114;
+    box-shadow: 3px 3px 0 #111114;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .q-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .q-location {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    opacity: 0.72;
+    margin-top: 2px;
+  }
+
+  .q-index {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 2px solid #111114;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: background-color 0.45s ease;
+  }
+
+  .q-about {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.66;
+    color: #202028;
+  }
+
+  .q-chips-block {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 2.5px solid #111114;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .q-mini-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+
+  .q-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 2px solid #111114;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #FFFFFF;
+    color: #111114;
+  }
+
+  .q-chip-lang {
+    background: #7DE8FF;
+  }
+
+  .q-chip-tech {
+    background: #B8FF2C;
+  }
+
+  .q-chip-soft {
+    background: #FFE58F;
+  }
+
+  .q-chip-ready {
+    background: #FF9EE5;
+  }
+
+  .q-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #111114;
+  }
+
+  .q-lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-block: auto;
+  }
+
+  .q-lang-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .q-lang-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .q-lang-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  .q-lang-level {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border: 2px solid #111114;
+    border-radius: 999px;
+    background: #FFFFFF;
+  }
+
+  .q-lang-track {
+    width: 100%;
+    height: 11px;
+    border-radius: 999px;
+    border: 2px solid #111114;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .q-lang-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1E4BFF, #FF3D7F, #FFD600);
+    border-right: 2px solid #111114;
+  }
+
+  .q-lang-details {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #343440;
+  }
+
+  .q-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .q-tl-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 13px;
+    border-bottom: 2px dashed rgba(17, 17, 20, 0.22);
+  }
+
+  .q-tl-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .q-tl-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .q-tl-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .q-tl-inst {
+    font-size: 0.8rem;
+    color: #383846;
+  }
+
+  .q-tl-period {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border: 1.5px solid #111114;
+    border-radius: 999px;
+    background: #FFFFFF;
+  }
+
+  @media (max-width: 1024px) {
+    .q-profile,
+    .q-langs,
+    .q-exp,
+    .q-edu {
+      grid-column: span 12;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .q-tl-item {
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+</style>

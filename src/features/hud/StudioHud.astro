@@ -1,0 +1,63 @@
+<header class="hud-bar" aria-label="Studio navigation">
+  <a href="#top" class="hud-brand" data-i18n="brandLabel">ARIEL // STUDIO</a>
+
+  <div class="hud-actions">
+    <button
+      type="button"
+      data-lang-toggle
+      data-i18n-aria="langToggleAria"
+      data-i18n-title="langToggleTitle"
+      aria-label="ES / EN — Cambiar idioma"
+      title="Cambiar idioma"
+      class="clay-btn hud-btn"
+    >
+      ES / EN
+    </button>
+    <button
+      type="button"
+      data-open-cv-dialog
+      data-i18n="cvBtn"
+      data-i18n-aria="cvBtnAria"
+      aria-label="Abrir dossier CV"
+      class="clay-btn hud-btn"
+    >
+      CV
+    </button>
+  </div>
+</header>
+
+<style>
+  .hud-bar {
+    position: fixed;
+    top: 20px;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--pad-x);
+    pointer-events: none;
+  }
+
+  .hud-brand,
+  .hud-actions {
+    pointer-events: auto;
+  }
+
+  .hud-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.94rem;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.45s ease;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>

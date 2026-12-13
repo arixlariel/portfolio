@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Captura post-build las vistas en vivo del propio portfolio desde ./dist
- * (en estilos Aurora y Japón, a 1440x810 16:9 real sin saltos ni botones rotos)
- * y actualiza tanto dist/thumbs/ como public/thumbs/.
+ * Captura post-build la vista en vivo del propio portfolio desde ./dist
+ * (a 1440x810 16:9 real) y actualiza dist/thumbs/portfolio*.webp y public/thumbs/portfolio*.webp.
  */
 
 import fs from 'node:fs';
@@ -74,45 +73,6 @@ async function launchBrowser() {
   }
 }
 
-async function captureTheme(browser, sharp, baseUrl, themeId, outName) {
-  const context = await browser.newContext({
-    viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
-    deviceScaleFactor: 1,
-    colorScheme: 'dark',
-    locale: 'es-ES',
-  });
-  await context.addInitScript((id) => {
-    try {
-      localStorage.setItem('arixlariel-portfolio-style', id);
-    } catch {}
-  }, themeId);
-
-  const page = await context.newPage();
-  try {
-    await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 15000 });
-    if (themeId === 'japon') {
-      await page.waitForFunction(() => document.fonts.check('700 24px "Shippori Mincho"'), { timeout: 5000 }).catch(() => {});
-    }
-    await page.evaluate(() => document.fonts?.ready).catch(() => {});
-    await page.waitForTimeout(750);
-
-    const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
-    const [webpBuf, webpSmBuf] = await Promise.all([
-      sharp(pngBuf).resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' }).webp({ quality: 75, effort: 6 }).toBuffer(),
-      sharp(pngBuf).resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top' }).webp({ quality: 74, effort: 6 }).toBuffer(),
-    ]);
-
-    for (const dir of [distThumbsDir, publicThumbsDir]) {
-      fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, `${outName}.webp`), webpBuf);
-      fs.writeFileSync(path.join(dir, `${outName}-sm.webp`), webpSmBuf);
-    }
-    return webpBuf.length;
-  } finally {
-    await context.close();
-  }
-}
-
 async function main() {
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
     throw new Error('dist/index.html no existe; ejecuta astro build antes.');
@@ -126,12 +86,29 @@ async function main() {
 
   try {
     browser = await launchBrowser();
-    await captureTheme(browser, sharp, baseUrl, 'aurora', 'portfolio');
-    const japonBytes = await captureTheme(browser, sharp, baseUrl, 'japon', 'portfolio-japon');
-    const auroraBytes = await captureTheme(browser, sharp, baseUrl, 'aurora', 'portfolio');
-    console.log(
-      `[self-thumb] OK (${VIEWPORT_W}x${VIEWPORT_H}) -> aurora (${Math.round(auroraBytes / 1024)} KB), japon (${Math.round(japonBytes / 1024)} KB)`,
-    );
+    const context = await browser.newContext({
+      viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
+      deviceScaleFactor: 1,
+      locale: 'es-ES',
+    });
+    const page = await context.newPage();
+    await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 15000 });
+    await page.evaluate(() => document.fonts?.ready).catch(() => {});
+    await page.waitForTimeout(800);
+
+    const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
+    const [webpBuf, webpSmBuf] = await Promise.all([
+      sharp(pngBuf).resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' }).webp({ quality: 78, effort: 6 }).toBuffer(),
+      sharp(pngBuf).resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top' }).webp({ quality: 76, effort: 6 }).toBuffer(),
+    ]);
+
+    for (const dir of [distThumbsDir, publicThumbsDir]) {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'portfolio.webp'), webpBuf);
+      fs.writeFileSync(path.join(dir, 'portfolio-sm.webp'), webpSmBuf);
+    }
+    await context.close();
+    console.log(`[self-thumb] OK (${VIEWPORT_W}x${VIEWPORT_H}) -> portfolio.webp (${Math.round(webpBuf.length / 1024)} KB)`);
   } finally {
     if (browser) await browser.close();
     server.close();

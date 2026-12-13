@@ -1,136 +1,19 @@
-# Ariel Bustillo León — Portfolio 🔭
+# Portfolio — Ariel Bustillo León (`@arixlariel`)
 
-**Portafolio web interactivo** a modo de currículum sincronizado automáticamente con mi cuenta de GitHub. Diseñado desde cero como una aplicación estática ultrarrápida orientada a rendimiento, **Zero CLS** y arquitectura modular sin frameworks de runtime en el cliente para priorizar el rendimiento móvil.
+Portafolio interactivo de estudio construido con **Astro 5**, **Tailwind CSS 4** y **WebGL2** puro (sin librerías 3D externas), sincronizado automáticamente con GitHub.
 
----
+## Dirección visual e interacciones
+- **Tactile Clay Toon 3D (WebGL2):** esculturas 3D procedimentales cel-shaded con contornos Fresnel negros, reactivas al puntero y al scroll (`DPR ≤ 1.5`, pausa automática al ocultar pestaña y soporte para `prefers-reduced-motion`).
+- **Gradiente de scroll disruptivo:** progresión cromática de alto contraste a lo largo de la página (amarillo solar → lima eléctrico → cian/periwinkle → magenta/mandarina → fundido a negro obsidiana).
+- **Tarjeta Knockout de proyectos:** al pulsar cualquier repositorio, la ficha completa entra desde la derecha, calcula su altura real y expulsa hacia la izquierda las filas que se solapan, con botón `← Volver` (o `Esc`) y acceso a **Vista previa interactiva 1:1** (`PreviewModal`).
+- **Sección Quickies:** tablero widescreen que condensa toda la información del perfil (bio, 14 competencias, 3 idiomas, experiencia y educación) sincronizado desde `src/data/cv.json` en **ES / EN**.
+- **Cierre silencioso en negro:** al llegar a `#contact`, la escena WebGL2 se funde a negro obsidiana, el HUD pasa a monocromo y la tipografía transiciona a blanco en `Instrument Serif` con copia de correo en 1 clic.
+- **Automatización en cada build:** genera `og.png`, `avatar.webp` y favicons, captura miniaturas WebP de todos los repositorios + `preview-manifest.json`, refresca la autocaptura del portfolio y genera los PDFs A4 doble cara `cv-es.pdf` y `cv-en.pdf`.
 
-## Índice
-
-1. [Tecnologías e Integraciones](#1-tecnologías-e-integraciones)
-2. [Estructura de Archivos](#2-estructura-de-archivos)
-3. [Sincronización con GitHub y Previews](#3-sincronización-con-github-y-previews)
-4. [Estilos, Deeplinks y Accesibilidad](#4-estilos-deeplinks-y-accesibilidad)
-5. [SEO y Rendimiento](#5-seo-y-rendimiento)
-6. [Despliegue local](#6-despliegue-local)
-
----
-
-## 1. Tecnologías e Integraciones
-
-Esta web reúne mi carta de presentación, mis proyectos destacados y mi currículum completo en un único portal bilingüe (**ES / EN**) con descarga directa y generación del CV en PDF.
-
-| Área | Implementación | Propósito |
-| :--- | :--- | :--- |
-| **Portafolio** | **Astro 5 + `<repo-showcase>`** | Pre-renderizado estático en build y sincronización con la API pública de GitHub |
-| **Currículum** | **[`src/data/cv.json`](src/data/cv.json) + `generate-cv-pdfs.mjs`** | Perfil, competencias, idiomas, educación y certificaciones, experiencia, idiomas y proyectos. Generación automática en build de `CV-ES.pdf` y `CV-EN.pdf` (A4 Aurora) |
-| **Miniaturas** | **Playwright + Satori + Resvg + Sharp** | Capturas reales en vivo para repositorios con web activa y carátulas vectoriales para repos de código |
-| **Estilos** | **`<style-switcher>`** | 3 estilos principales (*Aurora*, *Cyberpunk*, *Japón*) y 3 secretos (*Voynich*, *Antiguo*, *Mixteca*) |
-| **Deeplinks** | **[`src/utils/deeplink.ts`](src/utils/deeplink.ts) + `<qr-modal>`** | Enlaces profundos con idioma (`?lang=`), tema (`?theme=`, incluidos los estilos ocultos) y anclas reflejadas en los QR |
-| **Calidad** | **GitHub Actions + Lighthouse** | Despliegue automático en GitHub Pages, cron diario y auditoría Lighthouse para Mobile y Desktop |
-
-- **Astro 5 estático, Tailwind CSS-first 4, Web Components nativos y TypeScript estricto**.
-- **Fondos parallax, tarjets con inclinación 3D y brillo especular, botones magnéticos y Open Graph**.
-
----
-
-## 2. Estructura de Archivos
-
-```text
-portfolio/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml                    <-- Build Astro 5, Playwright, GitHub Pages, Cron 02:00 CET y Lighthouse
-├── public/
-│   ├── thumbs/                          <-- Miniaturas 16:9 WebP y variantes -sm para cada repositorio
-│   ├── apple-touch-icon.png             <-- Icono iOS generado desde el avatar de GitHub
-│   ├── avatar.webp                      <-- Avatar local optimizado para carga inmediata (fetchpriority="high")
-│   ├── cv-en.pdf / cv-es.pdf            <-- PDFs A4 doble cara (estilo Aurora) generados en build desde cv.json
-│   ├── favicon-192x192.png / 32x32.png  <-- Favicons generados automáticamente desde el avatar de GitHub
-│   └── og.png                           <-- Tarjeta Open Graph 1200×630 generada en build
-├── scripts/
-│   ├── generate-cv-pdfs.mjs              <-- Renderiza cv-es.pdf y cv-en.pdf con Playwright
-│   ├── generate-og-images.mjs            <-- Genera og.png, avatar.webp y favicons
-│   ├── generate-repo-thumbs.mjs          <-- Capturas headless con Playwright y carátulas Satori + Resvg
-│   ├── refresh-self-thumb.mjs            <-- Regenera la miniatura del propio portafolio tras el build
-│   └── run-lighthouse-audit.mjs          <-- Auditoría automatizada de Lighthouse (Mobile y Desktop)
-├── src/
-│   ├── components/
-│   │   ├── CommandPalette.astro         <-- Menú de comandos
-│   │   ├── CvSection.astro              <-- Sección de currículum + botón de copia directa de correo
-│   │   ├── PreviewModal.astro           <-- Modal <dialog> de vista previa interactiva escalada (1280×800 / 375×812)
-│   │   ├── PrintCv.astro                <-- Plantilla de impresión
-│   │   ├── QrModal.astro                <-- Modal <dialog> con QR SVG dinámico sincronizado con el idioma activo
-│   │   ├── RepoCard.astro               <-- Tarjeta de proyecto
-│   │   ├── RepoShowcase.astro           <-- Hero, buscador en vivo, estadísticas y reconciliación con GitHub
-│   │   ├── StyleSwitcher.astro          <-- Selector de estilos visuales con previsualizadores vectoriales
-│   │   ├── TelemetryModal.astro         <-- Performance HUD (<dialog> con LCP, INP, CLS, FCP, FPS y tema/idioma)
-│   │   ├── ThemeBackgroundFx.astro      <-- Escenas vectoriales y partículas para Aurora, Cyberpunk y Japón
-│   │   └── ThemeBackgroundFxHidden.astro <-- Escenas bajo demanda para Voynich, Antiguo y Mixteca
-│   ├── config/
-│   │   ├── cv.ts                         <-- Fuente de datos del currículum
-│   │   ├── i18n.ts                       <-- Diccionario bilingüe completo y formateo de tiempos
-│   │   ├── site.ts                       <-- Configuración global, URLs, cuenta de GitHub y paleta de lenguajes
-│   │   └── themes.ts                     <-- Metadatos de los 6 temas (3 seleccionables + 3 secretos)
-│   ├── data/
-│   │   └── cv.json                       <-- Fuente única estructurada del CV para web e impresión
-│   ├── layouts/
-│   │   └── BaseLayout.astro              <-- Layout maestro con script anti-FOUC, filtros SVG, Schema.org y scroll FX
-│   ├── pages/
-│   │   ├── 404.astro                     <-- Página de error 404 integrada con el sistema de temas
-│   │   ├── index.astro                   <-- Portada principal + datos estructurados JSON-LD (Person / ItemList)
-│   │   ├── robots.txt.ts                 <-- Generación dinámica de directivas para rastreadores
-│   │   ├── site.webmanifest.ts           <-- Manifiesto PWA dinámico
-│   │   └── sitemap.xml.ts                <-- Sitemap XML generado en compilación
-│   ├── styles/
-│   │   └── global.css                   <-- Design tokens, animaciones por tema, parallax y modo rendimiento móvil
-│   ├── utils/
-│   │   ├── clipboard.ts                 <-- Copiado al portapapeles con fallback legacy y restauración de foco
-│   │   ├── deeplink.ts                  <-- Lectura, construcción y sincronización de ?lang y ?theme
-│   │   ├── dialog.ts                    <-- Cierre animado top-layer, light-dismiss y escape HTML compartido
-│   │   ├── github.ts                    <-- Cliente GitHub API (build) y normalización de URLs/slugs
-│   │   ├── print.ts                     <-- Descarga directa de cv-es.pdf / cv-en.pdf e impresión A4 según idioma
-│   │   └── qr.ts                        <-- Generador vectorial SVG de códigos QR (nivel de corrección Q)
-│   └── env.d.ts                         <-- Tipos globales de Astro
-├── README.md                            <-- Documentación técnica del proyecto
-├── astro.config.mjs                     <-- Configuración de Astro 5, Tailwind 4 y compresión HTML
-├── package-lock.json                    <-- Lockfile de dependencias
-├── package.json                         <-- Dependencias y pipeline npm run build
-└── tsconfig.json                        <-- TypeScript estricto y alias @/
-```
-
----
-
-## 3. Sincronización con GitHub y Previews
-
-El portafolio está vinculado a mi identificador inmutable de GitHub (`252066933`) para evitar desincronizaciones ante cambios de nombre de usuario, biografía o repositorios.
-
-- **Sincronización con GitHub (`<repo-showcase>`)**: En cada build se obtienen perfil, repositorios, estrellas, forks, porcentajes reales de lenguajes y el orden exacto de los repositorios fijados (**`Pinned`**) en el perfil. En el navegador se vuelve a consultar la API pública de GitHub respetando el orden fijado y reflejando cambios al instante sin esperar al siguiente despliegue.
-- **Previews (`scripts/generate-repo-thumbs.mjs`)**: Para los repositorios con web desplegada Playwright lanza Chromium headless, espera a que la página estabilice fuentes/animaciones y genera capturas WebP (`640×360` y `420×236`). En repositorios de solo código, Satori + Resvg renderizan una carátula estilo terminal recopilando estadísticas del proyecto.
-
----
-
-## 4. Estilos, Deeplinks y Accesibilidad
-
-- **Script de pintado (`BaseLayout.astro`)**: Resuelve `?lang=` (o `?theme=`) de la URL y `localStorage` antes del primer renderizado para evitar parpadeos de idioma o tema, aplicando `theme-color` y cargando tipografías externas únicamente cuando el usuario las necesite.
-- **Deeplinks y QRs**: Se soportan `?lang=es|en`, `?theme=aurora|cyberpunk|japon` así como los estilos ocultos `?theme=voynich|antiguo|mixteca`, aplicando el tema en la sesión sin persistirlo tras recargar. También se soportan anclas directas como `#proyectos` o `#sobre-mi`. Con los idiomas se regenera en el cliente el SVG del código QR y se ajusta el enlace copiable del pie.
-- **Generación automática de CVs en PDF (`generate-cv-pdfs.mjs` + `PrintCv.astro`)**: A partir de la fuente única [`src/data/cv.json`](src/data/cv.json) y los repositorios fijados de GitHub, Playwright renderiza en cada build `cv-es.pdf` y `cv-en.pdf` en **A4 doble cara** fija con el fondo real **Aurora** y enlaces clicable en contacto y proyectos.
-- **Accesibilidad**: Navegación completa por teclado (`Ctrl+K` o `⌘ K` para abrir el menu de accesos directos) y notificaciones tipo toast (`role="status"`, `aria-live="polite"`) al copiar el correo, enlaces, cambiar de idioma o desbloquear los estilos ocultos...
-
----
-
-## 5. SEO y Rendimiento
-
-- **Datos estructurados en `Schema.org`**: Emisión en [`src/pages/index.astro`](src/pages/index.astro) de `WebSite`, `ProfilePage`, `Person` e `ItemList` para los proyectos publicados.
-- **Metadatos**: Tarjetas `og.png` (`1200×630`), `canonical`, `sitemap.xml`, `robots.txt` y `site.webmanifest`.
-- **Pantallas táctiles**: Se desactivan partículas decorativas pesadas, filtros SVG y el parallax continuo para mantener una frecuencia de refresco estable en todo tipo de dispositivos.
-
----
-
-## 6. Despliegue local
-
+## Comandos
 ```bash
-git clone https://github.com/arixlariel/portfolio.git
-cd portfolio
-npm install
-npm run dev
+npm run dev        # Servidor local de desarrollo
+npm run check      # Comprobación rápida de tipos (tsc --noEmit)
+npm run build      # Pipeline completo de producción (OG + thumbs + Astro + self-thumb + CV PDFs)
+npm run test:e2e   # Suite Playwright E2E (Knockout, Quickies, Quiet Contact, ES/EN, CV Dialog y Preview 1:1)
 ```

@@ -1,9 +1,13 @@
 ---
-import CvSection from '@/components/CvSection.astro';
 import PrintCv from '@/components/PrintCv.astro';
-import RepoShowcase from '@/components/RepoShowcase.astro';
 import { cvConfig } from '@/config/cv';
 import { getFullUrl, siteConfig } from '@/config/site';
+import QuietContact from '@/features/contact/QuietContact.astro';
+import CvDialog from '@/features/cv-dialog/CvDialog.astro';
+import HeroSection from '@/features/hero/HeroSection.astro';
+import StudioHud from '@/features/hud/StudioHud.astro';
+import QuickiesSection from '@/features/quickies/QuickiesSection.astro';
+import WorksStage from '@/features/works/WorksStage.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { fetchPortfolioData } from '@/utils/github';
 
@@ -105,10 +109,14 @@ const schemaData = {
   description={siteConfig.description}
   preloadImageUrl={repos[0]?.thumbUrl}
   preloadImageSrcSet={repos[0] ? `${repos[0].thumbSmallUrl} 320w, ${repos[0].thumbUrl} 640w` : undefined}
-  preloadImageSizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 46vw, (max-width: 1279px) 31vw, 23vw"
+  preloadImageSizes="(max-width: 860px) 92vw, 50vw"
   schemaData={schemaData}
 >
-  <RepoShowcase profile={profile} repos={repos} />
-  <CvSection />
+  <StudioHud />
+  <HeroSection profile={profile} />
+  <WorksStage repos={repos} />
+  <QuickiesSection />
+  <QuietContact />
+  <CvDialog slot="overlays" />
   <PrintCv slot="print-cv" repos={repos} />
 </BaseLayout>

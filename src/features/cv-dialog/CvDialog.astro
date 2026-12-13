@@ -1,0 +1,201 @@
+---
+import cvData from '@/data/cv.json';
+
+const loc = cvData.locales.es;
+---
+
+<dialog
+  id="cv-dialog"
+  class="cv-dialog"
+  closedby="any"
+  aria-labelledby="cv-dialog-title"
+>
+  <div class="cv-bar">
+    <span id="cv-dialog-title" data-i18n="cvDialogTitle">DOSSIER // ARIEL BUSTILLO LEÓN</span>
+    <div class="cv-bar-actions">
+      <button type="button" data-print-cv class="clay-btn" data-i18n="cvDialogDownload">PDF</button>
+      <button type="button" data-trigger-print class="clay-btn" data-i18n="cvDialogPrint">Imprimir</button>
+      <button
+        type="button"
+        data-close-cv-dialog
+        data-i18n-aria="cvDialogCloseAria"
+        aria-label="Cerrar dossier CV"
+        class="clay-btn clay-btn-dark"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <div class="cv-body">
+    <p class="cv-meta">
+      <strong data-i18n="cvLocation">{loc.location}</strong> · {cvData.email}
+    </p>
+    <p class="cv-about" data-i18n="cvAbout">{loc.about}</p>
+
+    <div class="cv-grid">
+      <div>
+        <h3 class="cv-col-title" data-i18n="quickiesExperienceTitle">Experiencia</h3>
+        <ul class="cv-list">
+          {loc.experience.map((item, idx) => (
+            <li data-cv-exp-idx={idx}>
+              <strong data-cv-item-title>{item.title}</strong>
+              <span class="cv-sub">
+                <span data-cv-item-inst>{item.institution}</span> · <span data-cv-item-period>{item.period}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="cv-col-title" data-i18n="quickiesEducationTitle">Educación y certificaciones</h3>
+        <ul class="cv-list">
+          {loc.education.map((item, idx) => (
+            <li data-cv-edu-idx={idx}>
+              <strong data-cv-item-title>{item.title}</strong>
+              <span class="cv-sub">
+                <span data-cv-item-inst>{item.institution}</span> · <span data-cv-item-period>{item.period}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  dialog.cv-dialog {
+    width: min(920px, calc(100vw - 24px));
+    max-height: 90dvh;
+    margin: auto;
+    padding: 0;
+    border: 3.5px solid #111114;
+    border-radius: 24px;
+    box-shadow: 10px 10px 0 #111114;
+    background: #FFFDF7;
+    color: #111114;
+    overflow: hidden;
+  }
+
+  dialog.cv-dialog::backdrop {
+    background: rgba(8, 8, 10, 0.8);
+    backdrop-filter: blur(8px);
+  }
+
+  .cv-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 20px;
+    background: var(--accent);
+    border-bottom: 3px solid #111114;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  .cv-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cv-body {
+    padding: clamp(20px, 3vw, 28px);
+    overflow-y: auto;
+    max-height: calc(90dvh - 68px);
+    line-height: 1.65;
+  }
+
+  .cv-meta {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .cv-about {
+    margin: 0 0 22px;
+    font-size: 0.96rem;
+    color: #24242C;
+  }
+
+  .cv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .cv-col-title {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+  }
+
+  .cv-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cv-list li {
+    font-size: 0.9rem;
+  }
+
+  .cv-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: #444452;
+  }
+</style>
+
+<script>
+  import { closeDialogGracefully, wireDialogDismiss } from '@/utils/dialog';
+  import { triggerPrintCv } from '@/utils/print';
+
+  const dialog = document.getElementById('cv-dialog') as HTMLDialogElement | null;
+  let lastTrigger: HTMLElement | null = null;
+
+  async function closeCv() {
+    if (!dialog) return;
+    document.documentElement.classList.remove('is-cv-open');
+    await closeDialogGracefully(dialog);
+    lastTrigger?.focus({ preventScroll: true });
+    lastTrigger = null;
+  }
+
+  if (dialog) {
+    wireDialogDismiss(dialog, () => void closeCv());
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('is-cv-open');
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Element | null;
+      const openBtn = target?.closest<HTMLElement>('[data-open-cv-dialog]');
+      if (openBtn) {
+        lastTrigger = openBtn;
+        document.documentElement.classList.add('is-cv-open');
+        if (!dialog.open) dialog.showModal();
+        return;
+      }
+
+      if (target?.closest('[data-close-cv-dialog]')) {
+        void closeCv();
+        return;
+      }
+
+      if (target?.closest('[data-trigger-print]')) {
+        void closeCv().then(() => triggerPrintCv());
+      }
+    });
+  }
+</script>
