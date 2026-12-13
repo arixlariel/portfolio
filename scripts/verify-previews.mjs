@@ -301,10 +301,20 @@ async function main() {
       );
 
       // Rapid multi-click -> Super-Star transformation check
+      // Dispatch rapid mouse pointerdown bursts in-page so slow Linux software WebGL frames cannot stretch CDP RTTs past the 1500ms window
       await page.mouse.move(480, 340);
-      for (let ci = 0; ci < 5; ci++) {
-        await page.mouse.click(480, 340);
-      }
+      await page.evaluate(() => {
+        for (let ci = 0; ci < 5; ci++) {
+          document.body.dispatchEvent(
+            new PointerEvent('pointerdown', {
+              pointerType: 'mouse',
+              clientX: 480,
+              clientY: 340,
+              bubbles: true,
+            }),
+          );
+        }
+      });
       await page.waitForFunction(
         () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'superstar',
         undefined,
