@@ -2,7 +2,7 @@ const rawSite = (
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
   import.meta.env.SITE ||
-  'https://portfolio.vercel.app'
+  'https://arixlariel.vercel.app'
 ).replace(/\/+$/, '');
 const rawBase = process.env.BASE_PATH || import.meta.env.BASE_URL || '/';
 const normalizedBase =

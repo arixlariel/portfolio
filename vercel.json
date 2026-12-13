@@ -3,22 +3,25 @@
   "framework": "astro",
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
-  "trailingSlash": true,
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    }
-  ],
+  "cleanUrls": true,
+  "regions": ["cdg1"],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-DNS-Prefetch-Control", "value": "on" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
       ]
     },
     {
@@ -40,7 +43,7 @@
       ]
     },
     {
-      "source": "/(cv-es\\.pdf|cv-en\\.pdf|sitemap\\.xml|robots\\.txt|site\\.webmanifest)",
+      "source": "/(cv-es\\.pdf|cv-en\\.pdf|sitemap\\.xml|robots\\.txt|site\\.webmanifest|preview-manifest\\.json)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
       ]

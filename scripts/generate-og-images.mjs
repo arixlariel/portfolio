@@ -26,7 +26,7 @@ const FALLBACK_AVATAR = 'https://avatars.githubusercontent.com/u/252066933?v=4';
 const SITE_URL = (
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
-  'https://portfolio.vercel.app'
+  'https://arixlariel.vercel.app'
 ).replace(/\/+$/, '');
 const SITE_DISPLAY_HOST = SITE_URL.replace(/^https?:\/\//, '');
 

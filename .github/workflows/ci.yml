@@ -38,7 +38,7 @@ jobs:
 
       - name: Build Open Graph card, live screenshots, static Astro 5 site, and CV PDFs
         env:
-          SITE_URL: ${{ vars.VERCEL_PRODUCTION_URL || 'https://portfolio.vercel.app' }}
+          SITE_URL: ${{ vars.VERCEL_PRODUCTION_URL || 'https://arixlariel.vercel.app' }}
           BASE_PATH: "/"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build

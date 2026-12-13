@@ -1,4 +1,4 @@
-<canvas id="psychedelic-cursor" aria-hidden="true"></canvas>
+<canvas id="psychedelic-cursor" popover="manual" aria-hidden="true"></canvas>
 
 <style>
   #psychedelic-cursor {
@@ -6,14 +6,26 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+    overflow: visible;
     z-index: 60;
     pointer-events: none;
     display: block;
   }
 
+  #psychedelic-cursor:popover-open {
+    display: block;
+  }
+
   @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-    #psychedelic-cursor {
-      display: none;
+    #psychedelic-cursor,
+    #psychedelic-cursor:popover-open {
+      display: none !important;
     }
   }
 </style>
@@ -213,10 +225,46 @@
 
       let interactiveRects: AvoidRect[] = [];
       let lastRectRefresh = 0;
+      let rectsDirty = true;
+
+      const promoteCursorTopLayer = () => {
+        if (!canvas || typeof canvas.showPopover !== 'function') return;
+        try {
+          if (canvas.matches(':popover-open')) {
+            canvas.hidePopover();
+          }
+          canvas.showPopover();
+        } catch {
+          // Ignore if element is disconnected or popover API is unavailable
+        }
+      };
+
+      promoteCursorTopLayer();
+
+      const dialogObserver = new MutationObserver((mutations) => {
+        rectsDirty = true;
+        for (const m of mutations) {
+          if (m.type === 'attributes' && m.attributeName === 'open') {
+            const target = m.target as HTMLDialogElement;
+            if (target.open) {
+              promoteCursorTopLayer();
+            }
+          }
+        }
+      });
+      dialogObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['open'],
+        subtree: true,
+      });
+      window.addEventListener('scroll', () => { rectsDirty = true; }, { passive: true });
+      window.addEventListener('resize', () => { rectsDirty = true; }, { passive: true });
 
       const refreshInteractiveRects = (now: number, force = false) => {
-        if (!force && now - lastRectRefresh < 180) return;
+        if (!force && !rectsDirty && now - lastRectRefresh < 650) return;
+        if (!force && now - lastRectRefresh < 120) return;
         lastRectRefresh = now;
+        rectsDirty = false;
         const openDialog = document.querySelector<HTMLDialogElement>('dialog[open]');
         const root: ParentNode = openDialog || document;
         const nodes = root.querySelectorAll<HTMLElement>(INTERACTIVE_SEL);
@@ -758,8 +806,7 @@
 
         // Read continuous scroll & dark progress from ClayStage
         const shared = (window as Window & { __studioScroll?: StudioScrollState }).__studioScroll;
-        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const rawScroll = shared ? shared.scroll : Math.min(1, Math.max(0, window.scrollY / maxS));
+        const rawScroll = shared ? shared.scroll : 0;
         const rawDark = shared ? shared.dark : document.body.classList.contains('is-quiet') ? 1 : 0;
         const colorAlpha = 1 - Math.exp(-8 * dt);
         smoothScroll += (rawScroll - smoothScroll) * colorAlpha;

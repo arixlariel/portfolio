@@ -19,7 +19,7 @@ const publicManifestPath = path.join(rootDir, 'public', 'preview-manifest.json')
 const PORTFOLIO_ORIGIN = (
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
-  'https://portfolio.vercel.app'
+  'https://arixlariel.vercel.app'
 )
   .replace(/\/+$/, '')
   .toLowerCase();

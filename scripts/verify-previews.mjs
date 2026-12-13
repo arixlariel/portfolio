@@ -632,10 +632,23 @@ async function main() {
           };
         });
         const heights = notes.map((n) => n.h);
+        const slabRect = slab?.getBoundingClientRect();
+        const corkRect = document.querySelector('.pinboard-slab-cork')?.getBoundingClientRect();
+        const rivetRect = document.querySelector('.board-rivet--tl')?.getBoundingClientRect();
+        const rivetInWoodFrame = Boolean(
+          slabRect &&
+            corkRect &&
+            rivetRect &&
+            rivetRect.left + rivetRect.width * 0.5 > slabRect.left &&
+            rivetRect.left + rivetRect.width * 0.5 < corkRect.left &&
+            rivetRect.top + rivetRect.height * 0.5 > slabRect.top &&
+            rivetRect.top + rivetRect.height * 0.5 < corkRect.top,
+        );
         return {
           maskImg,
           hasRim,
           wallAlign,
+          rivetInWoodFrame,
           maxGap: Math.max(...notes.map((n) => n.gap)),
           heightSpread: Math.max(...heights) - Math.min(...heights),
         };
@@ -645,6 +658,7 @@ async function main() {
         `Expected broken pinboard mask-image, got: ${pinboardChecks.maskImg}`,
       );
       assert.equal(pinboardChecks.hasRim, true, 'Expected torn cork rim SVG overlay inside pinboard');
+      assert.equal(pinboardChecks.rivetInWoodFrame, true, 'Corner screw must be centered inside the wooden frame, not the cork');
       assert.notEqual(pinboardChecks.wallAlign, 'stretch', `Expected .pin-wall align-items not to stretch, got ${pinboardChecks.wallAlign}`);
       assert.ok(pinboardChecks.maxGap <= 22, `Expected tight subtitle spacing inside pin notes (<=22px), got ${pinboardChecks.maxGap.toFixed(1)}px`);
       assert.ok(pinboardChecks.heightSpread >= 10, `Expected pin notes to adapt height to content (spread >=10px), got ${pinboardChecks.heightSpread.toFixed(1)}px`);
@@ -778,9 +792,23 @@ async function main() {
       const aboutEn = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
       assert.ok(aboutEn.length > 20 && !aboutEn.endsWith('.'), `Profile description (EN) must not end with a period: ${aboutEn}`);
 
-      // CV Dialog check (full dossier: highlights + languages + exp + edu)
+      // CV Dialog check (full dossier: highlights + languages + exp + edu + alien top-layer + user-select)
       await page.locator('[data-open-cv-dialog]').first().click();
       await page.waitForSelector('#cv-dialog[open]', { timeout: 3000 });
+      const topLayerAndSelect = await page.evaluate(() => {
+        const cursor = document.getElementById('psychedelic-cursor');
+        const emailInput = document.querySelector('#contact input[type="email"]');
+        return {
+          cursorPopoverOpen: Boolean(cursor && cursor.matches(':popover-open')),
+          cursorDisplay: cursor ? getComputedStyle(cursor).display : '',
+          bodyUserSelect: getComputedStyle(document.body).userSelect || getComputedStyle(document.body).webkitUserSelect,
+          inputUserSelect: emailInput ? (getComputedStyle(emailInput).userSelect || getComputedStyle(emailInput).webkitUserSelect) : '',
+        };
+      });
+      assert.equal(topLayerAndSelect.cursorPopoverOpen, true, 'Psychedelic cursor must remain in top-layer (:popover-open) above CV Dialog');
+      assert.equal(topLayerAndSelect.cursorDisplay, 'block', 'Psychedelic cursor must stay visible above CV Dialog');
+      assert.equal(topLayerAndSelect.bodyUserSelect, 'none', 'Studio text must be non-selectable (user-select: none)');
+      assert.equal(topLayerAndSelect.inputUserSelect, 'text', 'Contact inputs must remain selectable');
       assert.equal(await page.locator('#cv-dialog [data-cv-highlight-idx]').count(), 14, 'CV Dialog must render all 14 highlights');
       assert.equal(await page.locator('#cv-dialog [data-cv-lang-idx]').count(), 3, 'CV Dialog must render all 3 languages');
       await page.locator('[data-close-cv-dialog]').click();

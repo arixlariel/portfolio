@@ -195,9 +195,9 @@ const initialCloneIndices = [0, 1, 2];
                 d="M 0.72,0.455 L 0.78,0.432 L 0.845,0.448 L 0.882,0.492 L 0.862,0.548 L 0.805,0.568 L 0.742,0.546 L 0.708,0.502 Z"
                 fill="black"
               />
-              <!-- 4. Jagged left-edge bite cutting through frame & cork -->
+              <!-- 4. Jagged left-edge bite cutting through frame & cork (below Education tag so its pin sits on solid cork) -->
               <path
-                d="M -0.04,0.495 L 0.055,0.512 L 0.088,0.548 L 0.062,0.588 L 0.078,0.618 L 0.028,0.642 L -0.04,0.652 Z"
+                d="M -0.04,0.725 L 0.055,0.742 L 0.088,0.778 L 0.062,0.818 L 0.078,0.848 L 0.028,0.872 L -0.04,0.882 Z"
                 fill="black"
               />
               <!-- 5. Torn lower-right hole revealing 3D sculpture beneath Education -->
@@ -231,7 +231,7 @@ const initialCloneIndices = [0, 1, 2];
                   <path d="M 870,-30 L 1040,-30 L 1040,160 L 960,140 L 940,90 L 900,110 L 880,50 L 850,20 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 300,35 L 355,25 L 388,62 L 368,102 L 318,112 L 286,78 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 720,455 L 780,432 L 845,448 L 882,492 L 862,548 L 805,568 L 742,546 L 708,502 Z" vector-effect="non-scaling-stroke" />
-                  <path d="M -40,495 L 55,512 L 88,548 L 62,588 L 78,618 L 28,642 L -40,652 Z" vector-effect="non-scaling-stroke" />
+                  <path d="M -40,725 L 55,742 L 88,778 L 62,818 L 78,848 L 28,872 L -40,882 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 815,855 L 875,838 L 922,876 L 908,934 L 852,952 L 802,916 Z" vector-effect="non-scaling-stroke" />
                 </g>
                 <!-- Dark inner cork/wood thickness wall -->
@@ -239,7 +239,7 @@ const initialCloneIndices = [0, 1, 2];
                   <path d="M 870,-30 L 1040,-30 L 1040,160 L 960,140 L 940,90 L 900,110 L 880,50 L 850,20 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 300,35 L 355,25 L 388,62 L 368,102 L 318,112 L 286,78 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 720,455 L 780,432 L 845,448 L 882,492 L 862,548 L 805,568 L 742,546 L 708,502 Z" vector-effect="non-scaling-stroke" />
-                  <path d="M -40,495 L 55,512 L 88,548 L 62,588 L 78,618 L 28,642 L -40,652 Z" vector-effect="non-scaling-stroke" />
+                  <path d="M -40,725 L 55,742 L 88,778 L 62,818 L 78,848 L 28,872 L -40,882 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 815,855 L 875,838 L 922,876 L 908,934 L 852,952 L 802,916 Z" vector-effect="non-scaling-stroke" />
                 </g>
                 <!-- Crisp neo-brutalist ink outline along every torn tooth -->
@@ -247,7 +247,7 @@ const initialCloneIndices = [0, 1, 2];
                   <path d="M 870,-30 L 1040,-30 L 1040,160 L 960,140 L 940,90 L 900,110 L 880,50 L 850,20 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 300,35 L 355,25 L 388,62 L 368,102 L 318,112 L 286,78 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 720,455 L 780,432 L 845,448 L 882,492 L 862,548 L 805,568 L 742,546 L 708,502 Z" vector-effect="non-scaling-stroke" />
-                  <path d="M -40,495 L 55,512 L 88,548 L 62,588 L 78,618 L 28,642 L -40,652 Z" vector-effect="non-scaling-stroke" />
+                  <path d="M -40,725 L 55,742 L 88,778 L 62,818 L 78,848 L 28,872 L -40,882 Z" vector-effect="non-scaling-stroke" />
                   <path d="M 815,855 L 875,838 L 922,876 L 908,934 L 852,952 L 802,916 Z" vector-effect="non-scaling-stroke" />
                 </g>
                 <!-- Radiating hairline wood/cork fracture cracks -->
@@ -256,8 +256,8 @@ const initialCloneIndices = [0, 1, 2];
                   <path d="M 880,50 L 832,68" vector-effect="non-scaling-stroke" />
                   <path d="M 720,455 L 682,424 L 660,432" vector-effect="non-scaling-stroke" />
                   <path d="M 862,548 L 904,578" vector-effect="non-scaling-stroke" />
-                  <path d="M 88,548 L 136,536 L 154,552" vector-effect="non-scaling-stroke" />
-                  <path d="M 78,618 L 116,650" vector-effect="non-scaling-stroke" />
+                  <path d="M 88,778 L 136,766 L 154,782" vector-effect="non-scaling-stroke" />
+                  <path d="M 78,848 L 116,880" vector-effect="non-scaling-stroke" />
                   <path d="M 815,855 L 774,832" vector-effect="non-scaling-stroke" />
                   <path d="M 388,62 L 424,52" vector-effect="non-scaling-stroke" />
                 </g>
@@ -710,9 +710,10 @@ const initialCloneIndices = [0, 1, 2];
   }
 
   .pinboard-slab {
+    --frame-w: clamp(14px, 1.8vw, 20px);
     position: absolute;
     inset: 0;
-    padding: clamp(10px, 1.5vw, 16px);
+    padding: var(--frame-w);
     border-radius: 26px;
     border: 3.5px solid #111114;
     background: linear-gradient(145deg var(--in-oklab), #9B6C43 0%, #7C512D 50%, #92633B 100%);
@@ -787,7 +788,7 @@ const initialCloneIndices = [0, 1, 2];
   }
 
   .pinboard-patch-tape--left {
-    top: 47.5%;
+    top: 70.5%;
     left: -6px;
     width: 64px;
     background: #FF5E99;
@@ -796,8 +797,8 @@ const initialCloneIndices = [0, 1, 2];
 
   .board-rivet {
     position: absolute;
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
     border-radius: 999px;
     background: radial-gradient(circle at 32% 30%, #FFF8E7 0 22%, #C4A173 58%, #5C3D21 100%);
     border: 1.8px solid #111114;
@@ -819,9 +820,9 @@ const initialCloneIndices = [0, 1, 2];
     transform: translateY(-50%) rotate(var(--slot-rot, -32deg));
   }
 
-  .board-rivet--tl { top: 22px; left: 22px; --slot-rot: -28deg; }
-  .board-rivet--bl { bottom: 22px; left: 22px; --slot-rot: 18deg; }
-  .board-rivet--br { bottom: 22px; right: 22px; --slot-rot: -54deg; }
+  .board-rivet--tl { top: calc(var(--frame-w) * 0.5); left: calc(var(--frame-w) * 0.5); transform: translate(-50%, -50%); --slot-rot: -28deg; }
+  .board-rivet--bl { bottom: calc(var(--frame-w) * 0.5); left: calc(var(--frame-w) * 0.5); transform: translate(-50%, 50%); --slot-rot: 18deg; }
+  .board-rivet--br { bottom: calc(var(--frame-w) * 0.5); right: calc(var(--frame-w) * 0.5); transform: translate(50%, 50%); --slot-rot: -54deg; }
 
   .pinboard-surface {
     position: relative;
@@ -1342,6 +1343,19 @@ const initialCloneIndices = [0, 1, 2];
 
     let lastFrame = performance.now();
     let tabVisible = !document.hidden;
+    let ribbonsVisible = true;
+    if (ribbonsWrap && typeof IntersectionObserver !== 'undefined') {
+      const ribbonObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          ribbonsVisible = entry.isIntersecting;
+          if (ribbonsVisible) lastFrame = performance.now();
+        },
+        { rootMargin: '140px 0px' },
+      );
+      ribbonObserver.observe(ribbonsWrap);
+    }
     document.addEventListener('visibilitychange', () => {
       tabVisible = !document.hidden;
       if (tabVisible) lastFrame = performance.now();
@@ -1349,7 +1363,7 @@ const initialCloneIndices = [0, 1, 2];
 
     const stepRibbons = (now: number) => {
       requestAnimationFrame(stepRibbons);
-      if (!tabVisible) return;
+      if (!tabVisible || !ribbonsVisible) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) * 0.001));
       lastFrame = now;
       const globallyPaused = Boolean(ribbonsWrap?.classList.contains('is-paused'));

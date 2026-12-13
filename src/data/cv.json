@@ -4,7 +4,7 @@
   "email": "arielbustilloleon@gmail.com",
   "githubUrl": "https://github.com/arixlariel",
   "linkedinUrl": "https://www.linkedin.com/in/ariel-bustillo-leon",
-  "portfolioUrl": "https://portfolio.vercel.app/",
+  "portfolioUrl": "https://arixlariel.vercel.app/",
   "programmingLanguages": ["C", "C++", "ASM", "VHDL"],
   "highlightMeta": [
     { "kind": "lang", "showDot": true },
@@ -127,7 +127,7 @@
         "experience": "04 // EXPERIENCIA",
         "languages": "05 // IDIOMAS",
         "projects": "06 // PROYECTOS",
-        "footerUrl": "portfolio.vercel.app",
+        "footerUrl": "arixlariel.vercel.app",
         "page1Of2": "1 / 2",
         "page2Of2": "2 / 2",
         "fallbackDesc": "Proyecto open source en desarrollo en GitHub."
@@ -237,7 +237,7 @@
         "experience": "04 // EXPERIENCE",
         "languages": "05 // LANGUAGES",
         "projects": "06 // PROJECTS",
-        "footerUrl": "portfolio.vercel.app",
+        "footerUrl": "arixlariel.vercel.app",
         "page1Of2": "1 / 2",
         "page2Of2": "2 / 2",
         "fallbackDesc": "Open source project in active development on GitHub."

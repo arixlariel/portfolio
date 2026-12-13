@@ -21,7 +21,7 @@ function escapeHtml(raw: string): string {
 
 function getAllowedOrigins(request: Request): Set<string> {
   const allowed = new Set<string>([
-    'https://portfolio.vercel.app',
+    'https://arixlariel.vercel.app',
     'http://localhost:4321',
     'http://127.0.0.1:4321',
     'http://localhost:3000',
@@ -65,6 +65,13 @@ function buildCorsHeaders(request: Request): Record<string, string> {
 }
 
 function isRateLimited(ip: string, now: number): boolean {
+  if (ipHits.size > 200) {
+    for (const [key, timestamps] of ipHits) {
+      const valid = timestamps.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (valid.length === 0) ipHits.delete(key);
+      else ipHits.set(key, valid);
+    }
+  }
   const recent = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
   if (recent.length >= RATE_MAX_REQUESTS) {
     ipHits.set(ip, recent);
