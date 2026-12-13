@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Portafolio interactivo de arixlariel sincronizado automáticamente con GitHub (Astro 5, Tailwind CSS 4 y Web Components)",
   "scripts": {
     "dev": "astro dev",

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-13T19:23:11.841Z",
-  "origin": "https://portfolio.vercel.app",
+  "origin": "https://arixlariel.vercel.app",
   "entries": {
     "dr8p": {
       "slug": "dr8p",
@@ -55,8 +55,8 @@
     },
     "portfolio": {
       "slug": "portfolio",
-      "url": "https://arixlariel.github.io/portfolio/",
-      "finalUrl": "https://arixlariel.github.io/portfolio/",
+      "url": "https://arixlariel.vercel.app/",
+      "finalUrl": "https://arixlariel.vercel.app/",
       "mode": "blocked",
       "httpStatus": 200,
       "reason": "self-portfolio",

@@ -11,7 +11,8 @@ const BASE_PATH = process.env.BASE_PATH || '/';
 export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
+  compressHTML: true,
   output: 'static',
   vite: {
     plugins: [tailwindcss()],
