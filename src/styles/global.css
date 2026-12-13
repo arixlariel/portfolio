@@ -3,6 +3,7 @@
 :root {
   --in-oklab: ;
   --in-oklch: ;
+  --quiet-progress: 0;
   --bg-color: #FAF9F5;
   --ink: #111114;
   --ink-muted: #2F2F38;

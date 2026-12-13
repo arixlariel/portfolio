@@ -258,6 +258,27 @@ async function main() {
       assert.equal(insideCvBtn, false, 'Psychedelic eye center must not sit on top of clickable CV button');
       await maybeShot(page, 'desktop-cursor-dodge');
 
+      // Rapid multi-click -> Super-Star transformation check
+      await page.mouse.move(480, 340);
+      for (let ci = 0; ci < 5; ci++) {
+        await page.mouse.click(480, 340);
+        await page.waitForTimeout(45);
+      }
+      await page.waitForTimeout(220);
+      const superMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
+      assert.equal(superMode, 'superstar', '5 rapid clicks must trigger superstar transformation');
+      await maybeShot(page, 'desktop-cursor-superstar');
+
+      // Vigorous mouse shake -> Dizzy spiral-eye transformation check
+      for (let si = 0; si < 8; si++) {
+        await page.mouse.move(si % 2 === 0 ? 410 : 620, 350);
+        await page.waitForTimeout(28);
+      }
+      await page.waitForTimeout(220);
+      const dizzyMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
+      assert.equal(dizzyMode, 'dizzy', 'Vigorous mouse shake must trigger dizzy spiral transformation');
+      await maybeShot(page, 'desktop-cursor-dizzy');
+
       // HUD geometry + WCAG 2.5.3 + ES/EN sizing & dual-color thumb check
       const langAria = await page.locator('[data-lang-toggle]').getAttribute('aria-label');
       assert.ok(langAria && langAria.includes('ES / EN'), `Expected lang toggle aria-label to include "ES / EN", got: ${langAria}`);
@@ -363,7 +384,7 @@ async function main() {
       const remainingKnocked = await page.locator('[data-work-row].is-knocked').count();
       assert.equal(remainingKnocked, 0, 'All knocked rows must return after clicking Back');
 
-      // Quickies section check (chaotic board + dual ribbons + shuffle & pause controls)
+      // Quickies section check (corkboard pinboard, draggable infinite ribbons, shuffle & pause controls)
       await page.locator('#quickies').scrollIntoViewIfNeeded();
       await page.mouse.move(480, 320);
       await page.waitForTimeout(450);
@@ -373,22 +394,66 @@ async function main() {
       assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Quickies must render all 3 languages');
       assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Quickies must render all 5 experience items');
       assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Quickies must render all 5 education items');
-      await page.locator('[data-chaos-shuffle]').click();
-      assert.equal(await page.locator('#chaos-board').getAttribute('data-shuffled'), '1', 'Chaos shuffle button must update board state');
+      assert.equal(await page.locator('[data-pinboard] .pushpin').count(), 10, 'Pinboard must render 10 pushpins for Experience + Education notes');
+      const eduTitleEs = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
+      assert.equal(eduTitleEs?.trim(), 'Educación', 'Education section title must be renamed to "Educación"');
+
+      // Infinite ribbon coverage + manual pointer drag/scrub check
+      const ribbonStats = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('[data-ribbon-band]')).map((band) => {
+          const track = band.querySelector('[data-ribbon-track]');
+          return {
+            copies: Number(band.dataset.ribbonCopies || '0'),
+            trackW: track ? track.getBoundingClientRect().width : 0,
+            bandW: band.getBoundingClientRect().width,
+            offset: Number(band.dataset.ribbonOffset || '0'),
+          };
+        }),
+      );
+      assert.equal(ribbonStats.length, 2, 'Expected 2 kinetic ribbon bands');
+      for (const rs of ribbonStats) {
+        assert.ok(rs.copies >= 4, `Expected >=4 ribbon group copies for gapless infinite scroll, got ${rs.copies}`);
+        assert.ok(rs.trackW >= rs.bandW * 2, `Ribbon track width (${rs.trackW}) must cover >= 2x band width (${rs.bandW})`);
+      }
+
       await page.locator('[data-ribbons-toggle]').click();
       assert.equal(
         await page.locator('.kinetic-ribbons').evaluate((el) => el.classList.contains('is-paused')),
         true,
         'Ribbons pause button must toggle .is-paused',
       );
+      const firstBandBox = await page.locator('[data-ribbon-band]').first().boundingBox();
+      assert.ok(firstBandBox, 'Expected first ribbon band boundingBox');
+      const offsetBeforeDrag = await page.locator('[data-ribbon-band]').first().evaluate((el) => Number(el.dataset.ribbonOffset || '0'));
+      await page.mouse.move(firstBandBox.x + 520, firstBandBox.y + firstBandBox.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(firstBandBox.x + 320, firstBandBox.y + firstBandBox.height / 2, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(80);
+      const offsetAfterDrag = await page.locator('[data-ribbon-band]').first().evaluate((el) => Number(el.dataset.ribbonOffset || '0'));
+      assert.notEqual(offsetAfterDrag, offsetBeforeDrag, 'Dragging a ribbon must scrub its offset even while paused');
       await page.locator('[data-ribbons-toggle]').click();
+
+      await page.locator('[data-chaos-shuffle]').click();
+      assert.equal(await page.locator('#chaos-board').getAttribute('data-shuffled'), '1', 'Chaos shuffle button must update board state');
       await maybeShot(page, 'desktop-quickies');
 
-      // Quiet Contact fade-to-black check
+      // Capture full pinboard view
+      await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(320);
+      await maybeShot(page, 'desktop-pinboard');
+
+      // Quiet Contact fade-to-black + smooth --quiet-progress brand cross-fade check
       await page.locator('#contact').scrollIntoViewIfNeeded();
       await page.waitForTimeout(700);
-      const isQuiet = await page.evaluate(() => document.body.classList.contains('is-quiet'));
-      assert.equal(isQuiet, true, 'Scrolling to #contact must trigger quiet dark mode (body.is-quiet)');
+      const quietMetrics = await page.evaluate(() => ({
+        isQuiet: document.body.classList.contains('is-quiet'),
+        quietProgress: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--quiet-progress') || '0'),
+        hasObsidianLayer: Boolean(document.querySelector('.hud-brand-obsidian')),
+      }));
+      assert.equal(quietMetrics.isQuiet, true, 'Scrolling to #contact must trigger quiet dark mode (body.is-quiet)');
+      assert.ok(quietMetrics.quietProgress > 0.85, `Expected --quiet-progress > 0.85 at #contact, got ${quietMetrics.quietProgress}`);
+      assert.equal(quietMetrics.hasObsidianLayer, true, 'Expected continuous obsidian cross-fade layer in .hud-brand');
       await maybeShot(page, 'desktop-contact-quiet');
 
       // ES -> EN switch check
@@ -396,6 +461,8 @@ async function main() {
       await page.waitForTimeout(180);
       const quickiesHeadingEn = await page.locator('#quickies-heading').textContent();
       assert.equal(quickiesHeadingEn?.trim(), 'About me, fast.');
+      const eduTitleEn = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
+      assert.equal(eduTitleEn?.trim(), 'Education', 'Education section title in EN must be "Education"');
 
       // CV Dialog check (full dossier: highlights + languages + exp + edu)
       await page.locator('[data-open-cv-dialog]').first().click();
@@ -459,6 +526,9 @@ async function main() {
       assert.ok(mobHud.lang.right < mobHud.cv.left, 'Mobile ES/EN and CV must not overlap');
       assert.ok(mobHud.cv.right <= mobHud.vw, 'Mobile CV button must stay inside viewport');
       await maybeShot(page, 'mobile-hero');
+      await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(260);
+      await maybeShot(page, 'mobile-pinboard');
 
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
       await openProjectPreview(page, new RegExp(firstEmbedSlug, 'i'));

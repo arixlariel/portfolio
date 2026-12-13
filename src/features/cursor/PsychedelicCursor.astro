@@ -24,6 +24,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   type Rgba = readonly [number, number, number, number];
+  type SpecialMode = 'none' | 'superstar' | 'dizzy';
 
   interface CursorPalette {
     body: Rgba;
@@ -118,7 +119,7 @@
   }
 
   function rgbaCss(c: Rgba, alphaMul = 1): string {
-    return `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${(c[3] * alphaMul).toFixed(3)})`;
+    return `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${Math.min(1, c[3] * alphaMul).toFixed(3)})`;
   }
 
   function sampleCursorPalette(scroll: number, dark: number): CursorPalette {
@@ -191,7 +192,8 @@
         vy: number;
         born: number;
         life: number;
-        kind: 'sweat' | 'spark' | 'bolt';
+        kind: 'sweat' | 'spark' | 'bolt' | 'emote';
+        glyph?: string;
         angle: number;
         size: number;
       }
@@ -268,29 +270,119 @@
         return { overlap, outOfBounds, threatX, threatY };
       };
 
+      // Iterative multi-rect projection so chained/adjacent clickables push the alien cleanly along their outer envelope
+      const pushOutOfObstacles = (x: number, y: number, clearance: number, edgeMargin: number) => {
+        let px = x;
+        let py = y;
+        let hit = false;
+        let normX = 0;
+        let normY = 0;
+        let threatX = x;
+        let threatY = y;
+        let minThreatDist = Infinity;
+
+        for (let pass = 0; pass < 3; pass++) {
+          let moved = false;
+          for (let i = 0; i < interactiveRects.length; i++) {
+            const r = interactiveRects[i];
+            const cx = Math.max(r.left, Math.min(px, r.right));
+            const cy = Math.max(r.top, Math.min(py, r.bottom));
+            let dx = px - cx;
+            let dy = py - cy;
+            let dist = Math.hypot(dx, dy);
+
+            if (dist < clearance) {
+              hit = true;
+              if (dist < minThreatDist) {
+                minThreatDist = dist;
+                threatX = cx;
+                threatY = cy;
+              }
+              if (dist < 0.001) {
+                // Deep inside rect: eject toward nearest rect edge
+                const dL = px - r.left;
+                const dR = r.right - px;
+                const dT = py - r.top;
+                const dB = r.bottom - py;
+                const m = Math.min(dL, dR, dT, dB);
+                if (m === dL) {
+                  dx = -1;
+                  dy = 0;
+                } else if (m === dR) {
+                  dx = 1;
+                  dy = 0;
+                } else if (m === dT) {
+                  dx = 0;
+                  dy = -1;
+                } else {
+                  dx = 0;
+                  dy = 1;
+                }
+                dist = 0;
+              } else {
+                dx /= dist;
+                dy /= dist;
+              }
+              const push = clearance - dist + 0.5;
+              px += dx * push;
+              py += dy * push;
+              normX += dx;
+              normY += dy;
+              moved = true;
+            }
+          }
+          px = Math.max(edgeMargin, Math.min(width - edgeMargin, px));
+          py = Math.max(edgeMargin, Math.min(height - edgeMargin, py));
+          if (!moved) break;
+        }
+
+        const nLen = Math.hypot(normX, normY);
+        if (nLen > 0.001) {
+          normX /= nLen;
+          normY /= nLen;
+        }
+        return { x: px, y: py, hit, normX, normY, threatX, threatY };
+      };
+
       let targetX = -240;
       let targetY = -240;
+      let lastPtrX = -240;
+      let lastPtrY = -240;
+      let prevPtrDx = 0;
+      let prevPtrDy = 0;
       let hasEntered = false;
       let isVisible = false;
       let hoverStrength = 0;
       let targetHover = 0;
       let dodgeStrength = 0;
-      let wasDodging = false;
       let startleBoost = 0;
       let pressBoost = 0;
       let orbitAngle = -Math.PI * 0.35;
+      let orbitDir = 1;
+      let lastOrbitBounceAt = 0;
+      let lastWrapSparkAt = 0;
+      let steerSide = 1;
+      let wasWrapping = false;
       let vx = 0;
       let vy = 0;
       let lastTickNow = performance.now();
       let blinkStart = -1000;
       let blinkDuration = 185;
       let nextBlinkAt = performance.now() + 2100;
-      let lastReactionAt = 0;
       let threatLookX = 0;
       let threatLookY = 0;
       let smoothScroll = 0;
       let smoothDark = 0;
       let running = !document.hidden;
+
+      // Special emote / transformation state (rapid multi-click OR vigorous mouse shake)
+      let specialMode: SpecialMode = 'none';
+      let specialUntil = 0;
+      let superAmt = 0;
+      let dizzyAmt = 0;
+      let lastSpecialEmoteAt = 0;
+      const clickTimes: number[] = [];
+      const shakeFlips: number[] = [];
 
       const spawnDodgeReactions = (
         originX: number,
@@ -301,9 +393,9 @@
       ) => {
         const kinds: Array<'sweat' | 'spark' | 'bolt'> = ['sweat', 'spark', 'bolt'];
         for (let i = 0; i < 3; i++) {
-          const spread = (i - 1) * 0.58 + (Math.random() - 0.5) * 0.28;
+          const spread = (i - 1) * 0.58 + (Math.random() - 0.5) * 0.25;
           const a = awayAngle + spread;
-          const spd = 2.1 + Math.random() * 2.4;
+          const spd = 2.2 + Math.random() * 2.2;
           reactions.push({
             x: originX + Math.cos(a) * (headR + 4),
             y: originY + Math.sin(a) * (headR + 4),
@@ -316,22 +408,70 @@
             size: 5 + Math.random() * 3.5,
           });
         }
-        while (reactions.length > 18) reactions.shift();
+        while (reactions.length > 24) reactions.shift();
+      };
+
+      const spawnEmoteBurst = (originX: number, originY: number, headR: number, mode: SpecialMode, now: number) => {
+        const glyphs = mode === 'superstar' ? ['★', '⚡', '♥', '!!'] : ['@', '~', '?!', '✦'];
+        for (let i = 0; i < 3; i++) {
+          const a = -Math.PI * 0.5 + (i - 1) * 0.65 + (Math.random() - 0.5) * 0.3;
+          const spd = 1.6 + Math.random() * 1.9;
+          reactions.push({
+            x: originX + Math.cos(a) * (headR + 6),
+            y: originY + Math.sin(a) * (headR + 6),
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 0.9,
+            born: now,
+            life: 720 + Math.random() * 260,
+            kind: 'emote',
+            glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+            angle: (Math.random() - 0.5) * 0.35,
+            size: 13 + Math.random() * 5,
+          });
+        }
+        while (reactions.length > 26) reactions.shift();
       };
 
       window.addEventListener(
         'pointermove',
         (e) => {
           if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          const now = performance.now();
           targetX = e.clientX;
           targetY = e.clientY;
           if (!hasEntered) {
             hasEntered = true;
+            lastPtrX = targetX;
+            lastPtrY = targetY;
             const sx = Math.max(40, Math.min(width - 40, targetX + Math.cos(orbitAngle) * 50));
             const sy = Math.max(40, Math.min(height - 40, targetY + Math.sin(orbitAngle) * 50));
             for (const node of trail) {
               node.x = sx;
               node.y = sy;
+            }
+          } else {
+            // Detect vigorous mouse shaking via rapid direction reversals
+            const mdx = targetX - lastPtrX;
+            const mdy = targetY - lastPtrY;
+            const mDist = Math.hypot(mdx, mdy);
+            if (mDist > 16) {
+              const reversedX = prevPtrDx * mdx < -140;
+              const reversedY = prevPtrDy * mdy < -140;
+              if (reversedX || reversedY) {
+                shakeFlips.push(now);
+                while (shakeFlips.length > 0 && now - shakeFlips[0] > 760) shakeFlips.shift();
+                if (shakeFlips.length >= 6) {
+                  specialMode = 'dizzy';
+                  specialUntil = now + 2800;
+                  shakeFlips.length = 0;
+                  lastSpecialEmoteAt = now;
+                  spawnEmoteBurst(trail[0].x, trail[0].y, 26, 'dizzy', now);
+                }
+              }
+              prevPtrDx = mdx;
+              prevPtrDy = mdy;
+              lastPtrX = targetX;
+              lastPtrY = targetY;
             }
           }
           isVisible = true;
@@ -349,15 +489,27 @@
         'pointerdown',
         (e) => {
           if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          const now = performance.now();
           pressBoost = 1;
-          refreshInteractiveRects(performance.now(), true);
+          refreshInteractiveRects(now, true);
           bursts.push({
             x: e.clientX,
             y: e.clientY,
-            born: performance.now(),
+            born: now,
             seed: Math.random() * Math.PI * 2,
           });
           if (bursts.length > 6) bursts.shift();
+
+          // Detect rapid multi-click -> Super-Star Overdrive transformation
+          clickTimes.push(now);
+          while (clickTimes.length > 0 && now - clickTimes[0] > 1500) clickTimes.shift();
+          if (clickTimes.length >= 5) {
+            specialMode = 'superstar';
+            specialUntil = now + 2600;
+            clickTimes.length = 0;
+            lastSpecialEmoteAt = now;
+            spawnEmoteBurst(trail[0].x, trail[0].y, 28, 'superstar', now);
+          }
         },
         { passive: true },
       );
@@ -379,8 +531,9 @@
         angle: number,
         lobes: number,
         amp: number,
+        spikyBlend = 0,
       ) {
-        const steps = 32;
+        const steps = 40;
         ctx!.save();
         ctx!.translate(cx, cy);
         ctx!.rotate(angle);
@@ -388,10 +541,11 @@
         ctx!.beginPath();
         for (let i = 0; i <= steps; i++) {
           const a = (i / steps) * Math.PI * 2;
-          const wobble =
+          const organicWobble =
             Math.sin(a * lobes + t * 3.8) * amp +
             Math.cos(a * (lobes + 2) - t * 2.6) * (amp * 0.55);
-          const r = radius * (1 + wobble);
+          const starSpike = Math.pow(Math.abs(Math.cos(a * 3.5 + t * 4.5)), 2.2) * 0.42 - 0.12;
+          const r = radius * (1 + organicWobble * (1 - spikyBlend * 0.5) + starSpike * spikyBlend);
           const px = Math.cos(a) * r;
           const py = Math.sin(a) * r;
           if (i === 0) ctx!.moveTo(px, py);
@@ -418,6 +572,23 @@
         ctx!.restore();
       };
 
+      const drawStar5 = (x: number, y: number, r: number, rot: number) => {
+        ctx!.save();
+        ctx!.translate(x, y);
+        ctx!.rotate(rot);
+        ctx!.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = (i * Math.PI) / 5 - Math.PI * 0.5;
+          const rad = i % 2 === 0 ? r : r * 0.45;
+          const px = Math.cos(a) * rad;
+          const py = Math.sin(a) * rad;
+          if (i === 0) ctx!.moveTo(px, py);
+          else ctx!.lineTo(px, py);
+        }
+        ctx!.closePath();
+        ctx!.restore();
+      };
+
       const tick = (now: number) => {
         requestAnimationFrame(tick);
         if (!running) return;
@@ -430,7 +601,7 @@
 
         const t = now * 0.001;
 
-        // Read continuous scroll & dark progress from ClayStage (fallback to DOM scroll)
+        // Read continuous scroll & dark progress from ClayStage
         const shared = (window as Window & { __studioScroll?: StudioScrollState }).__studioScroll;
         const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const rawScroll = shared ? shared.scroll : Math.min(1, Math.max(0, window.scrollY / maxS));
@@ -439,6 +610,25 @@
         smoothDark += (rawDark - smoothDark) * 0.1;
 
         const pal = sampleCursorPalette(smoothScroll, smoothDark);
+
+        // Update special transformation timers
+        if (specialMode !== 'none' && now > specialUntil) {
+          const prev = specialMode;
+          specialMode = 'none';
+          if (prev === 'dizzy') {
+            // Cute quick double-blink to snap out of dizziness
+            blinkStart = now;
+            blinkDuration = 155;
+            nextBlinkAt = now + 260;
+          }
+        }
+        superAmt += ((specialMode === 'superstar' ? 1 : 0) - superAmt) * 0.14;
+        dizzyAmt += ((specialMode === 'dizzy' ? 1 : 0) - dizzyAmt) * 0.14;
+
+        if (specialMode !== 'none' && isVisible && now - lastSpecialEmoteAt > 560) {
+          lastSpecialEmoteAt = now;
+          spawnEmoteBurst(trail[0].x, trail[0].y, 26, specialMode, now);
+        }
 
         // Smooth organic blinking (runs continuously in motion AND at rest)
         if (now >= nextBlinkAt) {
@@ -484,7 +674,7 @@
           });
         }
 
-        // Dodge reaction particles
+        // Reaction & floating emote particles
         for (let i = reactions.length - 1; i >= 0; i--) {
           const rp = reactions[i];
           const age = (now - rp.born) / rp.life;
@@ -497,11 +687,22 @@
           rp.vx *= 0.94;
           rp.vy *= 0.94;
           const alpha = 1 - age * age;
-          const scale = (1 - age * 0.35) * rp.size;
+          const scale = (1 - age * 0.25) * rp.size;
 
           ctx.save();
           ctx.globalAlpha = alpha;
-          if (rp.kind === 'sweat') {
+          if (rp.kind === 'emote' && rp.glyph) {
+            ctx.translate(rp.x, rp.y);
+            ctx.rotate(rp.angle);
+            ctx.font = `900 ${Math.round(scale)}px "JetBrains Mono", system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = rgbaCss(pal.stroke);
+            ctx.strokeText(rp.glyph, 0, 0);
+            ctx.fillStyle = rgbaCss(pal.spark);
+            ctx.fillText(rp.glyph, 0, 0);
+          } else if (rp.kind === 'sweat') {
             ctx.translate(rp.x, rp.y);
             ctx.rotate(Math.atan2(rp.vy, rp.vx) + Math.PI * 0.5);
             ctx.beginPath();
@@ -539,38 +740,79 @@
 
         refreshInteractiveRects(now);
 
-        // Compute current head size (noticeably larger in all states)
-        const headR = 20 + hoverStrength * 9.5 + dodgeStrength * 5.5 + pressBoost * 5.5;
-        const baseOrbitR = 48 + Math.sin(t * 2.1) * 4.5 + hoverStrength * 6;
-        const clearance = headR + 14;
+        // Compute current head size (larger across all states + overdrive boost)
+        const headR =
+          20 +
+          hoverStrength * 8.5 +
+          dodgeStrength * 4.5 +
+          pressBoost * 5.2 +
+          superAmt * 6.5;
+        const baseOrbitR = 48 + Math.sin(t * 2.1) * 4.5 + hoverStrength * 5 + superAmt * 8;
+        const clearance = headR + 12;
         const edgeMargin = headR + 10;
 
-        // Continuous orbit around the pointer (stays alive even when mouse is completely still)
-        orbitAngle += dt * (1.15 + dodgeStrength * 0.55);
-
-        let goalX = targetX + Math.cos(orbitAngle) * baseOrbitR;
-        let goalY = targetY + Math.sin(orbitAngle) * baseOrbitR;
-        const natEval = evaluatePoint(goalX, goalY, clearance, edgeMargin);
+        // 1. Orbital advance with single-bump direction reversal (never slams repeatedly into a button)
         const pointerEval = evaluatePoint(targetX, targetY, 6, 0);
-        let isDodging = natEval.overlap > 0;
-        let threatX = natEval.threatX;
-        let threatY = natEval.threatY;
+        const orbitStep = orbitDir * dt * (1.15 + superAmt * 1.55 - dizzyAmt * 0.45);
+        const candAngle = orbitAngle + orbitStep;
+        const candX = targetX + Math.cos(candAngle) * baseOrbitR;
+        const candY = targetY + Math.sin(candAngle) * baseOrbitR;
+        const candEval = evaluatePoint(candX, candY, clearance, edgeMargin);
 
-        if (natEval.overlap > 0 || natEval.outOfBounds > 0 || pointerEval.overlap > 0) {
+        let goalX = candX;
+        let goalY = candY;
+        let isDodging = false;
+
+        if (candEval.overlap > 0 && pointerEval.overlap === 0) {
+          // Pointer is in open space, but the orbital path just touched a clickable:
+          // Bump ONCE, reverse orbitDir, and glide away cleanly on the opposite arc!
+          const revAngle = orbitAngle - orbitDir * 0.28;
+          const revX = targetX + Math.cos(revAngle) * baseOrbitR;
+          const revY = targetY + Math.sin(revAngle) * baseOrbitR;
+          const revEval = evaluatePoint(revX, revY, clearance, edgeMargin);
+
+          if (now - lastOrbitBounceAt > 420) {
+            orbitDir = -orbitDir;
+            lastOrbitBounceAt = now;
+            startleBoost = 1;
+            threatLookX = candEval.threatX;
+            threatLookY = candEval.threatY;
+            const awayAngle = Math.atan2(trail[0].y - candEval.threatY, trail[0].x - candEval.threatX);
+            spawnDodgeReactions(trail[0].x, trail[0].y, awayAngle, headR, now);
+          }
+
+          if (revEval.overlap === 0 && revEval.outOfBounds === 0) {
+            orbitAngle = revAngle;
+            goalX = revX;
+            goalY = revY;
+            isDodging = true;
+          } else {
+            // Both sides of the orbit are pinched near clickables -> find clearest adjacent pocket and rest smoothly
+            isDodging = true;
+            threatLookX = candEval.threatX;
+            threatLookY = candEval.threatY;
+          }
+        } else if (candEval.overlap === 0 && candEval.outOfBounds === 0 && pointerEval.overlap === 0) {
+          orbitAngle = candAngle;
+        }
+
+        // If pointer itself is hovering a clickable OR goal still overlaps / exits viewport, select nearest clear pocket
+        const goalEval = evaluatePoint(goalX, goalY, clearance, edgeMargin);
+        if (goalEval.overlap > 0 || goalEval.outOfBounds > 0 || pointerEval.overlap > 0) {
           const curAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
           const candidateRadii = [
             baseOrbitR,
             baseOrbitR + 24,
             baseOrbitR + 52,
             baseOrbitR + 84,
-            baseOrbitR + 120,
+            baseOrbitR + 122,
           ];
           const angleSteps = 24;
           let bestScore = Infinity;
           let bestX = goalX;
           let bestY = goalY;
           let bestAngle = orbitAngle;
-          let foundZeroOverlap = false;
+          let foundClear = false;
 
           for (let ri = 0; ri < candidateRadii.length; ri++) {
             const rad = candidateRadii[ri];
@@ -581,59 +823,126 @@
               const ev = evaluatePoint(cx, cy, clearance, edgeMargin);
               const angDist = Math.abs(shortestAngleDiff(curAngle, a));
               const score =
-                ev.overlap * 140 +
+                ev.overlap * 150 +
                 ev.outOfBounds * 240 +
-                angDist * 14 +
+                angDist * 16 +
                 (rad - baseOrbitR) * 0.55;
               if (score < bestScore) {
                 bestScore = score;
                 bestX = cx;
                 bestY = cy;
                 bestAngle = a;
-                if (ev.overlap === 0 && ev.outOfBounds === 0) foundZeroOverlap = true;
+                if (ev.overlap === 0 && ev.outOfBounds === 0) foundClear = true;
               }
             }
-            if (foundZeroOverlap && ri >= 1) break;
+            if (foundClear && ri >= 1) break;
           }
 
           goalX = bestX;
           goalY = bestY;
-          orbitAngle += shortestAngleDiff(orbitAngle, bestAngle) * 0.26;
-          if (pointerEval.overlap > 0 && !isDodging) {
+          orbitAngle += shortestAngleDiff(orbitAngle, bestAngle) * 0.22;
+          if (goalEval.overlap > 0 || pointerEval.overlap > 0) {
             isDodging = true;
-            threatX = pointerEval.threatX;
-            threatY = pointerEval.threatY;
+            threatLookX = pointerEval.overlap > 0 ? pointerEval.threatX : goalEval.threatX;
+            threatLookY = pointerEval.overlap > 0 ? pointerEval.threatY : goalEval.threatY;
+            if (now - lastOrbitBounceAt > 520) {
+              orbitDir = -orbitDir;
+              lastOrbitBounceAt = now;
+              startleBoost = 1;
+              const awayAngle = Math.atan2(trail[0].y - threatLookY, trail[0].x - threatLookX);
+              spawnDodgeReactions(trail[0].x, trail[0].y, awayAngle, headR, now);
+            }
           }
         }
 
-        // Clamp final goal inside viewport safely
         goalX = Math.max(edgeMargin, Math.min(width - edgeMargin, goalX));
         goalY = Math.max(edgeMargin, Math.min(height - edgeMargin, goalY));
 
-        if (isDodging) {
-          threatLookX = threatX;
-          threatLookY = threatY;
-          if (!wasDodging || now - lastReactionAt > 340) {
-            startleBoost = 1;
-            lastReactionAt = now;
-            const awayAngle = Math.atan2(trail[0].y - threatY, trail[0].x - threatX);
-            spawnDodgeReactions(trail[0].x, trail[0].y, awayAngle, headR, now);
-          }
-        }
-        wasDodging = isDodging;
-
-        // Spring-chase orbital head + sinuous tentacle trail
+        // 2. Sub-stepped obstacle-wrapping steering: follows pointer path and wraps smoothly around ALL clickables in between
         const prevX = trail[0].x;
         const prevY = trail[0].y;
-        const ease = isDodging ? 0.28 : 0.19;
-        trail[0].x += (goalX - trail[0].x) * ease;
-        trail[0].y += (goalY - trail[0].y) * ease;
+        let hxPos = prevX;
+        let hyPos = prevY;
+        const toGoalX = goalX - hxPos;
+        const toGoalY = goalY - hyPos;
+        const distToGoal = Math.hypot(toGoalX, toGoalY);
+        let pathWrapping = false;
+
+        if (distToGoal > 0.25) {
+          const ease = isDodging ? 0.26 : 0.2;
+          const totalStep = Math.min(distToGoal, Math.max(distToGoal * ease, Math.min(distToGoal, 18)), 42);
+          const subSteps = Math.max(1, Math.min(4, Math.ceil(totalStep / 11)));
+          const stepLen = totalStep / subSteps;
+
+          for (let s = 0; s < subSteps; s++) {
+            const rdx = goalX - hxPos;
+            const rdy = goalY - hyPos;
+            const rDist = Math.hypot(rdx, rdy);
+            if (rDist < 0.2) break;
+            const ux = rdx / rDist;
+            const uy = rdy / rDist;
+            const moveLen = Math.min(stepLen, rDist);
+
+            const propX = hxPos + ux * moveLen;
+            const propY = hyPos + uy * moveLen;
+            const resolved = pushOutOfObstacles(propX, propY, clearance, edgeMargin);
+
+            if (!resolved.hit) {
+              hxPos = resolved.x;
+              hyPos = resolved.y;
+            } else {
+              pathWrapping = true;
+              threatLookX = resolved.threatX;
+              threatLookY = resolved.threatY;
+              // Project onto tangent direction around the blocking obstacle(s)
+              const t1x = -resolved.normY;
+              const t1y = resolved.normX;
+              const t2x = resolved.normY;
+              const t2y = -resolved.normX;
+              const dot1 = t1x * ux + t1y * uy;
+              const dot2 = t2x * ux + t2y * uy;
+
+              // Hysteresis favors current steerSide so it wraps cleanly around long/chained buttons without jitter
+              const score1 = dot1 + (steerSide === 1 ? 0.28 : 0);
+              const score2 = dot2 + (steerSide === -1 ? 0.28 : 0);
+              let tx = t1x;
+              let ty = t1y;
+              if (score2 > score1) {
+                steerSide = -1;
+                tx = t2x;
+                ty = t2y;
+              } else {
+                steerSide = 1;
+              }
+
+              const slideX = resolved.x + tx * moveLen * 0.95;
+              const slideY = resolved.y + ty * moveLen * 0.95;
+              const afterSlide = pushOutOfObstacles(slideX, slideY, clearance, edgeMargin);
+              hxPos = afterSlide.x;
+              hyPos = afterSlide.y;
+            }
+          }
+        }
+
+        if (pathWrapping) {
+          isDodging = true;
+          if (!wasWrapping && now - lastWrapSparkAt > 420) {
+            lastWrapSparkAt = now;
+            startleBoost = Math.max(startleBoost, 0.75);
+            const awayAngle = Math.atan2(hyPos - threatLookY, hxPos - threatLookX);
+            spawnDodgeReactions(hxPos, hyPos, awayAngle, headR, now);
+          }
+        }
+        wasWrapping = pathWrapping;
+
+        trail[0].x = hxPos;
+        trail[0].y = hyPos;
 
         vx = vx * 0.72 + (trail[0].x - prevX) * 0.28;
         vy = vy * 0.72 + (trail[0].y - prevY) * 0.28;
         const speed = Math.hypot(vx, vy);
-        const moveAngle = speed > 0.25 ? Math.atan2(vy, vx) : orbitAngle + Math.PI * 0.5;
-        const stretch = Math.min(0.46, speed * 0.017 + startleBoost * 0.16);
+        const moveAngle = speed > 0.25 ? Math.atan2(vy, vx) : orbitAngle + orbitDir * Math.PI * 0.5;
+        const stretch = Math.min(0.46, speed * 0.017 + startleBoost * 0.14);
 
         for (let i = 1; i < TRAIL_LEN; i++) {
           const p = trail[i - 1];
@@ -643,8 +952,8 @@
           n.y += (p.y - n.y) * follow;
           const perp = moveAngle + Math.PI * 0.5;
           const wiggle =
-            Math.sin(t * (7.2 + dodgeStrength * 3.5) - i * 0.62) *
-            (0.95 + Math.min(2.6, speed * 0.09) + dodgeStrength * 1.1) *
+            Math.sin(t * (7.2 + dodgeStrength * 3.5 + dizzyAmt * 5) - i * 0.62) *
+            (0.95 + Math.min(2.6, speed * 0.09) + dodgeStrength * 1.1 + dizzyAmt * 2.2) *
             (i / TRAIL_LEN);
           n.x += Math.cos(perp) * wiggle;
           n.y += Math.sin(perp) * wiggle;
@@ -657,14 +966,20 @@
 
         const head = trail[0];
 
-        // Expose lightweight state for geometric E2E verification
+        // Expose lightweight telemetry for deterministic Playwright E2E checks
         canvas.dataset.eyeX = String(Math.round(head.x));
         canvas.dataset.eyeY = String(Math.round(head.y));
-        canvas.dataset.dodging = dodgeStrength > 0.3 ? '1' : '0';
+        canvas.dataset.dodging = dodgeStrength > 0.25 || isDodging ? '1' : '0';
+        canvas.dataset.wrapping = pathWrapping ? '1' : '0';
+        canvas.dataset.orbitDir = String(orbitDir);
+        canvas.dataset.specialMode = specialMode;
         canvas.dataset.bodyColor = rgbaCss(pal.body);
 
-        // 1. Chromatic split ghost tentacle tail (smoothly interpolated colors)
-        const splitOffset = Math.min(11, 2.8 + speed * 0.25 + hoverStrength * 2.5 + dodgeStrength * 2.5);
+        // 1. Chromatic split ghost tentacle tail
+        const splitOffset = Math.min(
+          13,
+          2.8 + speed * 0.25 + hoverStrength * 2.5 + dodgeStrength * 2.5 + superAmt * 4,
+        );
         const tailLayers = [
           { col: pal.tailA, ox: -splitOffset, oy: -splitOffset * 0.45 },
           { col: pal.tailB, ox: splitOffset, oy: splitOffset * 0.45 },
@@ -677,7 +992,7 @@
             const p = trail[i];
             const ratio = 1 - i / TRAIL_LEN;
             const r =
-              (3.4 + ratio * (14.5 + hoverStrength * 5.5 + dodgeStrength * 3.5)) *
+              (3.4 + ratio * (14.5 + hoverStrength * 5.5 + dodgeStrength * 3 + superAmt * 4)) *
               (1 + pressBoost * 0.24);
             ctx.beginPath();
             ctx.arc(p.x + layer.ox * ratio, p.y + layer.oy * ratio, r, 0, Math.PI * 2);
@@ -685,19 +1000,35 @@
           }
         }
 
-        // 2. Orbiting hypnotic satellite dots (present softly on hover or dodge)
-        const satStrength = Math.max(hoverStrength, dodgeStrength);
+        // 2. Super-Star pulsing aura rings when in rapid-click overdrive
+        if (superAmt > 0.04) {
+          for (let ri = 0; ri < 2; ri++) {
+            const pulse = ((t * 2.4 + ri * 0.5) % 1);
+            const auraR = headR + 10 + pulse * 34;
+            ctx.save();
+            ctx.globalAlpha = (1 - pulse) * 0.72 * superAmt;
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, auraR, 0, Math.PI * 2);
+            ctx.strokeStyle = rgbaCss(ri === 0 ? pal.spark : pal.tailA, 1.5);
+            ctx.lineWidth = 3 * (1 - pulse) + 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 3. Orbiting hypnotic satellite dots (hover / dodge / overdrive)
+        const satStrength = Math.max(hoverStrength, dodgeStrength, superAmt);
         if (satStrength > 0.05) {
-          const orbitCount = 3;
-          const satColors = [pal.tailB, pal.tailA, pal.tailC];
+          const orbitCount = superAmt > 0.3 ? 5 : 3;
+          const satColors = [pal.tailB, pal.tailA, pal.tailC, pal.spark, pal.body];
           for (let i = 0; i < orbitCount; i++) {
-            const oa = t * (4.4 + dodgeStrength * 2.2) + (i * Math.PI * 2) / orbitCount;
-            const orbitR = headR + 12 + Math.sin(t * 6.5 + i) * 3;
+            const oa = t * (4.4 + dodgeStrength * 2.2 + superAmt * 3) + (i * Math.PI * 2) / orbitCount;
+            const orbitR = headR + 12 + Math.sin(t * 6.5 + i) * 3 + superAmt * 5;
             const ox = head.x + Math.cos(oa) * orbitR;
             const oy = head.y + Math.sin(oa) * orbitR;
             ctx.beginPath();
             ctx.arc(ox, oy, 4.2 * satStrength, 0, Math.PI * 2);
-            ctx.fillStyle = rgbaCss(satColors[i], 1.5);
+            ctx.fillStyle = rgbaCss(satColors[i % satColors.length], 1.5);
             ctx.fill();
             ctx.strokeStyle = rgbaCss(pal.stroke);
             ctx.lineWidth = 1.6;
@@ -705,9 +1036,13 @@
           }
         }
 
-        // 3. Undulating weird clay head blob (nervous shimmer when dodging)
-        const jitterX = startleBoost > 0.05 ? Math.sin(t * 58) * startleBoost * 2.4 : 0;
-        const jitterY = startleBoost > 0.05 ? Math.cos(t * 51) * startleBoost * 2.4 : 0;
+        // 4. Undulating weird clay head blob (morphs to spiky star in overdrive, wobbles in dizzy)
+        const jitterX =
+          (startleBoost > 0.05 ? Math.sin(t * 58) * startleBoost * 2.2 : 0) +
+          (dizzyAmt > 0.05 ? Math.sin(t * 11) * dizzyAmt * 4.5 : 0);
+        const jitterY =
+          (startleBoost > 0.05 ? Math.cos(t * 51) * startleBoost * 2.2 : 0) +
+          (dizzyAmt > 0.05 ? Math.cos(t * 9) * dizzyAmt * 2.5 : 0);
         const hx = head.x + jitterX;
         const hy = head.y + jitterY;
 
@@ -715,11 +1050,12 @@
           hx,
           hy,
           headR,
-          t * (1 + dodgeStrength * 0.45),
+          t * (1 + dodgeStrength * 0.45 + dizzyAmt * 0.85),
           stretch,
           moveAngle,
           satStrength > 0.35 ? 5 : 3,
-          0.14 + satStrength * 0.07 + startleBoost * 0.05,
+          0.14 + satStrength * 0.07 + startleBoost * 0.05 + dizzyAmt * 0.09,
+          superAmt,
         );
         ctx.fillStyle = rgbaCss(pal.body);
         ctx.fill();
@@ -727,17 +1063,16 @@
         ctx.strokeStyle = rgbaCss(pal.stroke);
         ctx.stroke();
 
-        // 4. Expressive larger surreal tracking eye inside the blob
+        // 5. Expressive tracking eye (normal -> star iris in overdrive -> spinning spiral in dizzy)
         const eyeScaleY = Math.max(0.06, 1 - blinkAmount * 0.94);
-        const eyeR = headR * 0.52 * (1 + dodgeStrength * 0.1 + startleBoost * 0.08);
+        const eyeR = headR * 0.52 * (1 + dodgeStrength * 0.1 + startleBoost * 0.08 + superAmt * 0.12);
 
-        // Gaze tracks avoided button when dodging, otherwise looks curiously at the cursor pointer
         const lookTargetX = dodgeStrength > 0.25 ? threatLookX : targetX;
         const lookTargetY = dodgeStrength > 0.25 ? threatLookY : targetY;
         const gazeAngle = Math.atan2(lookTargetY - hy, lookTargetX - hx);
         const gazeDist = Math.min(eyeR * 0.36, Math.hypot(lookTargetX - hx, lookTargetY - hy) * 0.09);
-        const lookX = Math.cos(gazeAngle) * gazeDist;
-        const lookY = Math.sin(gazeAngle) * gazeDist;
+        const lookX = Math.cos(gazeAngle) * gazeDist * (1 - dizzyAmt * 0.75);
+        const lookY = Math.sin(gazeAngle) * gazeDist * (1 - dizzyAmt * 0.75);
 
         ctx.save();
         ctx.translate(hx, hy);
@@ -752,44 +1087,92 @@
         ctx.strokeStyle = rgbaCss(pal.stroke);
         ctx.stroke();
 
-        // Colored psychedelic iris ring (smoothly shifts with scroll)
-        const irisR = eyeR * (0.58 + hoverStrength * 0.1 - startleBoost * 0.12);
-        ctx.beginPath();
-        ctx.arc(lookX, lookY, irisR, 0, Math.PI * 2);
-        ctx.fillStyle = rgbaCss(pal.iris);
-        ctx.fill();
+        if (dizzyAmt > 0.35) {
+          // Spinning hypnotic spiral eye during dizzy vertigo mode
+          ctx.save();
+          ctx.translate(lookX * 0.3, lookY * 0.3);
+          ctx.rotate(t * 9.5);
+          ctx.beginPath();
+          const maxTheta = Math.PI * 5.2;
+          for (let a = 0; a <= maxTheta; a += 0.22) {
+            const sr = (a / maxTheta) * eyeR * 0.78;
+            const sx = Math.cos(a) * sr;
+            const sy = Math.sin(a) * sr;
+            if (a === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.strokeStyle = rgbaCss(pal.iris);
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        } else if (superAmt > 0.35) {
+          // Spinning ecstatic 5-point star iris during rapid-click overdrive
+          const starR = eyeR * (0.72 + Math.sin(t * 14) * 0.08);
+          drawStar5(lookX, lookY, starR, t * 5.5);
+          ctx.fillStyle = rgbaCss(pal.spark);
+          ctx.fill();
+          ctx.strokeStyle = rgbaCss(pal.stroke);
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
 
-        // Pupil (contracts sharply in startled dodge reaction, dilates on hover)
-        const pupilR = irisR * Math.max(0.36, 0.58 + hoverStrength * 0.16 - startleBoost * 0.22);
-        ctx.beginPath();
-        ctx.arc(lookX, lookY, pupilR, 0, Math.PI * 2);
-        ctx.fillStyle = rgbaCss(pal.pupil);
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(lookX - starR * 0.22, lookY - starR * 0.22, Math.max(1.8, starR * 0.2), 0, Math.PI * 2);
+          ctx.fillStyle = rgbaCss(pal.catchlight);
+          ctx.fill();
+        } else {
+          // Standard psychedelic iris + pupil + double catchlight
+          const irisR = eyeR * (0.58 + hoverStrength * 0.1 - startleBoost * 0.12);
+          ctx.beginPath();
+          ctx.arc(lookX, lookY, irisR, 0, Math.PI * 2);
+          ctx.fillStyle = rgbaCss(pal.iris);
+          ctx.fill();
 
-        // Double catchlight glint
-        ctx.beginPath();
-        ctx.arc(
-          lookX - irisR * 0.34,
-          lookY - irisR * 0.34,
-          Math.max(1.6, irisR * 0.26),
-          0,
-          Math.PI * 2,
-        );
-        ctx.fillStyle = rgbaCss(pal.catchlight);
-        ctx.fill();
+          const pupilR = irisR * Math.max(0.36, 0.58 + hoverStrength * 0.16 - startleBoost * 0.22);
+          ctx.beginPath();
+          ctx.arc(lookX, lookY, pupilR, 0, Math.PI * 2);
+          ctx.fillStyle = rgbaCss(pal.pupil);
+          ctx.fill();
 
-        ctx.beginPath();
-        ctx.arc(
-          lookX + irisR * 0.24,
-          lookY + irisR * 0.28,
-          Math.max(1, irisR * 0.13),
-          0,
-          Math.PI * 2,
-        );
-        ctx.fillStyle = rgbaCss(pal.catchlight, 0.85);
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(lookX - irisR * 0.34, lookY - irisR * 0.34, Math.max(1.6, irisR * 0.26), 0, Math.PI * 2);
+          ctx.fillStyle = rgbaCss(pal.catchlight);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(lookX + irisR * 0.24, lookY + irisR * 0.28, Math.max(1, irisR * 0.13), 0, Math.PI * 2);
+          ctx.fillStyle = rgbaCss(pal.catchlight, 0.85);
+          ctx.fill();
+        }
 
         ctx.restore();
+
+        // 6. Dizzy floating star halo above the alien's head
+        if (dizzyAmt > 0.12) {
+          const haloY = hy - headR - 14;
+          ctx.save();
+          ctx.globalAlpha = dizzyAmt;
+          ctx.beginPath();
+          ctx.ellipse(hx, haloY, headR * 0.92, 7.5, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = rgbaCss(pal.stroke, 0.45);
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (let si = 0; si < 3; si++) {
+            const sa = t * 5.2 + (si * Math.PI * 2) / 3;
+            const sx = hx + Math.cos(sa) * headR * 0.92;
+            const sy = haloY + Math.sin(sa) * 7.5;
+            drawStar4(sx, sy, 6.2, t * 4 + si);
+            ctx.fillStyle = rgbaCss(si === 1 ? pal.spark : pal.body);
+            ctx.fill();
+            ctx.strokeStyle = rgbaCss(pal.stroke);
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
       };
 
       requestAnimationFrame(tick);

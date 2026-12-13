@@ -1,12 +1,14 @@
 <header class="hud-bar" data-i18n-aria="hudNavAria" aria-label="Navegación principal">
   <a href="#top" class="hud-brand" aria-label="arixlariel">
-    <span class="hud-brand-surface" aria-hidden="true"></span>
+    <span class="hud-brand-surface" aria-hidden="true">
+      <span class="hud-brand-chrome"></span>
+      <span class="hud-brand-obsidian"></span>
+    </span>
     <span class="hud-brand-star hud-brand-star--tl" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
         <path
           d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z"
           fill="currentColor"
-          stroke="#111114"
           stroke-width="1.4"
           stroke-linejoin="round"
         />
@@ -18,7 +20,6 @@
         <path
           d="M12 1.5L14.2 9.8L22.5 12L14.2 14.2L12 22.5L9.8 14.2L1.5 12L9.8 9.8L12 1.5Z"
           fill="currentColor"
-          stroke="#111114"
           stroke-width="1.5"
           stroke-linejoin="round"
         />
@@ -74,8 +75,10 @@
     pointer-events: auto;
   }
 
-  /* Extravagant Y2K Liquid Chrome Glass + Glitter Brand Badge */
+  /* Extravagant Y2K Liquid Chrome -> Obsidian Glass Badge synced continuously with --quiet-progress */
   .hud-brand {
+    --qp: var(--quiet-progress, 0);
+    --dp: calc(1 - var(--qp));
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -84,8 +87,8 @@
     height: 44px;
     padding: 0 24px;
     border-radius: 32px 10px 30px 12px / 24px 28px 14px 26px;
-    border: 2px solid rgba(17, 17, 20, 0.82);
-    color: #0b0c12;
+    border: 2px solid color-mix(in oklab, rgba(17, 17, 20, 0.84), rgba(244, 244, 246, 0.5) calc(var(--qp) * 100%));
+    color: color-mix(in oklab, #0b0c12, #f8fafc calc(var(--qp) * 100%));
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 0.96rem;
@@ -94,14 +97,11 @@
     text-decoration: none;
     cursor: pointer;
     background: transparent;
-    filter: drop-shadow(3px 3.5px 0 rgba(17, 17, 20, 0.88))
-      drop-shadow(0 8px 20px rgba(17, 17, 20, 0.16));
+    filter: drop-shadow(3px 3.5px 0 rgba(17, 17, 20, calc(0.88 * var(--dp))))
+      drop-shadow(0 8px 20px rgba(0, 0, 0, calc(0.16 + 0.4 * var(--qp))));
     transition:
       transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-      border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.35s ease,
-      color 0.35s ease,
-      filter 0.35s ease;
+      border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .hud-brand-surface {
@@ -110,34 +110,61 @@
     border-radius: inherit;
     overflow: hidden;
     z-index: 0;
-    backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
-    -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
-    background:
-      linear-gradient(
-        132deg var(--in-oklab),
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(205, 218, 236, 0.72) 19%,
-        rgba(255, 255, 255, 0.96) 36%,
-        rgba(170, 186, 212, 0.62) 52%,
-        rgba(240, 214, 255, 0.76) 69%,
-        rgba(196, 244, 255, 0.82) 84%,
-        rgba(255, 255, 255, 0.95) 100%
-      );
+    backdrop-filter: blur(16px) saturate(calc(210% - 50% * var(--qp))) brightness(calc(1.06 - 0.08 * var(--qp)));
+    -webkit-backdrop-filter: blur(16px) saturate(calc(210% - 50% * var(--qp))) brightness(calc(1.06 - 0.08 * var(--qp)));
+  }
+
+  .hud-brand-chrome,
+  .hud-brand-obsidian {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Day face: Y2K silver liquid chrome mirror + holographic sheen */
+  .hud-brand-chrome {
+    opacity: var(--dp);
+    background: linear-gradient(
+      132deg var(--in-oklab),
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(205, 218, 236, 0.72) 19%,
+      rgba(255, 255, 255, 0.96) 36%,
+      rgba(170, 186, 212, 0.62) 52%,
+      rgba(240, 214, 255, 0.76) 69%,
+      rgba(196, 244, 255, 0.82) 84%,
+      rgba(255, 255, 255, 0.95) 100%
+    );
     box-shadow:
       inset 0 2px 2px rgba(255, 255, 255, 0.96),
       inset 0 -3px 7px rgba(88, 102, 134, 0.45),
       inset 3px 0 6px rgba(188, 236, 255, 0.65),
       inset -3px 0 6px rgba(255, 205, 245, 0.55);
-    transition:
-      background 0.45s ease,
-      box-shadow 0.45s ease;
   }
 
-  /* Y2K Silver & Holographic Micro-Glitter Constellation */
+  /* Night face: translucent smoked obsidian crystal glass, fades in continuously with blackness */
+  .hud-brand-obsidian {
+    opacity: var(--qp);
+    background: linear-gradient(
+      132deg var(--in-oklab),
+      rgba(235, 242, 255, 0.22) 0%,
+      rgba(120, 134, 165, 0.14) 26%,
+      rgba(255, 255, 255, 0.28) 48%,
+      rgba(96, 108, 138, 0.15) 72%,
+      rgba(220, 232, 255, 0.22) 100%
+    );
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.56),
+      inset 0 -3px 7px rgba(0, 0, 0, 0.52),
+      inset 2px 0 6px rgba(190, 224, 255, 0.24);
+  }
+
+  /* Shared Y2K Micro-Glitter Constellation */
   .hud-brand-surface::before {
     content: '';
     position: absolute;
     inset: -20%;
+    z-index: 2;
     pointer-events: none;
     background-image:
       radial-gradient(circle at 14% 34%, #ffffff 0 1.4px, transparent 2px),
@@ -151,7 +178,7 @@
       radial-gradient(circle at 55% 44%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.7px),
       radial-gradient(circle at 79% 56%, rgba(255, 224, 250, 0.95) 0 1px, transparent 1.7px),
       radial-gradient(circle at 91% 62%, #ffffff 0 1.2px, transparent 1.9px);
-    opacity: 0.92;
+    opacity: calc(0.92 - 0.36 * var(--qp));
     mix-blend-mode: screen;
     @media (prefers-reduced-motion: no-preference) {
       animation: y2k-glitter-shimmer 3.8s ease-in-out infinite alternate;
@@ -163,13 +190,14 @@
     content: '';
     position: absolute;
     inset: -35% -60%;
+    z-index: 3;
     pointer-events: none;
     background: linear-gradient(
       108deg,
       transparent 34%,
       rgba(255, 255, 255, 0.14) 44%,
-      rgba(255, 255, 255, 0.88) 50%,
-      rgba(210, 245, 255, 0.35) 55%,
+      rgba(255, 255, 255, calc(0.88 - 0.42 * var(--qp))) 50%,
+      rgba(210, 245, 255, calc(0.35 - 0.18 * var(--qp))) 55%,
       transparent 64%
     );
     transform: translateX(-34%) skewX(-16deg);
@@ -181,21 +209,25 @@
 
   .hud-brand-text {
     position: relative;
-    z-index: 2;
+    z-index: 4;
     line-height: 1;
     text-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.94),
-      0 0 10px rgba(255, 255, 255, 0.55);
+      0 1px 0 rgba(255, 255, 255, calc(0.94 * var(--dp))),
+      0 1px 8px rgba(0, 0, 0, calc(0.72 * var(--qp)));
   }
 
   .hud-brand-star {
     position: absolute;
-    z-index: 3;
+    z-index: 5;
     display: inline-flex;
     color: #ffffff;
     pointer-events: none;
     filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hud-brand-star path {
+    stroke: color-mix(in oklab, #111114, rgba(244, 244, 246, 0.85) calc(var(--qp) * 100%));
   }
 
   .hud-brand-star--tl {
@@ -218,8 +250,8 @@
   .hud-brand:hover {
     transform: translate(-2px, -2px) rotate(-1.2deg) scale(1.03);
     border-radius: 14px 32px 12px 30px / 28px 16px 28px 14px;
-    filter: drop-shadow(4.5px 5px 0 rgba(17, 17, 20, 0.92))
-      drop-shadow(0 12px 24px rgba(17, 17, 20, 0.22));
+    filter: drop-shadow(4.5px 5px 0 rgba(17, 17, 20, calc(0.92 * var(--dp))))
+      drop-shadow(0 12px 24px rgba(0, 0, 0, calc(0.22 + 0.38 * var(--qp))));
   }
 
   .hud-brand:hover .hud-brand-surface::after {
@@ -236,7 +268,7 @@
 
   .hud-brand:active {
     transform: translate(1px, 1px) scale(0.98);
-    filter: drop-shadow(1.5px 1.5px 0 rgba(17, 17, 20, 0.9));
+    filter: drop-shadow(1.5px 1.5px 0 rgba(17, 17, 20, calc(0.9 * var(--dp))));
   }
 
   .hud-brand:focus-visible {
@@ -244,44 +276,13 @@
     outline-offset: 5px;
   }
 
-  /* Quiet Nocturnal Obsidian Liquid Chrome Mirror */
-  :global(body.is-quiet) .hud-brand {
-    border-color: rgba(244, 244, 246, 0.5);
-    color: #f8fafc;
-    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
-  }
-
-  :global(body.is-quiet) .hud-brand-surface {
-    background:
-      linear-gradient(
-        132deg var(--in-oklab),
-        rgba(235, 242, 255, 0.22) 0%,
-        rgba(120, 134, 165, 0.14) 26%,
-        rgba(255, 255, 255, 0.3) 48%,
-        rgba(96, 108, 138, 0.16) 72%,
-        rgba(220, 232, 255, 0.24) 100%
-      );
-    box-shadow:
-      inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
-      inset 0 -3px 7px rgba(0, 0, 0, 0.5),
-      inset 2px 0 6px rgba(190, 224, 255, 0.25);
-  }
-
-  :global(body.is-quiet) .hud-brand-text {
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
-  }
-
-  :global(body.is-quiet) .hud-brand-star path {
-    stroke: rgba(244, 244, 246, 0.85);
-  }
-
   @keyframes y2k-glitter-shimmer {
     0% {
-      opacity: 0.72;
+      opacity: calc(0.72 - 0.25 * var(--qp));
       transform: translate3d(-2px, -1px, 0) scale(1);
     }
     100% {
-      opacity: 1;
+      opacity: calc(1 - 0.35 * var(--qp));
       transform: translate3d(2px, 1px, 0) scale(1.03);
     }
   }

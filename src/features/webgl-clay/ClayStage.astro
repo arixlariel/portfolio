@@ -342,6 +342,7 @@
     themeColorMeta?.setAttribute('content', isQuiet ? '#08080A' : '#FAF9F5');
 
     document.documentElement.style.setProperty('--accent', sampleSmoothAccent(cScroll));
+    document.documentElement.style.setProperty('--quiet-progress', cDark.toFixed(4));
 
     if (!gl) {
       const fallbackBg = isQuiet
