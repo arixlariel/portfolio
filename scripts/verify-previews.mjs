@@ -195,6 +195,8 @@ async function readPreviewMetrics(page) {
       iframeLoadedClass: Boolean(iframe?.classList.contains('is-loaded')),
       iframeLoadingAttr: iframe?.getAttribute('loading') || iframe?.loading || null,
       iframeTransform: iframe ? getComputedStyle(iframe).transform : null,
+      iframeLayoutW: iframe ? iframe.offsetWidth : 0,
+      iframeLayoutH: iframe ? iframe.offsetHeight : 0,
       dlgRect: rect(dlg),
       wrapRect: rect(wrap),
       stageRect: rect(stage),
@@ -249,6 +251,8 @@ async function main() {
       for (let i = 0; i < visibleBtns.length; i++) {
         const btn = visibleBtns[i];
         const name = await btn.getAttribute('data-preview-name');
+        const minHeightAttr = Number((await btn.getAttribute('data-preview-min-height')) || '');
+        const hasMinHeight = Number.isFinite(minHeightAttr) && minHeightAttr > 0;
         await btn.click();
 
         await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
@@ -264,7 +268,24 @@ async function main() {
         assert.equal(m.loaderHidden, true, `[${name}] loader must hide after load`);
         assert.equal(m.fallbackHidden, true, `[${name}] fallback must remain hidden`);
         assert.equal(m.iframeLoadingAttr, 'eager', `[${name}] iframe must load eagerly on demand`);
-        assert.equal(m.iframeTransform, 'none', `[${name}] iframe must render 1:1 with transform: none`);
+        if (hasMinHeight && m.stageRect.h < minHeightAttr) {
+          assert.notEqual(
+            m.iframeTransform,
+            'none',
+            `[${name}] adaptive fit must scale when stageHeight (${m.stageRect.h}) < minHeight (${minHeightAttr})`,
+          );
+          assert.equal(
+            m.iframeLayoutH,
+            minHeightAttr,
+            `[${name}] virtual iframe height (${m.iframeLayoutH}) must equal minHeight (${minHeightAttr})`,
+          );
+          assert.ok(
+            Math.abs(m.iframeRect.h - m.stageRect.h) <= 1.5,
+            `[${name}] scaled iframe height (${m.iframeRect.h}) must fill stage height (${m.stageRect.h})`,
+          );
+        } else {
+          assert.equal(m.iframeTransform, 'none', `[${name}] iframe must render 1:1 with transform: none`);
+        }
         assert.ok(m.dlgRect.w >= 1400, `[${name}] Desktop 1440 dialog width (${m.dlgRect.w}) must open maximized (>= 1400px)`);
         assert.ok(m.dlgRect.h >= 870, `[${name}] Desktop 1440 dialog height (${m.dlgRect.h}) must open maximized (>= 870px)`);
         assert.ok(m.iframeRect.w >= 1400, `[${name}] Desktop 1440 iframe width (${m.iframeRect.w}) must be >= 1400px`);
@@ -372,7 +393,76 @@ async function main() {
     }
 
     // =========================================================================
-    // 2. LAPTOP (1280x720): Full width 1:1 without pillarboxes
+    // 2. ADAPTIVE FIT (1510x860 -> ~1494x790 stage) + ResizeObserver threshold
+    // =========================================================================
+    {
+      const context = await browser.newContext({ viewport: { width: 1510, height: 860 } });
+      await setupDeterministicRoutes(context, embeddableEntries);
+      const page = await context.newPage();
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
+
+      await page.goto(baseUrl, { waitUntil: 'networkidle' });
+
+      // Standard 1:1 project at 1510x860 must remain transform: none
+      const stdBtn = page.locator('[data-preview-btn]:not([hidden]):not([data-preview-min-height])').first();
+      const stdName = await stdBtn.getAttribute('data-preview-name');
+      await stdBtn.click();
+      await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
+      await page.waitForTimeout(250);
+      const stdM = await readPreviewMetrics(page);
+      assert.equal(stdM.iframeTransform, 'none', `[1510x860 ${stdName}] standard preview must remain 1:1 (transform: none)`);
+      await page.locator('[data-preview-close]').click();
+      await page.waitForTimeout(280);
+
+      // DR8P at 1510x860 (stage ~1494x790 < 900) must adaptively scale edge-to-edge
+      const dr8pBtn = page.locator('[data-preview-btn][data-preview-min-height]:not([hidden])').first();
+      const dr8pName = await dr8pBtn.getAttribute('data-preview-name');
+      const dr8pMinH = Number(await dr8pBtn.getAttribute('data-preview-min-height'));
+      await dr8pBtn.click();
+      await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
+      await page.waitForTimeout(300);
+
+      const m1510 = await readPreviewMetrics(page);
+      assert.ok(m1510.stageRect.h < dr8pMinH, `[${dr8pName}] expected stageHeight (${m1510.stageRect.h}) < minHeight (${dr8pMinH})`);
+      assert.notEqual(m1510.iframeTransform, 'none', `[${dr8pName}] must scale at 1510x860`);
+      assert.equal(m1510.iframeLayoutH, dr8pMinH, `[${dr8pName}] virtual height must equal ${dr8pMinH}`);
+      assert.ok(Math.abs(m1510.iframeRect.w - m1510.stageRect.w) <= 1.5, `[${dr8pName}] scaled width must match stage width`);
+      assert.ok(Math.abs(m1510.iframeRect.h - m1510.stageRect.h) <= 1.5, `[${dr8pName}] scaled height must match stage height`);
+
+      // Mobile 390px mode on DR8P must revert to strict 1:1 (transform: none)
+      await page.locator('[data-preview-mode="mobile"]').click();
+      await page.waitForTimeout(320);
+      const mMob = await readPreviewMetrics(page);
+      assert.equal(mMob.iframeTransform, 'none', `[${dr8pName}] Mobile 390px must stay 1:1 (transform: none)`);
+      await page.locator('[data-preview-mode="desktop"]').click();
+      await page.waitForTimeout(320);
+
+      // ResizeObserver: tall viewport (stageHeight >= minHeight) -> strict 1:1 (transform: none)
+      await page.setViewportSize({ width: 1440, height: 1100 });
+      await page.waitForTimeout(250);
+      const mTall = await readPreviewMetrics(page);
+      assert.ok(mTall.stageRect.h >= dr8pMinH, `[${dr8pName}] expected tall stageHeight (${mTall.stageRect.h}) >= ${dr8pMinH}`);
+      assert.equal(mTall.iframeTransform, 'none', `[${dr8pName}] must revert to 1:1 when stageHeight >= minHeight`);
+
+      // ResizeObserver: shrink back to 1280x720 -> re-applies adaptive fit
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(250);
+      const mShrink = await readPreviewMetrics(page);
+      assert.notEqual(mShrink.iframeTransform, 'none', `[${dr8pName}] must re-apply scale when resized to 1280x720`);
+      assert.equal(mShrink.iframeLayoutH, dr8pMinH);
+      assert.ok(Math.abs(mShrink.iframeRect.w - mShrink.stageRect.w) <= 1.5);
+      assert.ok(Math.abs(mShrink.iframeRect.h - mShrink.stageRect.h) <= 1.5);
+
+      await page.locator('[data-preview-close]').click();
+      await page.waitForTimeout(300);
+      assert.equal(pageErrors.length, 0, `Unexpected 1510x860 pageerrors: ${pageErrors.join(' | ')}`);
+      await context.close();
+      console.log('[verify-previews] PASS Adaptive Fit (1510x860 -> 1494x790, 1440x1100 1:1 threshold, 1280x720 resize)');
+    }
+
+    // =========================================================================
+    // 3. LAPTOP (1280x720): Standard 1:1 full-width + DR8P adaptive fit
     // =========================================================================
     {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -382,14 +472,14 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
-      const firstBtn = page.locator('[data-preview-btn]:not([hidden])').first();
-      const name = await firstBtn.getAttribute('data-preview-name');
-      await firstBtn.click();
+      const stdBtn = page.locator('[data-preview-btn]:not([hidden]):not([data-preview-min-height])').first();
+      const name = await stdBtn.getAttribute('data-preview-name');
+      await stdBtn.click();
       await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
       await page.waitForTimeout(300);
 
       const m = await readPreviewMetrics(page);
-      assert.equal(m.iframeTransform, 'none', 'Laptop 1280x720 must render 1:1 with transform: none');
+      assert.equal(m.iframeTransform, 'none', 'Laptop 1280x720 standard preview must render 1:1 with transform: none');
       assert.ok(m.iframeRect.w >= 1240, `Laptop 1280x720 iframe width (${m.iframeRect.w}) must fill maximized modal (>= 1240px)`);
       assert.ok(m.iframeRect.h >= 635, `Laptop 1280x720 iframe height (${m.iframeRect.h}) must maximize vertical space (>= 635px)`);
       await maybeShot(page, `after-laptop1280-${name}`);

@@ -1,9 +1,9 @@
 ---
 import RepoCard from '@/components/RepoCard.astro';
 import StyleSwitcher from '@/components/StyleSwitcher.astro';
-import { CV_PROGRAMMING_LANGUAGES, cvConfig } from '@/config/cv';
+import { cvConfig } from '@/config/cv';
 import { formatPushElapsed } from '@/config/i18n';
-import { LANGUAGE_COLORS, normalizeLanguageKey, siteConfig, withBase } from '@/config/site';
+import { LANGUAGE_COLORS, siteConfig, withBase } from '@/config/site';
 import type { GitHubProfile, PortfolioRepo } from '@/utils/github';
 
 interface Props {
@@ -16,13 +16,6 @@ const { profile, repos } = Astro.props;
 const liveWebsCount = repos.filter((r) => Boolean(r.homepage)).length;
 const latestPushedAt = repos[0]?.pushedAt || '';
 const latestPushedFormatted = formatPushElapsed(latestPushedAt, 'es');
-const uniqueLanguageKeys = new Set<string>();
-for (const r of repos) {
-  for (const l of r.languages) uniqueLanguageKeys.add(normalizeLanguageKey(l.name));
-}
-for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
-  uniqueLanguageKeys.add(normalizeLanguageKey(extraLang));
-}
 ---
 
 <repo-showcase
@@ -33,7 +26,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
   data-default-bio={siteConfig.defaultBio}
   data-base-thumbs={withBase('/thumbs/')}
   data-lang-colors={JSON.stringify(LANGUAGE_COLORS)}
-  data-extra-langs={JSON.stringify(CV_PROGRAMMING_LANGUAGES)}
   data-built-at={String(Date.now())}
   data-built-sha={(process.env.GITHUB_SHA || 'local').slice(0, 7)}
 >
@@ -175,7 +167,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         </div>
 
         <!-- Metric Counters -->
-        <div data-hero-reveal style="--hero-step: 3;" class="hero-stats grid grid-cols-3 gap-2.5 2xl:gap-3 w-full">
+        <div data-hero-reveal style="--hero-step: 3;" class="hero-stats grid grid-cols-2 gap-2.5 2xl:gap-3 w-full">
           <button
             type="button"
             data-scroll-target="proyectos"
@@ -193,17 +185,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             </div>
             <div data-i18n="statWebs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Webs</div>
           </div>
-
-          <button
-            type="button"
-            data-scroll-target="sobre-mi"
-            class="stat-box rounded-2xl px-3 sm:px-4 py-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center cursor-pointer"
-          >
-            <div data-stat-langs class="font-display text-2xl sm:text-3xl font-bold text-[var(--theme-accent)] tabular-nums">
-              {uniqueLanguageKeys.size}
-            </div>
-            <div data-i18n="statLangs" class="text-xs font-medium text-[var(--text-muted)] mt-1">Lenguajes</div>
-          </button>
         </div>
 
         <!-- Enlarged Search Input ('/' shortcut) + Clickable Command Palette (⌘K) Trigger -->
@@ -877,18 +858,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         }
       }
 
-      const normLang = (name: string) => {
-        const low = name.trim().toLowerCase();
-        return low === 'assembly' || low === 'asm' ? 'asm' : low;
-      };
       const baseThumbs = this.getAttribute('data-base-thumbs') || '/portfolio/thumbs/';
-      const allUniqueLangs = new Set<string>();
-      try {
-        const extras = JSON.parse(this.getAttribute('data-extra-langs') || '[]');
-        if (Array.isArray(extras)) {
-          for (const ex of extras) allUniqueLangs.add(normLang(String(ex)));
-        }
-      } catch {}
       const orderedCards: HTMLElement[] = [];
 
       for (const r of activeRepos) {
@@ -921,7 +891,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
         if (languages.length === 0) {
           languages = computeShares(null, fallbackLang, langColors);
         }
-        for (const l of languages) allUniqueLangs.add(normLang(l.name));
 
         const primaryColor = languages[0]?.color || (fallbackLang && langColors[fallbackLang]) || '#6366F1';
         const homepage = normalizeUrl(r.homepage);
@@ -1028,6 +997,11 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
             previewBtn.setAttribute('data-preview-name', r.name);
             previewBtn.setAttribute('data-preview-url', previewInfo.url || '');
             previewBtn.setAttribute('data-preview-thumb', `${baseThumbs}${thumbSlug(r.name)}.webp`);
+            if (previewInfo.minHeight) {
+              previewBtn.setAttribute('data-preview-min-height', String(previewInfo.minHeight));
+            } else {
+              previewBtn.removeAttribute('data-preview-min-height');
+            }
             previewBtn.hidden = !previewInfo.available;
           }
           if (repoBtn) {
@@ -1118,7 +1092,7 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
                   </div>
                   <div class="flex items-center gap-2.5">
                     <a data-web-btn data-magnetic="2.5" ${!homepage ? 'hidden' : ''} href="${safeHome || safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Web de ${safeName}" class="cta-live-btn flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-bold"><span data-i18n="cardWebBtn">${escapeHtml(dict.cardWebBtn)}</span><span data-mag-glyph>↗</span></a>
-                    <button type="button" data-preview-btn data-preview-name="${safeName}" data-preview-url="${safePreviewUrl}" data-preview-thumb="${thumbSrc}" data-magnetic="2.5" data-i18n-aria="cardPreviewAria" data-i18n-title="cardPreviewTitle" ${!previewInfo.available ? 'hidden' : ''} title="${escapeHtml(dict.cardPreviewTitle)}" aria-label="${escapeHtml(dict.cardPreviewAria)}" aria-haspopup="dialog" class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                    <button type="button" data-preview-btn data-preview-name="${safeName}" data-preview-url="${safePreviewUrl}" data-preview-thumb="${thumbSrc}"${previewInfo.minHeight ? ` data-preview-min-height="${previewInfo.minHeight}"` : ''} data-magnetic="2.5" data-i18n-aria="cardPreviewAria" data-i18n-title="cardPreviewTitle" ${!previewInfo.available ? 'hidden' : ''} title="${escapeHtml(dict.cardPreviewTitle)}" aria-label="${escapeHtml(dict.cardPreviewAria)}" aria-haspopup="dialog" class="surface-pill inline-flex items-center justify-center w-10 h-10 rounded-xl text-[var(--text-secondary)] hover:text-[var(--theme-accent)] cursor-pointer shrink-0"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
                     <a data-repo-btn data-magnetic="2.5" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Repositorio de ${safeName}" class="cta-repo-btn ${homepage ? 'shrink-0' : 'flex-1'} inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold"><span data-repo-btn-label data-i18n="cardRepoBtn">${escapeHtml(dict.cardRepoBtn)}</span><span data-mag-glyph>↗</span></a>
                   </div>
                 </div>
@@ -1156,9 +1130,6 @@ for (const extraLang of CV_PROGRAMMING_LANGUAGES) {
       });
       document.querySelectorAll('[data-stat-webs]').forEach((el) => {
         el.textContent = String(websCount);
-      });
-      document.querySelectorAll('[data-stat-langs]').forEach((el) => {
-        el.textContent = String(allUniqueLangs.size);
       });
 
       this.refreshRelativeTimestamps();

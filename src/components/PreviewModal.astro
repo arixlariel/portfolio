@@ -226,7 +226,13 @@
     name: string;
     url: string;
     thumbUrl?: string;
+    minHeight?: number;
     trigger?: HTMLElement | null;
+  }
+
+  function parseMinHeight(raw: unknown): number | undefined {
+    const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
+    return Number.isFinite(n) && n > 0 ? n : undefined;
   }
 
   const SLOW_HINT_DELAY_MS = 4000;
@@ -324,14 +330,50 @@
       }
     }
 
+    private applyStageFit() {
+      const iframe = this.activeIframe;
+      const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
+      if (!iframe || !stage) return;
+
+      const minHeight = parseMinHeight(this.currentOpts?.minHeight);
+      const rect = stage.getBoundingClientRect();
+      const stageWidth = rect.width;
+      const stageHeight = rect.height;
+
+      if (
+        this.currentMode === 'desktop' &&
+        minHeight !== undefined &&
+        stageWidth > 0 &&
+        stageHeight > 0 &&
+        stageHeight < minHeight
+      ) {
+        const scale = stageHeight / minHeight;
+        iframe.style.width = `${stageWidth / scale}px`;
+        iframe.style.height = `${minHeight}px`;
+        iframe.style.transform = `scale(${scale})`;
+        iframe.style.transformOrigin = 'top left';
+      } else {
+        iframe.style.width = '';
+        iframe.style.height = '';
+        iframe.style.transform = '';
+        iframe.style.transformOrigin = '';
+      }
+    }
+
     private attachStageObserver() {
       if (this.stageResizeObserver || typeof ResizeObserver === 'undefined') return;
       const stageOuter = this.querySelector<HTMLElement>('[data-preview-stage-outer]');
+      const stage = this.querySelector<HTMLElement>('[data-preview-stage]');
       if (!stageOuter) return;
       this.stageResizeObserver = new ResizeObserver(() => {
-        if (this.isOpen) this.syncDesktopResolution();
+        if (!this.isOpen) return;
+        this.syncDesktopResolution();
+        this.applyStageFit();
       });
       this.stageResizeObserver.observe(stageOuter);
+      if (stage && stage !== stageOuter) {
+        this.stageResizeObserver.observe(stage);
+      }
     }
 
     private detachStageObserver() {
@@ -356,6 +398,8 @@
         btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
         btn.classList.toggle('is-active-mode', isCurrent);
       });
+
+      this.applyStageFit();
     }
 
     private showLoader(displayHost: string) {
@@ -444,6 +488,7 @@
       iframe.src = opts.url;
       stage.appendChild(iframe);
       this.activeIframe = iframe;
+      this.applyStageFit();
     }
 
     public reload() {
@@ -593,14 +638,16 @@
         const name = trigger.getAttribute('data-preview-name') || 'Preview';
         const url = trigger.getAttribute('data-preview-url') || '';
         const thumbUrl = trigger.getAttribute('data-preview-thumb') || undefined;
+        const minHeight = parseMinHeight(trigger.getAttribute('data-preview-min-height'));
         if (url) {
-          this.open({ name, url, thumbUrl, trigger });
+          this.open({ name, url, thumbUrl, minHeight, trigger });
         }
       });
 
       window.addEventListener('resize', () => {
         if (!this.isOpen) return;
         this.syncDesktopResolution();
+        this.applyStageFit();
         if (window.innerWidth < 768 && this.currentMode !== 'mobile') {
           this.setViewportMode('mobile');
         }

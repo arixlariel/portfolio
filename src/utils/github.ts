@@ -8,6 +8,7 @@ export interface PreviewManifestEntry {
   url: string;
   finalUrl: string;
   mode: PreviewCapabilityMode;
+  minHeight?: number;
   httpStatus: number | null;
   reason?: string;
   checkedAt: string;
@@ -17,6 +18,7 @@ export interface RepoPreviewInfo {
   available: boolean;
   mode: PreviewCapabilityMode;
   url: string | null;
+  minHeight?: number;
   reason?: string;
 }
 
@@ -125,6 +127,15 @@ const PREVIEW_MANIFEST_ENTRIES: Record<string, PreviewManifestEntry> =
     PreviewManifestEntry
   >;
 
+const PREVIEW_MIN_HEIGHT_OVERRIDES: Record<string, number> = {
+  dr8p: 900,
+};
+
+function resolvePreviewMinHeight(slug: string, entry?: PreviewManifestEntry): number | undefined {
+  const raw = entry?.minHeight ?? PREVIEW_MIN_HEIGHT_OVERRIDES[slug];
+  return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : undefined;
+}
+
 export function resolveRepoPreview(
   repoName: string,
   homepage: string | null,
@@ -140,12 +151,14 @@ export function resolveRepoPreview(
 
   const slug = getRepoThumbSlug(repoName);
   const entry = manifestMap[slug];
+  const minHeight = resolvePreviewMinHeight(slug, entry);
   if (entry) {
     if (entry.mode === 'iframe') {
       return {
         available: true,
         mode: 'iframe',
         url: entry.finalUrl || homepage,
+        ...(minHeight ? { minHeight } : {}),
       };
     }
     return {
@@ -157,7 +170,12 @@ export function resolveRepoPreview(
   }
 
   if (isGitHubHostedWeb(homepage)) {
-    return { available: true, mode: 'iframe', url: homepage };
+    return {
+      available: true,
+      mode: 'iframe',
+      url: homepage,
+      ...(minHeight ? { minHeight } : {}),
+    };
   }
   return { available: false, mode: 'blocked', url: homepage, reason: 'unverified-origin' };
 }
@@ -307,6 +325,57 @@ export async function fetchPortfolioData(): Promise<{
   const activeRepos = Array.isArray(rawRepos)
     ? rawRepos.filter((r) => r && !r.archived && !r.disabled)
     : [];
+
+  if (!Array.isArray(rawRepos)) {
+    const fallbackRepos: PortfolioRepo[] = Object.values(PREVIEW_MANIFEST_ENTRIES).map((entry, idx) => {
+      const urlPath = (() => {
+        try {
+          return new URL(entry.finalUrl || entry.url).pathname.replace(/^\/+|\/+$/g, '');
+        } catch {
+          return '';
+        }
+      })();
+      const nameStr = urlPath && !urlPath.includes('/') ? urlPath : entry.slug;
+      const slug = entry.slug;
+      const isSelfPortfolio = slug === 'portfolio';
+      const homepage = normalizeHomepage(entry.finalUrl || entry.url);
+      const pinnedOrder = pinnedOrderMap.get(nameStr.toLowerCase()) ?? pinnedOrderMap.get(slug) ?? -1;
+      return {
+        id: idx + 1,
+        name: nameStr,
+        fullName: `${siteConfig.username}/${nameStr}`,
+        thumbUrl: isSelfPortfolio ? withBase('/thumbs/portfolio-japon.webp') : withBase(`/thumbs/${slug}.webp`),
+        thumbSmallUrl: isSelfPortfolio ? withBase('/thumbs/portfolio-japon-sm.webp') : withBase(`/thumbs/${slug}-sm.webp`),
+        thumbAuroraUrl: isSelfPortfolio ? withBase('/thumbs/portfolio.webp') : undefined,
+        thumbAuroraSmallUrl: isSelfPortfolio ? withBase('/thumbs/portfolio-sm.webp') : undefined,
+        description: '',
+        htmlUrl: `${siteConfig.githubUrl}/${nameStr}`,
+        homepage,
+        homepageHost: formatHomepageHost(homepage),
+        preview: resolveRepoPreview(nameStr, homepage, isSelfPortfolio),
+        isSelfPortfolio,
+        pinned: pinnedOrder >= 0,
+        pinnedOrder,
+        fork: false,
+        stars: 0,
+        forksCount: 0,
+        primaryLanguage: 'TypeScript',
+        primaryColor: getLanguageColor('TypeScript'),
+        languages: computeLanguageShares(null, 'TypeScript'),
+        topics: [],
+        pushedAt: entry.checkedAt || new Date().toISOString(),
+        updatedAt: entry.checkedAt || new Date().toISOString(),
+        createdAt: entry.checkedAt || new Date().toISOString(),
+      };
+    });
+    fallbackRepos.sort((a, b) => {
+      if (a.pinned && b.pinned) return a.pinnedOrder - b.pinnedOrder;
+      if (a.pinned) return -1;
+      if (b.pinned) return 1;
+      return a.name.localeCompare(b.name);
+    });
+    return { profile, repos: fallbackRepos };
+  }
 
   const enriched = await Promise.all(
     activeRepos.map(async (r): Promise<PortfolioRepo> => {

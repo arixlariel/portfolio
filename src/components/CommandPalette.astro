@@ -726,7 +726,7 @@ import { siteConfig } from '@/config/site';
         __applyPortfolioTheme?: (id: string, x?: number, y?: number) => void;
         __openTelemetryHud?: () => void;
         __openProjectPreview?: (
-          nameOrOpts: string | { name: string; url: string; thumbUrl?: string },
+          nameOrOpts: string | { name: string; url: string; thumbUrl?: string; minHeight?: number },
           url?: string,
         ) => void;
       };
@@ -902,6 +902,8 @@ import { siteConfig } from '@/config/site';
           const previewBtn = card.querySelector<HTMLButtonElement>('[data-preview-btn]');
           const liveUrl = previewBtn?.getAttribute('data-preview-url') || '';
           const thumbUrl = previewBtn?.getAttribute('data-preview-thumb') || undefined;
+          const rawMinHeight = Number(previewBtn?.getAttribute('data-preview-min-height') || '');
+          const minHeight = Number.isFinite(rawMinHeight) && rawMinHeight > 0 ? rawMinHeight : undefined;
           if (previewBtn && !previewBtn.hidden && liveUrl) {
             items.push({
               id: `preview-${name}`,
@@ -910,7 +912,7 @@ import { siteConfig } from '@/config/site';
               iconSvg: ACTION_ICONS.preview,
               label: `${dict.palettePreviewPrefix}${name}`,
               keywords: `preview vista previa iframe modal ${name} ${searchBlob}`,
-              action: () => win.__openProjectPreview?.({ name, url: liveUrl, thumbUrl }),
+              action: () => win.__openProjectPreview?.({ name, url: liveUrl, thumbUrl, minHeight }),
             });
           }
         }

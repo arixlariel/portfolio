@@ -258,6 +258,7 @@ const canPreview = repo.preview.available;
             data-preview-name={repo.name}
             data-preview-url={repo.preview.url || ''}
             data-preview-thumb={repo.thumbUrl}
+            data-preview-min-height={repo.preview.minHeight ? String(repo.preview.minHeight) : undefined}
             data-magnetic="2.5"
             data-i18n-aria="cardPreviewAria"
             data-i18n-title="cardPreviewTitle"

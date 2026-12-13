@@ -27,7 +27,6 @@ export interface I18nDictionary {
   btnCvAria: string;
   statRepos: string;
   statWebs: string;
-  statLangs: string;
   searchPlaceholder: string;
   searchAria: string;
   openPaletteTitle: string;
@@ -123,7 +122,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     btnCvAria: 'Descargar CV en PDF',
     statRepos: 'Proyectos',
     statWebs: 'Webs',
-    statLangs: 'Lenguajes',
     searchPlaceholder: 'Buscar proyecto',
     searchAria: 'Buscar proyecto',
     openPaletteTitle: 'Abrir paleta de comandos',
@@ -224,7 +222,6 @@ export const I18N_COPY: Record<PortfolioLang, I18nDictionary> = {
     btnCvAria: 'Download CV as PDF',
     statRepos: 'Projects',
     statWebs: 'Webs',
-    statLangs: 'Languages',
     searchPlaceholder: 'Search project',
     searchAria: 'Search project',
     openPaletteTitle: 'Open command palette',
