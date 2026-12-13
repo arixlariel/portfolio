@@ -362,6 +362,31 @@ async function main() {
       console.log('[verify-previews] PASS Mobile (390x844) — responsive + 1:1 preview sheet');
     }
 
+    // 4. NO-WEBGL2 FALLBACK (CI headless / GPU-less guard)
+    {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await setupDeterministicRoutes(context, embeddableEntries);
+      await context.addInitScript(() => {
+        const orig = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+          if (type === 'webgl2' || type === 'webgl') return null;
+          return orig.call(this, type, ...rest);
+        };
+      });
+      const page = await context.newPage();
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
+
+      await page.goto(baseUrl, { waitUntil: 'networkidle' });
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      const isQuiet = await page.evaluate(() => document.body.classList.contains('is-quiet'));
+      assert.equal(isQuiet, true, 'Quiet mode (body.is-quiet) must activate even when WebGL2 is unavailable');
+      assert.equal(pageErrors.length, 0, `Unexpected no-WebGL2 pageerrors: ${pageErrors.join(' | ')}`);
+      await context.close();
+      console.log('[verify-previews] PASS No-WebGL2 Fallback — scroll & quiet mode work without GPU');
+    }
+
     console.log('\nPASS: All Studio Portfolio & interactive preview E2E assertions passed!');
   } finally {
     if (browser) await browser.close();
