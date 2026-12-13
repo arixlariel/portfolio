@@ -4,8 +4,6 @@
     data-preview-dialog
     closedby="any"
     tabindex="-1"
-    data-i18n-aria="previewDialogAria"
-    aria-label="Vista previa interactiva del proyecto"
     aria-labelledby="preview-dialog-title"
     class="preview-dialog"
   >
@@ -63,14 +61,13 @@
           <button
             type="button"
             data-preview-reload
-            data-magnetic="3"
             data-i18n-aria="previewReloadAria"
             data-i18n-title="previewReloadAria"
             aria-label="Recargar vista previa"
             title="Recargar vista previa"
             class="surface-pill inline-flex items-center justify-center w-8 h-8 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
-            <svg data-preview-reload-icon data-mag-glyph class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg data-preview-reload-icon class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36" />
               <path d="M21 3v6h-6" />
             </svg>
@@ -81,7 +78,6 @@
             href="https://github.com/arixlariel"
             target="_blank"
             rel="noopener noreferrer"
-            data-magnetic="3"
             data-i18n-aria="previewOpenTab"
             data-i18n-title="previewOpenTab"
             aria-label="Abrir en pestaña nueva"
@@ -89,18 +85,17 @@
             class="cta-live-btn inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl text-xs font-bold whitespace-nowrap"
           >
             <span data-i18n="previewOpenTab" class="hidden sm:inline">Abrir en pestaña nueva</span>
-            <span data-mag-glyph aria-hidden="true">↗</span>
+            <span aria-hidden="true">↗</span>
           </a>
 
           <button
             type="button"
             data-preview-close
-            data-magnetic="3.5"
             data-i18n-aria="previewCloseAria"
             aria-label="Cerrar vista previa"
             class="surface-pill inline-flex items-center justify-center w-8 h-8 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
-            <span data-mag-glyph aria-hidden="true">✕</span>
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
       </div>

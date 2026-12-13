@@ -13,13 +13,14 @@
 - `npm run test:e2e` (alias `npm run test:previews`) — Playwright E2E suite verifying Knockout Card, Quickies, Quiet Contact, ES/EN i18n, CV Dialog, and 1:1 PreviewModal across Desktop, Adaptive Fit (DR8P), and Mobile
 
 ## Feature Map
-- `webgl-clay` → `src/features/webgl-clay/ClayStage.astro` → Scroll page top-to-bottom to observe disruptive multi-stop gradient + 3D sculpture color morph and fade-to-black (`uDark`) at `#contact`
-- `hud` → `src/features/hud/StudioHud.astro` → Fixed corner HUD (`ARIEL // STUDIO`, `ES / EN` toggle, `CV` dialog trigger); inverts to monochrome on `body.is-quiet`
+- `webgl-clay` → `src/features/webgl-clay/ClayStage.astro` → Scroll page top-to-bottom to observe disruptive multi-stop gradient + 3D sculpture color morph, dynamic `theme-color`, and fade-to-black (`uDark`) at `#contact`
+- `cursor` → `src/features/cursor/PsychedelicCursor.astro` → Desktop-only (`pointer: fine`, respects `prefers-reduced-motion`) Canvas 2D psychedelic creature follower with RGB-split tentacle trail, tracking/blinking eye, click shockwaves, and nocturnal monochrome morph in `body.is-quiet`
+- `hud` → `src/features/hud/StudioHud.astro` → Fixed corner HUD (`arixlariel` pill, `ES / EN` switch slider, `CV` dialog trigger); inverts to monochrome on `body.is-quiet`
 - `hero` → `src/features/hero/HeroSection.astro` → Full-viewport widescreen hero wired to live GitHub profile + ES/EN copy
-- `works` → `src/features/works/WorksStage.astro` → Widescreen GitHub project list; click any row to slide Knockout Card in from right, eject overlapping rows left, and open 1:1 `PreviewModal` or external links
-- `quickies` → `src/features/quickies/QuickiesSection.astro` → Condenses full original About Me (`src/data/cv.json`: profile, 14 highlights, 3 languages, 5 experience, 5 education) right before fade-to-black
+- `works` → `src/features/works/WorksStage.astro` → Widescreen GitHub project list; click any row to slide Knockout Card in from right, eject overlapping rows left (re-layouts on resize), and open 1:1 `PreviewModal` or external links
+- `quickies` → `src/features/quickies/QuickiesSection.astro` → Rapid chaotic zine collage + dual counter-scrolling kinetic highlight ribbons (with pause toggle & chaos shuffle) surfacing all CV data (`src/data/cv.json`: profile, 14 highlights, 3 languages, 5 experience, 5 education)
 - `contact` → `src/features/contact/QuietContact.astro` → Quiet nocturnal `#contact` section with `Instrument Serif`, 1-click email copy + toast, links, and CV PDF download
-- `cv-dialog` → `src/features/cv-dialog/CvDialog.astro` → Native `<dialog closedby="any">` CV dossier with Safari light-dismiss fallback (`src/utils/dialog.ts`), PDF download, and print trigger
+- `cv-dialog` → `src/features/cv-dialog/CvDialog.astro` → Native `<dialog closedby="any">` complete CV dossier (profile, 14 highlights, experience, education, languages) with Safari light-dismiss fallback (`src/utils/dialog.ts`), PDF download, and print trigger
 - `i18n` → `src/features/i18n/studio-i18n.ts` → ES/EN dictionary and DOM translator persisted via `localStorage` and `?lang=es|en`
 - `preview-modal` → `src/components/PreviewModal.astro` → Native `<dialog>` 1:1 interactive iframe preview with Desktop/Mobile 390px frame, adaptive min-height fit, reload, and offline fallback
 - `print-cv` → `src/components/PrintCv.astro` → 2-page A4 print layout powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)

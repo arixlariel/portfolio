@@ -10,6 +10,7 @@ import '@fontsource/jetbrains-mono/latin-600.css';
 
 import '@/styles/global.css';
 import PreviewModal from '@/components/PreviewModal.astro';
+import PsychedelicCursor from '@/features/cursor/PsychedelicCursor.astro';
 import ClayStage from '@/features/webgl-clay/ClayStage.astro';
 import { getFullUrl, siteConfig, withBase } from '@/config/site';
 
@@ -92,15 +93,7 @@ const defaultSchema = {
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@700;800&display=swap"
-      media="print"
-      onload="this.media='all'"
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@700;800&display=swap"
-      />
-    </noscript>
 
     {
       preloadImageUrl && (
@@ -150,6 +143,7 @@ const defaultSchema = {
 
   <body>
     <ClayStage />
+    <PsychedelicCursor />
 
     <main id="top" class="relative z-10 flex-1 flex flex-col">
       <slot />

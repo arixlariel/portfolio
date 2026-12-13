@@ -219,6 +219,11 @@ async function main() {
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
       await maybeShot(page, 'desktop-hero');
 
+      // Psychedelic cursor canvas guard + pointer interaction smoke check
+      assert.equal(await page.locator('#psychedelic-cursor').count(), 1, 'Expected #psychedelic-cursor canvas');
+      await page.mouse.move(480, 320);
+      await page.mouse.move(620, 410, { steps: 6 });
+
       // WCAG 2.5.3 guard on ES / EN toggle
       const langAria = await page.locator('[data-lang-toggle]').getAttribute('aria-label');
       assert.ok(langAria && langAria.includes('ES / EN'), `Expected lang toggle aria-label to include "ES / EN", got: ${langAria}`);
@@ -285,13 +290,22 @@ async function main() {
       const remainingKnocked = await page.locator('[data-work-row].is-knocked').count();
       assert.equal(remainingKnocked, 0, 'All knocked rows must return after clicking Back');
 
-      // Quickies section check
+      // Quickies section check (chaotic board + dual ribbons + shuffle & pause controls)
       await page.locator('#quickies').scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Quickies must render all 14 highlights');
       assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Quickies must render all 3 languages');
       assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Quickies must render all 5 experience items');
       assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Quickies must render all 5 education items');
+      await page.locator('[data-chaos-shuffle]').click();
+      assert.equal(await page.locator('#chaos-board').getAttribute('data-shuffled'), '1', 'Chaos shuffle button must update board state');
+      await page.locator('[data-ribbons-toggle]').click();
+      assert.equal(
+        await page.locator('.kinetic-ribbons').evaluate((el) => el.classList.contains('is-paused')),
+        true,
+        'Ribbons pause button must toggle .is-paused',
+      );
+      await page.locator('[data-ribbons-toggle]').click();
       await maybeShot(page, 'desktop-quickies');
 
       // Quiet Contact fade-to-black check
@@ -307,9 +321,11 @@ async function main() {
       const quickiesHeadingEn = await page.locator('#quickies-heading').textContent();
       assert.equal(quickiesHeadingEn?.trim(), 'About me, fast.');
 
-      // CV Dialog check
+      // CV Dialog check (full dossier: highlights + languages + exp + edu)
       await page.locator('[data-open-cv-dialog]').first().click();
       await page.waitForSelector('#cv-dialog[open]', { timeout: 3000 });
+      assert.equal(await page.locator('#cv-dialog [data-cv-highlight-idx]').count(), 14, 'CV Dialog must render all 14 highlights');
+      assert.equal(await page.locator('#cv-dialog [data-cv-lang-idx]').count(), 3, 'CV Dialog must render all 3 languages');
       await page.locator('[data-close-cv-dialog]').click();
       await page.waitForTimeout(220);
 

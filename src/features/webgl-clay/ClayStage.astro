@@ -279,6 +279,8 @@
     running = !document.hidden;
   });
 
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
   function syncThemeState() {
     const sy = window.scrollY;
     const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -303,9 +305,10 @@
 
     const isQuiet = targetDark > 0.45 || cDark > 0.45;
     document.body.classList.toggle('is-quiet', isQuiet);
+    themeColorMeta?.setAttribute('content', isQuiet ? '#08080A' : '#FAF9F5');
 
     const accentHex =
-      cScroll < 0.25 ? '#FFE600' : cScroll < 0.5 ? '#FF007A' : cScroll < 0.72 ? '#00E5FF' : '#CCFF00';
+      cScroll < 0.25 ? '#FFE600' : cScroll < 0.5 ? '#FF7EB6' : cScroll < 0.72 ? '#00E5FF' : '#CCFF00';
     document.documentElement.style.setProperty('--accent', accentHex);
 
     if (!gl) {
@@ -322,7 +325,9 @@
     }
   }
 
-  window.addEventListener('scroll', syncThemeState, { passive: true });
+  if (!gl || reducedMotion) {
+    window.addEventListener('scroll', syncThemeState, { passive: true });
+  }
   syncThemeState();
 
   const tick = (now: number) => {

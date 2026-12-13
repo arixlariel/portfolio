@@ -1,5 +1,6 @@
 ---
 import cvData from '@/data/cv.json';
+const currentYear = new Date().getFullYear();
 ---
 
 <section id="contact" class="contact-quiet" aria-labelledby="contact-heading">
@@ -18,6 +19,7 @@ import cvData from '@/data/cv.json';
           type="button"
           class="quiet-email"
           data-copy-email={cvData.email}
+          data-i18n-aria="contactEmailAria"
           aria-label={`Copiar correo ${cvData.email}`}
         >
           {cvData.email}
@@ -30,7 +32,7 @@ import cvData from '@/data/cv.json';
       <a href={cvData.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
       <button type="button" data-open-cv-dialog data-i18n="contactDossierBtn">Dossier CV ↗</button>
       <button type="button" data-print-cv data-i18n="contactPdfBtn">Descargar PDF ↓</button>
-      <span class="quiet-sig">ARIEL BUSTILLO LEÓN · 2026</span>
+      <span class="quiet-sig">ARIEL BUSTILLO LEÓN · {currentYear}</span>
     </footer>
   </div>
 </section>

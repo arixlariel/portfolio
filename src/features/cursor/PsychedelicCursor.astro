@@ -1,0 +1,335 @@
+<canvas id="psychedelic-cursor" aria-hidden="true"></canvas>
+
+<style>
+  #psychedelic-cursor {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 60;
+    pointer-events: none;
+    display: block;
+  }
+
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    #psychedelic-cursor {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('psychedelic-cursor') as HTMLCanvasElement | null;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas && finePointer && !reducedMotion) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const resize = () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      const TRAIL_LEN = 14;
+      const trail = Array.from({ length: TRAIL_LEN }, () => ({ x: -200, y: -200 }));
+
+      interface Burst {
+        x: number;
+        y: number;
+        born: number;
+        seed: number;
+      }
+      const bursts: Burst[] = [];
+
+      let targetX = -200;
+      let targetY = -200;
+      let hasEntered = false;
+      let isVisible = false;
+      let hoverStrength = 0;
+      let targetHover = 0;
+      let pressBoost = 0;
+      let vx = 0;
+      let vy = 0;
+      let blinkAmount = 0;
+      let nextBlinkAt = performance.now() + 2600;
+      let running = !document.hidden;
+
+      const INTERACTIVE_SEL =
+        'a, button, [role="button"], [role="switch"], .clay-row, [data-chaos-card], summary, input';
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          targetX = e.clientX;
+          targetY = e.clientY;
+          if (!hasEntered) {
+            hasEntered = true;
+            for (const node of trail) {
+              node.x = targetX;
+              node.y = targetY;
+            }
+          }
+          isVisible = true;
+          const el = e.target as Element | null;
+          targetHover = el?.closest(INTERACTIVE_SEL) ? 1 : 0;
+        },
+        { passive: true },
+      );
+
+      document.addEventListener('pointerleave', () => {
+        isVisible = false;
+      });
+
+      window.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          pressBoost = 1;
+          bursts.push({
+            x: e.clientX,
+            y: e.clientY,
+            born: performance.now(),
+            seed: Math.random() * Math.PI * 2,
+          });
+          if (bursts.length > 6) bursts.shift();
+        },
+        { passive: true },
+      );
+
+      document.addEventListener('visibilitychange', () => {
+        running = !document.hidden;
+      });
+
+      function traceWeirdBlob(
+        cx: number,
+        cy: number,
+        radius: number,
+        t: number,
+        stretch: number,
+        angle: number,
+        lobes: number,
+        amp: number,
+      ) {
+        const steps = 28;
+        ctx!.save();
+        ctx!.translate(cx, cy);
+        ctx!.rotate(angle);
+        ctx!.scale(1 + stretch, Math.max(0.62, 1 - stretch * 0.42));
+        ctx!.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          const wobble =
+            Math.sin(a * lobes + t * 3.4) * amp +
+            Math.cos(a * (lobes + 2) - t * 2.3) * (amp * 0.55);
+          const r = radius * (1 + wobble);
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx!.moveTo(px, py);
+          else ctx!.lineTo(px, py);
+        }
+        ctx!.closePath();
+        ctx!.restore();
+      }
+
+      const tick = (now: number) => {
+        requestAnimationFrame(tick);
+        if (!running) return;
+
+        ctx.clearRect(0, 0, width, height);
+        if (!isVisible && bursts.length === 0) return;
+
+        const t = now * 0.001;
+        const isQuiet = document.body.classList.contains('is-quiet');
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FFE600';
+
+        // Spring-chase head + sinuous trailing nodes
+        const prevX = trail[0].x;
+        const prevY = trail[0].y;
+        const ease = 0.24;
+        trail[0].x += (targetX - trail[0].x) * ease;
+        trail[0].y += (targetY - trail[0].y) * ease;
+
+        vx = vx * 0.72 + (trail[0].x - prevX) * 0.28;
+        vy = vy * 0.72 + (trail[0].y - prevY) * 0.28;
+        const speed = Math.hypot(vx, vy);
+        const moveAngle = speed > 0.25 ? Math.atan2(vy, vx) : t * 0.5;
+        const stretch = Math.min(0.48, speed * 0.018);
+
+        for (let i = 1; i < TRAIL_LEN; i++) {
+          const p = trail[i - 1];
+          const n = trail[i];
+          const follow = 0.38 - i * 0.012;
+          n.x += (p.x - n.x) * follow;
+          n.y += (p.y - n.y) * follow;
+          // Strange organic lateral wiggle on the tail
+          const perp = moveAngle + Math.PI * 0.5;
+          const wiggle = Math.sin(t * 7.5 - i * 0.65) * (0.65 + Math.min(2.2, speed * 0.08)) * (i / TRAIL_LEN);
+          n.x += Math.cos(perp) * wiggle;
+          n.y += Math.sin(perp) * wiggle;
+        }
+
+        hoverStrength += (targetHover - hoverStrength) * 0.16;
+        pressBoost *= 0.86;
+
+        // Occasional surreal blink
+        if (now > nextBlinkAt) {
+          blinkAmount = 1;
+          nextBlinkAt = now + 2400 + Math.random() * 4200;
+        } else {
+          blinkAmount *= 0.8;
+        }
+
+        // Click psychedelic shockwave bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          const age = (now - b.born) / 560;
+          if (age >= 1) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          const alpha = (1 - age) * 0.85;
+          const baseR = 14 + age * 64;
+          const colors = isQuiet
+            ? ['rgba(244,244,246,0.75)', 'rgba(180,180,196,0.5)']
+            : ['#FF007A', '#00E5FF', '#CCFF00'];
+          colors.forEach((col, ci) => {
+            traceWeirdBlob(
+              b.x + (ci - 1) * age * 6,
+              b.y + (1 - ci) * age * 4,
+              baseR + ci * 4,
+              t + b.seed + ci,
+              0,
+              b.seed + age * 2,
+              5,
+              0.16 * (1 - age),
+            );
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = Math.max(1, (1 - age) * 3.2);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        if (!isVisible) return;
+
+        // 1. Chromatic split ghost tentacle tail
+        const splitOffset = Math.min(9, 2.2 + speed * 0.24 + hoverStrength * 2.5);
+        const tailPalette = isQuiet
+          ? [
+              { col: 'rgba(244, 244, 246, 0.22)', ox: -splitOffset * 0.4, oy: 0 },
+              { col: 'rgba(160, 165, 190, 0.26)', ox: splitOffset * 0.4, oy: 0 },
+            ]
+          : [
+              { col: 'rgba(0, 229, 255, 0.58)', ox: -splitOffset, oy: -splitOffset * 0.45 },
+              { col: 'rgba(255, 0, 122, 0.58)', ox: splitOffset, oy: splitOffset * 0.45 },
+              { col: 'rgba(204, 255, 0, 0.52)', ox: 0, oy: splitOffset * 0.6 },
+            ];
+
+        for (const layer of tailPalette) {
+          ctx.fillStyle = layer.col;
+          for (let i = TRAIL_LEN - 1; i >= 1; i--) {
+            const p = trail[i];
+            const ratio = 1 - i / TRAIL_LEN;
+            const r = (2.5 + ratio * (10 + hoverStrength * 5)) * (1 + pressBoost * 0.25);
+            ctx.beginPath();
+            ctx.arc(p.x + layer.ox * ratio, p.y + layer.oy * ratio, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 2. Orbiting hypnotic satellite dots when hovering interactive targets
+        const head = trail[0];
+        const headR = 14 + hoverStrength * 9 + pressBoost * 4;
+
+        if (hoverStrength > 0.05) {
+          const orbitCount = 3;
+          for (let i = 0; i < orbitCount; i++) {
+            const oa = t * 4.2 + (i * Math.PI * 2) / orbitCount;
+            const orbitR = headR + 10 + Math.sin(t * 6 + i) * 2.5;
+            const ox = head.x + Math.cos(oa) * orbitR;
+            const oy = head.y + Math.sin(oa) * orbitR;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 3.2 * hoverStrength, 0, Math.PI * 2);
+            ctx.fillStyle = isQuiet
+              ? '#F4F4F6'
+              : i === 0
+                ? '#FF007A'
+                : i === 1
+                  ? '#00E5FF'
+                  : '#CCFF00';
+            ctx.fill();
+            ctx.strokeStyle = isQuiet ? '#08080A' : '#111114';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+
+        // 3. Undulating weird clay head blob
+        traceWeirdBlob(
+          head.x,
+          head.y,
+          headR,
+          t,
+          stretch,
+          moveAngle,
+          hoverStrength > 0.4 ? 5 : 3,
+          0.14 + hoverStrength * 0.06,
+        );
+        ctx.fillStyle = isQuiet ? 'rgba(244, 244, 246, 0.14)' : accent;
+        ctx.fill();
+        ctx.lineWidth = isQuiet ? 1.8 : 2.4;
+        ctx.strokeStyle = isQuiet ? 'rgba(244, 244, 246, 0.85)' : '#111114';
+        ctx.stroke();
+
+        // 4. Surreal tracking eye inside the blob
+        const eyeScaleY = Math.max(0.08, 1 - blinkAmount * 0.92);
+        const eyeR = headR * 0.46;
+        const lookX = Math.max(-eyeR * 0.38, Math.min(eyeR * 0.38, vx * 0.35));
+        const lookY = Math.max(-eyeR * 0.38, Math.min(eyeR * 0.38, vy * 0.35));
+
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.scale(1, eyeScaleY);
+
+        // Sclera
+        ctx.beginPath();
+        ctx.arc(0, 0, eyeR, 0, Math.PI * 2);
+        ctx.fillStyle = isQuiet ? '#08080A' : '#FFFDF7';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isQuiet ? '#F4F4F6' : '#111114';
+        ctx.stroke();
+
+        // Iris + slit/dilated pupil
+        const pupilR = eyeR * (0.42 + hoverStrength * 0.22);
+        ctx.beginPath();
+        ctx.arc(lookX, lookY, pupilR, 0, Math.PI * 2);
+        ctx.fillStyle = isQuiet ? '#F4F4F6' : hoverStrength > 0.45 ? '#FF007A' : '#111114';
+        ctx.fill();
+
+        // Catchlight glint
+        ctx.beginPath();
+        ctx.arc(lookX - pupilR * 0.32, lookY - pupilR * 0.32, Math.max(1.1, pupilR * 0.26), 0, Math.PI * 2);
+        ctx.fillStyle = isQuiet ? '#08080A' : '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+      };
+
+      requestAnimationFrame(tick);
+    }
+  }
+</script>

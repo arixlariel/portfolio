@@ -49,8 +49,8 @@ const serializedRepos = repos.map((repo, idx) => ({
               <span class="row-title-wrap">
                 <span class="clay-name">{repo.name}</span>
               </span>
-              <span class="row-desc">
-                {repo.description || 'Repositorio en desarrollo — explora el código fuente en GitHub.'}
+              <span class="row-desc" data-i18n={repo.description ? undefined : 'cardFallbackDesc'}>
+                {repo.description || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.'}
               </span>
               <span class="row-meta">
                 <span class="row-arrow" aria-hidden="true">→</span>
@@ -432,11 +432,9 @@ const serializedRepos = repos.map((repo, idx) => ({
       display: none;
     }
     .clay-row {
-      grid-template-columns: 38px 1fr;
+      grid-template-columns: 34px 1fr auto;
       padding: 16px 18px;
-    }
-    .row-meta {
-      display: none;
+      gap: 12px;
     }
   }
 </style>
@@ -531,14 +529,9 @@ const serializedRepos = repos.map((repo, idx) => ({
     }
   }
 
-  function openKnockoutCard(idx: number) {
-    const item = works[idx];
+  function layoutKnockoutCard(idx: number) {
     const clickedRow = rows[idx];
-    if (!item || !clickedRow || !stage || !koCard) return;
-
-    activeIndex = idx;
-    hoverPreview?.classList.remove('is-visible');
-    updateKnockoutContent(item);
+    if (!clickedRow || !stage || !koCard) return;
 
     const cardHeight = koCard.offsetHeight || 440;
     const totalHeight = stage.offsetHeight;
@@ -570,6 +563,17 @@ const serializedRepos = repos.map((repo, idx) => ({
         row.classList.add('is-receded');
       }
     });
+  }
+
+  function openKnockoutCard(idx: number) {
+    const item = works[idx];
+    const clickedRow = rows[idx];
+    if (!item || !clickedRow || !stage || !koCard) return;
+
+    activeIndex = idx;
+    hoverPreview?.classList.remove('is-visible');
+    updateKnockoutContent(item);
+    layoutKnockoutCard(idx);
 
     koCard.inert = false;
     koCard.setAttribute('aria-hidden', 'false');
@@ -635,4 +639,15 @@ const serializedRepos = repos.map((repo, idx) => ({
       updateKnockoutContent(works[activeIndex]);
     }
   });
+
+  window.addEventListener(
+    'resize',
+    () => {
+      if (activeIndex !== -1 && stage) {
+        stage.style.minHeight = '';
+        layoutKnockoutCard(activeIndex);
+      }
+    },
+    { passive: true },
+  );
 </script>

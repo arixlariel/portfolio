@@ -63,6 +63,12 @@ html.is-cv-open {
   overflow: hidden;
 }
 
+#works,
+#quickies,
+#contact {
+  scroll-margin-top: 88px;
+}
+
 .studio-shell {
   width: 100%;
   max-width: var(--container-max);
@@ -389,11 +395,9 @@ iframe.preview-iframe.is-loaded {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .preview-spinner,
+  .is-spinning,
+  .preview-progress-bar {
+    animation: none;
   }
 }

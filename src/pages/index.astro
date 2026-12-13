@@ -74,6 +74,7 @@ const schemaData = {
       knowsLanguage: [
         { '@type': 'Language', name: 'Español' },
         { '@type': 'Language', name: 'Inglés', alternateName: 'C1 APTIS' },
+        { '@type': 'Language', name: 'Francés', alternateName: 'B1' },
       ],
       email: `mailto:${cvConfig.email}`,
       image: profile.avatarUrl,
@@ -107,9 +108,6 @@ const schemaData = {
 <BaseLayout
   title={ownerDisplayName}
   description={siteConfig.description}
-  preloadImageUrl={repos[0]?.thumbUrl}
-  preloadImageSrcSet={repos[0] ? `${repos[0].thumbSmallUrl} 320w, ${repos[0].thumbUrl} 640w` : undefined}
-  preloadImageSizes="(max-width: 860px) 92vw, 50vw"
   schemaData={schemaData}
 >
   <StudioHud />

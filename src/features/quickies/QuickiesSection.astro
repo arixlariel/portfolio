@@ -4,6 +4,26 @@ import { withBase } from '@/config/site';
 
 const loc = cvData.locales.es;
 const highlightMeta = cvData.highlightMeta;
+
+const splitAt = Math.ceil(loc.highlights.length / 2);
+const ribbonA = loc.highlights.slice(0, splitAt).map((label, i) => ({
+  idx: i,
+  label,
+  meta: highlightMeta[i] || { kind: 'tech' },
+}));
+const ribbonB = loc.highlights.slice(splitAt).map((label, i) => {
+  const idx = splitAt + i;
+  return {
+    idx,
+    label,
+    meta: highlightMeta[idx] || { kind: 'tech' },
+  };
+});
+
+const expRotations = ['-2.1deg', '1.8deg', '-1.4deg', '2.3deg', '-1.7deg'];
+const expTints = ['#FFF8B8', '#D9F99D', '#C7F9FF', '#FFD6EC', '#FFFDF7'];
+const eduRotations = ['1.7deg', '-2deg', '1.4deg', '-1.6deg', '2.1deg'];
+const eduTints = ['#E0E7FF', '#FEF08A', '#CCFBF1', '#FCE7F3', '#FFFDF7'];
 ---
 
 <section id="quickies" class="quickies-section" aria-labelledby="quickies-heading">
@@ -14,131 +34,196 @@ const highlightMeta = cvData.highlightMeta;
         <h2 id="quickies-heading" class="quickies-title" data-i18n="quickiesTitle">
           Sobre mí, sin rodeos.
         </h2>
-        <p class="quickies-sub" data-i18n="quickiesSubtitle">
-          Todo el perfil, stack, idiomas y trayectoria condensados antes de bajar las luces.
-        </p>
       </div>
 
       <div class="quickies-head-actions">
+        <button type="button" data-chaos-shuffle class="clay-btn chaos-btn" data-i18n="quickiesShuffle">
+          ⚡ Agitar caos
+        </button>
+        <button
+          type="button"
+          data-ribbons-toggle
+          class="clay-btn"
+          aria-label="Pausar cintas en movimiento"
+          title="Pausar cintas"
+        >
+          ⏸
+        </button>
+        <button type="button" data-open-cv-dialog class="clay-btn" data-i18n="contactDossierBtn">
+          Dossier CV ↗
+        </button>
         <button type="button" data-print-cv class="clay-btn clay-btn-dark" data-i18n="quickiesDownloadCv">
           Descargar CV PDF ↓
         </button>
       </div>
     </div>
+  </div>
 
-    <div class="quickies-bento">
-      <!-- 02.1 Profile + Highlights -->
-      <article class="clay-card q-card q-profile">
-        <div class="q-card-top">
-          <div class="q-id-row">
+  <!-- Dual counter-scrolling kinetic signal ribbons (all 14 highlights at a glance) -->
+  <div class="kinetic-ribbons" aria-label="Competencias y señales">
+    <div class="ribbon-band ribbon-a">
+      <div class="ribbon-track">
+        <div class="ribbon-group">
+          {ribbonA.map((item) => (
+            <span class={`k-sticker k-sticker-${item.meta.kind}`} data-cv-highlight-idx={item.idx}>
+              {item.meta.showDot && <span class="k-dot" aria-hidden="true"></span>}
+              <span data-cv-highlight-label>{item.label}</span>
+            </span>
+          ))}
+        </div>
+        <div class="ribbon-group" aria-hidden="true">
+          {ribbonA.map((item) => (
+            <span class={`k-sticker k-sticker-${item.meta.kind}`} data-cv-highlight-clone={item.idx}>
+              {item.meta.showDot && <span class="k-dot" aria-hidden="true"></span>}
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+        <div class="ribbon-group" aria-hidden="true">
+          {ribbonA.map((item) => (
+            <span class={`k-sticker k-sticker-${item.meta.kind}`} data-cv-highlight-clone={item.idx}>
+              {item.meta.showDot && <span class="k-dot" aria-hidden="true"></span>}
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="ribbon-band ribbon-b">
+      <div class="ribbon-track ribbon-track-rev">
+        <div class="ribbon-group">
+          {ribbonB.map((item) => (
+            <span class={`k-sticker k-sticker-${item.meta.kind}`} data-cv-highlight-idx={item.idx}>
+              {item.meta.showDot && <span class="k-dot" aria-hidden="true"></span>}
+              <span data-cv-highlight-label>{item.label}</span>
+            </span>
+          ))}
+        </div>
+        <div class="ribbon-group" aria-hidden="true">
+          {ribbonB.map((item) => (
+            <span class={`k-sticker k-sticker-${item.meta.kind}`} data-cv-highlight-clone={item.idx}>
+              {item.meta.showDot && <span class="k-dot" aria-hidden="true"></span>}
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+        <div class="ribbon-group" aria-hidden="true">
+          {ribbonB.map((item) => (
+            <span class={`k-sticker k-sticker-${item.meta.kind}`} data-cv-highlight-clone={item.idx}>
+              {item.meta.showDot && <span class="k-dot" aria-hidden="true"></span>}
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chaotic Zine / Sticker Collage Stage -->
+  <div class="studio-shell">
+    <div id="chaos-board" class="chaos-board">
+      <!-- Row 1: Profile Manifesto Polaroid + Languages Obsidian EQ -->
+      <div class="chaos-top-row">
+        <article class="chaos-card chaos-profile" data-chaos-card style="--rot: -1.6deg; --dy: 0px;">
+          <span class="chaos-tape" aria-hidden="true"></span>
+          <div class="chaos-profile-head">
             <img
               src={withBase('/avatar.webp')}
               alt={cvData.fullName}
-              width="56"
-              height="56"
+              width="64"
+              height="64"
               loading="lazy"
               decoding="async"
-              class="q-avatar"
+              class="chaos-avatar"
             />
-            <div>
-              <h3 class="q-heading" data-i18n="quickiesProfileTitle">Perfil</h3>
-              <span class="q-location" data-i18n="cvLocation">{loc.location}</span>
+            <div class="chaos-id">
+              <span class="chaos-kicker" data-i18n="quickiesProfileTitle">Perfil</span>
+              <strong class="chaos-loc" data-i18n="cvLocation">{loc.location}</strong>
             </div>
+            <span class="chaos-stamp">RAW // 01</span>
           </div>
-          <span class="q-index">02.1</span>
-        </div>
+          <p class="chaos-about" data-i18n="cvAbout">{loc.about}</p>
+        </article>
 
-        <p class="q-about" data-i18n="cvAbout">{loc.about}</p>
-
-        <div class="q-chips-block">
-          <span class="q-mini-label" data-i18n="quickiesStackTitle">Competencias &amp; Señales</span>
-          <div class="q-chips">
-            {loc.highlights.map((label, idx) => {
-              const meta = highlightMeta[idx] || { kind: 'tech' };
-              return (
-                <span
-                  class={`q-chip q-chip-${meta.kind}`}
-                  data-cv-highlight-idx={idx}
-                >
-                  {meta.showDot && <span class="q-dot" aria-hidden="true"></span>}
-                  <span data-cv-highlight-label>{label}</span>
-                </span>
-              );
-            })}
+        <article class="chaos-card chaos-langs" data-chaos-card style="--rot: 1.9deg; --dy: 10px;">
+          <div class="chaos-langs-head">
+            <h3 class="chaos-subhead chaos-subhead-dark" data-i18n="quickiesLanguagesTitle">Idiomas</h3>
+            <span class="chaos-stamp chaos-stamp-dark">EQ // 03</span>
           </div>
-        </div>
-      </article>
-
-      <!-- 02.2 Languages -->
-      <article class="clay-card q-card q-langs">
-        <div class="q-card-top">
-          <h3 class="q-heading" data-i18n="quickiesLanguagesTitle">Idiomas</h3>
-          <span class="q-index">02.2</span>
-        </div>
-
-        <div class="q-lang-list">
-          {loc.languages.map((lang, idx) => (
-            <div class="q-lang-item" data-cv-lang-idx={idx}>
-              <div class="q-lang-row">
-                <strong class="q-lang-name" data-cv-lang-name>{lang.name}</strong>
-                <span class="q-lang-level" data-cv-lang-level>{lang.level}</span>
+          <div class="chaos-eq-grid">
+            {loc.languages.map((lang, idx) => (
+              <div class="eq-pill" data-cv-lang-idx={idx}>
+                <div class="eq-top">
+                  <strong class="eq-name" data-cv-lang-name>{lang.name}</strong>
+                  <span class="eq-level" data-cv-lang-level>{lang.level}</span>
+                </div>
+                <div class="eq-bar" aria-hidden="true">
+                  <div class="eq-fill" style={`width: ${lang.percent}%;`}></div>
+                </div>
+                <span class="eq-details" data-cv-lang-details>{lang.details}</span>
               </div>
-              <div class="q-lang-track" aria-hidden="true">
-                <div class="q-lang-fill" style={`width: ${lang.percent}%;`}></div>
-              </div>
-              <p class="q-lang-details" data-cv-lang-details>{lang.details}</p>
-            </div>
-          ))}
-        </div>
-      </article>
+            ))}
+          </div>
+        </article>
+      </div>
 
-      <!-- 02.3 Experience -->
-      <article class="clay-card q-card q-exp">
-        <div class="q-card-top">
-          <h3 class="q-heading" data-i18n="quickiesExperienceTitle">Experiencia</h3>
-          <span class="q-index">02.3</span>
+      <!-- Row 2: Experience Gig-Ticket Stubs (scattered rapid-fire cards) -->
+      <div class="chaos-cluster">
+        <div class="cluster-label-wrap">
+          <h3 class="cluster-tag cluster-tag-exp" data-i18n="quickiesExperienceTitle">Experiencia</h3>
         </div>
-
-        <ul class="q-timeline">
+        <div class="stub-wall">
           {loc.experience.map((item, idx) => (
-            <li class="q-tl-item" data-cv-exp-idx={idx}>
-              <div class="q-tl-main">
-                <strong class="q-tl-title" data-cv-item-title>{item.title}</strong>
-                <span class="q-tl-inst" data-cv-item-inst>{item.institution}</span>
+            <article
+              class="chaos-card ticket-stub"
+              data-chaos-card
+              data-cv-exp-idx={idx}
+              style={`--rot: ${expRotations[idx % expRotations.length]}; --dy: ${(idx % 2) * 8}px; --stub-bg: ${expTints[idx % expTints.length]};`}
+            >
+              <div class="stub-top">
+                <span class="stub-period" data-cv-item-period>{item.period}</span>
+                <span class="stub-serial">EXP·0{idx + 1}</span>
               </div>
-              <span class="q-tl-period" data-cv-item-period>{item.period}</span>
-            </li>
+              <strong class="stub-title" data-cv-item-title>{item.title}</strong>
+              <span class="stub-inst" data-cv-item-inst>{item.institution}</span>
+            </article>
           ))}
-        </ul>
-      </article>
-
-      <!-- 02.4 Education -->
-      <article class="clay-card q-card q-edu">
-        <div class="q-card-top">
-          <h3 class="q-heading" data-i18n="quickiesEducationTitle">Educación y certificaciones</h3>
-          <span class="q-index">02.4</span>
         </div>
+      </div>
 
-        <ul class="q-timeline">
+      <!-- Row 3: Education & Certifications Stamp Slips -->
+      <div class="chaos-cluster">
+        <div class="cluster-label-wrap">
+          <h3 class="cluster-tag cluster-tag-edu" data-i18n="quickiesEducationTitle">Educación y certificaciones</h3>
+        </div>
+        <div class="stub-wall stub-wall-edu">
           {loc.education.map((item, idx) => (
-            <li class="q-tl-item" data-cv-edu-idx={idx}>
-              <div class="q-tl-main">
-                <strong class="q-tl-title" data-cv-item-title>{item.title}</strong>
-                <span class="q-tl-inst" data-cv-item-inst>{item.institution}</span>
+            <article
+              class="chaos-card edu-slip"
+              data-chaos-card
+              data-cv-edu-idx={idx}
+              style={`--rot: ${eduRotations[idx % eduRotations.length]}; --dy: ${((idx + 1) % 2) * 7}px; --stub-bg: ${eduTints[idx % eduTints.length]};`}
+            >
+              <div class="stub-top">
+                <span class="stub-period stub-period-edu" data-cv-item-period>{item.period}</span>
+                <span class="stub-serial">EDU·0{idx + 1}</span>
               </div>
-              <span class="q-tl-period" data-cv-item-period>{item.period}</span>
-            </li>
+              <strong class="stub-title" data-cv-item-title>{item.title}</strong>
+              <span class="stub-inst" data-cv-item-inst>{item.institution}</span>
+            </article>
           ))}
-        </ul>
-      </article>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .quickies-section {
-    padding-top: clamp(64px, 9vh, 110px);
+    padding-top: clamp(68px, 9vh, 114px);
     padding-bottom: clamp(110px, 14vh, 170px);
+    overflow-x: clip;
   }
 
   .quickies-head {
@@ -147,7 +232,7 @@ const highlightMeta = cvData.highlightMeta;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 20px;
-    margin-bottom: 34px;
+    margin-bottom: 30px;
   }
 
   .quickies-head-left {
@@ -155,6 +240,13 @@ const highlightMeta = cvData.highlightMeta;
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+  }
+
+  .quickies-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
   }
 
   .quickies-title {
@@ -166,283 +258,540 @@ const highlightMeta = cvData.highlightMeta;
     letter-spacing: -0.04em;
   }
 
-  .quickies-sub {
-    margin: 0;
-    max-width: 58ch;
-    font-size: clamp(0.96rem, 1.3vw, 1.12rem);
-    line-height: 1.5;
-    font-weight: 500;
-    opacity: 0.85;
-  }
-
-  .quickies-bento {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .q-card {
-    padding: clamp(22px, 2.6vw, 30px);
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .q-profile {
-    grid-column: span 7;
-  }
-
-  .q-langs {
-    grid-column: span 5;
-  }
-
-  .q-exp,
-  .q-edu {
-    grid-column: span 6;
-  }
-
-  .q-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .q-id-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .q-avatar {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    border: 2.5px solid #111114;
-    box-shadow: 3px 3px 0 #111114;
-    object-fit: cover;
-    flex-shrink: 0;
-  }
-
-  .q-heading {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
-    letter-spacing: -0.02em;
-  }
-
-  .q-location {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    opacity: 0.72;
-    margin-top: 2px;
-  }
-
-  .q-index {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border: 2px solid #111114;
-    border-radius: 999px;
+  .chaos-btn {
     background: var(--accent);
-    transition: background-color 0.45s ease;
   }
 
-  .q-about {
-    margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.66;
-    color: #202028;
-  }
-
-  .q-chips-block {
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 2.5px solid #111114;
+  /* Counter-scrolling kinetic signal ribbons */
+  .kinetic-ribbons {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin-block: 14px 44px;
+    padding-block: 10px;
   }
 
-  .q-mini-label {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.7;
+  .ribbon-band {
+    width: 106vw;
+    margin-left: -3vw;
+    padding: 10px 0;
+    border-top: 3px solid #111114;
+    border-bottom: 3px solid #111114;
+    background: rgba(255, 253, 247, 0.9);
+    overflow: hidden;
   }
 
-  .q-chips {
+  .ribbon-a {
+    transform: rotate(-1.35deg);
+    box-shadow: 0 5px 0 #111114;
+  }
+
+  .ribbon-b {
+    transform: rotate(1.1deg);
+    background: #111114;
+    box-shadow: 0 5px 0 var(--accent);
+  }
+
+  .ribbon-track {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    width: max-content;
+    will-change: transform;
   }
 
-  .q-chip {
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon-track {
+      animation: quickies-marquee 22s linear infinite;
+    }
+
+    .ribbon-track-rev {
+      animation-direction: reverse;
+      animation-duration: 25s;
+    }
+  }
+
+  .ribbon-band:hover .ribbon-track,
+  .kinetic-ribbons.is-paused .ribbon-track {
+    animation-play-state: paused;
+  }
+
+  .ribbon-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .k-sticker {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border: 2px solid #111114;
+    gap: 7px;
+    padding: 6px 15px;
+    border: 2.5px solid #111114;
     border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    background: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     color: #111114;
+    background: #FFFFFF;
+    box-shadow: 3px 3px 0 #111114;
+    white-space: nowrap;
   }
 
-  .q-chip-lang {
+  .ribbon-b .k-sticker {
+    box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .k-sticker-lang {
     background: #7DE8FF;
   }
 
-  .q-chip-tech {
+  .k-sticker-tech {
     background: #B8FF2C;
   }
 
-  .q-chip-soft {
+  .k-sticker-soft {
     background: #FFE58F;
   }
 
-  .q-chip-ready {
+  .k-sticker-ready {
     background: #FF9EE5;
   }
 
-  .q-dot {
-    width: 7px;
-    height: 7px;
+  .k-dot {
+    width: 8px;
+    height: 8px;
     border-radius: 999px;
     background: #111114;
   }
 
-  .q-lang-list {
+  @keyframes quickies-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-33.3333%, 0, 0);
+    }
+  }
+
+  /* Chaotic Zine / Sticker Collage */
+  .chaos-board {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    margin-block: auto;
+    gap: clamp(32px, 4.5vw, 48px);
   }
 
-  .q-lang-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  .chaos-top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: clamp(20px, 3vw, 34px);
+    align-items: start;
   }
 
-  .q-lang-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
+  .chaos-card {
+    position: relative;
+    background: var(--stub-bg, var(--surface-solid));
+    border: 3px solid #111114;
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 #111114;
+    color: #111114;
+    transform: translate3d(0, var(--dy, 0px), 0) rotate(var(--rot, 0deg));
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease;
+    cursor: pointer;
   }
 
-  .q-lang-name {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 800;
+  .chaos-card:hover,
+  .chaos-card.is-popped {
+    transform: translate3d(-3px, calc(var(--dy, 0px) - 6px), 0) rotate(0deg) scale(1.02);
+    box-shadow: 10px 10px 0 #111114;
+    z-index: 15;
   }
 
-  .q-lang-level {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    padding: 2px 9px;
+  .chaos-profile {
+    padding: clamp(22px, 2.8vw, 30px);
+    background: #FFFDF7;
+  }
+
+  .chaos-tape {
+    position: absolute;
+    top: -12px;
+    left: 28px;
+    width: 78px;
+    height: 22px;
+    background: var(--accent);
     border: 2px solid #111114;
-    border-radius: 999px;
-    background: #FFFFFF;
+    transform: rotate(-4deg);
+    opacity: 0.95;
   }
 
-  .q-lang-track {
-    width: 100%;
-    height: 11px;
-    border-radius: 999px;
-    border: 2px solid #111114;
-    background: #FFFFFF;
-    overflow: hidden;
-  }
-
-  .q-lang-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #1E4BFF, #FF3D7F, #FFD600);
-    border-right: 2px solid #111114;
-  }
-
-  .q-lang-details {
-    margin: 0;
-    font-size: 0.8rem;
-    color: #343440;
-  }
-
-  .q-timeline {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .chaos-profile-head {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 14px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
   }
 
-  .q-tl-item {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 13px;
-    border-bottom: 2px dashed rgba(17, 17, 20, 0.22);
+  .chaos-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    border: 3px solid #111114;
+    box-shadow: 4px 4px 0 #FF007A;
+    object-fit: cover;
+    transform: rotate(-4deg);
+    flex-shrink: 0;
   }
 
-  .q-tl-item:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .q-tl-main {
+  .chaos-id {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
   }
 
-  .q-tl-title {
-    font-size: 0.94rem;
-    font-weight: 700;
-    line-height: 1.3;
+  .chaos-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.65;
   }
 
-  .q-tl-inst {
-    font-size: 0.8rem;
-    color: #383846;
+  .chaos-loc {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
   }
 
-  .q-tl-period {
+  .chaos-stamp {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border: 2px dashed #111114;
+    border-radius: 8px;
+    background: var(--accent);
+    transform: rotate(3deg);
+  }
+
+  .chaos-about {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: #1E1E26;
+  }
+
+  /* Obsidian Languages EQ Card */
+  .chaos-langs {
+    padding: clamp(22px, 2.8vw, 28px);
+    background: #111114;
+    color: #FAF9F5;
+    box-shadow: 8px 8px 0 var(--accent);
+  }
+
+  .chaos-langs:hover,
+  .chaos-langs.is-popped {
+    box-shadow: 11px 11px 0 var(--accent);
+  }
+
+  .chaos-langs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .chaos-subhead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .chaos-subhead-dark {
+    color: #FAF9F5;
+  }
+
+  .chaos-stamp-dark {
+    background: #00E5FF;
+    color: #111114;
+    border-color: #FAF9F5;
+  }
+
+  .chaos-eq-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .eq-pill {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .eq-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .eq-name {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .eq-level {
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 700;
-    white-space: nowrap;
-    flex-shrink: 0;
-    padding: 2px 8px;
-    border: 1.5px solid #111114;
+    font-weight: 800;
+    padding: 2px 9px;
     border-radius: 999px;
-    background: #FFFFFF;
+    background: #CCFF00;
+    color: #111114;
   }
 
-  @media (max-width: 1024px) {
-    .q-profile,
-    .q-langs,
-    .q-exp,
-    .q-edu {
-      grid-column: span 12;
+  .eq-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .eq-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00E5FF, #FF7EB6, #CCFF00);
+  }
+
+  .eq-details {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: rgba(244, 244, 246, 0.72);
+  }
+
+  /* Clusters: Experience Ticket Stubs & Education Slips */
+  .chaos-cluster {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cluster-label-wrap {
+    display: flex;
+    align-items: center;
+  }
+
+  .cluster-tag {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 16px;
+    border: 2.5px solid #111114;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    box-shadow: 4px 4px 0 #111114;
+    transform: rotate(-1.5deg);
+  }
+
+  .cluster-tag-exp {
+    background: #CCFF00;
+  }
+
+  .cluster-tag-edu {
+    background: #7DE8FF;
+    transform: rotate(1.2deg);
+  }
+
+  .stub-wall {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .ticket-stub,
+  .edu-slip {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ticket-stub {
+    border-style: solid;
+    border-radius: 16px;
+  }
+
+  .edu-slip {
+    border-radius: 14px 24px 14px 24px;
+  }
+
+  .stub-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed rgba(17, 17, 20, 0.3);
+  }
+
+  .stub-period {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border: 2px solid #111114;
+    border-radius: 999px;
+    background: #111114;
+    color: #FAF9F5;
+    white-space: nowrap;
+  }
+
+  .stub-period-edu {
+    background: #FFFFFF;
+    color: #111114;
+  }
+
+  .stub-serial {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    opacity: 0.58;
+    letter-spacing: 0.08em;
+  }
+
+  .stub-title {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+
+  .stub-inst {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #2C2C36;
+  }
+
+  @media (max-width: 960px) {
+    .chaos-top-row {
+      grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 640px) {
-    .q-tl-item {
-      flex-direction: column;
-      gap: 6px;
+    .ribbon-a,
+    .ribbon-b {
+      transform: none;
+      width: 100vw;
+      margin-left: 0;
+    }
+    .chaos-card {
+      transform: rotate(calc(var(--rot, 0deg) * 0.45));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon-track,
+    .ribbon-track-rev {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      justify-content: center;
+      padding-inline: var(--pad-x);
+    }
+    .ribbon-group[aria-hidden='true'] {
+      display: none;
+    }
+    .ribbon-a,
+    .ribbon-b {
+      transform: none;
+      width: 100%;
+      margin-left: 0;
     }
   }
 </style>
+
+<script>
+  import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
+
+  const board = document.getElementById('chaos-board');
+  const ribbonsWrap = document.querySelector<HTMLElement>('.kinetic-ribbons');
+  const ribbonsToggle = document.querySelector<HTMLButtonElement>('[data-ribbons-toggle]');
+  const shuffleBtn = document.querySelector<HTMLButtonElement>('[data-chaos-shuffle]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-chaos-card]'));
+
+  function syncRibbonsToggleLabel() {
+    if (!ribbonsToggle || !ribbonsWrap) return;
+    const dict = STUDIO_I18N[getActiveLang()];
+    const paused = ribbonsWrap.classList.contains('is-paused');
+    const label = paused ? dict.quickiesPlayRibbons : dict.quickiesPauseRibbons;
+    ribbonsToggle.textContent = paused ? '▶' : '⏸';
+    ribbonsToggle.setAttribute('aria-label', label);
+    ribbonsToggle.setAttribute('title', label);
+  }
+
+  function syncRibbonClones() {
+    const dict = STUDIO_I18N[getActiveLang()];
+    document.querySelectorAll<HTMLElement>('[data-cv-highlight-clone]').forEach((el) => {
+      const idx = Number(el.getAttribute('data-cv-highlight-clone'));
+      const label = dict.cvHighlights[idx];
+      const textSpan = el.querySelector<HTMLElement>('span:last-child');
+      if (typeof label === 'string' && textSpan) {
+        textSpan.textContent = label;
+      }
+    });
+    syncRibbonsToggleLabel();
+  }
+
+  window.addEventListener('studio:langchange', syncRibbonClones);
+  syncRibbonClones();
+
+  ribbonsToggle?.addEventListener('click', () => {
+    ribbonsWrap?.classList.toggle('is-paused');
+    syncRibbonsToggleLabel();
+  });
+
+  // Bring clicked chaos card to top & straighten temporarily
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const wasPopped = card.classList.contains('is-popped');
+      cards.forEach((c) => c.classList.remove('is-popped'));
+      if (!wasPopped) card.classList.add('is-popped');
+    });
+  });
+
+  // Chaos shuffle button: re-scatter angles & subtle vertical jitter
+  shuffleBtn?.addEventListener('click', () => {
+    cards.forEach((card) => {
+      card.classList.remove('is-popped');
+      const deg = (Math.random() * 6.4 - 3.2).toFixed(2);
+      const dy = Math.round(Math.random() * 14 - 4);
+      card.style.setProperty('--rot', `${deg}deg`);
+      card.style.setProperty('--dy', `${dy}px`);
+    });
+    if (board) {
+      board.dataset.shuffled = String((Number(board.dataset.shuffled || '0') + 1));
+    }
+  });
+</script>

@@ -5,6 +5,7 @@ export type PortfolioLang = 'es' | 'en';
 export const LANG_STORAGE_KEY = 'arixlariel-portfolio-lang';
 
 export interface StudioDictionary {
+  hudNavAria: string;
   brandLabel: string;
   langToggleAria: string;
   langToggleTitle: string;
@@ -20,7 +21,9 @@ export interface StudioDictionary {
   cardFallbackDesc: string;
   quickiesTag: string;
   quickiesTitle: string;
-  quickiesSubtitle: string;
+  quickiesShuffle: string;
+  quickiesPauseRibbons: string;
+  quickiesPlayRibbons: string;
   quickiesProfileTitle: string;
   quickiesStackTitle: string;
   quickiesLanguagesTitle: string;
@@ -31,13 +34,13 @@ export interface StudioDictionary {
   contactStatementLead: string;
   contactStatementEm: string;
   contactStatementTail: string;
+  contactEmailAria: string;
   contactDossierBtn: string;
   contactPdfBtn: string;
   cvDialogTitle: string;
   cvDialogDownload: string;
   cvDialogPrint: string;
   cvDialogCloseAria: string;
-  previewDialogAria: string;
   previewDesktop: string;
   previewMobile: string;
   previewOpenTab: string;
@@ -60,6 +63,7 @@ export interface StudioDictionary {
 
 export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
   es: {
+    hudNavAria: 'Navegación principal',
     brandLabel: 'arixlariel',
     langToggleAria: 'ES / EN — Cambiar idioma',
     langToggleTitle: 'Cambiar idioma',
@@ -75,7 +79,9 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
     quickiesTag: '02 // QUICKIES',
     quickiesTitle: 'Sobre mí, sin rodeos.',
-    quickiesSubtitle: 'Todo el perfil, stack, idiomas y trayectoria condensados antes de bajar las luces.',
+    quickiesShuffle: '⚡ Agitar caos',
+    quickiesPauseRibbons: 'Pausar cintas en movimiento',
+    quickiesPlayRibbons: 'Reanudar cintas en movimiento',
     quickiesProfileTitle: 'Perfil',
     quickiesStackTitle: 'Competencias & Señales',
     quickiesLanguagesTitle: 'Idiomas',
@@ -86,13 +92,13 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactStatementLead: 'Fuera del ruido: ',
     contactStatementEm: 'ingeniería y plataformas web open source',
     contactStatementTail: ', luthería de guitarras eléctricas y voleibol desde Huelva.',
+    contactEmailAria: `Copiar correo ${cvData.email}`,
     contactDossierBtn: 'Dossier CV ↗',
     contactPdfBtn: 'Descargar PDF ↓',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
     cvDialogDownload: 'PDF',
     cvDialogPrint: 'Imprimir',
     cvDialogCloseAria: 'Cerrar dossier CV',
-    previewDialogAria: 'Vista previa interactiva del proyecto',
     previewDesktop: 'Desktop',
     previewMobile: 'Mobile 390px',
     previewOpenTab: 'Abrir en pestaña nueva',
@@ -114,6 +120,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     cvEducation: cvData.locales.es.education,
   },
   en: {
+    hudNavAria: 'Main navigation',
     brandLabel: 'arixlariel',
     langToggleAria: 'ES / EN — Switch language',
     langToggleTitle: 'Switch language',
@@ -129,7 +136,9 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
     quickiesTag: '02 // QUICKIES',
     quickiesTitle: 'About me, fast.',
-    quickiesSubtitle: 'Profile, stack, languages, and track record condensed right before the lights go down.',
+    quickiesShuffle: '⚡ Shake chaos',
+    quickiesPauseRibbons: 'Pause moving ribbons',
+    quickiesPlayRibbons: 'Resume moving ribbons',
     quickiesProfileTitle: 'Profile',
     quickiesStackTitle: 'Skills & Signals',
     quickiesLanguagesTitle: 'Languages',
@@ -140,13 +149,13 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactStatementLead: 'Away from the noise: ',
     contactStatementEm: 'engineering and open source web platforms',
     contactStatementTail: ', electric guitar lutherie, and volleyball from Huelva.',
+    contactEmailAria: `Copy email ${cvData.email}`,
     contactDossierBtn: 'CV Dossier ↗',
     contactPdfBtn: 'Download PDF ↓',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
     cvDialogDownload: 'PDF',
     cvDialogPrint: 'Print',
     cvDialogCloseAria: 'Close CV dossier',
-    previewDialogAria: 'Project interactive preview',
     previewDesktop: 'Desktop',
     previewMobile: 'Mobile 390px',
     previewOpenTab: 'Open in new tab',

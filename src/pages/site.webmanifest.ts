@@ -9,8 +9,8 @@ export const GET: APIRoute = () => {
     start_url: withBase('/'),
     scope: withBase('/'),
     display: 'standalone',
-    background_color: '#03050C',
-    theme_color: '#03050C',
+    background_color: '#FAF9F5',
+    theme_color: '#FAF9F5',
     lang: 'es-ES',
     icons: [
       {
