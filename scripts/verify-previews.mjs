@@ -443,7 +443,10 @@ async function main() {
 
       // Quiet Contact fade-to-black + smooth --quiet-progress brand cross-fade check
       await page.locator('#contact').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(700);
+      await page.waitForFunction(
+        () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--quiet-progress') || '0') > 0.85,
+        { timeout: 6000 },
+      );
       const quietMetrics = await page.evaluate(() => ({
         isQuiet: document.body.classList.contains('is-quiet'),
         quietProgress: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--quiet-progress') || '0'),

@@ -263,6 +263,7 @@
   let cScroll = 0;
   let cDark = 0;
   let lastScrollY = window.scrollY;
+  let lastSyncNow = performance.now();
   let scrollVel = 0;
   let running = !document.hidden;
 
@@ -311,16 +312,21 @@
 
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 
-  function syncThemeState() {
+  function syncThemeState(now = performance.now()) {
+    const dt = Math.min(0.25, Math.max(0.004, (now - lastSyncNow) * 0.001));
+    lastSyncNow = now;
+    const scrollAlpha = 1 - Math.exp(-9 * dt);
+    const darkAlpha = 1 - Math.exp(-12 * dt);
+
     const sy = window.scrollY;
     const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const targetScroll = Math.min(1, Math.max(0, sy / maxS));
-    cScroll += (targetScroll - cScroll) * 0.14;
+    cScroll += (targetScroll - cScroll) * scrollAlpha;
 
     if (!reducedMotion) {
       const delta = Math.abs(sy - lastScrollY);
       const targetVel = Math.min(1, delta / 55);
-      scrollVel = Math.max(scrollVel * 0.86, targetVel);
+      scrollVel = Math.max(scrollVel * Math.exp(-9 * dt), targetVel);
     } else {
       scrollVel = 0;
     }
@@ -331,7 +337,7 @@
       const cRect = contactSec.getBoundingClientRect();
       targetDark = Math.min(1, Math.max(0, (window.innerHeight * 0.85 - cRect.top) / (window.innerHeight * 0.5)));
     }
-    cDark += (targetDark - cDark) * 0.18;
+    cDark += (targetDark - cDark) * darkAlpha;
 
     scrollState.scroll = cScroll;
     scrollState.dark = cDark;
@@ -359,15 +365,15 @@
   }
 
   if (!gl || reducedMotion) {
-    window.addEventListener('scroll', syncThemeState, { passive: true });
+    window.addEventListener('scroll', () => syncThemeState(performance.now()), { passive: true });
   }
-  syncThemeState();
+  syncThemeState(performance.now());
 
   const tick = (now: number) => {
     requestAnimationFrame(tick);
     if (!running) return;
 
-    syncThemeState();
+    syncThemeState(now);
 
     if (gl && canvas) {
       cmx += (mx - cmx) * 0.06;
