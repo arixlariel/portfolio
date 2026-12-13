@@ -18,7 +18,7 @@ export const siteConfig = {
   githubUrl: 'https://github.com/arixlariel',
   linkedinUrl: 'https://www.linkedin.com/in/ariel-bustillo-leon',
   githubApiUser: 'https://api.github.com/user/252066933',
-  githubApiRepos: 'https://api.github.com/user/252066933/repos?per_page=100&sort=pushed',
+  githubApiRepos: 'https://api.github.com/user/252066933/repos?per_page=100&sort=created&direction=desc',
   fallbackAvatarUrl: 'https://avatars.githubusercontent.com/u/252066933?v=4',
 };
 

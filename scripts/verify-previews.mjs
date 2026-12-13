@@ -276,6 +276,30 @@ async function main() {
       assert.equal(insideCvBtn, false, 'Psychedelic eye center must not sit on top of clickable CV button');
       await maybeShot(page, 'desktop-cursor-dodge');
 
+      // Screen-edge collision behaves like a button + anti-loop stability check
+      await page.mouse.move(14, 360, { steps: 6 });
+      await page.waitForFunction(
+        () => document.getElementById('psychedelic-cursor')?.dataset.dodging === '1',
+        undefined,
+        { timeout: 6000 },
+      );
+      const edgeInitial = await page.evaluate(() => {
+        const c = document.getElementById('psychedelic-cursor');
+        return {
+          eyeX: Number(c?.dataset.eyeX ?? NaN),
+          bounceCount: Number(c?.dataset.bounceCount ?? 0),
+        };
+      });
+      assert.ok(edgeInitial.eyeX >= 28, `Expected psychedelic eye to stay clear of left viewport edge (>=28px), got ${edgeInitial.eyeX}`);
+      await page.waitForTimeout(650);
+      const edgeSettledBounces = await page.evaluate(() =>
+        Number(document.getElementById('psychedelic-cursor')?.dataset.bounceCount ?? 0),
+      );
+      assert.ok(
+        edgeSettledBounces - edgeInitial.bounceCount <= 1,
+        `Alien must not enter infinite bounce loop near screen edge (delta=${edgeSettledBounces - edgeInitial.bounceCount})`,
+      );
+
       // Rapid multi-click -> Super-Star transformation check
       await page.mouse.move(480, 340);
       for (let ci = 0; ci < 5; ci++) {
@@ -356,11 +380,55 @@ async function main() {
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(260);
 
-      // Works Knockout animation + inert accessibility check
+      // Works Knockout animation + inert accessibility + createdAt desc order + countdown numbering + alien ignores project rows
       const rowsCount = await page.locator('[data-work-row]').count();
       assert.ok(rowsCount >= 5, `Expected at least 5 project rows, got ${rowsCount}`);
       const closedInert = await page.locator('#knockout-card').evaluate((el) => el.inert);
       assert.equal(closedInert, true, '#knockout-card must be inert while closed (aria-hidden-focus guard)');
+
+      const worksOrder = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('[data-work-row]')).map((el) => ({
+          idxText: el.querySelector('.row-idx')?.textContent?.trim() || '',
+          createdAt: el.getAttribute('data-created-at') || '',
+        })),
+      );
+      const expectedNums = Array.from({ length: worksOrder.length }, (_, i) =>
+        String(worksOrder.length - i).padStart(2, '0'),
+      );
+      assert.deepEqual(
+        worksOrder.map((w) => w.idxText),
+        expectedNums,
+        `Project numbers must count down newest-first like pinboard (${expectedNums.join(', ')})`,
+      );
+      for (let wi = 0; wi < worksOrder.length - 1; wi++) {
+        const curTs = Date.parse(worksOrder[wi].createdAt);
+        const nextTs = Date.parse(worksOrder[wi + 1].createdAt);
+        assert.ok(
+          Number.isFinite(curTs) && Number.isFinite(nextTs) && curTs >= nextTs,
+          `Projects must be sorted by GitHub createdAt descending (${worksOrder[wi].createdAt} >= ${worksOrder[wi + 1].createdAt})`,
+        );
+      }
+
+      // Alien must NOT collide with project rows
+      const firstRow = page.locator('[data-work-row]').first();
+      await firstRow.scrollIntoViewIfNeeded();
+      const firstRowBox = await firstRow.boundingBox();
+      assert.ok(firstRowBox, 'Expected first project row boundingBox');
+      const rowCx = firstRowBox.x + firstRowBox.width / 2;
+      const rowCy = firstRowBox.y + firstRowBox.height / 2;
+      await page.mouse.move(rowCx, rowCy, { steps: 8 });
+      await page.waitForFunction(
+        ([rx, ry]) => {
+          const c = document.getElementById('psychedelic-cursor');
+          if (!c?.dataset.eyeX) return false;
+          return Math.hypot(Number(c.dataset.eyeX) - rx, Number(c.dataset.eyeY) - ry) < 130;
+        },
+        [rowCx, rowCy],
+        { timeout: 6000 },
+      );
+      const rowDodging = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.dodging || '0');
+      assert.equal(rowDodging, '0', 'Psychedelic alien must NOT collide with project rows');
+      await maybeShot(page, 'desktop-works');
 
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
       const targetRow = page.locator('[data-work-row]').filter({ hasText: new RegExp(firstEmbedSlug, 'i') }).first();
@@ -372,6 +440,20 @@ async function main() {
       const knockedCount = await page.locator('[data-work-row].is-knocked').count();
       assert.ok(knockedCount >= 1, `Expected overlapping rows to be knocked out, got ${knockedCount}`);
       await maybeShot(page, 'desktop-knockout');
+
+      // Clicking outside Knockout Card must dismiss it and return all rows
+      await page.locator('#works-heading').click();
+      await page.waitForFunction(
+        () => !document.getElementById('knockout-card')?.classList.contains('is-open'),
+        undefined,
+        { timeout: 4000 },
+      );
+      assert.equal(await page.locator('[data-work-row].is-knocked').count(), 0, 'Outside click must dismiss Knockout Card and restore rows');
+
+      // Reopen Knockout Card to test PreviewModal 1:1
+      await targetRow.click();
+      await page.waitForSelector('#knockout-card.is-open', { timeout: 4000 });
+      await page.waitForTimeout(260);
 
       // Open Interactive Preview 1:1 from Knockout Card
       await page.locator('#ko-preview:not([hidden])').click();
@@ -400,9 +482,20 @@ async function main() {
       await page.locator('[data-preview-reload]').click();
       await page.waitForSelector('[data-preview-dialog][open] iframe.preview-iframe.is-loaded', { timeout: 14000 });
 
+      // Light-dismiss check: clicking outside PreviewModal (on backdrop edge) must close it without closing Knockout Card
+      await page.mouse.click(4, 4);
+      await page.waitForFunction(
+        () => !document.querySelector('[data-preview-dialog]')?.hasAttribute('open'),
+        undefined,
+        { timeout: 4000 },
+      );
+      assert.equal(
+        await page.locator('#knockout-card').evaluate((el) => el.classList.contains('is-open')),
+        true,
+        'Closing PreviewModal via backdrop click must keep Knockout Card open underneath',
+      );
+
       // Offline fallback + Retry recovery
-      await page.locator('[data-preview-close]').click();
-      await page.waitForTimeout(260);
       routeState.simulateOffline = true;
       await context.setOffline(true);
       await page.locator('#ko-preview:not([hidden])').click();
@@ -493,11 +586,52 @@ async function main() {
         hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
         sectionShaken: document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
         boostedBands: document.querySelectorAll('[data-ribbon-band][data-ribbon-boost="1"]').length,
+        clayQuake: document.getElementById('clay-canvas')?.dataset.quake || '0',
       }));
       assert.equal(chaosEffects.hudQuake, true, 'Chaos button must shake HUD header buttons via html.is-chaos-quake');
       assert.equal(chaosEffects.sectionShaken, true, 'Chaos button must quake Goodies section/pinboard');
       assert.equal(chaosEffects.boostedBands, 2, 'Chaos button must hyper-boost both kinetic ribbons');
+      assert.equal(chaosEffects.clayQuake, '1', 'Chaos button must shake WebGL2 3D clay sculpture');
       await maybeShot(page, 'desktop-quickies');
+
+      // Profile description must not end with a trailing period (ES)
+      const aboutEs = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
+      assert.ok(aboutEs.length > 20 && !aboutEs.endsWith('.'), `Profile description (ES) must not end with a period: ${aboutEs}`);
+
+      // Broken pinboard cutouts + content-fitted paper note heights (zero vertical dead space)
+      const pinboardChecks = await page.evaluate(() => {
+        const slab = document.querySelector('[data-pinboard-slab]');
+        const slabStyle = slab ? getComputedStyle(slab) : null;
+        const maskImg = slabStyle?.maskImage || slabStyle?.webkitMaskImage || '';
+        const hasRim = Boolean(document.querySelector('.pinboard-damage-rim'));
+        const wall = document.querySelector('.pin-wall');
+        const wallAlign = wall ? getComputedStyle(wall).alignItems : '';
+        const notes = Array.from(document.querySelectorAll('.pin-note')).map((note) => {
+          const r = note.getBoundingClientRect();
+          const title = note.querySelector('.stub-title')?.getBoundingClientRect();
+          const inst = note.querySelector('.stub-inst')?.getBoundingClientRect();
+          return {
+            h: r.height,
+            gap: title && inst ? inst.top - title.bottom : 0,
+          };
+        });
+        const heights = notes.map((n) => n.h);
+        return {
+          maskImg,
+          hasRim,
+          wallAlign,
+          maxGap: Math.max(...notes.map((n) => n.gap)),
+          heightSpread: Math.max(...heights) - Math.min(...heights),
+        };
+      });
+      assert.ok(
+        pinboardChecks.maskImg.includes('pinboard-damage-mask'),
+        `Expected broken pinboard mask-image, got: ${pinboardChecks.maskImg}`,
+      );
+      assert.equal(pinboardChecks.hasRim, true, 'Expected torn cork rim SVG overlay inside pinboard');
+      assert.notEqual(pinboardChecks.wallAlign, 'stretch', `Expected .pin-wall align-items not to stretch, got ${pinboardChecks.wallAlign}`);
+      assert.ok(pinboardChecks.maxGap <= 22, `Expected tight subtitle spacing inside pin notes (<=22px), got ${pinboardChecks.maxGap.toFixed(1)}px`);
+      assert.ok(pinboardChecks.heightSpread >= 10, `Expected pin notes to adapt height to content (spread >=10px), got ${pinboardChecks.heightSpread.toFixed(1)}px`);
 
       // Capture full pinboard view and verify cursor does NOT dodge cards
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
@@ -526,6 +660,9 @@ async function main() {
       assert.equal(quietMetrics.isQuiet, true, 'Scrolling to #contact must trigger quiet dark mode (body.is-quiet)');
       assert.ok(quietMetrics.quietProgress > 0.85, `Expected --quiet-progress > 0.85 at #contact, got ${quietMetrics.quietProgress}`);
       assert.equal(quietMetrics.hasObsidianLayer, true, 'Expected continuous obsidian cross-fade layer in .hud-brand');
+      const footerSig = (await page.locator('.quiet-sig').textContent())?.trim() || '';
+      assert.equal(footerSig, 'ARIEL BUSTILLO LEÓN', `Footer signature must not include year, got: ${footerSig}`);
+      assert.equal(/\d{4}/.test(footerSig), false, 'Footer signature must not contain a 4-digit year');
       await maybeShot(page, 'desktop-contact-quiet');
 
       // ES -> EN switch check
@@ -535,6 +672,8 @@ async function main() {
       assert.equal(quickiesHeadingEn?.trim(), 'About me, fast.');
       const eduTitleEn = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
       assert.equal(eduTitleEn?.trim(), 'Education', 'Education section title in EN must be "Education"');
+      const aboutEn = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
+      assert.ok(aboutEn.length > 20 && !aboutEn.endsWith('.'), `Profile description (EN) must not end with a period: ${aboutEn}`);
 
       // CV Dialog check (full dossier: highlights + languages + exp + edu)
       await page.locator('[data-open-cv-dialog]').first().click();

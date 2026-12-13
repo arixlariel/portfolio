@@ -1,6 +1,5 @@
 ---
 import cvData from '@/data/cv.json';
-const currentYear = new Date().getFullYear();
 ---
 
 <section id="contact" class="contact-quiet" aria-labelledby="contact-heading">
@@ -32,7 +31,7 @@ const currentYear = new Date().getFullYear();
       <a href={cvData.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
       <button type="button" data-open-cv-dialog data-i18n="contactDossierBtn">Dossier CV ↗</button>
       <button type="button" data-print-cv data-i18n="contactPdfBtn">Descargar PDF ↓</button>
-      <span class="quiet-sig">ARIEL BUSTILLO LEÓN · {currentYear}</span>
+      <span class="quiet-sig">ARIEL BUSTILLO LEÓN</span>
     </footer>
   </div>
 </section>

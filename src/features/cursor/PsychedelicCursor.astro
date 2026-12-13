@@ -209,6 +209,7 @@
       }
 
       const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn, .hud-brand';
+      const EXCLUDED_OBSTACLE_SEL = '[inert], [hidden], #contact, footer, .clay-row, [data-work-row]';
 
       let interactiveRects: AvoidRect[] = [];
       let lastRectRefresh = 0;
@@ -222,7 +223,7 @@
         const list: AvoidRect[] = [];
         for (let i = 0; i < nodes.length; i++) {
           const el = nodes[i];
-          if (el.hidden || el.closest('[inert], [hidden], #contact, footer')) continue;
+          if (el.hidden || el.closest(EXCLUDED_OBSTACLE_SEL)) continue;
           const r = el.getBoundingClientRect();
           if (r.width < 2 || r.height < 2) continue;
           if (r.bottom < -120 || r.top > height + 120 || r.right < -120 || r.left > width + 120) continue;
@@ -238,39 +239,92 @@
         interactiveRects = list;
       };
 
-      const evaluatePoint = (px: number, py: number, clearance: number, edgeMargin: number) => {
-        let overlap = 0;
-        let threatDist = Infinity;
+      // Unified 2D Signed Distance Field over interactive buttons AND all 4 viewport borders
+      const sampleObstacleField = (px: number, py: number, clearance: number) => {
+        let minDist = Infinity;
+        let totalOverlap = 0;
         let threatX = px;
         let threatY = py;
+        let normX = 0;
+        let normY = 0;
+        let hitKind: 'none' | 'button' | 'edge' = 'none';
 
         for (let i = 0; i < interactiveRects.length; i++) {
           const r = interactiveRects[i];
           const cx = Math.max(r.left, Math.min(px, r.right));
           const cy = Math.max(r.top, Math.min(py, r.bottom));
-          const dist = Math.hypot(px - cx, py - cy);
+          let dx = px - cx;
+          let dy = py - cy;
+          let dist = Math.hypot(dx, dy);
+          let nx = 0;
+          let ny = 0;
+
+          if (dist < 0.001) {
+            const dL = px - r.left;
+            const dR = r.right - px;
+            const dT = py - r.top;
+            const dB = r.bottom - py;
+            const m = Math.min(dL, dR, dT, dB);
+            dist = -m;
+            if (m === dL) nx = -1;
+            else if (m === dR) nx = 1;
+            else if (m === dT) ny = -1;
+            else ny = 1;
+          } else {
+            nx = dx / dist;
+            ny = dy / dist;
+          }
+
           if (dist < clearance) {
-            const pen = clearance - dist;
-            if (pen > overlap) overlap = pen;
-            if (dist < threatDist) {
-              threatDist = dist;
-              threatX = cx;
-              threatY = cy;
-            }
+            totalOverlap += clearance - dist;
+          }
+          if (dist < minDist) {
+            minDist = dist;
+            threatX = cx;
+            threatY = cy;
+            normX = nx;
+            normY = ny;
+            hitKind = dist < clearance ? 'button' : hitKind;
           }
         }
 
-        let outOfBounds = 0;
-        if (px < edgeMargin) outOfBounds += edgeMargin - px;
-        else if (px > width - edgeMargin) outOfBounds += px - (width - edgeMargin);
-        if (py < edgeMargin) outOfBounds += edgeMargin - py;
-        else if (py > height - edgeMargin) outOfBounds += py - (height - edgeMargin);
+        const clampedX = Math.max(0, Math.min(width, px));
+        const clampedY = Math.max(0, Math.min(height, py));
+        const walls: ReadonlyArray<readonly [number, number, number, number, number]> = [
+          [px, 1, 0, 0, clampedY],
+          [width - px, -1, 0, width, clampedY],
+          [py, 0, 1, clampedX, 0],
+          [height - py, 0, -1, clampedX, height],
+        ];
+        for (let wi = 0; wi < walls.length; wi++) {
+          const [wDist, wnx, wny, wtx, wty] = walls[wi];
+          if (wDist < clearance) {
+            totalOverlap += clearance - wDist;
+          }
+          if (wDist < minDist) {
+            minDist = wDist;
+            threatX = wtx;
+            threatY = wty;
+            normX = wnx;
+            normY = wny;
+            if (wDist < clearance) hitKind = 'edge';
+          }
+        }
 
-        return { overlap, outOfBounds, threatX, threatY };
+        return {
+          minDist,
+          overlap: Math.max(0, clearance - minDist),
+          totalOverlap,
+          threatX,
+          threatY,
+          normX,
+          normY,
+          hitKind,
+        };
       };
 
-      // Iterative multi-rect projection so chained/adjacent clickables push the alien cleanly along their outer envelope
-      const pushOutOfObstacles = (x: number, y: number, clearance: number, edgeMargin: number) => {
+      // Iterative projection against buttons + viewport borders so chained obstacles push cleanly without jitter
+      const pushOutOfObstacles = (x: number, y: number, clearance: number) => {
         let px = x;
         let py = y;
         let hit = false;
@@ -280,7 +334,7 @@
         let threatY = y;
         let minThreatDist = Infinity;
 
-        for (let pass = 0; pass < 3; pass++) {
+        for (let pass = 0; pass < 4; pass++) {
           let moved = false;
           for (let i = 0; i < interactiveRects.length; i++) {
             const r = interactiveRects[i];
@@ -298,7 +352,6 @@
                 threatY = cy;
               }
               if (dist < 0.001) {
-                // Deep inside rect: eject toward nearest rect edge
                 const dL = px - r.left;
                 const dR = r.right - px;
                 const dT = py - r.top;
@@ -330,8 +383,53 @@
               moved = true;
             }
           }
-          px = Math.max(edgeMargin, Math.min(width - edgeMargin, px));
-          py = Math.max(edgeMargin, Math.min(height - edgeMargin, py));
+
+          if (px < clearance) {
+            hit = true;
+            if (px < minThreatDist) {
+              minThreatDist = px;
+              threatX = 0;
+              threatY = Math.max(0, Math.min(height, py));
+            }
+            px = clearance;
+            normX += 1;
+            moved = true;
+          } else if (px > width - clearance) {
+            const dR = width - px;
+            hit = true;
+            if (dR < minThreatDist) {
+              minThreatDist = dR;
+              threatX = width;
+              threatY = Math.max(0, Math.min(height, py));
+            }
+            px = width - clearance;
+            normX -= 1;
+            moved = true;
+          }
+
+          if (py < clearance) {
+            hit = true;
+            if (py < minThreatDist) {
+              minThreatDist = py;
+              threatX = Math.max(0, Math.min(width, px));
+              threatY = 0;
+            }
+            py = clearance;
+            normY += 1;
+            moved = true;
+          } else if (py > height - clearance) {
+            const dB = height - py;
+            hit = true;
+            if (dB < minThreatDist) {
+              minThreatDist = dB;
+              threatX = Math.max(0, Math.min(width, px));
+              threatY = height;
+            }
+            py = height - clearance;
+            normY -= 1;
+            moved = true;
+          }
+
           if (!moved) break;
         }
 
@@ -341,6 +439,45 @@
           normY /= nLen;
         }
         return { x: px, y: py, hit, normX, normY, threatX, threatY };
+      };
+
+      const findClearPocket = (
+        anchorX: number,
+        anchorY: number,
+        prefAngle: number,
+        baseR: number,
+        clearance: number,
+      ) => {
+        const candidateRadii = [baseR, baseR + 24, baseR + 52, baseR + 86, baseR + 124];
+        const angleSteps = 28;
+        let bestScore = Infinity;
+        let bestX = Math.max(clearance, Math.min(width - clearance, anchorX + Math.cos(prefAngle) * baseR));
+        let bestY = Math.max(clearance, Math.min(height - clearance, anchorY + Math.sin(prefAngle) * baseR));
+        let bestAngle = prefAngle;
+        let foundClear = false;
+
+        for (let ri = 0; ri < candidateRadii.length; ri++) {
+          const rad = candidateRadii[ri];
+          for (let ai = 0; ai < angleSteps; ai++) {
+            const a = prefAngle + (ai / angleSteps) * Math.PI * 2;
+            const cx = anchorX + Math.cos(a) * rad;
+            const cy = anchorY + Math.sin(a) * rad;
+            const ev = sampleObstacleField(cx, cy, clearance);
+            const angDist = Math.abs(shortestAngleDiff(prefAngle, a));
+            const score = ev.totalOverlap * 180 + angDist * 14 + (rad - baseR) * 0.55;
+            if (score < bestScore) {
+              bestScore = score;
+              bestX = cx;
+              bestY = cy;
+              bestAngle = a;
+              if (ev.totalOverlap === 0) foundClear = true;
+            }
+          }
+          if (foundClear && ri >= 1) break;
+        }
+
+        const safe = pushOutOfObstacles(bestX, bestY, clearance);
+        return { x: safe.x, y: safe.y, angle: bestAngle, clear: foundClear };
       };
 
       let targetX = -240;
@@ -358,9 +495,18 @@
       let pressBoost = 0;
       let orbitAngle = -Math.PI * 0.35;
       let orbitDir = 1;
+      let motionMode: 'orbit' | 'perched' = 'orbit';
+      let perchX = -240;
+      let perchY = -240;
+      let perchPtrX = -240;
+      let perchPtrY = -240;
       let lastOrbitBounceAt = 0;
-      let lastWrapSparkAt = 0;
+      let lastReactionAt = 0;
+      let bounceCount = 0;
+      const recentBounces: Array<{ at: number; px: number; py: number }> = [];
       let steerSide = 1;
+      let steerClearSince = 0;
+      let wasBlocked = false;
       let wasWrapping = false;
       let vx = 0;
       let vy = 0;
@@ -484,7 +630,7 @@
           isVisible = true;
           const el = e.target as Element | null;
           const hitBtn = el?.closest(INTERACTIVE_SEL);
-          targetHover = hitBtn && !hitBtn.closest('#contact, footer') ? 1 : 0;
+          targetHover = hitBtn && !hitBtn.closest(EXCLUDED_OBSTACLE_SEL) ? 1 : 0;
         },
         { passive: true },
       );
@@ -750,7 +896,7 @@
 
         refreshInteractiveRects(now);
 
-        // Compute current head size (larger across all states + overdrive boost)
+        // Compute visual head size (larger across states + overdrive boost)
         const headR =
           20 +
           hoverStrength * 8.5 +
@@ -758,117 +904,136 @@
           pressBoost * 5.2 +
           superAmt * 6.5;
         const baseOrbitR = 48 + Math.sin(t * 2.1) * 4.5 + hoverStrength * 5 + superAmt * 8;
-        const clearance = headR + 12;
-        const edgeMargin = headR + 10;
+        // Fixed physical collision clearance decoupled from dodge/startle inflation (prevents self-expanding bounce loops)
+        const physClearance = 34;
+        const hystClearance = physClearance + 8;
 
-        // 1. Orbital advance with single-bump direction reversal (never slams repeatedly into a button)
-        const pointerEval = evaluatePoint(targetX, targetY, 6, 0);
-        const orbitStep = orbitDir * dt * (1.15 + superAmt * 1.55 - dizzyAmt * 0.45);
-        const candAngle = orbitAngle + orbitStep;
-        const candX = targetX + Math.cos(candAngle) * baseOrbitR;
-        const candY = targetY + Math.sin(candAngle) * baseOrbitR;
-        const candEval = evaluatePoint(candX, candY, clearance, edgeMargin);
+        const triggerOneShotReaction = (ox: number, oy: number, tx: number, ty: number) => {
+          if (now - lastReactionAt < 650) return;
+          lastReactionAt = now;
+          startleBoost = 1;
+          const awayAngle = Math.atan2(oy - ty, ox - tx);
+          spawnDodgeReactions(ox, oy, awayAngle, headR, now);
+        };
 
-        let goalX = candX;
-        let goalY = candY;
+        const enterPerched = (tx: number, ty: number) => {
+          const prefAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
+          const pocket = findClearPocket(targetX, targetY, prefAngle, baseOrbitR, hystClearance);
+          motionMode = 'perched';
+          perchX = pocket.x;
+          perchY = pocket.y;
+          perchPtrX = targetX;
+          perchPtrY = targetY;
+          threatLookX = tx;
+          threatLookY = ty;
+          if (!wasBlocked) {
+            triggerOneShotReaction(trail[0].x, trail[0].y, tx, ty);
+          }
+        };
+
+        // 1. Loop-free collision state machine (orbit <-> perched) treating buttons & screen walls identically
+        const pointerField = sampleObstacleField(targetX, targetY, physClearance);
+        const pointerNearObstacle = pointerField.minDist < physClearance + 6;
+        const pointerInWideOpen = pointerField.minDist > baseOrbitR + hystClearance;
+
+        let goalX = trail[0].x;
+        let goalY = trail[0].y;
         let isDodging = false;
 
-        if (candEval.overlap > 0 && pointerEval.overlap === 0) {
-          // Pointer is in open space, but the orbital path just touched a clickable:
-          // Bump ONCE, reverse orbitDir, and glide away cleanly on the opposite arc!
-          const revAngle = orbitAngle - orbitDir * 0.28;
-          const revX = targetX + Math.cos(revAngle) * baseOrbitR;
-          const revY = targetY + Math.sin(revAngle) * baseOrbitR;
-          const revEval = evaluatePoint(revX, revY, clearance, edgeMargin);
-
-          if (now - lastOrbitBounceAt > 420) {
-            orbitDir = -orbitDir;
-            lastOrbitBounceAt = now;
-            startleBoost = 1;
-            threatLookX = candEval.threatX;
-            threatLookY = candEval.threatY;
-            const awayAngle = Math.atan2(trail[0].y - candEval.threatY, trail[0].x - candEval.threatX);
-            spawnDodgeReactions(trail[0].x, trail[0].y, awayAngle, headR, now);
+        if (motionMode === 'perched') {
+          if (pointerInWideOpen) {
+            motionMode = 'orbit';
+            orbitAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
+            recentBounces.length = 0;
+          } else {
+            const ptrMoved = Math.hypot(targetX - perchPtrX, targetY - perchPtrY);
+            const perchCheck = sampleObstacleField(perchX, perchY, physClearance - 1);
+            if (ptrMoved > 12 || perchCheck.overlap > 0) {
+              const prefAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
+              const pocket = findClearPocket(targetX, targetY, prefAngle, baseOrbitR, hystClearance);
+              perchX = pocket.x;
+              perchY = pocket.y;
+              perchPtrX = targetX;
+              perchPtrY = targetY;
+            }
+            const bobX = Math.sin(t * 2.1) * 2.2;
+            const bobY = Math.cos(t * 1.7) * 2.2;
+            const safeBob = pushOutOfObstacles(perchX + bobX, perchY + bobY, physClearance);
+            goalX = safeBob.x;
+            goalY = safeBob.y;
+            isDodging = true;
+            threatLookX = pointerField.threatX;
+            threatLookY = pointerField.threatY;
           }
+        }
 
-          if (revEval.overlap === 0 && revEval.outOfBounds === 0) {
-            orbitAngle = revAngle;
-            goalX = revX;
-            goalY = revY;
+        if (motionMode === 'orbit') {
+          if (pointerNearObstacle) {
+            enterPerched(pointerField.threatX, pointerField.threatY);
+            goalX = perchX;
+            goalY = perchY;
             isDodging = true;
           } else {
-            // Both sides of the orbit are pinched near clickables -> find clearest adjacent pocket and rest smoothly
-            isDodging = true;
-            threatLookX = candEval.threatX;
-            threatLookY = candEval.threatY;
-          }
-        } else if (candEval.overlap === 0 && candEval.outOfBounds === 0 && pointerEval.overlap === 0) {
-          orbitAngle = candAngle;
-        }
+            const orbitStep = orbitDir * dt * (1.15 + superAmt * 1.55 - dizzyAmt * 0.45);
+            const candAngle = orbitAngle + orbitStep;
+            const candX = targetX + Math.cos(candAngle) * baseOrbitR;
+            const candY = targetY + Math.sin(candAngle) * baseOrbitR;
+            const candField = sampleObstacleField(candX, candY, physClearance);
 
-        // If pointer itself is hovering a clickable OR goal still overlaps / exits viewport, select nearest clear pocket
-        const goalEval = evaluatePoint(goalX, goalY, clearance, edgeMargin);
-        if (goalEval.overlap > 0 || goalEval.outOfBounds > 0 || pointerEval.overlap > 0) {
-          const curAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
-          const candidateRadii = [
-            baseOrbitR,
-            baseOrbitR + 24,
-            baseOrbitR + 52,
-            baseOrbitR + 84,
-            baseOrbitR + 122,
-          ];
-          const angleSteps = 24;
-          let bestScore = Infinity;
-          let bestX = goalX;
-          let bestY = goalY;
-          let bestAngle = orbitAngle;
-          let foundClear = false;
+            if (candField.overlap === 0) {
+              orbitAngle = candAngle;
+              goalX = candX;
+              goalY = candY;
+            } else {
+              // Contact with a button or screen wall: test if opposite orbital arc has clear room
+              const revAngle = orbitAngle - orbitDir * 0.34;
+              const revX = targetX + Math.cos(revAngle) * baseOrbitR;
+              const revY = targetY + Math.sin(revAngle) * baseOrbitR;
+              const revField = sampleObstacleField(revX, revY, physClearance + 4);
+              const revAheadAngle = orbitAngle - orbitDir * 0.78;
+              const revAheadField = sampleObstacleField(
+                targetX + Math.cos(revAheadAngle) * baseOrbitR,
+                targetY + Math.sin(revAheadAngle) * baseOrbitR,
+                physClearance + 2,
+              );
 
-          for (let ri = 0; ri < candidateRadii.length; ri++) {
-            const rad = candidateRadii[ri];
-            for (let ai = 0; ai < angleSteps; ai++) {
-              const a = curAngle + (ai / angleSteps) * Math.PI * 2;
-              const cx = targetX + Math.cos(a) * rad;
-              const cy = targetY + Math.sin(a) * rad;
-              const ev = evaluatePoint(cx, cy, clearance, edgeMargin);
-              const angDist = Math.abs(shortestAngleDiff(curAngle, a));
-              const score =
-                ev.overlap * 150 +
-                ev.outOfBounds * 240 +
-                angDist * 16 +
-                (rad - baseOrbitR) * 0.55;
-              if (score < bestScore) {
-                bestScore = score;
-                bestX = cx;
-                bestY = cy;
-                bestAngle = a;
-                if (ev.overlap === 0 && ev.outOfBounds === 0) foundClear = true;
+              while (recentBounces.length > 0 && now - recentBounces[0].at > 1400) {
+                recentBounces.shift();
+              }
+              const pinnedInCorridor =
+                recentBounces.length >= 2 &&
+                Math.hypot(targetX - recentBounces[0].px, targetY - recentBounces[0].py) < 28;
+
+              if (!pinnedInCorridor && revField.overlap === 0 && revAheadField.overlap === 0) {
+                if (now - lastOrbitBounceAt > 500) {
+                  orbitDir = -orbitDir;
+                  lastOrbitBounceAt = now;
+                  bounceCount += 1;
+                  recentBounces.push({ at: now, px: targetX, py: targetY });
+                  triggerOneShotReaction(trail[0].x, trail[0].y, candField.threatX, candField.threatY);
+                }
+                orbitAngle = revAngle;
+                goalX = revX;
+                goalY = revY;
+                isDodging = true;
+                threatLookX = candField.threatX;
+                threatLookY = candField.threatY;
+              } else {
+                // Pinched between walls/buttons -> perch calmly in nearest clear pocket (zero ping-pong loops)
+                enterPerched(candField.threatX, candField.threatY);
+                goalX = perchX;
+                goalY = perchY;
+                isDodging = true;
               }
             }
-            if (foundClear && ri >= 1) break;
-          }
-
-          goalX = bestX;
-          goalY = bestY;
-          orbitAngle += shortestAngleDiff(orbitAngle, bestAngle) * 0.22;
-          if (goalEval.overlap > 0 || pointerEval.overlap > 0) {
-            isDodging = true;
-            threatLookX = pointerEval.overlap > 0 ? pointerEval.threatX : goalEval.threatX;
-            threatLookY = pointerEval.overlap > 0 ? pointerEval.threatY : goalEval.threatY;
-            if (now - lastOrbitBounceAt > 520) {
-              orbitDir = -orbitDir;
-              lastOrbitBounceAt = now;
-              startleBoost = 1;
-              const awayAngle = Math.atan2(trail[0].y - threatLookY, trail[0].x - threatLookX);
-              spawnDodgeReactions(trail[0].x, trail[0].y, awayAngle, headR, now);
-            }
           }
         }
 
-        goalX = Math.max(edgeMargin, Math.min(width - edgeMargin, goalX));
-        goalY = Math.max(edgeMargin, Math.min(height - edgeMargin, goalY));
+        const safeGoal = pushOutOfObstacles(goalX, goalY, physClearance);
+        goalX = safeGoal.x;
+        goalY = safeGoal.y;
 
-        // 2. Sub-stepped obstacle-wrapping steering: follows pointer path and wraps smoothly around ALL clickables in between
+        // 2. Sub-stepped obstacle-wrapping steering around buttons and screen borders
         const prevX = trail[0].x;
         const prevY = trail[0].y;
         let hxPos = prevX;
@@ -879,8 +1044,8 @@
         let pathWrapping = false;
 
         if (distToGoal > 0.25) {
-          const ease = isDodging ? 0.26 : 0.2;
-          const totalStep = Math.min(distToGoal, Math.max(distToGoal * ease, Math.min(distToGoal, 18)), 42);
+          const easeAlpha = 1 - Math.exp(-(isDodging ? 14 : 11) * dt);
+          const totalStep = Math.min(distToGoal, Math.max(distToGoal * easeAlpha, Math.min(distToGoal, 14)), 44);
           const subSteps = Math.max(1, Math.min(4, Math.ceil(totalStep / 11)));
           const stepLen = totalStep / subSteps;
 
@@ -895,7 +1060,7 @@
 
             const propX = hxPos + ux * moveLen;
             const propY = hyPos + uy * moveLen;
-            const resolved = pushOutOfObstacles(propX, propY, clearance, edgeMargin);
+            const resolved = pushOutOfObstacles(propX, propY, physClearance);
 
             if (!resolved.hit) {
               hxPos = resolved.x;
@@ -904,7 +1069,6 @@
               pathWrapping = true;
               threatLookX = resolved.threatX;
               threatLookY = resolved.threatY;
-              // Project onto tangent direction around the blocking obstacle(s)
               const t1x = -resolved.normY;
               const t1y = resolved.normX;
               const t2x = resolved.normY;
@@ -912,9 +1076,10 @@
               const dot1 = t1x * ux + t1y * uy;
               const dot2 = t2x * ux + t2y * uy;
 
-              // Hysteresis favors current steerSide so it wraps cleanly around long/chained buttons without jitter
-              const score1 = dot1 + (steerSide === 1 ? 0.28 : 0);
-              const score2 = dot2 + (steerSide === -1 ? 0.28 : 0);
+              const canFlipSide = !wasWrapping && now - steerClearSince > 180;
+              const bias = canFlipSide ? 0.24 : 0.65;
+              const score1 = dot1 + (steerSide === 1 ? bias : 0);
+              const score2 = dot2 + (steerSide === -1 ? bias : 0);
               let tx = t1x;
               let ty = t1y;
               if (score2 > score1) {
@@ -925,9 +1090,9 @@
                 steerSide = 1;
               }
 
-              const slideX = resolved.x + tx * moveLen * 0.95;
-              const slideY = resolved.y + ty * moveLen * 0.95;
-              const afterSlide = pushOutOfObstacles(slideX, slideY, clearance, edgeMargin);
+              const slideX = resolved.x + tx * moveLen * 0.92;
+              const slideY = resolved.y + ty * moveLen * 0.92;
+              const afterSlide = pushOutOfObstacles(slideX, slideY, physClearance);
               hxPos = afterSlide.x;
               hyPos = afterSlide.y;
             }
@@ -936,14 +1101,13 @@
 
         if (pathWrapping) {
           isDodging = true;
-          if (!wasWrapping && now - lastWrapSparkAt > 420) {
-            lastWrapSparkAt = now;
-            startleBoost = Math.max(startleBoost, 0.75);
-            const awayAngle = Math.atan2(hyPos - threatLookY, hxPos - threatLookX);
-            spawnDodgeReactions(hxPos, hyPos, awayAngle, headR, now);
+          steerClearSince = now;
+          if (!wasWrapping && !wasBlocked) {
+            triggerOneShotReaction(hxPos, hyPos, threatLookX, threatLookY);
           }
         }
         wasWrapping = pathWrapping;
+        wasBlocked = isDodging;
 
         trail[0].x = hxPos;
         trail[0].y = hyPos;
@@ -982,6 +1146,8 @@
         canvas.dataset.dodging = dodgeStrength > 0.25 || isDodging ? '1' : '0';
         canvas.dataset.wrapping = pathWrapping ? '1' : '0';
         canvas.dataset.orbitDir = String(orbitDir);
+        canvas.dataset.motionMode = motionMode;
+        canvas.dataset.bounceCount = String(bounceCount);
         canvas.dataset.specialMode = specialMode;
         canvas.dataset.bodyColor = rgbaCss(pal.body);
 

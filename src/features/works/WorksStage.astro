@@ -8,7 +8,7 @@ interface Props {
 const { repos } = Astro.props;
 
 const serializedRepos = repos.map((repo, idx) => ({
-  index: String(idx + 1).padStart(2, '0'),
+  index: String(repos.length - idx).padStart(2, '0'),
   name: repo.name,
   description: repo.description,
   htmlUrl: repo.htmlUrl,
@@ -36,13 +36,14 @@ const serializedRepos = repos.map((repo, idx) => ({
     <div id="works-stage" class="works-stage">
       <div id="clay-list" class="clay-list">
         {repos.map((repo, idx) => {
-          const num = String(idx + 1).padStart(2, '0');
+          const num = String(repos.length - idx).padStart(2, '0');
           const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
           return (
             <button
               type="button"
               class="clay-row"
               data-work-row={idx}
+              data-created-at={repo.createdAt}
               data-thumb={thumbSrc}
             >
               <span class="row-idx">{num}</span>
@@ -60,7 +61,6 @@ const serializedRepos = repos.map((repo, idx) => ({
         })}
       </div>
 
-      <!-- Full Project Card: enters from right, knocks vertically overlapping rows out to the left -->
       <article id="knockout-card" class="knockout-card" aria-hidden="true" inert>
         <div class="ko-topbar">
           <button id="ko-back" type="button" class="ko-back-btn" data-i18n="koBack">← Volver</button>
@@ -243,7 +243,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     transform: translateX(4px);
   }
 
-  /* Floating hover preview */
   .clay-preview {
     position: fixed;
     right: clamp(20px, 4vw, 56px);
@@ -275,7 +274,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     display: block;
   }
 
-  /* Knockout Project Card */
   .knockout-card {
     position: absolute;
     left: 0;
@@ -627,6 +625,22 @@ const serializedRepos = repos.map((repo, idx) => ({
   });
 
   koBack?.addEventListener('click', closeKnockoutCard);
+
+  document.addEventListener('click', (e) => {
+    if (
+      activeIndex === -1 ||
+      document.querySelector('dialog[open]') ||
+      document.documentElement.classList.contains('is-preview-open')
+    ) {
+      return;
+    }
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('#knockout-card, [data-work-row], [data-lang-toggle], [data-open-cv-dialog], dialog')) {
+      return;
+    }
+    closeKnockoutCard();
+  });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && activeIndex !== -1 && !document.documentElement.classList.contains('is-preview-open')) {

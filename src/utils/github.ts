@@ -66,6 +66,35 @@ export interface GitHubProfile {
   publicRepos: number;
 }
 
+interface RawGitHubUser {
+  login?: string;
+  name?: string;
+  bio?: string | null;
+  avatar_url?: string;
+  html_url?: string;
+  public_repos?: number;
+}
+
+interface RawGitHubRepo {
+  id?: number;
+  name?: string;
+  full_name?: string;
+  description?: string | null;
+  html_url?: string;
+  homepage?: string | null;
+  archived?: boolean;
+  disabled?: boolean;
+  fork?: boolean;
+  stargazers_count?: number;
+  forks_count?: number;
+  language?: string | null;
+  languages_url?: string;
+  topics?: unknown[];
+  pushed_at?: string;
+  updated_at?: string;
+  created_at?: string;
+}
+
 function getAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
@@ -258,7 +287,7 @@ async function fetchPinnedRepoNames(login: string): Promise<string[]> {
         if (names.length > 0) return names;
       }
     } catch {
-      // Fallback to public profile HTML scraping
+      // Falls through to public profile HTML scraping.
     } finally {
       clearTimeout(timer);
     }
@@ -304,8 +333,8 @@ export async function fetchPortfolioData(): Promise<{
   repos: PortfolioRepo[];
 }> {
   const [rawUser, rawRepos] = await Promise.all([
-    fetchJsonSafe<Record<string, any>>(siteConfig.githubApiUser),
-    fetchJsonSafe<Array<Record<string, any>>>(siteConfig.githubApiRepos),
+    fetchJsonSafe<RawGitHubUser>(siteConfig.githubApiUser),
+    fetchJsonSafe<RawGitHubRepo[]>(siteConfig.githubApiRepos),
   ]);
 
   const profile: GitHubProfile = {
@@ -340,6 +369,7 @@ export async function fetchPortfolioData(): Promise<{
       const isSelfPortfolio = slug === 'portfolio';
       const homepage = normalizeHomepage(entry.finalUrl || entry.url);
       const pinnedOrder = pinnedOrderMap.get(nameStr.toLowerCase()) ?? pinnedOrderMap.get(slug) ?? -1;
+      const timestamp = entry.checkedAt || new Date().toISOString();
       return {
         id: idx + 1,
         name: nameStr,
@@ -363,17 +393,14 @@ export async function fetchPortfolioData(): Promise<{
         primaryColor: getLanguageColor('TypeScript'),
         languages: computeLanguageShares(null, 'TypeScript'),
         topics: [],
-        pushedAt: entry.checkedAt || new Date().toISOString(),
-        updatedAt: entry.checkedAt || new Date().toISOString(),
-        createdAt: entry.checkedAt || new Date().toISOString(),
+        pushedAt: timestamp,
+        updatedAt: timestamp,
+        createdAt: timestamp,
       };
     });
-    fallbackRepos.sort((a, b) => {
-      if (a.pinned && b.pinned) return a.pinnedOrder - b.pinnedOrder;
-      if (a.pinned) return -1;
-      if (b.pinned) return 1;
-      return a.name.localeCompare(b.name);
-    });
+    fallbackRepos.sort(
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.name.localeCompare(b.name),
+    );
     return { profile, repos: fallbackRepos };
   }
 
@@ -386,13 +413,13 @@ export async function fetchPortfolioData(): Promise<{
       const languages = computeLanguageShares(langMap, fallbackLang);
       const primaryLanguage = languages[0]?.name || fallbackLang;
       const homepage = normalizeHomepage(r.homepage);
-      const isSelfPortfolio = String(r.name || '').toLowerCase() === 'portfolio';
-
       const nameStr = String(r.name || '');
+      const isSelfPortfolio = nameStr.toLowerCase() === 'portfolio';
       const slug = getRepoThumbSlug(nameStr);
       const pinnedOrder = pinnedOrderMap.get(nameStr.toLowerCase()) ?? -1;
       const pinned = pinnedOrder >= 0;
       const preview = resolveRepoPreview(nameStr, homepage, isSelfPortfolio);
+      const nowIso = new Date().toISOString();
 
       return {
         id: Number(r.id) || 0,
@@ -403,7 +430,7 @@ export async function fetchPortfolioData(): Promise<{
         thumbAuroraUrl: undefined,
         thumbAuroraSmallUrl: undefined,
         description: String(r.description || '').trim(),
-        htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${r.name}`),
+        htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${nameStr}`),
         homepage,
         homepageHost: formatHomepageHost(homepage),
         preview,
@@ -416,21 +443,15 @@ export async function fetchPortfolioData(): Promise<{
         primaryLanguage,
         primaryColor: getLanguageColor(primaryLanguage),
         languages,
-        topics: Array.isArray(r.topics) ? r.topics.map((t: unknown) => String(t)).filter(Boolean) : [],
-        pushedAt: String(r.pushed_at || r.updated_at || new Date().toISOString()),
-        updatedAt: String(r.updated_at || new Date().toISOString()),
-        createdAt: String(r.created_at || new Date().toISOString()),
+        topics: Array.isArray(r.topics) ? r.topics.map((t) => String(t)).filter(Boolean) : [],
+        pushedAt: String(r.pushed_at || r.updated_at || nowIso),
+        updatedAt: String(r.updated_at || nowIso),
+        createdAt: String(r.created_at || nowIso),
       };
     }),
   );
 
-  // Orden: primero los repositorios fijados (en el orden exacto del perfil), luego por último push
-  enriched.sort((a, b) => {
-    if (a.pinned && b.pinned) return a.pinnedOrder - b.pinnedOrder;
-    if (a.pinned) return -1;
-    if (b.pinned) return 1;
-    return Date.parse(b.pushedAt) - Date.parse(a.pushedAt);
-  });
+  enriched.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id);
 
   return { profile, repos: enriched };
 }
