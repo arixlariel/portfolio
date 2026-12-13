@@ -590,14 +590,20 @@ async function main() {
       assert.notEqual(offsetAfterDrag, offsetBeforeDrag, 'Dragging a ribbon must scrub its offset even while paused');
       await page.locator('[data-ribbons-toggle]').click();
 
-      await page.locator('[data-chaos-shuffle]').click();
-      assert.equal(await page.locator('#chaos-board').getAttribute('data-shuffled'), '1', 'Chaos shuffle button must update board state');
-      const chaosEffects = await page.evaluate(() => ({
-        hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
-        sectionShaken: document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
-        boostedBands: document.querySelectorAll('[data-ribbon-band][data-ribbon-boost="1"]').length,
-        clayQuake: document.getElementById('clay-canvas')?.dataset.quake || '0',
-      }));
+      const chaosEffects = await page.evaluate(() => {
+        const btn = document.querySelector('[data-chaos-shuffle]');
+        if (!(btn instanceof HTMLElement)) return null;
+        btn.click();
+        return {
+          shuffled: document.getElementById('chaos-board')?.getAttribute('data-shuffled') || '0',
+          hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
+          sectionShaken: document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
+          boostedBands: document.querySelectorAll('[data-ribbon-band][data-ribbon-boost="1"]').length,
+          clayQuake: document.getElementById('clay-canvas')?.dataset.quake || '0',
+        };
+      });
+      assert.ok(chaosEffects, 'Expected [data-chaos-shuffle] button');
+      assert.equal(chaosEffects.shuffled, '1', 'Chaos shuffle button must update board state');
       assert.equal(chaosEffects.hudQuake, true, 'Chaos button must shake HUD header buttons via html.is-chaos-quake');
       assert.equal(chaosEffects.sectionShaken, true, 'Chaos button must quake Goodies section/pinboard');
       assert.equal(chaosEffects.boostedBands, 2, 'Chaos button must hyper-boost both kinetic ribbons');
