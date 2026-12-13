@@ -1,5 +1,30 @@
 <header class="hud-bar" data-i18n-aria="hudNavAria" aria-label="Navegación principal">
-  <a href="#top" class="hud-brand clay-btn hud-btn" data-i18n="brandLabel">arixlariel</a>
+  <a href="#top" class="hud-brand" aria-label="arixlariel">
+    <span class="hud-brand-surface" aria-hidden="true"></span>
+    <span class="hud-brand-star hud-brand-star--tl" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+        <path
+          d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z"
+          fill="currentColor"
+          stroke="#111114"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+    <span class="hud-brand-text" data-i18n="brandLabel">arixlariel</span>
+    <span class="hud-brand-star hud-brand-star--br" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none">
+        <path
+          d="M12 1.5L14.2 9.8L22.5 12L14.2 14.2L12 22.5L9.8 14.2L1.5 12L9.8 9.8L12 1.5Z"
+          fill="currentColor"
+          stroke="#111114"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </a>
 
   <div class="hud-actions">
     <button
@@ -23,7 +48,7 @@
       data-i18n="cvBtn"
       data-i18n-aria="cvBtnAria"
       aria-label="Abrir dossier CV"
-      class="clay-btn hud-btn"
+      class="clay-btn hud-btn hud-cv-btn"
     >
       CV
     </button>
@@ -49,14 +74,239 @@
     pointer-events: auto;
   }
 
+  /* Extravagant Y2K Liquid Chrome Glass + Glitter Brand Badge */
   .hud-brand {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 24px;
+    border-radius: 32px 10px 30px 12px / 24px 28px 14px 26px;
+    border: 2px solid rgba(17, 17, 20, 0.82);
+    color: #0b0c12;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 0.88rem;
-    letter-spacing: -0.02em;
+    font-size: 0.96rem;
+    letter-spacing: -0.025em;
     text-transform: none;
-    padding: 7px 15px;
     text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    filter: drop-shadow(3px 3.5px 0 rgba(17, 17, 20, 0.88))
+      drop-shadow(0 8px 20px rgba(17, 17, 20, 0.16));
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease,
+      color 0.35s ease,
+      filter 0.35s ease;
+  }
+
+  .hud-brand-surface {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    z-index: 0;
+    backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
+    -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
+    background:
+      linear-gradient(
+        132deg var(--in-oklab),
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(205, 218, 236, 0.72) 19%,
+        rgba(255, 255, 255, 0.96) 36%,
+        rgba(170, 186, 212, 0.62) 52%,
+        rgba(240, 214, 255, 0.76) 69%,
+        rgba(196, 244, 255, 0.82) 84%,
+        rgba(255, 255, 255, 0.95) 100%
+      );
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.96),
+      inset 0 -3px 7px rgba(88, 102, 134, 0.45),
+      inset 3px 0 6px rgba(188, 236, 255, 0.65),
+      inset -3px 0 6px rgba(255, 205, 245, 0.55);
+    transition:
+      background 0.45s ease,
+      box-shadow 0.45s ease;
+  }
+
+  /* Y2K Silver & Holographic Micro-Glitter Constellation */
+  .hud-brand-surface::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 14% 34%, #ffffff 0 1.4px, transparent 2px),
+      radial-gradient(circle at 26% 70%, #d8f8ff 0 1.2px, transparent 1.9px),
+      radial-gradient(circle at 38% 28%, #ffffff 0 1.6px, transparent 2.4px),
+      radial-gradient(circle at 49% 66%, #ffd6fa 0 1.3px, transparent 2px),
+      radial-gradient(circle at 61% 32%, #ffffff 0 1.5px, transparent 2.2px),
+      radial-gradient(circle at 73% 74%, #c6f3ff 0 1.3px, transparent 2px),
+      radial-gradient(circle at 84% 38%, #ffffff 0 1.7px, transparent 2.5px),
+      radial-gradient(circle at 20% 52%, rgba(255, 255, 255, 0.92) 0 0.9px, transparent 1.6px),
+      radial-gradient(circle at 55% 44%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 79% 56%, rgba(255, 224, 250, 0.95) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 91% 62%, #ffffff 0 1.2px, transparent 1.9px);
+    opacity: 0.92;
+    mix-blend-mode: screen;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: y2k-glitter-shimmer 3.8s ease-in-out infinite alternate;
+    }
+  }
+
+  /* Liquid Chrome Mirror Specular Glint Sweep */
+  .hud-brand-surface::after {
+    content: '';
+    position: absolute;
+    inset: -35% -60%;
+    pointer-events: none;
+    background: linear-gradient(
+      108deg,
+      transparent 34%,
+      rgba(255, 255, 255, 0.14) 44%,
+      rgba(255, 255, 255, 0.88) 50%,
+      rgba(210, 245, 255, 0.35) 55%,
+      transparent 64%
+    );
+    transform: translateX(-34%) skewX(-16deg);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: y2k-mirror-sweep 5.6s ease-in-out infinite;
+    }
+  }
+
+  .hud-brand-text {
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.94),
+      0 0 10px rgba(255, 255, 255, 0.55);
+  }
+
+  .hud-brand-star {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    color: #ffffff;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+  }
+
+  .hud-brand-star--tl {
+    top: -7px;
+    left: -6px;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: y2k-star-twinkle 3.2s ease-in-out infinite;
+    }
+  }
+
+  .hud-brand-star--br {
+    bottom: -6px;
+    right: -5px;
+    color: #e6f7ff;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: y2k-star-twinkle 3.2s ease-in-out 1.4s infinite;
+    }
+  }
+
+  .hud-brand:hover {
+    transform: translate(-2px, -2px) rotate(-1.2deg) scale(1.03);
+    border-radius: 14px 32px 12px 30px / 28px 16px 28px 14px;
+    filter: drop-shadow(4.5px 5px 0 rgba(17, 17, 20, 0.92))
+      drop-shadow(0 12px 24px rgba(17, 17, 20, 0.22));
+  }
+
+  .hud-brand:hover .hud-brand-surface::after {
+    transform: translateX(36%) skewX(-16deg);
+  }
+
+  .hud-brand:hover .hud-brand-star--tl {
+    transform: rotate(35deg) scale(1.22);
+  }
+
+  .hud-brand:hover .hud-brand-star--br {
+    transform: rotate(-35deg) scale(1.24);
+  }
+
+  .hud-brand:active {
+    transform: translate(1px, 1px) scale(0.98);
+    filter: drop-shadow(1.5px 1.5px 0 rgba(17, 17, 20, 0.9));
+  }
+
+  .hud-brand:focus-visible {
+    outline: 3px solid var(--accent-2);
+    outline-offset: 5px;
+  }
+
+  /* Quiet Nocturnal Obsidian Liquid Chrome Mirror */
+  :global(body.is-quiet) .hud-brand {
+    border-color: rgba(244, 244, 246, 0.5);
+    color: #f8fafc;
+    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
+  }
+
+  :global(body.is-quiet) .hud-brand-surface {
+    background:
+      linear-gradient(
+        132deg var(--in-oklab),
+        rgba(235, 242, 255, 0.22) 0%,
+        rgba(120, 134, 165, 0.14) 26%,
+        rgba(255, 255, 255, 0.3) 48%,
+        rgba(96, 108, 138, 0.16) 72%,
+        rgba(220, 232, 255, 0.24) 100%
+      );
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+      inset 0 -3px 7px rgba(0, 0, 0, 0.5),
+      inset 2px 0 6px rgba(190, 224, 255, 0.25);
+  }
+
+  :global(body.is-quiet) .hud-brand-text {
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  }
+
+  :global(body.is-quiet) .hud-brand-star path {
+    stroke: rgba(244, 244, 246, 0.85);
+  }
+
+  @keyframes y2k-glitter-shimmer {
+    0% {
+      opacity: 0.72;
+      transform: translate3d(-2px, -1px, 0) scale(1);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(2px, 1px, 0) scale(1.03);
+    }
+  }
+
+  @keyframes y2k-mirror-sweep {
+    0%,
+    18% {
+      transform: translateX(-42%) skewX(-16deg);
+    }
+    46%,
+    100% {
+      transform: translateX(46%) skewX(-16deg);
+    }
+  }
+
+  @keyframes y2k-star-twinkle {
+    0%,
+    100% {
+      transform: scale(0.92) rotate(0deg);
+      opacity: 0.85;
+    }
+    50% {
+      transform: scale(1.12) rotate(14deg);
+      opacity: 1;
+    }
   }
 
   .hud-actions {
@@ -65,19 +315,29 @@
     gap: 10px;
   }
 
+  .hud-cv-btn {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* Properly proportioned ES / EN Switch with side-dependent thumb colors */
   .lang-slider {
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    align-items: center;
+    align-items: stretch;
     gap: 0;
+    height: 40px;
+    min-width: 104px;
     padding: 3px;
-    min-width: 78px;
     overflow: hidden;
+    background: #ffffff;
   }
 
   .lang-slider:hover {
-    background: #FFFFFF;
+    background: #ffffff;
   }
 
   .lang-slider-thumb {
@@ -87,29 +347,47 @@
     left: 3px;
     width: calc(50% - 3px);
     border-radius: 999px;
-    background: #111114;
+    border: 1.5px solid #111114;
+    background: #ffd600;
     transform: translateX(0);
     transition:
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.35s ease;
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.28s ease,
+      border-color 0.28s ease;
+  }
+
+  :global(html[data-lang='es']) .lang-slider-thumb {
+    transform: translateX(0);
+    background: #ffd600;
   }
 
   :global(html[data-lang='en']) .lang-slider-thumb {
     transform: translateX(100%);
+    background: #1e4bff;
   }
 
   .lang-slider-opt {
     position: relative;
     z-index: 1;
-    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
     line-height: 1;
     text-align: center;
-    transition: color 0.22s ease;
+    color: rgba(17, 17, 20, 0.62);
+    transition: color 0.24s ease;
   }
 
-  :global(html[data-lang='es']) .lang-slider-opt[data-lang-opt='es'],
+  :global(html[data-lang='es']) .lang-slider-opt[data-lang-opt='es'] {
+    color: #111114;
+  }
+
   :global(html[data-lang='en']) .lang-slider-opt[data-lang-opt='en'] {
-    color: #FFFFFF;
+    color: #ffffff;
   }
 
   .lang-slider:focus-visible {
@@ -118,21 +396,54 @@
   }
 
   :global(body.is-quiet) .lang-slider {
-    background: rgba(255, 255, 255, 0.06);
-    color: rgba(244, 244, 246, 0.7);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(244, 244, 246, 0.72);
   }
 
   :global(body.is-quiet) .lang-slider:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #F4F4F6;
+    background: rgba(255, 255, 255, 0.14);
+    color: #f4f4f6;
   }
 
-  :global(body.is-quiet) .lang-slider-thumb {
-    background: #F4F4F6;
+  :global(body.is-quiet) .lang-slider-opt {
+    color: rgba(244, 244, 246, 0.68);
   }
 
-  :global(html[data-lang='es'] body.is-quiet) .lang-slider-opt[data-lang-opt='es'],
+  :global(html[data-lang='es'] body.is-quiet) .lang-slider-thumb {
+    background: #ffe066;
+    border-color: rgba(255, 224, 102, 0.9);
+  }
+
+  :global(html[data-lang='en'] body.is-quiet) .lang-slider-thumb {
+    background: #255bff;
+    border-color: rgba(140, 178, 255, 0.65);
+  }
+
+  :global(html[data-lang='es'] body.is-quiet) .lang-slider-opt[data-lang-opt='es'] {
+    color: #08080a;
+  }
+
   :global(html[data-lang='en'] body.is-quiet) .lang-slider-opt[data-lang-opt='en'] {
-    color: #08080A;
+    color: #ffffff;
+  }
+
+  @media (max-width: 480px) {
+    .hud-brand {
+      height: 40px;
+      padding: 0 18px;
+      font-size: 0.9rem;
+    }
+
+    .hud-actions {
+      gap: 8px;
+    }
+
+    .lang-slider {
+      min-width: 96px;
+    }
+
+    .hud-cv-btn {
+      padding: 0 15px;
+    }
   }
 </style>

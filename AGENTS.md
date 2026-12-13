@@ -13,9 +13,9 @@
 - `npm run test:e2e` (alias `npm run test:previews`) — Playwright E2E suite verifying Knockout Card, Quickies, Quiet Contact, ES/EN i18n, CV Dialog, and 1:1 PreviewModal across Desktop, Adaptive Fit (DR8P), and Mobile
 
 ## Feature Map
-- `webgl-clay` → `src/features/webgl-clay/ClayStage.astro` → Scroll page top-to-bottom to observe disruptive multi-stop gradient + 3D sculpture color morph, dynamic `theme-color`, and fade-to-black (`uDark`) at `#contact`
-- `cursor` → `src/features/cursor/PsychedelicCursor.astro` → Desktop-only (`pointer: fine`, respects `prefers-reduced-motion`) Canvas 2D psychedelic creature follower with RGB-split tentacle trail, tracking/blinking eye, click shockwaves, and nocturnal monochrome morph in `body.is-quiet`
-- `hud` → `src/features/hud/StudioHud.astro` → Fixed corner HUD (`arixlariel` pill, `ES / EN` switch slider, `CV` dialog trigger); inverts to monochrome on `body.is-quiet`
+- `webgl-clay` → `src/features/webgl-clay/ClayStage.astro` → Scroll page top-to-bottom to observe disruptive multi-stop gradient + 3D sculpture color morph, smooth interpolated `--accent`, shared `window.__studioScroll` (`scroll`, `dark`, `vel`), dynamic `theme-color`, and fade-to-black (`uDark`) at `#contact`
+- `cursor` → `src/features/cursor/PsychedelicCursor.astro` → Desktop-only (`pointer: fine`, respects `prefers-reduced-motion`) Canvas 2D larger psychedelic creature orbiting the pointer (blinking even at rest), dodging clickable elements along its orbit with startled reactions, and smoothly interpolating every color channel with scroll + `#contact` quiet fade
+- `hud` → `src/features/hud/StudioHud.astro` → Fixed corner HUD with Y2K liquid-chrome glass + glitter asymmetric `arixlariel` badge, 40px `ES / EN` dual-color switch (`ES` `#FFD600` / `EN` `#1E4BFF`), and aligned `CV` trigger; adapts to smoked obsidian glass on `body.is-quiet`
 - `hero` → `src/features/hero/HeroSection.astro` → Full-viewport widescreen hero wired to live GitHub profile + ES/EN copy
 - `works` → `src/features/works/WorksStage.astro` → Widescreen GitHub project list; click any row to slide Knockout Card in from right, eject overlapping rows left (re-layouts on resize), and open 1:1 `PreviewModal` or external links
 - `quickies` → `src/features/quickies/QuickiesSection.astro` → Rapid chaotic zine collage + dual counter-scrolling kinetic highlight ribbons (with pause toggle & chaos shuffle) surfacing all CV data (`src/data/cv.json`: profile, 14 highlights, 3 languages, 5 experience, 5 education)
@@ -24,3 +24,8 @@
 - `i18n` → `src/features/i18n/studio-i18n.ts` → ES/EN dictionary and DOM translator persisted via `localStorage` and `?lang=es|en`
 - `preview-modal` → `src/components/PreviewModal.astro` → Native `<dialog>` 1:1 interactive iframe preview with Desktop/Mobile 390px frame, adaptive min-height fit, reload, and offline fallback
 - `print-cv` → `src/components/PrintCv.astro` → 2-page A4 print layout powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)
+
+## Learned Rules
+- Place `data-i18n` on leaf text elements (never on containers with decorative SVG/span children) because `applyStudioLang` updates `el.textContent`.
+- Keep continuous scroll/quiet progress shared via `window.__studioScroll` (`ClayStage.astro`) so canvas effects interpolate smoothly without discrete theme jumps.
+- Keep progressive gradient interpolation tokens (`--in-oklab` / `--in-oklch` via `@supports`) in `src/styles/global.css` for safe modern gradient interpolation.

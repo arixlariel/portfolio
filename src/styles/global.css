@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --in-oklab: ;
+  --in-oklch: ;
   --bg-color: #FAF9F5;
   --ink: #111114;
   --ink-muted: #2F2F38;
@@ -28,6 +30,13 @@
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
   --theme-accent: #FFD600;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
 }
 
 *,

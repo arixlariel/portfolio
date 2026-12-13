@@ -219,14 +219,87 @@ async function main() {
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
       await maybeShot(page, 'desktop-hero');
 
-      // Psychedelic cursor canvas guard + pointer interaction smoke check
+      // Psychedelic cursor canvas guard: orbit around cursor, dodge clickable buttons, smooth scroll color
       assert.equal(await page.locator('#psychedelic-cursor').count(), 1, 'Expected #psychedelic-cursor canvas');
       await page.mouse.move(480, 320);
-      await page.mouse.move(620, 410, { steps: 6 });
+      await page.mouse.move(540, 360, { steps: 6 });
+      await page.waitForTimeout(320);
+      const orbitMetrics = await page.evaluate(() => {
+        const c = document.getElementById('psychedelic-cursor');
+        return {
+          eyeX: Number(c?.dataset.eyeX ?? NaN),
+          eyeY: Number(c?.dataset.eyeY ?? NaN),
+          bodyColor: c?.dataset.bodyColor || '',
+        };
+      });
+      const orbitDist = Math.hypot(orbitMetrics.eyeX - 540, orbitMetrics.eyeY - 360);
+      assert.ok(orbitDist >= 26, `Expected psychedelic eye to orbit pointer (>=26px away), got ${orbitDist.toFixed(1)}px`);
+      await maybeShot(page, 'desktop-cursor-orbit');
 
-      // WCAG 2.5.3 guard on ES / EN toggle
+      // Move directly over CV button and verify eye flees away from the clickable rect
+      const cvBtnBox = await page.locator('.hud-cv-btn').boundingBox();
+      assert.ok(cvBtnBox, 'Expected .hud-cv-btn boundingBox');
+      await page.mouse.move(cvBtnBox.x + cvBtnBox.width / 2, cvBtnBox.y + cvBtnBox.height / 2, { steps: 8 });
+      await page.waitForTimeout(420);
+      const dodgeMetrics = await page.evaluate(() => {
+        const c = document.getElementById('psychedelic-cursor');
+        return {
+          eyeX: Number(c?.dataset.eyeX ?? NaN),
+          eyeY: Number(c?.dataset.eyeY ?? NaN),
+          dodging: c?.dataset.dodging || '0',
+        };
+      });
+      assert.equal(dodgeMetrics.dodging, '1', 'Expected psychedelic eye to dodge when hovering clickable CV button');
+      const insideCvBtn =
+        dodgeMetrics.eyeX >= cvBtnBox.x &&
+        dodgeMetrics.eyeX <= cvBtnBox.x + cvBtnBox.width &&
+        dodgeMetrics.eyeY >= cvBtnBox.y &&
+        dodgeMetrics.eyeY <= cvBtnBox.y + cvBtnBox.height;
+      assert.equal(insideCvBtn, false, 'Psychedelic eye center must not sit on top of clickable CV button');
+      await maybeShot(page, 'desktop-cursor-dodge');
+
+      // HUD geometry + WCAG 2.5.3 + ES/EN sizing & dual-color thumb check
       const langAria = await page.locator('[data-lang-toggle]').getAttribute('aria-label');
       assert.ok(langAria && langAria.includes('ES / EN'), `Expected lang toggle aria-label to include "ES / EN", got: ${langAria}`);
+      const hudMetrics = await page.evaluate(() => {
+        const brand = document.querySelector('.hud-brand')?.getBoundingClientRect();
+        const lang = document.querySelector('[data-lang-toggle]')?.getBoundingClientRect();
+        const cv = document.querySelector('.hud-cv-btn')?.getBoundingClientRect();
+        const thumb = document.querySelector('.lang-slider-thumb');
+        const thumbBgEs = thumb ? getComputedStyle(thumb).backgroundColor : '';
+        const overflowX = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        return { brand, lang, cv, thumbBgEs, overflowX, vw: window.innerWidth };
+      });
+      assert.equal(hudMetrics.overflowX, false, 'Desktop must have zero horizontal overflow');
+      assert.ok(hudMetrics.lang && hudMetrics.cv && hudMetrics.brand, 'Expected all HUD controls to render');
+      assert.ok(hudMetrics.lang.height >= 38, `Expected ES/EN height >= 38px, got ${hudMetrics.lang.height}`);
+      assert.ok(hudMetrics.lang.width >= 96, `Expected ES/EN width >= 96px, got ${hudMetrics.lang.width}`);
+      assert.ok(
+        Math.abs(hudMetrics.lang.height - hudMetrics.cv.height) <= 2,
+        `Expected ES/EN height (${hudMetrics.lang.height}) to match CV height (${hudMetrics.cv.height})`,
+      );
+      assert.ok(hudMetrics.brand.right < hudMetrics.lang.left, 'Brand and ES/EN controls must not overlap');
+      assert.ok(hudMetrics.lang.right < hudMetrics.cv.left, 'ES/EN and CV controls must not overlap');
+      assert.ok(hudMetrics.cv.right <= hudMetrics.vw, 'CV button must stay inside viewport');
+
+      // Toggle ES -> EN at top and capture + assert thumb color changes and liquid-glass brand DOM stays intact
+      await page.locator('[data-lang-toggle]').click();
+      await page.waitForTimeout(340);
+      const hudEnMetrics = await page.evaluate(() => {
+        const thumb = document.querySelector('.lang-slider-thumb');
+        return {
+          thumbBgEn: thumb ? getComputedStyle(thumb).backgroundColor : '',
+          brandHasSurface: Boolean(document.querySelector('.hud-brand .hud-brand-surface')),
+          brandStars: document.querySelectorAll('.hud-brand .hud-brand-star').length,
+        };
+      });
+      assert.notEqual(hudEnMetrics.thumbBgEn, hudMetrics.thumbBgEs, 'ES/EN slider thumb must change color per side');
+      assert.equal(hudEnMetrics.brandHasSurface, true, 'Brand liquid-glass surface must survive i18n switch');
+      assert.equal(hudEnMetrics.brandStars, 2, 'Brand Y2K chrome stars must survive i18n switch');
+      await maybeShot(page, 'desktop-hero-en');
+      // Switch back to ES for remaining flow
+      await page.locator('[data-lang-toggle]').click();
+      await page.waitForTimeout(260);
 
       // Works Knockout animation + inert accessibility check
       const rowsCount = await page.locator('[data-work-row]').count();
@@ -292,7 +365,10 @@ async function main() {
 
       // Quickies section check (chaotic board + dual ribbons + shuffle & pause controls)
       await page.locator('#quickies').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
+      await page.mouse.move(480, 320);
+      await page.waitForTimeout(450);
+      const midScrollColor = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.bodyColor || '');
+      assert.notEqual(midScrollColor, orbitMetrics.bodyColor, 'Cursor colors must shift smoothly with scroll');
       assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Quickies must render all 14 highlights');
       assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Quickies must render all 3 languages');
       assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Quickies must render all 5 experience items');
@@ -365,6 +441,23 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
+      const mobHud = await page.evaluate(() => {
+        const brand = document.querySelector('.hud-brand')?.getBoundingClientRect();
+        const lang = document.querySelector('[data-lang-toggle]')?.getBoundingClientRect();
+        const cv = document.querySelector('.hud-cv-btn')?.getBoundingClientRect();
+        return {
+          overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          brand,
+          lang,
+          cv,
+          vw: window.innerWidth,
+        };
+      });
+      assert.equal(mobHud.overflowX, false, 'Mobile 390px must have zero horizontal overflow');
+      assert.ok(mobHud.brand && mobHud.lang && mobHud.cv, 'Expected all mobile HUD buttons');
+      assert.ok(mobHud.brand.right < mobHud.lang.left, 'Mobile brand and ES/EN must not overlap');
+      assert.ok(mobHud.lang.right < mobHud.cv.left, 'Mobile ES/EN and CV must not overlap');
+      assert.ok(mobHud.cv.right <= mobHud.vw, 'Mobile CV button must stay inside viewport');
       await maybeShot(page, 'mobile-hero');
 
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
