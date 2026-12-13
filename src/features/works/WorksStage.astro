@@ -71,7 +71,7 @@ const serializedRepos = repos.map((repo, idx) => ({
       </div>
 
       <!-- Full Project Card: enters from right, knocks vertically overlapping rows out to the left -->
-      <article id="knockout-card" class="knockout-card" aria-hidden="true">
+      <article id="knockout-card" class="knockout-card" aria-hidden="true" inert>
         <div class="ko-topbar">
           <button id="ko-back" type="button" class="ko-back-btn" data-i18n="koBack">← Volver</button>
           <span id="ko-index" class="ko-index">PROYECTO // 01</span>
@@ -608,6 +608,7 @@ const serializedRepos = repos.map((repo, idx) => ({
       }
     });
 
+    koCard.inert = false;
     koCard.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
       koCard.classList.add('is-open');
@@ -621,6 +622,7 @@ const serializedRepos = repos.map((repo, idx) => ({
 
     koCard.classList.remove('is-open');
     koCard.setAttribute('aria-hidden', 'true');
+    koCard.inert = true;
     stage.style.minHeight = '';
 
     let returnStep = 0;

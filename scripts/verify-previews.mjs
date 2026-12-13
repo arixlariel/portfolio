@@ -223,9 +223,11 @@ async function main() {
       const langAria = await page.locator('[data-lang-toggle]').getAttribute('aria-label');
       assert.ok(langAria && langAria.includes('ES / EN'), `Expected lang toggle aria-label to include "ES / EN", got: ${langAria}`);
 
-      // Works Knockout animation check
+      // Works Knockout animation + inert accessibility check
       const rowsCount = await page.locator('[data-work-row]').count();
       assert.ok(rowsCount >= 5, `Expected at least 5 project rows, got ${rowsCount}`);
+      const closedInert = await page.locator('#knockout-card').evaluate((el) => el.inert);
+      assert.equal(closedInert, true, '#knockout-card must be inert while closed (aria-hidden-focus guard)');
 
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
       const targetRow = page.locator('[data-work-row]').filter({ hasText: new RegExp(firstEmbedSlug, 'i') }).first();
