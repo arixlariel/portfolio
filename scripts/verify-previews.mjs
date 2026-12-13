@@ -229,6 +229,7 @@ async function main() {
           if (!c?.dataset.eyeX) return false;
           return Math.hypot(Number(c.dataset.eyeX) - 540, Number(c.dataset.eyeY) - 360) >= 26;
         },
+        undefined,
         { timeout: 6000 },
       );
       const orbitMetrics = await page.evaluate(() => {
@@ -249,6 +250,7 @@ async function main() {
       await page.mouse.move(cvBtnBox.x + cvBtnBox.width / 2, cvBtnBox.y + cvBtnBox.height / 2, { steps: 8 });
       await page.waitForFunction(
         () => document.getElementById('psychedelic-cursor')?.dataset.dodging === '1',
+        undefined,
         { timeout: 6000 },
       );
       const dodgeMetrics = await page.evaluate(() => {
@@ -275,6 +277,7 @@ async function main() {
       }
       await page.waitForFunction(
         () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'superstar',
+        undefined,
         { timeout: 6000 },
       );
       const superMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
@@ -287,6 +290,7 @@ async function main() {
       }
       await page.waitForFunction(
         () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'dizzy',
+        undefined,
         { timeout: 6000 },
       );
       const dizzyMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
@@ -468,6 +472,7 @@ async function main() {
       await page.locator('#contact').scrollIntoViewIfNeeded();
       await page.waitForFunction(
         () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--quiet-progress') || '0') > 0.85,
+        undefined,
         { timeout: 6000 },
       );
       const quietMetrics = await page.evaluate(() => ({
