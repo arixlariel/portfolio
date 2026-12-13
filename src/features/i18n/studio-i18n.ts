@@ -10,19 +10,13 @@ export interface StudioDictionary {
   langToggleTitle: string;
   cvBtn: string;
   cvBtnAria: string;
-  heroGreeting: string;
-  heroSubtitle: string;
   heroMeta: string;
-  heroScroll: string;
   worksTag: string;
-  worksHint: string;
   koBack: string;
   koProjectPrefix: string;
   koOpenWeb: string;
   koOpenRepo: string;
   koPreviewBtn: string;
-  cardSelf: string;
-  cardLive: string;
   cardFallbackDesc: string;
   quickiesTag: string;
   quickiesTitle: string;
@@ -37,7 +31,6 @@ export interface StudioDictionary {
   contactStatementLead: string;
   contactStatementEm: string;
   contactStatementTail: string;
-  contactCopyHint: string;
   contactDossierBtn: string;
   contactPdfBtn: string;
   cvDialogTitle: string;
@@ -67,24 +60,18 @@ export interface StudioDictionary {
 
 export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
   es: {
-    brandLabel: 'ARIEL // STUDIO',
+    brandLabel: 'arixlariel',
     langToggleAria: 'ES / EN — Cambiar idioma',
     langToggleTitle: 'Cambiar idioma',
     cvBtn: 'CV',
     cvBtnAria: 'Abrir dossier CV',
-    heroGreeting: 'Hola, soy',
-    heroSubtitle: cvData.locales.es.subtitle,
-    heroMeta: 'INGENIERÍA INFORMÁTICA · UHU · GDGoC FOUNDER',
-    heroScroll: 'SCROLL ↓',
+    heroMeta: 'INGENIERÍA INFORMÁTICA · GDGoC FOUNDER',
     worksTag: '01 // PROYECTOS',
-    worksHint: 'CLICK PARA EXPANDIR',
     koBack: '← Volver',
     koProjectPrefix: 'PROYECTO',
     koOpenWeb: 'Abrir Web ↗',
     koOpenRepo: 'Repositorio ↗',
     koPreviewBtn: 'Vista previa 1:1',
-    cardSelf: 'Este sitio',
-    cardLive: 'Web',
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
     quickiesTag: '02 // QUICKIES',
     quickiesTitle: 'Sobre mí, sin rodeos.',
@@ -95,11 +82,10 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     quickiesExperienceTitle: 'Experiencia',
     quickiesEducationTitle: 'Educación y certificaciones',
     quickiesDownloadCv: 'Descargar CV PDF ↓',
-    contactTag: '03 // EN SILENCIO · CONTACTO',
+    contactTag: '03 // CONTACTO',
     contactStatementLead: 'Fuera del ruido: ',
     contactStatementEm: 'ingeniería y plataformas web open source',
     contactStatementTail: ', luthería de guitarras eléctricas y voleibol desde Huelva.',
-    contactCopyHint: 'CLIC PARA COPIAR CORREO',
     contactDossierBtn: 'Dossier CV ↗',
     contactPdfBtn: 'Descargar PDF ↓',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
@@ -128,24 +114,18 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     cvEducation: cvData.locales.es.education,
   },
   en: {
-    brandLabel: 'ARIEL // STUDIO',
+    brandLabel: 'arixlariel',
     langToggleAria: 'ES / EN — Switch language',
     langToggleTitle: 'Switch language',
     cvBtn: 'CV',
     cvBtnAria: 'Open CV dossier',
-    heroGreeting: "Hi, I'm",
-    heroSubtitle: cvData.locales.en.subtitle,
-    heroMeta: 'COMPUTER ENGINEERING · UHU · GDGoC FOUNDER',
-    heroScroll: 'SCROLL ↓',
+    heroMeta: 'COMPUTER ENGINEERING · GDGoC FOUNDER',
     worksTag: '01 // PROJECTS',
-    worksHint: 'CLICK TO EXPAND',
     koBack: '← Back',
     koProjectPrefix: 'PROJECT',
     koOpenWeb: 'Open Web ↗',
     koOpenRepo: 'Repository ↗',
     koPreviewBtn: 'Live Preview 1:1',
-    cardSelf: 'This site',
-    cardLive: 'Web',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
     quickiesTag: '02 // QUICKIES',
     quickiesTitle: 'About me, fast.',
@@ -156,11 +136,10 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     quickiesExperienceTitle: 'Experience',
     quickiesEducationTitle: 'Education & Certifications',
     quickiesDownloadCv: 'Download CV PDF ↓',
-    contactTag: '03 // IN SILENCE · CONTACT',
+    contactTag: '03 // CONTACT',
     contactStatementLead: 'Away from the noise: ',
     contactStatementEm: 'engineering and open source web platforms',
     contactStatementTail: ', electric guitar lutherie, and volleyball from Huelva.',
-    contactCopyHint: 'CLICK TO COPY EMAIL',
     contactDossierBtn: 'CV Dossier ↗',
     contactPdfBtn: 'Download PDF ↓',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
@@ -200,6 +179,10 @@ export function applyStudioLang(lang: PortfolioLang): void {
   const dict = STUDIO_I18N[lang] || STUDIO_I18N.es;
   document.documentElement.lang = lang;
   document.documentElement.setAttribute('data-lang', lang);
+
+  document.querySelectorAll<HTMLElement>('[data-lang-toggle]').forEach((el) => {
+    el.setAttribute('aria-checked', String(lang === 'en'));
+  });
 
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n') as keyof StudioDictionary | null;

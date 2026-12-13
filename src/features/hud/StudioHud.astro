@@ -1,17 +1,21 @@
 <header class="hud-bar" aria-label="Studio navigation">
-  <a href="#top" class="hud-brand" data-i18n="brandLabel">ARIEL // STUDIO</a>
+  <a href="#top" class="hud-brand" data-i18n="brandLabel">arixlariel</a>
 
   <div class="hud-actions">
     <button
       type="button"
+      role="switch"
+      aria-checked="false"
       data-lang-toggle
       data-i18n-aria="langToggleAria"
       data-i18n-title="langToggleTitle"
       aria-label="ES / EN — Cambiar idioma"
       title="Cambiar idioma"
-      class="clay-btn hud-btn"
+      class="clay-btn hud-btn lang-slider"
     >
-      ES / EN
+      <span class="lang-slider-thumb" aria-hidden="true"></span>
+      <span class="lang-slider-opt" data-lang-opt="es">ES</span>
+      <span class="lang-slider-opt" data-lang-opt="en">EN</span>
     </button>
     <button
       type="button"
@@ -59,5 +63,76 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  .lang-slider {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: center;
+    gap: 0;
+    padding: 3px;
+    min-width: 78px;
+    overflow: hidden;
+  }
+
+  .lang-slider:hover {
+    background: #FFFFFF;
+  }
+
+  .lang-slider-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: #111114;
+    transform: translateX(0);
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.35s ease;
+  }
+
+  :global(html[data-lang='en']) .lang-slider-thumb {
+    transform: translateX(100%);
+  }
+
+  .lang-slider-opt {
+    position: relative;
+    z-index: 1;
+    padding: 4px 8px;
+    line-height: 1;
+    text-align: center;
+    transition: color 0.22s ease;
+  }
+
+  :global(html[data-lang='es']) .lang-slider-opt[data-lang-opt='es'],
+  :global(html[data-lang='en']) .lang-slider-opt[data-lang-opt='en'] {
+    color: #FFFFFF;
+  }
+
+  .lang-slider:focus-visible {
+    outline: 3px solid var(--accent-2);
+    outline-offset: 3px;
+  }
+
+  :global(body.is-quiet) .lang-slider {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(244, 244, 246, 0.7);
+  }
+
+  :global(body.is-quiet) .lang-slider:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #F4F4F6;
+  }
+
+  :global(body.is-quiet) .lang-slider-thumb {
+    background: #F4F4F6;
+  }
+
+  :global(html[data-lang='es'] body.is-quiet) .lang-slider-opt[data-lang-opt='es'],
+  :global(html[data-lang='en'] body.is-quiet) .lang-slider-opt[data-lang-opt='en'] {
+    color: #08080A;
   }
 </style>

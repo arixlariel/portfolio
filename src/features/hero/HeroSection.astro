@@ -15,17 +15,12 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
 
 <section class="hero">
   <div class="studio-shell hero-inner">
-    <p class="hero-greeting" data-i18n="heroGreeting">Hola, soy</p>
     <h1 class="hero-title">
       <span>{firstLine}</span>
       <span class="hero-title-accent">{secondLine}</span>
     </h1>
-    <p class="hero-subtitle" data-i18n="heroSubtitle">
-      {siteConfig.defaultBio}
-    </p>
     <div class="hero-foot">
-      <span data-i18n="heroMeta">INGENIERÍA INFORMÁTICA · UHU · GDGoC FOUNDER</span>
-      <span data-i18n="heroScroll">SCROLL ↓</span>
+      <span data-i18n="heroMeta">INGENIERÍA INFORMÁTICA · GDGoC FOUNDER</span>
     </div>
   </div>
 </section>
@@ -46,16 +41,6 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
     gap: 14px;
   }
 
-  .hero-greeting {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: clamp(0.78rem, 1.1vw, 0.92rem);
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 12px rgba(250, 249, 245, 0.9);
-  }
-
   .hero-title {
     margin: 0;
     font-family: var(--font-display);
@@ -70,20 +55,19 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
   }
 
   .hero-title-accent {
-    -webkit-text-stroke: 2.5px #111114;
     color: #FFFDF7;
     text-shadow:
+      -2px -2px 0 #111114,
+      2px -2px 0 #111114,
+      -2px 2px 0 #111114,
+      2px 2px 0 #111114,
+      0 -2px 0 #111114,
+      0 2px 0 #111114,
+      -2px 0 0 #111114,
+      2px 0 0 #111114,
       4px 4px 0 #FF007A,
       8px 8px 0 #00E5FF,
       11px 11px 0 #111114;
-  }
-
-  .hero-subtitle {
-    margin: 6px 0 0;
-    max-width: 34ch;
-    font-size: clamp(1.08rem, 1.8vw, 1.48rem);
-    font-weight: 600;
-    line-height: 1.35;
   }
 
   .hero-foot {

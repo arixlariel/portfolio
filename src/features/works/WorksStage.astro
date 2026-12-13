@@ -30,9 +30,7 @@ const serializedRepos = repos.map((repo, idx) => ({
     <div class="works-head">
       <h2 id="works-heading" class="section-tag">
         <span data-i18n="worksTag">01 // PROYECTOS</span>
-        <span>({String(repos.length).padStart(2, '0')})</span>
       </h2>
-      <span class="works-hint" data-i18n="worksHint">CLICK PARA EXPANDIR</span>
     </div>
 
     <div id="works-stage" class="works-stage">
@@ -40,7 +38,6 @@ const serializedRepos = repos.map((repo, idx) => ({
         {repos.map((repo, idx) => {
           const num = String(idx + 1).padStart(2, '0');
           const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
-          const topLangs = repo.languages.slice(0, 2).map((l) => `${l.name} ${Math.round(l.percent)}%`).join(' · ');
           return (
             <button
               type="button"
@@ -51,18 +48,11 @@ const serializedRepos = repos.map((repo, idx) => ({
               <span class="row-idx">{num}</span>
               <span class="row-title-wrap">
                 <span class="clay-name">{repo.name}</span>
-                {repo.isSelfPortfolio && (
-                  <span class="row-badge row-badge-self" data-i18n="cardSelf">Este sitio</span>
-                )}
-                {!repo.isSelfPortfolio && repo.homepage && (
-                  <span class="row-badge row-badge-live" data-i18n="cardLive">Web</span>
-                )}
               </span>
               <span class="row-desc">
                 {repo.description || 'Repositorio en desarrollo — explora el código fuente en GitHub.'}
               </span>
               <span class="row-meta">
-                <span>{topLangs || repo.primaryLanguage || 'Open Source'}</span>
                 <span class="row-arrow" aria-hidden="true">→</span>
               </span>
             </button>
@@ -150,14 +140,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     margin-bottom: 30px;
   }
 
-  .works-hint {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    opacity: 0.72;
-  }
-
   .works-stage {
     position: relative;
     overflow: visible;
@@ -230,25 +212,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     font-size: clamp(1.22rem, 2.2vw, 1.95rem);
     letter-spacing: -0.03em;
     line-height: 1.05;
-  }
-
-  .row-badge {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 3px 9px;
-    border: 2px solid #111114;
-    border-radius: 999px;
-    background: #FFFFFF;
-  }
-
-  .row-badge-live {
-    background: #B8FF2C;
-  }
-
-  .row-badge-self {
-    background: #FFD600;
   }
 
   .row-desc {
