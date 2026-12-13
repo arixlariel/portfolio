@@ -29,7 +29,6 @@ export interface StudioDictionary {
   quickiesLanguagesTitle: string;
   quickiesExperienceTitle: string;
   quickiesEducationTitle: string;
-  quickiesDownloadCv: string;
   contactTag: string;
   contactStatementLead: string;
   contactStatementEm: string;
@@ -77,7 +76,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     koOpenRepo: 'Repositorio ↗',
     koPreviewBtn: 'Vista previa 1:1',
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
-    quickiesTag: '02 // QUICKIES',
+    quickiesTag: '02 // GOODIES',
     quickiesTitle: 'Sobre mí, sin rodeos.',
     quickiesShuffle: '⚡ Agitar caos',
     quickiesPauseRibbons: 'Pausar cintas en movimiento',
@@ -87,7 +86,6 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     quickiesLanguagesTitle: 'Idiomas',
     quickiesExperienceTitle: 'Experiencia',
     quickiesEducationTitle: 'Educación',
-    quickiesDownloadCv: 'Descargar CV PDF ↓',
     contactTag: '03 // CONTACTO',
     contactStatementLead: 'Fuera del ruido: ',
     contactStatementEm: 'ingeniería y plataformas web open source',
@@ -134,7 +132,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     koOpenRepo: 'Repository ↗',
     koPreviewBtn: 'Live Preview 1:1',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
-    quickiesTag: '02 // QUICKIES',
+    quickiesTag: '02 // GOODIES',
     quickiesTitle: 'About me, fast.',
     quickiesShuffle: '⚡ Shake chaos',
     quickiesPauseRibbons: 'Pause moving ribbons',
@@ -144,7 +142,6 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     quickiesLanguagesTitle: 'Languages',
     quickiesExperienceTitle: 'Experience',
     quickiesEducationTitle: 'Education',
-    quickiesDownloadCv: 'Download CV PDF ↓',
     contactTag: '03 // CONTACT',
     contactStatementLead: 'Away from the noise: ',
     contactStatementEm: 'engineering and open source web platforms',

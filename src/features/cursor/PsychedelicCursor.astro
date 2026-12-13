@@ -208,8 +208,7 @@
         cy: number;
       }
 
-      const INTERACTIVE_SEL =
-        'a, button, [role="button"], [role="switch"], .clay-row, [data-chaos-card], summary, input';
+      const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn, .hud-brand';
 
       let interactiveRects: AvoidRect[] = [];
       let lastRectRefresh = 0;
@@ -223,7 +222,7 @@
         const list: AvoidRect[] = [];
         for (let i = 0; i < nodes.length; i++) {
           const el = nodes[i];
-          if (el.hidden || el.closest('[inert], [hidden]')) continue;
+          if (el.hidden || el.closest('[inert], [hidden], #contact, footer')) continue;
           const r = el.getBoundingClientRect();
           if (r.width < 2 || r.height < 2) continue;
           if (r.bottom < -120 || r.top > height + 120 || r.right < -120 || r.left > width + 120) continue;
@@ -484,7 +483,8 @@
           targetY = e.clientY;
           isVisible = true;
           const el = e.target as Element | null;
-          targetHover = el?.closest(INTERACTIVE_SEL) ? 1 : 0;
+          const hitBtn = el?.closest(INTERACTIVE_SEL);
+          targetHover = hitBtn && !hitBtn.closest('#contact, footer') ? 1 : 0;
         },
         { passive: true },
       );

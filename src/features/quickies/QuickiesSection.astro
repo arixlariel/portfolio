@@ -35,7 +35,7 @@ const initialCloneIndices = [0, 1, 2];
   <div class="studio-shell">
     <div class="quickies-head">
       <div class="quickies-head-left">
-        <span class="section-tag" data-i18n="quickiesTag">02 // QUICKIES</span>
+        <span class="section-tag" data-i18n="quickiesTag">02 // GOODIES</span>
         <h2 id="quickies-heading" class="quickies-title" data-i18n="quickiesTitle">
           Sobre mí, sin rodeos.
         </h2>
@@ -56,9 +56,6 @@ const initialCloneIndices = [0, 1, 2];
         </button>
         <button type="button" data-open-cv-dialog class="clay-btn" data-i18n="contactDossierBtn">
           Dossier CV ↗
-        </button>
-        <button type="button" data-print-cv class="clay-btn clay-btn-dark" data-i18n="quickiesDownloadCv">
-          Descargar CV PDF ↓
         </button>
       </div>
     </div>
@@ -179,12 +176,12 @@ const initialCloneIndices = [0, 1, 2];
 
       <!-- Row 2: Tactile Kraft/Cork Pinboard holding Experience & Education papers with pushpins -->
       <div class="pinboard-frame" data-pinboard>
-        <span class="board-rivet board-rivet--tl" aria-hidden="true"></span>
-        <span class="board-rivet board-rivet--tr" aria-hidden="true"></span>
-        <span class="board-rivet board-rivet--bl" aria-hidden="true"></span>
-        <span class="board-rivet board-rivet--br" aria-hidden="true"></span>
-
         <div class="pinboard-surface">
+          <span class="board-rivet board-rivet--tl" aria-hidden="true"></span>
+          <span class="board-rivet board-rivet--tr" aria-hidden="true"></span>
+          <span class="board-rivet board-rivet--bl" aria-hidden="true"></span>
+          <span class="board-rivet board-rivet--br" aria-hidden="true"></span>
+
           <!-- Experience Pinned Papers -->
           <div class="chaos-cluster">
             <div class="cluster-label-wrap">
@@ -204,7 +201,7 @@ const initialCloneIndices = [0, 1, 2];
                   <span class="pushpin" aria-hidden="true"></span>
                   <div class="stub-top">
                     <span class="stub-period" data-cv-item-period>{item.period}</span>
-                    <span class="stub-serial">EXP·0{idx + 1}</span>
+                    <span class="stub-serial">EXP·0{loc.experience.length - idx}</span>
                   </div>
                   <strong class="stub-title" data-cv-item-title>{item.title}</strong>
                   <span class="stub-inst" data-cv-item-inst>{item.institution}</span>
@@ -234,7 +231,7 @@ const initialCloneIndices = [0, 1, 2];
                   <span class="pushpin" aria-hidden="true"></span>
                   <div class="stub-top">
                     <span class="stub-period stub-period-edu" data-cv-item-period>{item.period}</span>
-                    <span class="stub-serial">EDU·0{idx + 1}</span>
+                    <span class="stub-serial">EDU·0{loc.education.length - idx}</span>
                   </div>
                   <strong class="stub-title" data-cv-item-title>{item.title}</strong>
                   <span class="stub-inst" data-cv-item-inst>{item.institution}</span>
@@ -415,16 +412,16 @@ const initialCloneIndices = [0, 1, 2];
     border-radius: 20px;
     box-shadow: 6px 6px 0 #111114;
     color: #111114;
-    transform: translate3d(0, var(--dy, 0px), 0) rotate(var(--rot, 0deg));
+    transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--rot, 0deg));
     transition:
-      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--chaos-delay, 0ms),
       box-shadow 0.24s ease;
     cursor: pointer;
   }
 
   .chaos-card:hover,
   .chaos-card.is-popped {
-    transform: translate3d(-3px, calc(var(--dy, 0px) - 6px), 0) rotate(0deg) scale(1.02);
+    transform: translate3d(calc(var(--dx, 0px) - 3px), calc(var(--dy, 0px) - 6px), 0) rotate(0deg) scale(1.02);
     box-shadow: 10px 10px 0 #111114;
     z-index: 15;
   }
@@ -615,26 +612,40 @@ const initialCloneIndices = [0, 1, 2];
 
   .board-rivet {
     position: absolute;
-    width: 10px;
-    height: 10px;
+    width: 13px;
+    height: 13px;
     border-radius: 999px;
-    background: radial-gradient(circle at 35% 35%, #FFF8E7, #B7966B 55%, #5C3D21 100%);
-    border: 1.5px solid #111114;
-    z-index: 3;
+    background: radial-gradient(circle at 32% 30%, #FFF8E7 0 22%, #C4A173 58%, #5C3D21 100%);
+    border: 1.8px solid #111114;
+    box-shadow:
+      1px 2px 0 rgba(17, 17, 20, 0.55),
+      inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    z-index: 4;
     pointer-events: none;
   }
 
-  .board-rivet--tl { top: 6px; left: 6px; }
-  .board-rivet--tr { top: 6px; right: 6px; }
-  .board-rivet--bl { bottom: 6px; left: 6px; }
-  .board-rivet--br { bottom: 6px; right: 6px; }
+  .board-rivet::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    right: 2px;
+    height: 1.5px;
+    background: rgba(17, 17, 20, 0.65);
+    transform: translateY(-50%) rotate(var(--slot-rot, -32deg));
+  }
+
+  .board-rivet--tl { top: 14px; left: 14px; --slot-rot: -28deg; }
+  .board-rivet--tr { top: 14px; right: 14px; --slot-rot: 42deg; }
+  .board-rivet--bl { bottom: 14px; left: 14px; --slot-rot: 18deg; }
+  .board-rivet--br { bottom: 14px; right: 14px; --slot-rot: -54deg; }
 
   .pinboard-surface {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: clamp(26px, 3.6vw, 40px);
-    padding: clamp(22px, 3vw, 38px) clamp(18px, 2.8vw, 34px) clamp(32px, 4vw, 46px);
+    padding: clamp(32px, 3.6vw, 44px) clamp(26px, 3.2vw, 40px) clamp(36px, 4.2vw, 48px);
     border-radius: 17px;
     border: 2.5px solid #111114;
     background-color: #D6AE7B;
@@ -722,14 +733,16 @@ const initialCloneIndices = [0, 1, 2];
   }
 
   .pin-wall {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-    gap: 26px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 38px 24px;
     align-items: stretch;
   }
 
   /* Pinned Paper Notes hanging from Pushpins */
   .pin-note {
+    flex: 1 1 max(250px, calc(33.333% - 16px));
+    min-width: 0;
     padding: 26px 18px 18px;
     display: flex;
     flex-direction: column;
@@ -767,11 +780,79 @@ const initialCloneIndices = [0, 1, 2];
 
   .pin-note:hover,
   .pin-note.is-popped {
-    transform: translate3d(0, calc(var(--dy, 0px) - 5px), 0) rotate(0deg) scale(1.03);
+    transform: translate3d(var(--dx, 0px), calc(var(--dy, 0px) - 5px), 0) rotate(0deg) scale(1.03);
     box-shadow:
       7px 9px 0 #111114,
       10px 22px 24px rgba(48, 25, 8, 0.42);
     z-index: 15;
+  }
+
+  /* Extreme Chaos Quake Animations */
+  @keyframes chaos-board-quake {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    14% { transform: translate3d(-10px, 5px, 0) rotate(-1.5deg); }
+    28% { transform: translate3d(11px, -6px, 0) rotate(1.6deg); }
+    44% { transform: translate3d(-8px, 4px, 0) rotate(-1.1deg); }
+    62% { transform: translate3d(7px, -4px, 0) rotate(0.9deg); }
+    80% { transform: translate3d(-3px, 2px, 0) rotate(-0.4deg); }
+  }
+
+  @keyframes chaos-heading-jolt {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    20% { transform: translate3d(-7px, -4px, 0) rotate(-2.4deg) scale(1.04); }
+    46% { transform: translate3d(8px, 3px, 0) rotate(2deg) scale(0.98); }
+    72% { transform: translate3d(-4px, -1px, 0) rotate(-0.9deg) scale(1.01); }
+  }
+
+  @keyframes chaos-btn-pop {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    20% { transform: translate3d(-5px, -6px, 0) rotate(-9deg) scale(1.12); }
+    48% { transform: translate3d(6px, 4px, 0) rotate(8deg) scale(0.94); }
+    74% { transform: translate3d(-3px, -2px, 0) rotate(-4deg) scale(1.04); }
+  }
+
+  @keyframes chaos-ribbon-surge-a {
+    0%, 100% { transform: rotate(-1.35deg) scaleY(1); }
+    24% { transform: rotate(-3.2deg) translateY(-5px) scaleY(1.05); }
+    58% { transform: rotate(0.4deg) translateY(3px) scaleY(0.97); }
+  }
+
+  @keyframes chaos-ribbon-surge-b {
+    0%, 100% { transform: rotate(1.1deg) scaleY(1); }
+    24% { transform: rotate(3deg) translateY(5px) scaleY(1.05); }
+    58% { transform: rotate(-0.5deg) translateY(-3px) scaleY(0.97); }
+  }
+
+  @keyframes chaos-card-fling {
+    0% { transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--rot, 0deg)); }
+    22% { transform: translate3d(calc(var(--dx, 0px) + var(--fling-x, 12px)), calc(var(--dy, 0px) - 16px), 0) rotate(calc(var(--rot, 0deg) + var(--fling-deg, 13deg))) scale(1.04); }
+    52% { transform: translate3d(calc(var(--dx, 0px) - var(--fling-x, 12px) * 0.65), calc(var(--dy, 0px) + 8px), 0) rotate(calc(var(--rot, 0deg) - var(--fling-deg, 13deg) * 0.7)) scale(0.97); }
+    78% { transform: translate3d(calc(var(--dx, 0px) + var(--fling-x, 12px) * 0.28), calc(var(--dy, 0px) - 3px), 0) rotate(calc(var(--rot, 0deg) + var(--fling-deg, 13deg) * 0.25)) scale(1.01); }
+    100% { transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--rot, 0deg)) scale(1); }
+  }
+
+  .quickies-section.is-chaos-shaken .chaos-card {
+    animation: chaos-card-fling 0.76s cubic-bezier(0.34, 1.56, 0.64, 1) var(--chaos-delay, 0ms);
+  }
+
+  .quickies-section.is-chaos-shaken .pinboard-frame {
+    animation: chaos-board-quake 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .quickies-section.is-chaos-shaken .quickies-title {
+    animation: chaos-heading-jolt 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .quickies-section.is-chaos-shaken .quickies-head-actions .clay-btn {
+    animation: chaos-btn-pop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .quickies-section.is-chaos-shaken .ribbon-a {
+    animation: chaos-ribbon-surge-a 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .quickies-section.is-chaos-shaken .ribbon-b {
+    animation: chaos-ribbon-surge-b 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   /* 3D Tactile Pushpin */
@@ -862,6 +943,9 @@ const initialCloneIndices = [0, 1, 2];
     .chaos-top-row {
       grid-template-columns: 1fr;
     }
+    .pin-note {
+      flex-basis: calc(50% - 11px);
+    }
   }
 
   @media (max-width: 640px) {
@@ -872,19 +956,32 @@ const initialCloneIndices = [0, 1, 2];
       margin-left: 0;
     }
     .chaos-card {
-      transform: rotate(calc(var(--rot, 0deg) * 0.5));
+      transform: translate3d(0, 0, 0) rotate(calc(var(--rot, 0deg) * 0.45));
     }
     .pinboard-frame {
       padding: 8px;
       box-shadow: 6px 6px 0 #111114;
     }
+    .pinboard-surface {
+      padding: 28px 16px 28px;
+    }
     .pin-wall {
-      grid-template-columns: 1fr;
       gap: 24px;
+    }
+    .pin-note {
+      flex-basis: 100%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .quickies-section.is-chaos-shaken .chaos-card,
+    .quickies-section.is-chaos-shaken .pinboard-frame,
+    .quickies-section.is-chaos-shaken .quickies-title,
+    .quickies-section.is-chaos-shaken .quickies-head-actions .clay-btn,
+    .quickies-section.is-chaos-shaken .ribbon-a,
+    .quickies-section.is-chaos-shaken .ribbon-b {
+      animation: none;
+    }
     .ribbon-band {
       cursor: default;
     }
@@ -910,6 +1007,7 @@ const initialCloneIndices = [0, 1, 2];
 <script>
   import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
 
+  const section = document.getElementById('quickies');
   const board = document.getElementById('chaos-board');
   const ribbonsWrap = document.querySelector<HTMLElement>('.kinetic-ribbons');
   const ribbonsToggle = document.querySelector<HTMLButtonElement>('[data-ribbons-toggle]');
@@ -933,6 +1031,7 @@ const initialCloneIndices = [0, 1, 2];
     primary: HTMLElement;
     dir: number;
     speed: number;
+    speedBoost: number;
     groupW: number;
     offset: number;
     inertia: number;
@@ -964,6 +1063,7 @@ const initialCloneIndices = [0, 1, 2];
         primary,
         dir: Number(band.dataset.ribbonDir || '1'),
         speed: Number(band.dataset.ribbonSpeed || '48'),
+        speedBoost: 1,
         groupW: 0,
         offset: 0,
         inertia: 0,
@@ -1097,13 +1197,21 @@ const initialCloneIndices = [0, 1, 2];
         let delta = 0;
         if (Math.abs(ctrl.inertia) > 1.5) {
           delta += ctrl.inertia * dt;
-          ctrl.inertia *= Math.pow(0.055, dt);
+          ctrl.inertia *= Math.pow(0.08, dt);
         } else {
           ctrl.inertia = 0;
         }
 
+        if (ctrl.speedBoost > 1.03) {
+          ctrl.speedBoost = 1 + (ctrl.speedBoost - 1) * Math.pow(0.28, dt);
+          ctrl.band.dataset.ribbonBoost = '1';
+        } else {
+          ctrl.speedBoost = 1;
+          ctrl.band.dataset.ribbonBoost = '0';
+        }
+
         if (!globallyPaused && !ctrl.isHovered) {
-          delta += -ctrl.dir * ctrl.speed * dt;
+          delta += -ctrl.dir * ctrl.speed * ctrl.speedBoost * dt;
         }
 
         if (delta !== 0) {
@@ -1147,15 +1255,50 @@ const initialCloneIndices = [0, 1, 2];
     });
   });
 
-  // Chaos shuffle button: re-swing pinned notes & cards
+  // Extreme Chaos Shuffle: violent pendulum fling on notes, quake board + HUD header buttons, and hyper-boost kinetic ribbons
+  let chaosResetTimer = 0;
   shuffleBtn?.addEventListener('click', () => {
     cards.forEach((card) => {
       card.classList.remove('is-popped');
-      const deg = (Math.random() * 7.6 - 3.8).toFixed(2);
-      const dy = Math.round(Math.random() * 14 - 4);
+      const isPinNote = card.classList.contains('pin-note');
+      const maxDeg = isPinNote ? 4.4 : 3.2;
+      const minDeg = isPinNote ? 1.4 : 0.8;
+      const sign = Math.random() < 0.5 ? -1 : 1;
+      const deg = (sign * (minDeg + Math.random() * (maxDeg - minDeg))).toFixed(2);
+      const dx = Math.round((Math.random() * 2 - 1) * (isPinNote ? 7 : 5));
+      const dy = Math.round((Math.random() * 2 - 1) * (isPinNote ? 6 : 8));
+      const flingDeg = (sign * (10 + Math.random() * 6)).toFixed(1);
+      const flingX = Math.round(sign * (10 + Math.random() * 8));
+      const delay = Math.round(Math.random() * 95);
       card.style.setProperty('--rot', `${deg}deg`);
+      card.style.setProperty('--dx', `${dx}px`);
       card.style.setProperty('--dy', `${dy}px`);
+      card.style.setProperty('--fling-deg', `${flingDeg}deg`);
+      card.style.setProperty('--fling-x', `${flingX}px`);
+      card.style.setProperty('--chaos-delay', `${delay}ms`);
     });
+
+    // Hyper-speed boost + opposing inertia impulse on both kinetic ribbons
+    controllers.forEach((ctrl, idx) => {
+      ctrl.speedBoost = 6.2;
+      ctrl.inertia += -ctrl.dir * (1650 + idx * 350);
+      ctrl.band.dataset.ribbonBoost = '1';
+    });
+
+    // Quake visible HUD header buttons + Goodies board & heading
+    const htmlEl = document.documentElement;
+    htmlEl.classList.remove('is-chaos-quake');
+    section?.classList.remove('is-chaos-shaken');
+    void htmlEl.offsetWidth;
+    htmlEl.classList.add('is-chaos-quake');
+    section?.classList.add('is-chaos-shaken');
+
+    window.clearTimeout(chaosResetTimer);
+    chaosResetTimer = window.setTimeout(() => {
+      htmlEl.classList.remove('is-chaos-quake');
+      section?.classList.remove('is-chaos-shaken');
+    }, 820);
+
     if (board) {
       board.dataset.shuffled = String(Number(board.dataset.shuffled || '0') + 1);
     }

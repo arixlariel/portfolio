@@ -370,6 +370,45 @@ iframe.preview-iframe.is-loaded {
   }
 }
 
+@keyframes chaos-hud-brand-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  14% { transform: translate3d(-10px, 5px, 0) rotate(-9deg) scale(1.09); }
+  30% { transform: translate3d(11px, -6px, 0) rotate(8deg) scale(0.95); }
+  48% { transform: translate3d(-8px, 7px, 0) rotate(-6.5deg) scale(1.06); }
+  66% { transform: translate3d(7px, -4px, 0) rotate(5deg) scale(0.98); }
+  84% { transform: translate3d(-3px, 2px, 0) rotate(-2deg) scale(1.02); }
+}
+
+@keyframes chaos-hud-lang-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  16% { transform: translate3d(9px, -6px, 0) rotate(8.5deg) scale(1.08); }
+  34% { transform: translate3d(-10px, 7px, 0) rotate(-9deg) scale(0.94); }
+  52% { transform: translate3d(8px, -5px, 0) rotate(6deg) scale(1.05); }
+  72% { transform: translate3d(-5px, 3px, 0) rotate(-4deg) scale(0.99); }
+  88% { transform: translate3d(2px, -1px, 0) rotate(1.5deg) scale(1.01); }
+}
+
+@keyframes chaos-hud-cv-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  15% { transform: translate3d(-8px, -8px, 0) rotate(-12deg) scale(1.12); }
+  32% { transform: translate3d(9px, 8px, 0) rotate(11deg) scale(0.92); }
+  50% { transform: translate3d(-7px, -5px, 0) rotate(-7deg) scale(1.07); }
+  70% { transform: translate3d(5px, 4px, 0) rotate(5deg) scale(0.98); }
+  86% { transform: translate3d(-2px, -1px, 0) rotate(-2deg) scale(1.02); }
+}
+
+html.is-chaos-quake .hud-brand {
+  animation: chaos-hud-brand-shake 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html.is-chaos-quake .lang-slider {
+  animation: chaos-hud-lang-shake 0.74s cubic-bezier(0.34, 1.56, 0.64, 1) 0.04s;
+}
+
+html.is-chaos-quake .hud-cv-btn {
+  animation: chaos-hud-cv-shake 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s;
+}
+
 @media (max-width: 767px) {
   dialog.preview-dialog {
     width: 100vw;
@@ -407,7 +446,10 @@ iframe.preview-iframe.is-loaded {
   }
   .preview-spinner,
   .is-spinning,
-  .preview-progress-bar {
+  .preview-progress-bar,
+  html.is-chaos-quake .hud-brand,
+  html.is-chaos-quake .lang-slider,
+  html.is-chaos-quake .hud-cv-btn {
     animation: none;
   }
 }

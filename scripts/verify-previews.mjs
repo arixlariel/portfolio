@@ -217,6 +217,12 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
 
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
+      const heroLineGap = await page.evaluate(() => {
+        const spans = document.querySelectorAll('.hero-title > span');
+        if (spans.length < 2) return -1;
+        return spans[1].getBoundingClientRect().top - spans[0].getBoundingClientRect().bottom;
+      });
+      assert.ok(heroLineGap >= 8, `Expected clean vertical gap between ARIEL BUSTILLO and LEÓN (>=8px), got ${heroLineGap.toFixed(1)}px`);
       await maybeShot(page, 'desktop-hero');
 
       // Psychedelic cursor canvas guard: orbit around cursor, dodge clickable buttons, smooth scroll color
@@ -425,13 +431,25 @@ async function main() {
       );
       const midScrollColor = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.bodyColor || '');
       assert.notEqual(midScrollColor, orbitMetrics.bodyColor, 'Cursor colors must shift smoothly with scroll');
-      assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Quickies must render all 14 highlights');
-      assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Quickies must render all 3 languages');
-      assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Quickies must render all 5 experience items');
-      assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Quickies must render all 5 education items');
+      assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Goodies must render all 14 highlights');
+      assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Goodies must render all 3 languages');
+      assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Goodies must render all 5 experience items');
+      assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Goodies must render all 5 education items');
       assert.equal(await page.locator('[data-pinboard] .pushpin').count(), 10, 'Pinboard must render 10 pushpins for Experience + Education notes');
+      assert.equal(await page.locator('#quickies [data-print-cv]').count(), 0, 'Download PDF button must not appear inside Goodies header');
+      const goodiesTag = await page.locator('#quickies [data-i18n="quickiesTag"]').textContent();
+      assert.equal(goodiesTag?.trim(), '02 // GOODIES', 'Section tag must be renamed to "02 // GOODIES"');
       const eduTitleEs = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
       assert.equal(eduTitleEs?.trim(), 'Educación', 'Education section title must be renamed to "Educación"');
+      const highlightOrder = await page.locator('#quickies [data-cv-highlight-idx] [data-cv-highlight-label]').allTextContents();
+      assert.ok(
+        highlightOrder.indexOf('AutoCAD') < highlightOrder.indexOf('Microsoft Project'),
+        `Expected AutoCAD before Microsoft Project, got: ${highlightOrder.join(', ')}`,
+      );
+      const expSerials = await page.locator('#quickies [data-cv-exp-idx] .stub-serial').allTextContents();
+      assert.deepEqual(expSerials.map((s) => s.trim()), ['EXP·05', 'EXP·04', 'EXP·03', 'EXP·02', 'EXP·01'], 'Experience serials must count down from newest (05) to oldest (01)');
+      const eduSerials = await page.locator('#quickies [data-cv-edu-idx] .stub-serial').allTextContents();
+      assert.deepEqual(eduSerials.map((s) => s.trim()), ['EDU·05', 'EDU·04', 'EDU·03', 'EDU·02', 'EDU·01'], 'Education serials must count down from newest (05) to oldest (01)');
 
       // Infinite ribbon coverage + manual pointer drag/scrub check
       const ribbonStats = await page.evaluate(() =>
@@ -471,11 +489,26 @@ async function main() {
 
       await page.locator('[data-chaos-shuffle]').click();
       assert.equal(await page.locator('#chaos-board').getAttribute('data-shuffled'), '1', 'Chaos shuffle button must update board state');
+      const chaosEffects = await page.evaluate(() => ({
+        hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
+        sectionShaken: document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
+        boostedBands: document.querySelectorAll('[data-ribbon-band][data-ribbon-boost="1"]').length,
+      }));
+      assert.equal(chaosEffects.hudQuake, true, 'Chaos button must shake HUD header buttons via html.is-chaos-quake');
+      assert.equal(chaosEffects.sectionShaken, true, 'Chaos button must quake Goodies section/pinboard');
+      assert.equal(chaosEffects.boostedBands, 2, 'Chaos button must hyper-boost both kinetic ribbons');
       await maybeShot(page, 'desktop-quickies');
 
-      // Capture full pinboard view
+      // Capture full pinboard view and verify cursor does NOT dodge cards
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
       await page.waitForTimeout(320);
+      const firstCardBox = await page.locator('[data-pinboard] [data-cv-exp-idx="0"]').boundingBox();
+      if (firstCardBox) {
+        await page.mouse.move(firstCardBox.x + firstCardBox.width / 2, firstCardBox.y + firstCardBox.height / 2, { steps: 4 });
+        await page.waitForTimeout(160);
+        const cardDodging = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.dodging || '0');
+        assert.equal(cardDodging, '0', 'Psychedelic eye must NOT dodge pinned cards');
+      }
       await maybeShot(page, 'desktop-pinboard');
 
       // Quiet Contact fade-to-black + smooth --quiet-progress brand cross-fade check

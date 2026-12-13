@@ -28,15 +28,15 @@
       "degreeTitle": "Ingeniería Informática",
       "subtitle": "Ingeniería y plataformas web open source",
       "location": "Jerez de la Frontera / Huelva, España",
-      "about": "Buenas! Soy un estudiante de 2º curso de Ingeniería Informática en la Universidad de Huelva, y estoy buscando activamente oportunidades de empleo. Amplío continuamente mis habilidades técnicas mientras compagino el voleibol, la música y todo tipo de iniciativas de las que formo parte. Para cualquier propuesta o consulta, puedes escribirme directamente por correo.",
+      "about": "Buenas! Soy un estudiante de Ingeniería Informática que busca activamente empleo y formación. Construyo herramientas de todo tipo para ampliar mis habilidades técnicas mientras compagino el voleibol, la música y mil iniciativas variopintas de las que formo parte. Para cualquier propuesta o consulta, espero tu correo.",
       "highlights": [
         "C",
         "C++",
         "ASM",
         "VHDL",
         "IA",
-        "Microsoft Project",
         "AutoCAD",
+        "Microsoft Project",
         "Idiomas",
         "Permiso B",
         "Coche propio",
@@ -68,12 +68,12 @@
       "experience": [
         {
           "period": "2026 – Presente",
-          "title": "Fundador y Organizador, Desarrollador Web Full-Stack",
+          "title": "Fundador, Organizador y Desarrollador Web Full-Stack",
           "institution": "Google Developer Group on Campus Universidad de Huelva"
         },
         {
           "period": "2025",
-          "title": "Diseño, Fabricación y Luthería de Guitarras Eléctricas",
+          "title": "Diseño, Electrónica y Luthería de Guitarras Eléctricas",
           "institution": "Proyecto personal"
         },
         {
@@ -138,15 +138,15 @@
       "degreeTitle": "Computer Engineering",
       "subtitle": "Engineering and open source web platforms",
       "location": "Jerez de la Frontera / Huelva, Spain",
-      "about": "Hey! I'm a 2nd-year Computer Engineering student at the University of Huelva, and I'm actively looking for job opportunities. I continuously expand my technical skills while balancing volleyball, music, and all kinds of initiatives I'm part of. For any proposal or inquiry, feel free to reach out by email.",
+      "about": "Hey! I'm a Computer Engineering student actively looking for job and training opportunities. I build all kinds of tools to expand my technical skills while balancing volleyball, music, and a thousand eclectic initiatives I'm part of. For any proposal or inquiry, I look forward to your email.",
       "highlights": [
         "C",
         "C++",
         "ASM",
         "VHDL",
         "AI",
-        "Microsoft Project",
         "AutoCAD",
+        "Microsoft Project",
         "Languages",
         "Driver's License B",
         "Own Car",
@@ -178,12 +178,12 @@
       "experience": [
         {
           "period": "2026 – Present",
-          "title": "Founder & Organizer, Full-Stack Web Developer",
+          "title": "Founder, Organizer & Full-Stack Web Developer",
           "institution": "Google Developer Group on Campus University of Huelva"
         },
         {
           "period": "2025",
-          "title": "Electric Guitar Design, Manufacturing & Lutherie",
+          "title": "Electric Guitar Design, Electronics & Lutherie",
           "institution": "Personal project"
         },
         {
