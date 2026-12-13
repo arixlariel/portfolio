@@ -13,9 +13,22 @@
 
 <script>
   const canvas = document.getElementById('clay-canvas') as HTMLCanvasElement | null;
+  const contactSec = document.getElementById('contact');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let gl: WebGL2RenderingContext | null = null;
+  let uRes: WebGLUniformLocation | null = null;
+  let uTime: WebGLUniformLocation | null = null;
+  let uScroll: WebGLUniformLocation | null = null;
+  let uDark: WebGLUniformLocation | null = null;
+  let uMouse: WebGLUniformLocation | null = null;
+
   if (canvas) {
-    const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try {
+      gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+    } catch {
+      gl = null;
+    }
 
     if (gl) {
       const VS = `#version 300 es
@@ -86,20 +99,16 @@
           vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
           vec2 screenUv = gl_FragCoord.xy / uRes;
 
-          // Disruptive scroll-reactive dual-tone gradients (high-chroma editorial stops -> quiet obsidian)
           float diag = clamp(screenUv.x * 0.58 + (1.0 - screenUv.y) * 0.42 + uMouse.x * 0.05, 0.0, 1.0);
 
-          vec3 g0A = vec3(1.00, 0.965, 0.82);   // Solar Butter
-          vec3 g0B = vec3(1.00, 0.85, 0.45);    // Warm Marigold
-
-          vec3 g1A = vec3(0.84, 1.00, 0.24);    // Acid Chartreuse
-          vec3 g1B = vec3(0.28, 0.97, 0.68);    // Electric Mint
-
-          vec3 g2A = vec3(0.42, 0.91, 1.00);    // Hyper Cyan
-          vec3 g2B = vec3(0.65, 0.72, 1.00);    // Periwinkle Pop
-
-          vec3 g3A = vec3(1.00, 0.56, 0.86);    // Bubblegum Magenta
-          vec3 g3B = vec3(1.00, 0.70, 0.36);    // Tangerine Flame
+          vec3 g0A = vec3(1.00, 0.965, 0.82);
+          vec3 g0B = vec3(1.00, 0.85, 0.45);
+          vec3 g1A = vec3(0.84, 1.00, 0.24);
+          vec3 g1B = vec3(0.28, 0.97, 0.68);
+          vec3 g2A = vec3(0.42, 0.91, 1.00);
+          vec3 g2B = vec3(0.65, 0.72, 1.00);
+          vec3 g3A = vec3(1.00, 0.56, 0.86);
+          vec3 g3B = vec3(1.00, 0.70, 0.36);
 
           vec3 bg0 = mix(g0A, g0B, diag);
           vec3 bg1 = mix(g1A, g1B, diag);
@@ -141,7 +150,6 @@
             float band = ndl > 0.45 ? 1.0 : (ndl > 0.0 ? 0.76 : 0.52);
             float rim = 1.0 - max(dot(n, v), 0.0);
 
-            // Disruptive sculpture pigment morphing across scroll stops
             vec3 c1 = mix(vec3(0.11, 0.28, 1.00), vec3(0.48, 0.12, 1.00), smoothstep(0.10, 0.42, uScroll));
             c1 = mix(c1, vec3(0.00, 0.72, 0.52), smoothstep(0.48, 0.78, uScroll));
 
@@ -164,10 +172,10 @@
       `;
 
       const compile = (type: number, src: string) => {
-        const shader = gl.createShader(type);
+        const shader = gl!.createShader(type);
         if (!shader) return null;
-        gl.shaderSource(shader, src);
-        gl.compileShader(shader);
+        gl!.shaderSource(shader, src);
+        gl!.compileShader(shader);
         return shader;
       };
 
@@ -189,13 +197,14 @@
         gl.enableVertexAttribArray(aPos);
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-        const uRes = gl.getUniformLocation(prog, 'uRes');
-        const uTime = gl.getUniformLocation(prog, 'uTime');
-        const uScroll = gl.getUniformLocation(prog, 'uScroll');
-        const uDark = gl.getUniformLocation(prog, 'uDark');
-        const uMouse = gl.getUniformLocation(prog, 'uMouse');
+        uRes = gl.getUniformLocation(prog, 'uRes');
+        uTime = gl.getUniformLocation(prog, 'uTime');
+        uScroll = gl.getUniformLocation(prog, 'uScroll');
+        uDark = gl.getUniformLocation(prog, 'uDark');
+        uMouse = gl.getUniformLocation(prog, 'uMouse');
 
         const resize = () => {
+          if (!gl || !canvas) return;
           const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           canvas.width = Math.floor(window.innerWidth * dpr);
           canvas.height = Math.floor(window.innerHeight * dpr);
@@ -203,62 +212,87 @@
         };
         window.addEventListener('resize', resize, { passive: true });
         resize();
-
-        const contactSec = document.getElementById('contact');
-        let mx = 0;
-        let my = 0;
-        let cmx = 0;
-        let cmy = 0;
-        let cScroll = 0;
-        let cDark = 0;
-        let running = !document.hidden;
-
-        window.addEventListener(
-          'pointermove',
-          (e) => {
-            mx = (e.clientX / window.innerWidth - 0.5) * 2;
-            my = -(e.clientY / window.innerHeight - 0.5) * 2;
-          },
-          { passive: true },
-        );
-
-        document.addEventListener('visibilitychange', () => {
-          running = !document.hidden;
-        });
-
-        const tick = (now: number) => {
-          requestAnimationFrame(tick);
-          if (!running) return;
-
-          const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const targetScroll = Math.min(1, Math.max(0, window.scrollY / maxS));
-          cScroll += (targetScroll - cScroll) * 0.085;
-
-          let targetDark = 0;
-          if (contactSec) {
-            const cRect = contactSec.getBoundingClientRect();
-            targetDark = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - cRect.top) / (window.innerHeight * 0.52)));
-          }
-          cDark += (targetDark - cDark) * 0.095;
-          document.body.classList.toggle('is-quiet', cDark > 0.45);
-
-          const accentHex =
-            cScroll < 0.25 ? '#FFD600' : cScroll < 0.5 ? '#FF3D7F' : cScroll < 0.72 ? '#FF5C00' : '#B8FF2C';
-          document.documentElement.style.setProperty('--accent', accentHex);
-
-          cmx += (mx - cmx) * 0.06;
-          cmy += (my - cmy) * 0.06;
-
-          gl.uniform2f(uRes, canvas.width, canvas.height);
-          gl.uniform1f(uTime, reducedMotion ? 0 : now * 0.001);
-          gl.uniform1f(uScroll, cScroll);
-          gl.uniform1f(uDark, cDark);
-          gl.uniform2f(uMouse, cmx, cmy);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        };
-
-        requestAnimationFrame(tick);
+      } else {
+        gl = null;
       }
     }
   }
+
+  let mx = 0;
+  let my = 0;
+  let cmx = 0;
+  let cmy = 0;
+  let cScroll = 0;
+  let cDark = 0;
+  let running = !document.hidden;
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = -(e.clientY / window.innerHeight - 0.5) * 2;
+    },
+    { passive: true },
+  );
+
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+  });
+
+  function syncThemeState() {
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const targetScroll = Math.min(1, Math.max(0, window.scrollY / maxS));
+    cScroll += (targetScroll - cScroll) * 0.14;
+
+    let targetDark = 0;
+    if (contactSec) {
+      const cRect = contactSec.getBoundingClientRect();
+      targetDark = Math.min(1, Math.max(0, (window.innerHeight * 0.85 - cRect.top) / (window.innerHeight * 0.5)));
+    }
+    cDark += (targetDark - cDark) * 0.18;
+
+    const isQuiet = targetDark > 0.45 || cDark > 0.45;
+    document.body.classList.toggle('is-quiet', isQuiet);
+
+    const accentHex =
+      cScroll < 0.25 ? '#FFD600' : cScroll < 0.5 ? '#FF3D7F' : cScroll < 0.72 ? '#FF5C00' : '#B8FF2C';
+    document.documentElement.style.setProperty('--accent', accentHex);
+
+    if (!gl) {
+      const fallbackBg = isQuiet
+        ? '#08080A'
+        : cScroll < 0.25
+          ? 'linear-gradient(135deg, #FFF6D1, #FFD973)'
+          : cScroll < 0.5
+            ? 'linear-gradient(135deg, #D6FF3D, #47F7AD)'
+            : cScroll < 0.72
+              ? 'linear-gradient(135deg, #6BE8FF, #A6B8FF)'
+              : 'linear-gradient(135deg, #FF8FDB, #FFB35C)';
+      document.documentElement.style.background = fallbackBg;
+    }
+  }
+
+  window.addEventListener('scroll', syncThemeState, { passive: true });
+  syncThemeState();
+
+  const tick = (now: number) => {
+    requestAnimationFrame(tick);
+    if (!running) return;
+
+    syncThemeState();
+
+    if (gl && canvas) {
+      cmx += (mx - cmx) * 0.06;
+      cmy += (my - cmy) * 0.06;
+
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, reducedMotion ? 0 : now * 0.001);
+      gl.uniform1f(uScroll, cScroll);
+      gl.uniform1f(uDark, cDark);
+      gl.uniform2f(uMouse, cmx, cmy);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+
+  requestAnimationFrame(tick);
 </script>

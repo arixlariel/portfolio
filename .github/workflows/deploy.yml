@@ -36,6 +36,9 @@ jobs:
       - name: Install Chromium for live repository screenshots
         run: npx playwright install --with-deps chromium
 
+      - name: Type check
+        run: npm run check
+
       - name: Build Open Graph card, live screenshots, and static Astro 5 site
         env:
           SITE_URL: "https://arixlariel.github.io"
@@ -56,8 +59,8 @@ jobs:
           test -f dist/robots.txt
           test -f dist/site.webmanifest
           test -f dist/preview-manifest.json
-          test -f dist/thumbs/portfolio-japon.webp
-          test -f dist/thumbs/portfolio-japon-sm.webp
+          test -f dist/thumbs/portfolio.webp
+          test -f dist/thumbs/portfolio-sm.webp
           FIRST_THUMB=$(ls dist/thumbs/*.webp | head -n 1)
           test -n "$FIRST_THUMB"
           echo "OK: Artefactos estáticos, favicons de avatar, miniaturas ($FIRST_THUMB), preview-manifest, manifest y SEO verificados"
