@@ -542,8 +542,8 @@ async function main() {
       assert.equal(await page.locator('#quickies [data-print-cv]').count(), 0, 'Download PDF button must not appear inside Goodies header');
       const goodiesTag = await page.locator('#quickies [data-i18n="quickiesTag"]').textContent();
       assert.equal(goodiesTag?.trim(), '02 // GOODIES', 'Section tag must be renamed to "02 // GOODIES"');
-      const eduTitleEs = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
-      assert.equal(eduTitleEs?.trim(), 'Educación', 'Education section title must be renamed to "Educación"');
+      const eduTitleEnInit = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
+      assert.equal(eduTitleEnInit?.trim(), 'Education', 'Default language must be English ("Education")');
       const highlightOrder = await page.locator('#quickies [data-cv-highlight-idx] [data-cv-highlight-label]').allTextContents();
       assert.ok(
         highlightOrder.indexOf('AutoCAD') < highlightOrder.indexOf('Microsoft Project'),
@@ -592,18 +592,25 @@ async function main() {
 
       const chaosEffects = await page.evaluate(() => {
         const btn = document.querySelector('[data-chaos-shuffle]');
+        const firstNote = document.querySelector('#quickies [data-cv-exp-idx="0"]');
         if (!(btn instanceof HTMLElement)) return null;
+        const rot0 = firstNote instanceof HTMLElement ? firstNote.style.getPropertyValue('--rot') : '';
         btn.click();
+        const rot1 = firstNote instanceof HTMLElement ? firstNote.style.getPropertyValue('--rot') : '';
+        btn.click();
+        const rot2 = firstNote instanceof HTMLElement ? firstNote.style.getPropertyValue('--rot') : '';
         return {
           shuffled: document.getElementById('chaos-board')?.getAttribute('data-shuffled') || '0',
           hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
           sectionShaken: document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
           boostedBands: document.querySelectorAll('[data-ribbon-band][data-ribbon-boost="1"]').length,
           clayQuake: document.getElementById('clay-canvas')?.dataset.quake || '0',
+          rotChangedTwice: rot0 !== rot1 && rot1 !== rot2,
         };
       });
       assert.ok(chaosEffects, 'Expected [data-chaos-shuffle] button');
-      assert.equal(chaosEffects.shuffled, '1', 'Chaos shuffle button must update board state');
+      assert.equal(chaosEffects.shuffled, '2', 'Chaos shuffle button must update board state on each click');
+      assert.equal(chaosEffects.rotChangedTwice, true, 'Chaos shuffle must change card resting rotation on every click');
       assert.equal(chaosEffects.hudQuake, true, 'Chaos button must shake HUD header buttons via html.is-chaos-quake');
       assert.equal(chaosEffects.sectionShaken, true, 'Chaos button must quake Goodies section/pinboard');
       assert.equal(chaosEffects.boostedBands, 2, 'Chaos button must hyper-boost both kinetic ribbons');
@@ -613,6 +620,13 @@ async function main() {
       // Profile description must not end with a trailing period (ES)
       const aboutEs = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
       assert.ok(aboutEs.length > 20 && !aboutEs.endsWith('.'), `Profile description (ES) must not end with a period: ${aboutEs}`);
+
+      // Wait for chaos quake animation to settle before measuring pinboard geometry
+      await page.waitForFunction(
+        () => !document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
+        undefined,
+        { timeout: 3000 },
+      );
 
       // Broken pinboard cutouts + content-fitted paper note heights (zero vertical dead space)
       const pinboardChecks = await page.evaluate(() => {
@@ -695,10 +709,10 @@ async function main() {
       assert.equal(/\d{4}/.test(footerSig), false, 'Footer signature must not contain a 4-digit year');
 
       // Contact statement copy + editorial inline contact form (required subject + /api/contact + mailto fallback)
-      const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
+      const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEs.includes('Menos ruido, más producto'),
-        `Expected updated ES contact statement, got: ${contactStatementEs}`,
+        contactStatementEnInit.includes('Less noise, more product'),
+        `Expected default EN contact statement, got: ${contactStatementEnInit}`,
       );
       const contactLayoutDesktop = await page.evaluate(() => {
         const form = document.getElementById('contact-form');
@@ -777,20 +791,26 @@ async function main() {
       );
       await page.unroute('**/api/contact');
 
-      // ES -> EN switch check
+      // EN -> ES switch check + single-line Quickies header in Spanish
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(180);
-      const contactStatementEn = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
+      const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEn.includes('Less noise, more product'),
-        `Expected updated EN contact statement, got: ${contactStatementEn}`,
+        contactStatementEs.includes('Menos ruido, más producto'),
+        `Expected updated ES contact statement, got: ${contactStatementEs}`,
       );
-      const quickiesHeadingEn = await page.locator('#quickies-heading').textContent();
-      assert.equal(quickiesHeadingEn?.trim(), 'About me, fast.');
-      const eduTitleEn = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
-      assert.equal(eduTitleEn?.trim(), 'Education', 'Education section title in EN must be "Education"');
-      const aboutEn = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
-      assert.ok(aboutEn.length > 20 && !aboutEn.endsWith('.'), `Profile description (EN) must not end with a period: ${aboutEn}`);
+      const quickiesEsMetrics = await page.evaluate(() => {
+        const heading = document.getElementById('quickies-heading')?.getBoundingClientRect();
+        const actions = document.querySelector('.quickies-head-actions')?.getBoundingClientRect();
+        return {
+          headingText: document.getElementById('quickies-heading')?.textContent?.trim() || '',
+          eduTitle: document.querySelector('#quickies [data-i18n="quickiesEducationTitle"]')?.textContent?.trim() || '',
+          sameRow: Boolean(heading && actions && actions.top < heading.bottom && heading.right <= actions.left + 2),
+        };
+      });
+      assert.equal(quickiesEsMetrics.headingText, 'Sobre mí, sin rodeos.');
+      assert.equal(quickiesEsMetrics.eduTitle, 'Educación', 'Education section title in ES must be "Educación"');
+      assert.equal(quickiesEsMetrics.sameRow, true, 'Spanish Quickies heading and actions must stay on a single row on desktop');
 
       // CV Dialog check (full dossier: highlights + languages + exp + edu + alien top-layer + user-select)
       await page.locator('[data-open-cv-dialog]').first().click();

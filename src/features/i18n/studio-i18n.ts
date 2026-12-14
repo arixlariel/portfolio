@@ -224,13 +224,13 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
 };
 
 export function getActiveLang(): PortfolioLang {
-  if (typeof document === 'undefined') return 'es';
+  if (typeof document === 'undefined') return 'en';
   const attr = document.documentElement.getAttribute('data-lang') || document.documentElement.lang;
-  return attr === 'en' ? 'en' : 'es';
+  return attr === 'es' ? 'es' : 'en';
 }
 
 export function applyStudioLang(lang: PortfolioLang): void {
-  const dict = STUDIO_I18N[lang] || STUDIO_I18N.es;
+  const dict = STUDIO_I18N[lang] || STUDIO_I18N.en;
   document.documentElement.lang = lang;
   document.documentElement.setAttribute('data-lang', lang);
 
