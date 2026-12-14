@@ -25,6 +25,14 @@
 - `i18n` → `src/features/i18n/studio-i18n.ts` → EN/ES dictionary and DOM translator (`data-i18n`, `data-i18n-aria`, `data-i18n-title`, `data-i18n-placeholder`) persisted via `localStorage` and `?lang=es|en`
 - `print-cv` → `src/components/PrintCv.astro` → 2-page white-paper print-ready A4 layout powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)
 
+## Design Direction & Human Preferences
+- **Aesthetic ("Studio Tactile Clay 3D"):** Warm cream canvas (`#FAF9F5`) + solid off-white surfaces (`#FFFDF7`), deep ink (`#111114`), `3px` borders with `6px` hard offset shadows, and bold pop accents (`#FFD600`, `#1E4BFF`, `#FF3D7F`, `#FF6B7A`).
+- **Typography:** `Syne` (display), `Space Grotesk` (body), `Instrument Serif` (quiet editorial finale), `JetBrains Mono` (metadata/indices). Ensure `clamp()` minimums never overflow narrow mobile viewports.
+- **Arc & Motion:** Playful, tactile chaos upfront (magnetic tags, infinite ribbons, quake, orbiting alien mascot) fading continuously (`--quiet-progress` / `uDark`) into a serene nocturnal `#contact` section. Prefer pure WebGL2/Canvas 2D over heavy external 3D libs, using `dt`-based smoothing and respecting `prefers-reduced-motion`.
+- **Copy & Tone (EN/ES):** Bilingual parity (`EN` default, `ES` faithful natural copy with **no `¡`**). Unclamped project descriptions without trailing periods; profile/about bio keeps a trailing period; yearless signature (`ARIEL BUSTILLO LEÓN`).
+- **Ordering & Previews:** Projects and Experience/Education notes numbered newest-first (`N`→`01`), with deterministic `repos-cache.json` fallback. Repo previews are unframed, crisp HiDPI `1280×720` (`?v=2` cache-busted) and OG crops anchor top-first to avoid clipping HUD controls.
+- **Quality Bar:** `LIGHTHOUSE_STRICT=1` (100/100 across all 4 categories), zero-dependency serverless `/api/contact` with `mailto:` fallback, and tracked static artifacts for fast `build:vercel` deploys.
+
 ## Learned Rules
 - Place `data-i18n` on leaf text elements (never on containers with decorative SVG/span children) because `applyStudioLang` updates `el.textContent`.
 - Keep continuous scroll/quiet progress shared via `window.__studioScroll` (`ClayStage.astro`) so canvas effects interpolate smoothly without discrete theme jumps.
