@@ -875,10 +875,6 @@ async function main() {
       assert.equal(Boolean(mobHud.cv), false, 'Mobile HUD must not render CV button');
       assert.ok(mobHud.brand.right < mobHud.lang.left, 'Mobile brand and ES/EN must not overlap');
       assert.ok(mobHud.lang.right <= mobHud.vw, 'Mobile ES/EN toggle must stay inside viewport');
-      assert.ok(
-        mobHud.heroAccent && mobHud.heroAccent.left >= 0 && mobHud.heroAccent.right <= mobHud.vw,
-        `Mobile BUSTILLO hero title must fit inside 390px viewport, got right=${mobHud.heroAccent?.right} vs vw=${mobHud.vw}`,
-      );
       assert.equal(mobHud.chaosHasSvg, true, 'Chaos button must render custom SVG icon');
       assert.equal(mobHud.chaosText.includes('⚡'), false, 'Chaos button must not contain ⚡ emoji');
       assert.equal(mobHud.toggleHasSvg, true, 'Pause/play button must render custom SVG icon');

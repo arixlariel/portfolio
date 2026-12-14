@@ -17,10 +17,10 @@ const publicThumbsDir = path.join(rootDir, 'public', 'thumbs');
 
 const VIEWPORT_W = 1440;
 const VIEWPORT_H = 810;
-const OUT_W = 640;
-const OUT_H = 360;
-const OUT_SM_W = 320;
-const OUT_SM_H = 180;
+const OUT_W = 1600;
+const OUT_H = 900;
+const OUT_SM_W = 800;
+const OUT_SM_H = 450;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -88,18 +88,24 @@ async function main() {
     browser = await launchBrowser();
     const context = await browser.newContext({
       viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
-      deviceScaleFactor: 1,
+      deviceScaleFactor: 2,
       locale: 'es-ES',
     });
     const page = await context.newPage();
     await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 15000 });
     await page.evaluate(() => document.fonts?.ready).catch(() => {});
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(900);
 
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
     const [webpBuf, webpSmBuf] = await Promise.all([
-      sharp(pngBuf).resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' }).webp({ quality: 78, effort: 6 }).toBuffer(),
-      sharp(pngBuf).resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top' }).webp({ quality: 76, effort: 6 }).toBuffer(),
+      sharp(pngBuf)
+        .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
+        .webp({ quality: 95, smartSubsample: false, effort: 6 })
+        .toBuffer(),
+      sharp(pngBuf)
+        .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
+        .webp({ quality: 92, smartSubsample: false, effort: 6 })
+        .toBuffer(),
     ]);
 
     for (const dir of [distThumbsDir, publicThumbsDir]) {
