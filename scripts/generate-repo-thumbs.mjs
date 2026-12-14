@@ -28,10 +28,10 @@ const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';
 const VIEWPORT_W = 1440;
 const VIEWPORT_H = 810;
-const OUT_W = 1280;
-const OUT_H = 720;
-const OUT_SM_W = 640;
-const OUT_SM_H = 360;
+const OUT_W = 1600;
+const OUT_H = 900;
+const OUT_SM_W = 800;
+const OUT_SM_H = 450;
 const CONCURRENCY = 4;
 
 const LANGUAGE_COLORS = {
@@ -451,17 +451,17 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedThem
     }
     await page.waitForLoadState('load', { timeout: 7000 }).catch(() => {});
     await page.evaluate(() => document.fonts?.ready).catch(() => {});
-    await page.waitForTimeout(forcedTheme ? 1200 : 900);
+    await page.waitForTimeout(forcedTheme ? 1400 : 1100);
 
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
     const [webpBuf, webpSmBuf] = await Promise.all([
       sharp(pngBuf)
         .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
-        .webp({ quality: 88, effort: 6 })
+        .webp({ quality: 95, smartSubsample: false, effort: 6 })
         .toBuffer(),
       sharp(pngBuf)
         .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
-        .webp({ quality: 84, effort: 6 })
+        .webp({ quality: 92, smartSubsample: false, effort: 6 })
         .toBuffer(),
     ]);
 

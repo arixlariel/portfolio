@@ -34,10 +34,10 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
               <div class="print-header-left">
                 <img src={avatarSrc} alt={cvData.fullName} class="print-avatar" width="64" height="64" />
                 <div class="print-identity">
-                  <h1 class="print-name">
+                  <p class="print-name">
                     <span class="print-greeting">{loc.printLabels.greeting}</span>
                     <span class="print-name-gradient">{cvData.fullName}</span>
-                  </h1>
+                  </p>
                   <p class="print-location">{loc.location}</p>
                 </div>
               </div>
@@ -593,7 +593,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       font-family: 'JetBrains Mono', monospace;
       font-size: 7.3pt;
       font-weight: 600;
-      color: #6d28d9;
+      color: #be185d;
       white-space: nowrap;
       flex-shrink: 0;
     }

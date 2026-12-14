@@ -39,17 +39,41 @@ const builtSha = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA ||
 
 const defaultSchema = {
   '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  name: title,
-  description,
-  url: canonicalUrl,
-  mainEntity: {
-    '@type': 'Person',
-    name: siteConfig.displayName,
-    identifier: siteConfig.username,
-    url: getFullUrl('/'),
-    sameAs: [siteConfig.githubUrl],
-  },
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${getFullUrl('/')}#website`,
+      url: getFullUrl('/'),
+      name: siteConfig.displayName,
+      description,
+      inLanguage: ['en', 'es'],
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${canonicalUrl}#profilepage`,
+      name: title,
+      description,
+      url: canonicalUrl,
+      inLanguage: ['en', 'es'],
+      mainEntity: {
+        '@type': 'Person',
+        '@id': `${getFullUrl('/')}#person`,
+        name: siteConfig.displayName,
+        alternateName: siteConfig.username,
+        identifier: siteConfig.username,
+        url: getFullUrl('/'),
+        image: ogImageUrl,
+        jobTitle: 'Computer Engineering Student & Full-Stack Web Developer',
+        homeLocation: {
+          '@type': 'Place',
+          name: 'Jerez de la Frontera / Huelva, Spain',
+        },
+        knowsLanguage: ['Spanish', 'English', 'French'],
+        knowsAbout: ['C', 'C++', 'Assembly', 'TypeScript', 'Astro', 'WebGL', 'AI'],
+        sameAs: [siteConfig.githubUrl, siteConfig.linkedinUrl],
+      },
+    },
+  ],
 };
 ---
 
@@ -124,11 +148,16 @@ const defaultSchema = {
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content="Ariel Bustillo León, arixlariel, Computer Engineering, Portfolio, WebGL, Astro, TypeScript, Open Source, GDGoC" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={`${canonicalUrl}?lang=en`} />
+    <link rel="alternate" hreflang="es" href={`${canonicalUrl}?lang=es`} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="profile" />
     <meta property="og:site_name" content={siteConfig.displayName} />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -137,13 +166,15 @@ const defaultSchema = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:alt" content={`${siteConfig.displayName} — Open Source & WebGL Portfolio`} />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={`@${siteConfig.username}`} />
     <meta name="twitter:url" content={canonicalUrl} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={`${siteConfig.displayName} — Open Source & WebGL Portfolio`} />
 
     <script type="application/ld+json" set:html={JSON.stringify(schemaData || defaultSchema)} />
   </head>

@@ -611,38 +611,40 @@ const serializedRepos = repos.map((repo, idx) => ({
     const clickedRow = rows[idx];
     if (!clickedRow || !stage || !koCard) return;
 
+    stage.style.minHeight = '';
     const cardHeight = koCard.offsetHeight || 440;
     const totalHeight = stage.offsetHeight;
-    let cardTop = clickedRow.offsetTop;
-    if (cardTop + cardHeight > totalHeight) {
-      cardTop = Math.max(0, totalHeight - cardHeight);
-    }
+    let cardTop = Math.round(clickedRow.offsetTop + clickedRow.offsetHeight / 2 - cardHeight / 2);
+    cardTop = Math.max(0, Math.min(cardTop, Math.max(0, totalHeight - cardHeight)));
 
-    const pad = 14;
-    let aboveBottom: number | null = null;
-    let belowTop: number | null = null;
+    const pad = 16;
+    const findBounds = (top: number) => {
+      let aboveBottom: number | null = null;
+      let belowTop: number | null = null;
+      rows.forEach((row) => {
+        const rTop = row.offsetTop;
+        const rBottom = rTop + row.offsetHeight;
+        if (rBottom <= top - pad) {
+          aboveBottom = aboveBottom === null ? rBottom : Math.max(aboveBottom, rBottom);
+        } else if (rTop >= top + cardHeight + pad) {
+          belowTop = belowTop === null ? rTop : Math.min(belowTop, rTop);
+        }
+      });
+      return { aboveBottom, belowTop };
+    };
 
-    rows.forEach((row) => {
-      const rTop = row.offsetTop;
-      const rBottom = rTop + row.offsetHeight;
-      if (rBottom <= cardTop - pad) {
-        aboveBottom = aboveBottom === null ? rBottom : Math.max(aboveBottom, rBottom);
-      } else if (rTop >= cardTop + cardHeight + pad) {
-        belowTop = belowTop === null ? rTop : Math.min(belowTop, rTop);
-      }
-    });
-
+    const { aboveBottom, belowTop } = findBounds(cardTop);
     if (aboveBottom !== null && belowTop !== null) {
       cardTop = Math.round(aboveBottom + (belowTop - aboveBottom - cardHeight) / 2);
     } else if (aboveBottom === null && belowTop !== null) {
       const space = belowTop - cardHeight;
       if (space > 0) {
-        cardTop = Math.min(24, Math.round(space * 0.5));
+        cardTop = Math.max(0, Math.round(space * 0.5));
       }
     } else if (aboveBottom !== null && belowTop === null) {
       const space = totalHeight - aboveBottom - cardHeight;
       if (space > 0) {
-        cardTop = Math.round(aboveBottom + Math.max(20, space * 0.5));
+        cardTop = Math.round(aboveBottom + Math.max(pad, space * 0.5));
       }
     }
 
@@ -674,6 +676,12 @@ const serializedRepos = repos.map((repo, idx) => ({
     const item = works[idx];
     const clickedRow = rows[idx];
     if (!item || !clickedRow || !stage || !koCard) return;
+
+    const wasOpen = activeIndex !== -1 && koCard.classList.contains('is-open');
+    if (wasOpen) {
+      koCard.classList.remove('is-open');
+      void koCard.offsetWidth;
+    }
 
     activeIndex = idx;
     hoverPreview?.classList.remove('is-visible');

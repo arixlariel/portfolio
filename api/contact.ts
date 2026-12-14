@@ -19,7 +19,7 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function getAllowedOrigins(request: Request): Set<string> {
+function getAllowedOrigins(): Set<string> {
   const allowed = new Set<string>([
     'https://arixlariel.vercel.app',
     'http://localhost:4321',
@@ -40,17 +40,12 @@ function getAllowedOrigins(request: Request): Set<string> {
       // Ignore malformed env origin
     }
   }
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-  if (host) {
-    const proto = request.headers.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
-    allowed.add(`${proto}://${host}`);
-  }
   return allowed;
 }
 
 function buildCorsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get('origin') || '';
-  const allowed = getAllowedOrigins(request);
+  const allowed = getAllowedOrigins();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -89,19 +84,29 @@ export async function OPTIONS(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   const headers = buildCorsHeaders(request);
   const origin = request.headers.get('origin') || '';
-  if (origin && !getAllowedOrigins(request).has(origin)) {
+  if (origin && !getAllowedOrigins().has(origin)) {
     return new Response(JSON.stringify({ ok: false, error: 'forbidden_origin' }), { status: 403, headers });
   }
 
+  const contentLength = Number(request.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > 16384) {
+    return new Response(JSON.stringify({ ok: false, error: 'payload_too_large' }), { status: 413, headers });
+  }
+
+  const realIp = request.headers.get('x-real-ip') || request.headers.get('x-vercel-forwarded-for') || '';
   const forwarded = request.headers.get('x-forwarded-for') || '';
-  const clientIp = forwarded.split(',')[0]?.trim() || 'unknown';
+  const clientIp = realIp.split(',')[0]?.trim() || forwarded.split(',')[0]?.trim() || 'unknown';
   if (isRateLimited(clientIp, Date.now())) {
     return new Response(JSON.stringify({ ok: false, error: 'rate_limited' }), { status: 429, headers });
   }
 
   let body: ContactPayload;
   try {
-    body = (await request.json()) as ContactPayload;
+    const rawText = await request.text();
+    if (rawText.length > 16384) {
+      return new Response(JSON.stringify({ ok: false, error: 'payload_too_large' }), { status: 413, headers });
+    }
+    body = JSON.parse(rawText) as ContactPayload;
   } catch {
     return new Response(JSON.stringify({ ok: false, error: 'invalid_json' }), { status: 400, headers });
   }
