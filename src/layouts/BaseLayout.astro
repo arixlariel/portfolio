@@ -173,7 +173,7 @@ const defaultSchema = {
       let toastTimer: number | null = null;
       const toastEl = document.getElementById('studio-toast');
 
-      function showToast(msg: string) {
+      function showToast(msg: string, durationMs = 2300) {
         if (!toastEl) return;
         toastEl.textContent = msg;
         toastEl.classList.add('is-visible');
@@ -181,11 +181,11 @@ const defaultSchema = {
         toastTimer = window.setTimeout(() => {
           toastEl.classList.remove('is-visible');
           toastTimer = null;
-        }, 2300);
+        }, durationMs);
       }
 
       const win = window as unknown as {
-        __showPortfolioToast?: (msg: string) => void;
+        __showPortfolioToast?: (msg: string, durationMs?: number) => void;
         __getPortfolioLang?: () => PortfolioLang;
         __setPortfolioLang?: (lang: PortfolioLang) => void;
       };

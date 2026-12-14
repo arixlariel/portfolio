@@ -233,6 +233,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     flex-direction: column;
     gap: 24px;
     padding-top: 6px;
+    color-scheme: dark;
   }
 
   .quiet-hp {
@@ -282,11 +283,24 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   .quiet-input:focus {
     outline: none;
     border-bottom-color: #FFFFFF;
+    box-shadow: 0 1px 0 0 #FFFFFF;
   }
 
   .quiet-input:focus-visible {
-    outline: 2px solid rgba(244, 244, 246, 0.72);
-    outline-offset: 4px;
+    outline: none;
+    border-bottom-color: #FFFFFF;
+    box-shadow: 0 1px 0 0 #FFFFFF;
+  }
+
+  .quiet-input:-webkit-autofill,
+  .quiet-input:-webkit-autofill:hover,
+  .quiet-input:-webkit-autofill:focus,
+  .quiet-input:-webkit-autofill:active {
+    -webkit-text-fill-color: #FFFFFF;
+    caret-color: #FFFFFF;
+    -webkit-box-shadow: 0 0 0 1000px transparent inset;
+    box-shadow: 0 0 0 1000px transparent inset;
+    transition: background-color 999999s ease-in-out 0s;
   }
 
   .quiet-textarea {
@@ -354,19 +368,12 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   }
 
   .quiet-feedback {
-    min-height: 1.4em;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    line-height: 1.5;
-    color: rgba(244, 244, 246, 0.84);
-  }
-
-  .quiet-feedback[data-state='success'] {
-    color: #A6F4C5;
-  }
-
-  .quiet-feedback[data-state='error'] {
-    color: #FF94A8;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .quiet-mailto-fallback {
@@ -562,17 +569,20 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             linkError(field, false);
           }
           if (statusEl) {
-            statusEl.textContent = dict.contactFormSuccess;
+            statusEl.textContent = '';
             statusEl.setAttribute('data-state', 'success');
           }
-          const win = window as unknown as { __showPortfolioToast?: (msg: string) => void };
-          win.__showPortfolioToast?.(dict.contactFormSuccess);
+          const win = window as unknown as { __showPortfolioToast?: (msg: string, durationMs?: number) => void };
+          win.__showPortfolioToast?.(dict.contactFormSuccess, 4800);
         } else {
           const isRateLimited = res.status === 429;
+          const errMsg = isRateLimited ? dict.contactFormRateLimit : dict.contactFormError;
           if (statusEl) {
-            statusEl.textContent = isRateLimited ? dict.contactFormRateLimit : dict.contactFormError;
+            statusEl.textContent = '';
             statusEl.setAttribute('data-state', 'error');
           }
+          const win = window as unknown as { __showPortfolioToast?: (msg: string, durationMs?: number) => void };
+          win.__showPortfolioToast?.(errMsg, 5600);
           if (mailtoLink) {
             mailtoLink.href = buildMailtoHref(recipient, email, subject, message);
             mailtoLink.hidden = false;
@@ -580,9 +590,11 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         }
       } catch {
         if (statusEl) {
-          statusEl.textContent = dict.contactFormError;
+          statusEl.textContent = '';
           statusEl.setAttribute('data-state', 'error');
         }
+        const win = window as unknown as { __showPortfolioToast?: (msg: string, durationMs?: number) => void };
+        win.__showPortfolioToast?.(dict.contactFormError, 5600);
         if (mailtoLink) {
           mailtoLink.href = buildMailtoHref(recipient, email, subject, message);
           mailtoLink.hidden = false;

@@ -718,6 +718,16 @@ async function main() {
         undefined,
         { timeout: 4000 },
       );
+      assert.equal(
+        (await page.locator('[data-contact-status]').textContent())?.trim(),
+        '',
+        'Contact form must not render inline status text below submit button on success',
+      );
+      assert.equal(
+        await page.locator('#studio-toast.is-visible').count(),
+        1,
+        'Contact form success must show toast notification',
+      );
       assert.equal(contactCalls, 1, 'Valid form submission must POST to /api/contact');
       assert.equal(capturedPayload?.email, 'hello@example.com');
       assert.equal(capturedPayload?.subject, 'Propuesta de producto');
@@ -734,6 +744,16 @@ async function main() {
         () => document.querySelector('[data-contact-status]')?.getAttribute('data-state') === 'error',
         undefined,
         { timeout: 4000 },
+      );
+      assert.equal(
+        (await page.locator('[data-contact-status]').textContent())?.trim(),
+        '',
+        'Contact form must not render inline status text below submit button on error',
+      );
+      assert.equal(
+        await page.locator('#studio-toast.is-visible').count(),
+        1,
+        'Contact form error must show toast notification',
       );
       const fallbackHref = await page.locator('[data-contact-mailto]:not([hidden])').getAttribute('href');
       assert.ok(
