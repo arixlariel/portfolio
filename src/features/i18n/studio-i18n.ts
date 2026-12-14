@@ -73,7 +73,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     langToggleTitle: 'Cambiar idioma',
     cvBtn: 'CV',
     cvBtnAria: 'Abrir dossier CV',
-    heroMeta: 'INGENIERÍA INFORMÁTICA · GDGoC FOUNDER',
+    heroMeta: 'INGENIERÍA INFORMÁTICA · FUNDADOR GDGoC',
     worksTag: '01 // PROYECTOS',
     koBack: '← Volver',
     koProjectPrefix: 'PROYECTO',
