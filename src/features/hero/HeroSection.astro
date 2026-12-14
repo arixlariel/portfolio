@@ -55,6 +55,12 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
     text-shadow: 0 2px 18px rgba(250, 249, 245, 0.72);
   }
 
+  @media (max-width: 640px) {
+    .hero-title {
+      font-size: clamp(2rem, 9.7vw, 3.1rem);
+    }
+  }
+
   .hero-title-accent {
     color: #FFFDF7;
     text-shadow:
