@@ -12,7 +12,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         </span>
 
         <p class="quiet-statement">
-          <span data-i18n="contactStatementLead">Menos caos, </span><em data-i18n="contactStatementEm">más enfoque</em><span data-i18n="contactStatementTail">: mi bandeja está abierta.</span>
+          <span data-i18n="contactStatementLead">Menos caos, </span><em data-i18n="contactStatementEm">más enfoque</em><span data-i18n="contactStatementTail">: mi bandeja está abierta. ¡Di hola!</span>
         </p>
 
         <div class="quiet-email-wrap">
@@ -131,8 +131,19 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     <footer class="quiet-foot">
       <a href={cvData.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href={cvData.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-      <button type="button" data-open-cv-dialog data-i18n="contactDossierBtn">Dossier CV ↗</button>
-      <button type="button" data-print-cv data-i18n="contactPdfBtn">Descargar PDF ↓</button>
+      <button type="button" data-print-cv class="quiet-pdf-btn">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <path
+            d="M8 2.25v7.5m0 0L5 6.75m3 3 3-3M3 12.75h10"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span data-i18n="contactPdfBtn">Descargar PDF</span>
+        <span class="quiet-pdf-lang" data-pdf-lang-badge>EN</span>
+      </button>
       <span class="quiet-sig">ARIEL BUSTILLO LEÓN</span>
     </footer>
   </div>
@@ -414,9 +425,56 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     transition: opacity 0.2s ease;
   }
 
-  .quiet-foot a:hover,
-  .quiet-foot button:hover {
+  .quiet-foot a:hover {
     opacity: 0.68;
+  }
+
+  .quiet-foot .quiet-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(244, 244, 246, 0.38);
+    background: rgba(244, 244, 246, 0.06);
+    color: #F4F4F6;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .quiet-foot .quiet-pdf-btn:hover {
+    opacity: 1;
+    background: #F4F4F6;
+    border-color: #F4F4F6;
+    color: #08080A;
+    transform: translateY(-1px);
+  }
+
+  .quiet-foot .quiet-pdf-btn:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 3px;
+  }
+
+  .quiet-pdf-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(244, 244, 246, 0.16);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+  }
+
+  .quiet-foot .quiet-pdf-btn:hover .quiet-pdf-lang {
+    background: rgba(8, 8, 10, 0.14);
   }
 
   .quiet-sig {
@@ -445,6 +503,13 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
   import { copyToClipboard } from '@/utils/clipboard';
   import { downloadCvPdf } from '@/utils/print';
+
+  const syncPdfBadge = () => {
+    const badge = document.querySelector<HTMLElement>('[data-pdf-lang-badge]');
+    if (badge) badge.textContent = getActiveLang().toUpperCase();
+  };
+  syncPdfBadge();
+  window.addEventListener('studio:langchange', syncPdfBadge);
 
   document.addEventListener('click', async (e) => {
     const target = e.target as Element | null;

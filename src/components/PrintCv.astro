@@ -308,23 +308,12 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background-color: #03050c;
+      background-color: #ffffff;
+      color: #111114;
     }
 
     .print-aurora-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 1;
-    }
-
-    .print-aurora-bg[src=''],
-    .print-aurora-bg:not([src]) {
-      display: none;
+      display: none !important;
     }
 
     .print-cv-page-1 {
@@ -360,8 +349,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       gap: 4mm;
       padding: 3.3mm 4mm;
       border-radius: 3.2mm;
-      background: #091020;
-      border: 0.35mm solid #1e4b6b;
+      background: #f8fafc;
+      border: 0.45mm solid #111114;
     }
 
     .print-header-left {
@@ -376,7 +365,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       height: 14.5mm;
       border-radius: 3.2mm;
       object-fit: cover;
-      border: 0.45mm solid #22d3ee;
+      border: 0.45mm solid #111114;
       flex-shrink: 0;
     }
 
@@ -394,24 +383,24 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
     }
 
     .print-greeting {
-      color: #f8fafc;
+      color: #111114;
     }
 
     .print-name-gradient {
-      color: #34d399;
+      color: #1e4bff;
     }
 
     .print-degree {
       font-size: 8.6pt;
       font-weight: 600;
-      color: #e2e8f0;
+      color: #334155;
       margin: 0.35mm 0 0.45mm;
     }
 
     .print-location {
       font-family: 'JetBrains Mono', monospace;
       font-size: 6.9pt;
-      color: #8596ab;
+      color: #475569;
       margin: 0;
     }
 
@@ -421,7 +410,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       gap: 1.2mm;
       flex-shrink: 0;
       padding-left: 3.8mm;
-      border-left: 0.3mm solid #1e293b;
+      border-left: 0.3mm solid #cbd5e1;
     }
 
     .print-contact-item {
@@ -436,22 +425,22 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       font-family: 'JetBrains Mono', monospace;
       font-size: 6.1pt;
       font-weight: 700;
-      color: #22d3ee;
+      color: #1e4bff;
       width: 13mm;
       flex-shrink: 0;
     }
 
     .print-contact-val {
-      color: #e2e8f0;
+      color: #111114;
       font-weight: 500;
     }
 
-    /* Aurora Cards */
+    /* Clean Print Cards */
     .print-card {
       padding: 3mm 4mm;
       border-radius: 3.2mm;
-      background: #091020;
-      border: 0.3mm solid #1e293b;
+      background: #ffffff;
+      border: 0.35mm solid #cbd5e1;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -465,7 +454,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       align-items: center;
       margin-bottom: 2.2mm;
       padding-bottom: 1.4mm;
-      border-bottom: 0.25mm solid #17253b;
+      border-bottom: 0.25mm solid #e2e8f0;
     }
 
     .print-section-pill {
@@ -474,17 +463,17 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       gap: 1.3mm;
       padding: 0.65mm 2.3mm;
       border-radius: 999px;
-      background: #0f172a;
-      border: 0.25mm solid #1e4b6b;
+      background: #f1f5f9;
+      border: 0.3mm solid #111114;
       font-family: 'JetBrains Mono', monospace;
       font-size: 7.3pt;
       font-weight: 700;
       letter-spacing: 0.09em;
-      color: #22d3ee;
+      color: #111114;
     }
 
     .print-crosshair {
-      color: #34d399;
+      color: #1e4bff;
       font-weight: 800;
     }
 
@@ -492,7 +481,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       margin: 0;
       font-size: 8.8pt;
       line-height: 1.48;
-      color: #cbd5e1;
+      color: #1e293b;
     }
 
     /* Highlights / Skills */
@@ -511,43 +500,49 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       border-radius: 999px;
       font-size: 7.7pt;
       font-weight: 600;
-      border: 0.25mm solid #475569;
-      background-color: #131b2b;
-      color: #f1f5f9;
+      border: 0.3mm solid #334155;
+      background-color: #f8fafc;
+      color: #111114;
       print-color-adjust: exact !important;
       -webkit-print-color-adjust: exact !important;
     }
 
     .print-chip-lang {
-      border-color: #38bdf8;
-      background-color: #0f253a;
-      color: #e0f2fe;
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      color: #0c4a6e;
     }
 
     .print-chip-lang .print-chip-dot {
-      background-color: #38bdf8;
+      background-color: #0284c7;
     }
 
     .print-chip-tech {
-      border-color: #34d399;
-      background-color: #0d2921;
-      color: #d1fae5;
+      border-color: #15803d;
+      background-color: #dcfce7;
+      color: #14532d;
+    }
+
+    .print-chip-platform {
+      border-color: #6d28d9;
+      background-color: #ede9fe;
+      color: #3b0764;
     }
 
     .print-chip-soft {
-      border-color: #fbbf24;
-      background-color: #2b1f0d;
-      color: #fef3c7;
+      border-color: #b45309;
+      background-color: #fef3c7;
+      color: #78350f;
     }
 
     .print-chip-ready {
-      border-color: #c084fc;
-      background-color: #241338;
-      color: #f3e8ff;
+      border-color: #be185d;
+      background-color: #fce7f3;
+      color: #831843;
     }
 
     .print-chip-ready .print-chip-dot {
-      background-color: #c084fc;
+      background-color: #be185d;
     }
 
     .print-chip-dot {
@@ -575,7 +570,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       height: 1.8mm;
       margin-top: 1.3mm;
       border-radius: 999px;
-      background: #22d3ee;
+      background: #1e4bff;
       flex-shrink: 0;
     }
 
@@ -594,7 +589,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
     .print-item-title {
       font-size: 8.7pt;
       font-weight: 700;
-      color: #f8fafc;
+      color: #111114;
       line-height: 1.25;
     }
 
@@ -602,14 +597,14 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       font-family: 'JetBrains Mono', monospace;
       font-size: 7.3pt;
       font-weight: 600;
-      color: #34d399;
+      color: #1e4bff;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .print-item-inst {
       font-size: 7.8pt;
-      color: #94a3b8;
+      color: #475569;
       margin-top: 0.3mm;
       line-height: 1.22;
     }
@@ -627,8 +622,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       gap: 1.1mm;
       padding: 2.3mm 2.8mm;
       border-radius: 2.4mm;
-      background: #0d162a;
-      border: 0.25mm solid #1e293b;
+      background: #f8fafc;
+      border: 0.25mm solid #cbd5e1;
     }
 
     .print-lang-top {
@@ -641,35 +636,35 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
     .print-lang-name {
       font-size: 8.7pt;
       font-weight: 700;
-      color: #f8fafc;
+      color: #111114;
     }
 
     .print-lang-level {
       font-family: 'JetBrains Mono', monospace;
       font-size: 7.3pt;
       font-weight: 700;
-      color: #22d3ee;
+      color: #1e4bff;
     }
 
     .print-lang-bar-bg {
       width: 100%;
       height: 1.25mm;
       border-radius: 999px;
-      background: #1e293b;
+      background: #e2e8f0;
       overflow: hidden;
     }
 
     .print-lang-bar-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #34d399, #22d3ee, #818cf8);
+      background: linear-gradient(90deg, #1e4bff, #0ea5e9, #10b981);
     }
 
     .print-lang-details {
       margin: 0;
       font-size: 7.2pt;
       line-height: 1.28;
-      color: #94a3b8;
+      color: #475569;
     }
 
     /* Page 2 Projects (up to 6 pinned repos in true 2-column Masonry with 16:9 thumbnails) */
@@ -696,8 +691,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       flex-direction: column;
       overflow: hidden;
       border-radius: 2.6mm;
-      background: #0d162a;
-      border: 0.25mm solid #1e293b;
+      background: #ffffff;
+      border: 0.3mm solid #cbd5e1;
       break-inside: avoid;
     }
 
@@ -706,8 +701,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       width: 100%;
       height: 36mm;
       overflow: hidden;
-      border-bottom: 0.25mm solid #1e293b;
-      background: #070b16;
+      border-bottom: 0.25mm solid #cbd5e1;
+      background: #f1f5f9;
     }
 
     .print-project-thumb {
@@ -729,14 +724,14 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       display: block;
       font-size: 8.8pt;
       font-weight: 700;
-      color: #f8fafc;
+      color: #111114;
     }
 
     .print-project-url {
       display: block;
       font-family: 'JetBrains Mono', monospace;
       font-size: 6.6pt;
-      color: #22d3ee;
+      color: #1e4bff;
       margin-top: 0.4mm;
       white-space: nowrap;
       overflow: hidden;
@@ -747,7 +742,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       margin: 1.2mm 0 0;
       font-size: 7.4pt;
       line-height: 1.35;
-      color: #cbd5e1;
+      color: #334155;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
@@ -760,7 +755,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       justify-content: flex-start;
       gap: 1.1mm 1.3mm;
       padding-top: 1.3mm;
-      border-top: 0.2mm solid #17253b;
+      border-top: 0.2mm solid #e2e8f0;
     }
 
     .print-project-lang-chip {
@@ -771,9 +766,9 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       border-radius: 1.3mm;
       font-size: 6.5pt;
       font-weight: 600;
-      background: #091020;
-      border: 0.2mm solid #1e293b;
-      color: #cbd5e1;
+      background: #f8fafc;
+      border: 0.2mm solid #cbd5e1;
+      color: #1e293b;
     }
 
     .print-project-lang-dot {
@@ -786,7 +781,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
     .print-project-lang-pct {
       font-family: 'JetBrains Mono', monospace;
       font-size: 6pt;
-      color: #94a3b8;
+      color: #475569;
     }
 
     /* Footer */
@@ -797,18 +792,18 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       align-items: center;
       justify-content: space-between;
       padding-top: 1.8mm;
-      border-top: 0.25mm solid #17253b;
+      border-top: 0.25mm solid #cbd5e1;
       font-family: 'JetBrains Mono', monospace;
       font-size: 7pt;
-      color: #8596ab;
+      color: #475569;
     }
 
     .print-footer-url {
-      color: #22d3ee;
+      color: #1e4bff;
     }
 
     .print-page-num {
-      color: #34d399;
+      color: #111114;
       font-weight: 700;
     }
   }

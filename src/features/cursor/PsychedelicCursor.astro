@@ -211,7 +211,7 @@
       }
       const reactions: ReactionParticle[] = [];
 
-      const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn, .hud-brand';
+      const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn';
       const EXCLUDED_OBSTACLE_SEL = '[inert], [hidden], #contact, footer, .clay-row, [data-work-row]';
 
       const promoteCursorTopLayer = () => {
@@ -883,7 +883,7 @@
               const glideAlpha = 1 - Math.exp(-16 * dt);
               perchX += (pocket.x - perchX) * glideAlpha;
               perchY += (pocket.y - perchY) * glideAlpha;
-              if (ptrMoved > 6 && pointerField.hitKind !== 'none' && now - lastReactionAt > 720) {
+              if (ptrMoved > 14 && pointerField.hitKind !== 'none' && !document.elementFromPoint(targetX, targetY)?.closest('.hud-brand') && now - lastReactionAt > 900) {
                 triggerOneShotReaction(trail[0].x, trail[0].y, pointerField.threatX, pointerField.threatY);
               }
               perchPtrX = targetX;

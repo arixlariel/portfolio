@@ -657,28 +657,42 @@ async function main() {
 
       // Contact statement copy + editorial inline contact form (required subject + /api/contact + mailto fallback)
       assert.equal(await page.locator('.hud-actions .hud-cv-btn').count(), 0, 'HUD must not render CV button');
+      assert.equal(await page.locator('[data-open-cv-dialog]').count(), 0, 'Dossier CV button must be removed');
+      const pdfBtnVisible = await page.locator('.quiet-pdf-btn').isVisible();
+      assert.equal(pdfBtnVisible, true, 'Footer PDF download button must be visible');
+      assert.equal((await page.locator('[data-pdf-lang-badge]').textContent())?.trim(), 'EN', 'PDF badge must reflect EN');
+
+      // Clicking brand logo must scroll to top without adding #top to URL hash
+      await page.locator('.hud-brand').click();
+      await page.waitForTimeout(160);
+      const hashAfterBrandClick = await page.evaluate(() => window.location.hash);
+      assert.equal(hashAfterBrandClick, '', 'Clicking brand must not add #top to URL hash');
+
       const ribbonCheck = await page.evaluate(() => {
         const bStickers = Array.from(document.querySelectorAll('.ribbon-b [data-cv-highlight-idx]'));
         const allLabels = Array.from(document.querySelectorAll('[data-cv-highlight-idx] [data-cv-highlight-label]')).map((el) => el.textContent?.trim());
         const webgl = bStickers.find((el) => el.textContent?.trim() === 'WebGL');
         const vercel = bStickers.find((el) => el.textContent?.trim() === 'Vercel');
+        const tech = document.querySelector('.k-sticker-tech');
         return {
           hasResend: allLabels.some((t) => /resend/i.test(t || '')),
           hasWebglInB: Boolean(webgl),
           hasVercelInB: Boolean(vercel),
           webglBg: webgl ? getComputedStyle(webgl).backgroundColor : '',
           vercelBg: vercel ? getComputedStyle(vercel).backgroundColor : '',
+          techBg: tech ? getComputedStyle(tech).backgroundColor : '',
         };
       });
       assert.equal(ribbonCheck.hasResend, false, 'Ribbons must not contain Resend');
       assert.equal(ribbonCheck.hasWebglInB, true, 'Bottom ribbon (.ribbon-b) must contain WebGL');
       assert.equal(ribbonCheck.hasVercelInB, true, 'Bottom ribbon (.ribbon-b) must contain Vercel');
-      assert.notEqual(ribbonCheck.webglBg, ribbonCheck.vercelBg, 'WebGL and Vercel pills must have distinct colors');
+      assert.equal(ribbonCheck.webglBg, ribbonCheck.vercelBg, 'WebGL and Vercel pills must share the same color');
+      assert.notEqual(ribbonCheck.webglBg, ribbonCheck.techBg, 'WebGL/Vercel color must be distinct from tech pills');
 
       const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEnInit.includes('Less chaos, more focus') && contactStatementEnInit.includes('my inbox is open'),
-        `Expected default EN contact statement, got: ${contactStatementEnInit}`,
+        contactStatementEnInit.includes('Less chaos, more focus') && contactStatementEnInit.includes('Say hi!'),
+        `Expected default EN contact statement with Say hi!, got: ${contactStatementEnInit}`,
       );
       const contactLayoutDesktop = await page.evaluate(() => {
         const form = document.getElementById('contact-form');
@@ -792,9 +806,10 @@ async function main() {
       await page.waitForTimeout(180);
       const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEs.includes('Menos caos, más enfoque') && contactStatementEs.includes('mi bandeja está abierta'),
-        `Expected updated ES contact statement, got: ${contactStatementEs}`,
+        contactStatementEs.includes('Menos caos, más enfoque') && contactStatementEs.includes('¡Di hola!'),
+        `Expected updated ES contact statement with ¡Di hola!, got: ${contactStatementEs}`,
       );
+      assert.equal((await page.locator('[data-pdf-lang-badge]').textContent())?.trim(), 'ES', 'PDF badge must switch to ES');
       const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-desc').textContent())?.trim() || '';
       assert.ok(firstRowDescEs.length > 0, 'Spanish repo description must be populated');
       const quickiesEsMetrics = await page.evaluate(() => {
@@ -810,27 +825,17 @@ async function main() {
       assert.equal(quickiesEsMetrics.eduTitle, 'Educación', 'Education section title in ES must be "Educación"');
       assert.equal(quickiesEsMetrics.sameRow, true, 'Spanish Quickies heading and actions must stay on a single row on desktop');
 
-      // CV Dialog check (full dossier: highlights + languages + exp + edu + alien top-layer + user-select)
-      await page.locator('[data-open-cv-dialog]').first().click();
-      await page.waitForSelector('#cv-dialog[open]', { timeout: 3000 });
-      const topLayerAndSelect = await page.evaluate(() => {
-        const cursor = document.getElementById('psychedelic-cursor');
+      // Cartoon anger emote inside Knockout Card + non-selectable body text
+      assert.equal(await page.locator('#knockout-card .ko-anger-emote').count(), 1, 'Knockout Card must include comic anger emote');
+      const selectCheck = await page.evaluate(() => {
         const emailInput = document.querySelector('#contact input[type="email"]');
         return {
-          cursorPopoverOpen: Boolean(cursor && cursor.matches(':popover-open')),
-          cursorDisplay: cursor ? getComputedStyle(cursor).display : '',
           bodyUserSelect: getComputedStyle(document.body).userSelect || getComputedStyle(document.body).webkitUserSelect,
           inputUserSelect: emailInput ? (getComputedStyle(emailInput).userSelect || getComputedStyle(emailInput).webkitUserSelect) : '',
         };
       });
-      assert.equal(topLayerAndSelect.cursorPopoverOpen, true, 'Psychedelic cursor must remain in top-layer (:popover-open) above CV Dialog');
-      assert.equal(topLayerAndSelect.cursorDisplay, 'block', 'Psychedelic cursor must stay visible above CV Dialog');
-      assert.equal(topLayerAndSelect.bodyUserSelect, 'none', 'Studio text must be non-selectable (user-select: none)');
-      assert.equal(topLayerAndSelect.inputUserSelect, 'text', 'Contact inputs must remain selectable');
-      assert.equal(await page.locator('#cv-dialog [data-cv-highlight-idx]').count(), 14, 'CV Dialog must render all 14 highlights');
-      assert.equal(await page.locator('#cv-dialog [data-cv-lang-idx]').count(), 3, 'CV Dialog must render all 3 languages');
-      await page.locator('[data-close-cv-dialog]').click();
-      await page.waitForTimeout(220);
+      assert.equal(selectCheck.bodyUserSelect, 'none', 'Studio text must be non-selectable (user-select: none)');
+      assert.equal(selectCheck.inputUserSelect, 'text', 'Contact inputs must remain selectable');
 
       assert.equal(pageErrors.length, 0, `Unexpected desktop pageerrors: ${pageErrors.join(' | ')}`);
       await context.close();

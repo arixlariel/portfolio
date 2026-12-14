@@ -3,7 +3,6 @@ import PrintCv from '@/components/PrintCv.astro';
 import { cvConfig } from '@/config/cv';
 import { getFullUrl, siteConfig } from '@/config/site';
 import QuietContact from '@/features/contact/QuietContact.astro';
-import CvDialog from '@/features/cv-dialog/CvDialog.astro';
 import HeroSection from '@/features/hero/HeroSection.astro';
 import StudioHud from '@/features/hud/StudioHud.astro';
 import QuickiesSection from '@/features/quickies/QuickiesSection.astro';
@@ -114,6 +113,5 @@ const schemaData = {
   <WorksStage repos={repos} />
   <QuickiesSection />
   <QuietContact />
-  <CvDialog slot="overlays" />
   <PrintCv slot="print-cv" repos={repos} />
 </BaseLayout>
