@@ -109,7 +109,7 @@ async function main() {
         .webp({ quality: 92, smartSubsample: false, effort: 6 })
         .toBuffer(),
       sharp(pngBuf)
-        .resize(OG_W, OG_H, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+        .resize(OG_W, OG_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
         .png({ palette: true, quality: 92, compressionLevel: 9, effort: 9 })
         .toBuffer(),
     ]);
