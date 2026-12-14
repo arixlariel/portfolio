@@ -1,6 +1,7 @@
 import { getLanguageColor, siteConfig, withBase } from '@/config/site';
 import previewManifestRaw from '@/data/preview-manifest.json';
 import repoTranslationsRaw from '@/data/repo-translations.json';
+import reposCacheRaw from '@/data/repos-cache.json';
 
 export type PreviewCapabilityMode = 'iframe' | 'blocked' | 'unavailable';
 
@@ -91,6 +92,7 @@ interface RawGitHubRepo {
   forks_count?: number;
   language?: string | null;
   languages_url?: string;
+  languages_map?: Record<string, number> | null;
   topics?: unknown[];
   pushed_at?: string;
   updated_at?: string;
@@ -394,11 +396,17 @@ export async function fetchPortfolioData(): Promise<{
     pinnedNames.map((name, idx) => [name.toLowerCase(), idx]),
   );
 
-  const activeRepos = Array.isArray(rawRepos)
-    ? rawRepos.filter((r) => r && !r.archived && !r.disabled)
+  const effectiveRepos = Array.isArray(rawRepos)
+    ? rawRepos
+    : Array.isArray(reposCacheRaw) && reposCacheRaw.length > 0
+      ? (reposCacheRaw as unknown as RawGitHubRepo[])
+      : null;
+
+  const activeRepos = Array.isArray(effectiveRepos)
+    ? effectiveRepos.filter((r) => r && !r.archived && !r.disabled)
     : [];
 
-  if (!Array.isArray(rawRepos)) {
+  if (!Array.isArray(effectiveRepos)) {
     const fallbackRepos: PortfolioRepo[] = Object.values(PREVIEW_MANIFEST_ENTRIES).map((entry, idx) => {
       const urlPath = (() => {
         try {
@@ -450,9 +458,11 @@ export async function fetchPortfolioData(): Promise<{
 
   const enriched = await Promise.all(
     activeRepos.map(async (r): Promise<PortfolioRepo> => {
-      const langMap = r.languages_url
-        ? await fetchJsonSafe<Record<string, number>>(String(r.languages_url), 5000)
-        : null;
+      const langMap = r.languages_map
+        ? r.languages_map
+        : r.languages_url
+          ? await fetchJsonSafe<Record<string, number>>(String(r.languages_url), 5000)
+          : null;
       const fallbackLang = typeof r.language === 'string' && r.language.trim() ? r.language.trim() : null;
       const languages = computeLanguageShares(langMap, fallbackLang);
       const primaryLanguage = languages[0]?.name || fallbackLang;
