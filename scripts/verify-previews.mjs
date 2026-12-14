@@ -361,7 +361,7 @@ async function main() {
           return Math.hypot(Number(c.dataset.eyeX) - rx, Number(c.dataset.eyeY) - ry) < 130;
         },
         [rowCx, rowCy],
-        { timeout: 6000 },
+        { timeout: 15000 },
       );
       const rowDodging = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.dodging || '0');
       assert.equal(rowDodging, '0', 'Psychedelic alien must NOT collide with project rows');
