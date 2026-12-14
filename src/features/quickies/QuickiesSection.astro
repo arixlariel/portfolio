@@ -53,7 +53,6 @@ const initialCloneIndices = [0, 1, 2];
           data-paused="false"
           class="clay-btn ribbons-toggle-btn"
           aria-label="Pausar cintas en movimiento"
-          title="Pausar cintas"
         >
           <svg class="clay-btn-icon icon-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
             <rect x="3.5" y="2.5" width="3.2" height="11" rx="1" />
@@ -1002,28 +1001,32 @@ const initialCloneIndices = [0, 1, 2];
     z-index: 15;
   }
 
-  /* Extreme Chaos Quake Animations */
+  /* Extreme Chaos Quake Animations (bounded inside viewport) */
+  .quickies-section {
+    overflow-x: clip;
+  }
+
   @keyframes chaos-board-quake {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-    14% { transform: translate3d(-10px, 5px, 0) rotate(-1.5deg); }
-    28% { transform: translate3d(11px, -6px, 0) rotate(1.6deg); }
-    44% { transform: translate3d(-8px, 4px, 0) rotate(-1.1deg); }
-    62% { transform: translate3d(7px, -4px, 0) rotate(0.9deg); }
-    80% { transform: translate3d(-3px, 2px, 0) rotate(-0.4deg); }
+    14% { transform: translate3d(-5px, 4px, 0) rotate(-0.8deg); }
+    28% { transform: translate3d(5px, -4px, 0) rotate(0.9deg); }
+    44% { transform: translate3d(-4px, 3px, 0) rotate(-0.6deg); }
+    62% { transform: translate3d(4px, -3px, 0) rotate(0.5deg); }
+    80% { transform: translate3d(-2px, 1px, 0) rotate(-0.2deg); }
   }
 
   @keyframes chaos-heading-jolt {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-    20% { transform: translate3d(-7px, -4px, 0) rotate(-2.4deg) scale(1.04); }
-    46% { transform: translate3d(8px, 3px, 0) rotate(2deg) scale(0.98); }
-    72% { transform: translate3d(-4px, -1px, 0) rotate(-0.9deg) scale(1.01); }
+    20% { transform: translate3d(4px, -3px, 0) rotate(-1.6deg) scale(1.02); }
+    46% { transform: translate3d(6px, 2px, 0) rotate(1.4deg) scale(0.99); }
+    72% { transform: translate3d(2px, -1px, 0) rotate(-0.6deg) scale(1.01); }
   }
 
   @keyframes chaos-btn-pop {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-    20% { transform: translate3d(-5px, -6px, 0) rotate(-9deg) scale(1.12); }
-    48% { transform: translate3d(6px, 4px, 0) rotate(8deg) scale(0.94); }
-    74% { transform: translate3d(-3px, -2px, 0) rotate(-4deg) scale(1.04); }
+    20% { transform: translate3d(-4px, -4px, 0) rotate(-6deg) scale(1.06); }
+    48% { transform: translate3d(3px, 3px, 0) rotate(5deg) scale(0.96); }
+    74% { transform: translate3d(-2px, -1px, 0) rotate(-2.5deg) scale(1.02); }
   }
 
   @keyframes chaos-ribbon-surge-a {
@@ -1510,21 +1513,21 @@ const initialCloneIndices = [0, 1, 2];
       const prevDx = parseFloat(card.style.getPropertyValue('--dx')) || 0;
       const prevDy = parseFloat(card.style.getPropertyValue('--dy')) || 0;
 
-      const maxDeg = isPinNote ? 4.4 : 3.2;
-      const minDeg = isPinNote ? 1.5 : 1.0;
-      // Flip sign or ensure >= 2.4deg delta so every card visibly shifts rest state on every click
+      const maxDeg = isPinNote ? 3.2 : 2.4;
+      const minDeg = isPinNote ? 1.1 : 0.8;
+      // Flip sign or ensure >= 1.8deg delta so every card visibly shifts rest state without clipping edges
       const sign = prevDeg >= 0 ? -1 : 1;
       let degNum = sign * (minDeg + Math.random() * (maxDeg - minDeg));
-      if (Math.abs(degNum - prevDeg) < 2.4) {
+      if (Math.abs(degNum - prevDeg) < 1.8) {
         degNum = sign * maxDeg;
       }
-      const dxShift = isPinNote ? 6 : 5;
-      const dyShift = isPinNote ? 6 : 7;
-      const dx = (prevDx >= 0 ? -1 : 1) * Math.round(2 + Math.random() * dxShift);
-      const dy = (prevDy >= 0 ? -1 : 1) * Math.round(2 + Math.random() * dyShift);
+      const dxShift = isPinNote ? 4 : 3;
+      const dyShift = isPinNote ? 4 : 5;
+      const dx = (prevDx >= 0 ? -1 : 1) * Math.round(1 + Math.random() * dxShift);
+      const dy = (prevDy >= 0 ? -1 : 1) * Math.round(1 + Math.random() * dyShift);
 
-      const flingDeg = (sign * (5.5 + Math.random() * 3.5)).toFixed(1);
-      const flingX = Math.round(sign * (5 + Math.random() * 4));
+      const flingDeg = (sign * (3.5 + Math.random() * 2.5)).toFixed(1);
+      const flingX = Math.round(sign * (3 + Math.random() * 2.5));
       const delay = Math.round(Math.random() * 75);
       card.style.setProperty('--rot', `${degNum.toFixed(2)}deg`);
       card.style.setProperty('--dx', `${dx}px`);

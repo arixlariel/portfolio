@@ -2,12 +2,12 @@
   "dr8p": {
     "source": "DR8P — 3D Figure-8 Arcade Wall-Runner",
     "en": "DR8P — 3D Figure-8 Arcade Wall-Runner",
-    "es": "DR8P — Arcade 3D de carreras sobre muros en circuito infinito"
+    "es": "DR8P — Arcade 3D Wall-Runner en circuito en 8"
   },
   "portfolio": {
     "source": "This is... my online portfolio! Synced live with all my GitHub repositories, turning each one into clean summaries with automated site previews",
     "en": "This is... my online portfolio! Synced live with all my GitHub repositories, turning each one into clean summaries with automated site previews",
-    "es": "Mi portafolio web, sincronizado en vivo con todos mis repositorios de GitHub, transformándolos en fichas limpias con vistas previas automáticas"
+    "es": "Este es... ¡mi portafolio online! Sincronizado en vivo con todos mis repositorios de GitHub, convirtiendo cada uno en resúmenes limpios con vistas previas automáticas de cada web"
   },
   "flags-flags": {
     "source": "Quiz interactivo y museo histórico de banderas del mundo en SVG con línea temporal y organizaciones dinámicas.",
@@ -17,7 +17,7 @@
   "gdgoc-uhu-gateway": {
     "source": "Main website for the Google Developer Group on Campus Huelva University! Unifies our Open Badges platform, CTF competition system and custom study tools",
     "en": "Main website for the Google Developer Group on Campus Huelva University! Unifies our Open Badges platform, CTF competition system and custom study tools",
-    "es": "Web principal de Google Developer Group on Campus Universidad de Huelva. Unifica nuestra plataforma Open Badges, sistema CTF y herramientas de estudio"
+    "es": "¡Web principal para el Google Developer Group on Campus Universidad de Huelva! Unifica nuestra plataforma Open Badges, el sistema de competición CTF y herramientas de estudio personalizadas"
   },
   "gdgoc-uhu-cybertrainer": {
     "source": "Tema oficial Cyber Neon para CTFd de GDG on Campus Universidad de Huelva (sincronizado con Open Badges gdguhu.com)",
@@ -26,22 +26,22 @@
   },
   "google-campus": {
     "source": "Google Campus is the next-gen app for schools: Google Classroom with complete Moodle functionality, a forum section in the Reddit style that allows for revenue like StuDocu, and a personalized automatically updated NotebookLM for every single subject. With Google Meet integration, developed by Google Developer Group on Campus Huelva University",
-    "en": "Google Campus is the next-gen app for schools: Google Classroom with complete Moodle functionality, a forum section in the Reddit style that allows for revenue like StuDocu, and a personalized automatically updated NotebookLM for every single subject. With Google Meet integration, developed by Google Developer Group on Campus Huelva University",
-    "es": "Google Campus es la app educativa de nueva generación: Google Classroom con funciones completas de Moodle, foro estilo Reddit monetizable y NotebookLM personalizado por asignatura con Google Meet integrado, desarrollado por GDGoC UHU"
+    "en": "Google Campus is the next-gen app for schools: Google Classroom with complete Moodle functionality, a forum section in the Reddit style that allows for revenue like StuDocu, and a personalized automatically updated NotebookLM for every single subject. With Google Meet integration, developed by Google Developer Group on Campus Universidad de Huelva",
+    "es": "Google Campus es la app de nueva generación para centros educativos: Google Classroom con funcionalidad completa de Moodle, una sección de foro al estilo Reddit que permite ingresos como StuDocu, y un NotebookLM personalizado y actualizado automáticamente para cada asignatura. Con integración de Google Meet, desarrollado por Google Developer Group on Campus Universidad de Huelva"
   },
   "lupabin": {
     "source": "Evidence-first static analysis tutor. Never executes samples; abstains when evidence is insufficient",
     "en": "Evidence-first static analysis tutor. Never executes samples; abstains when evidence is insufficient",
-    "es": "Tutor de análisis estático basado en evidencias. Nunca ejecuta muestras y se abstiene si la evidencia es insuficiente"
+    "es": "Tutor de análisis estático basado en evidencias. Nunca ejecuta muestras; se abstiene cuando la evidencia es insuficiente"
   },
   "gdgoc-uhu-openbadges": {
     "source": "A custom made Open Badges integration for the Google Developer Group on Campus Huelva University!",
     "en": "A custom made Open Badges integration for the Google Developer Group on Campus Huelva University!",
-    "es": "Integración personalizada de Open Badges para Google Developer Group on Campus Universidad de Huelva"
+    "es": "¡Una integración personalizada de Open Badges para el Google Developer Group on Campus Universidad de Huelva!"
   },
   "volley165": {
     "source": "Learn & teach volleyball rotations, organize exercises and analyze games!",
     "en": "Learn & teach volleyball rotations, organize exercises and analyze games!",
-    "es": "Aprende y enseña rotaciones de voleibol, organiza ejercicios y analiza partidos"
+    "es": "¡Aprende y enseña rotaciones de voleibol, organiza ejercicios y analiza partidos!"
   }
 }

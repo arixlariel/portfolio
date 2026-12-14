@@ -719,6 +719,10 @@ const serializedRepos = repos.map((repo, idx) => ({
     triggerRow?.focus({ preventScroll: true });
   }
 
+  const hideHoverPreview = () => {
+    hoverPreview?.classList.remove('is-visible');
+  };
+
   rows.forEach((row, idx) => {
     row.addEventListener('pointerenter', () => {
       if (activeIndex !== -1 || !hoverPreview || !hoverPreviewImg) return;
@@ -730,14 +734,27 @@ const serializedRepos = repos.map((repo, idx) => ({
       }
     });
 
-    row.addEventListener('pointerleave', () => {
-      hoverPreview?.classList.remove('is-visible');
-    });
+    row.addEventListener('pointerleave', hideHoverPreview);
+    row.addEventListener('pointercancel', hideHoverPreview);
 
     row.addEventListener('click', () => {
       openKnockoutCard(idx);
     });
   });
+
+  document.getElementById('clay-list')?.addEventListener('pointerleave', hideHoverPreview);
+  window.addEventListener('scroll', hideHoverPreview, { passive: true });
+  window.addEventListener('blur', hideHoverPreview);
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!hoverPreview?.classList.contains('is-visible')) return;
+      if (!(e.target instanceof Element) || !e.target.closest('[data-work-row]')) {
+        hideHoverPreview();
+      }
+    },
+    { passive: true },
+  );
 
   koBack?.addEventListener('click', closeKnockoutCard);
 

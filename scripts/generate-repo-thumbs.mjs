@@ -26,12 +26,14 @@ const PORTFOLIO_ORIGIN = (
 
 const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';
-const VIEWPORT_W = 1440;
-const VIEWPORT_H = 810;
-const OUT_W = 1600;
-const OUT_H = 900;
-const OUT_SM_W = 800;
-const OUT_SM_H = 450;
+const VIEWPORT_W = 1280;
+const VIEWPORT_H = 720;
+const OUT_W = 1280;
+const OUT_H = 720;
+const OUT_SM_W = 640;
+const OUT_SM_H = 360;
+const FRAME_INNER_W = 1140;
+const FRAME_INNER_H = 600;
 const CONCURRENCY = 4;
 
 const LANGUAGE_COLORS = {
@@ -403,27 +405,77 @@ function buildTerminalCoverVnode(repo) {
   );
 }
 
-async function renderTerminalFallback(repo, fonts, outPath, outSmPath) {
-  const sharp = await loadSharp();
-  const vnode = buildTerminalCoverVnode(repo);
-  const svg = await satori(vnode, { width: VIEWPORT_W, height: VIEWPORT_H, fonts });
-  const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: VIEWPORT_W } });
-  const pngBuf = resvg.render().asPng();
+function buildStudioFrameSvg(label) {
+  const safeLabel = String(label || 'project.web').slice(0, 48).replace(/[<>&"']/g, '');
+  return Buffer.from(
+    `<svg width="${OUT_W}" height="${OUT_H}" viewBox="0 0 ${OUT_W} ${OUT_H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#111114" fill-opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="${OUT_W}" height="${OUT_H}" fill="#FAF9F5"/>
+  <rect width="${OUT_W}" height="${OUT_H}" fill="url(#dots)"/>
+  <rect x="78" y="48" width="1140" height="642" rx="20" fill="#111114"/>
+  <rect x="68" y="38" width="1140" height="642" rx="20" fill="#FFFFFF" stroke="#111114" stroke-width="4"/>
+  <path d="M70 58 Q70 40 88 40 L1188 40 Q1206 40 1206 58 L1206 80 L70 80 Z" fill="#FFE600"/>
+  <line x1="68" y1="80" x2="1208" y2="80" stroke="#111114" stroke-width="3.5"/>
+  <circle cx="102" cy="60" r="7" fill="#FF4D4D" stroke="#111114" stroke-width="2.5"/>
+  <circle cx="128" cy="60" r="7" fill="#FFFFFF" stroke="#111114" stroke-width="2.5"/>
+  <circle cx="154" cy="60" r="7" fill="#00E5FF" stroke="#111114" stroke-width="2.5"/>
+  <text x="638" y="65" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#111114">${safeLabel}</text>
+</svg>`,
+  );
+}
+
+const ROUNDED_BOTTOM_MASK = Buffer.from(
+  `<svg width="${FRAME_INNER_W}" height="${FRAME_INNER_H}" viewBox="0 0 ${FRAME_INNER_W} ${FRAME_INNER_H}" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 0 H${FRAME_INNER_W} V${FRAME_INNER_H - 16} Q${FRAME_INNER_W} ${FRAME_INNER_H} ${FRAME_INNER_W - 16} ${FRAME_INNER_H} H16 Q0 ${FRAME_INNER_H} 0 ${FRAME_INNER_H - 16} Z" fill="#fff"/>
+</svg>`,
+);
+
+async function renderFramedThumbnails(sharp, sourceBuf, label, outPath, outSmPath) {
+  const innerShot = await sharp(sourceBuf)
+    .resize(FRAME_INNER_W, FRAME_INNER_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
+    .modulate({ saturation: 1.15, brightness: 1.01 })
+    .sharpen({ sigma: 0.7, m1: 0.9, m2: 1.6 })
+    .png()
+    .toBuffer();
+
+  const maskedInner = await sharp(innerShot)
+    .composite([{ input: ROUNDED_BOTTOM_MASK, blend: 'dest-in' }])
+    .png()
+    .toBuffer();
+
+  const framedPng = await sharp(buildStudioFrameSvg(label))
+    .composite([{ input: maskedInner, left: 68, top: 80 }])
+    .png()
+    .toBuffer();
 
   const [webpBuf, webpSmBuf] = await Promise.all([
-    sharp(pngBuf)
-      .resize(OUT_W, OUT_H, { fit: 'cover' })
-      .webp({ quality: 75, effort: 6 })
+    sharp(framedPng)
+      .webp({ nearLossless: true, quality: 92, effort: 6 })
       .toBuffer(),
-    sharp(pngBuf)
-      .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover' })
-      .webp({ quality: 74, effort: 6 })
+    sharp(framedPng)
+      .resize(OUT_SM_W, OUT_SM_H, { kernel: sharp.kernel.lanczos3 })
+      .sharpen({ sigma: 0.45 })
+      .webp({ nearLossless: true, quality: 90, effort: 6 })
       .toBuffer(),
   ]);
 
   fs.writeFileSync(outPath, webpBuf);
   fs.writeFileSync(outSmPath, webpSmBuf);
   return webpBuf.length;
+}
+
+async function renderTerminalFallback(repo, fonts, outPath, outSmPath) {
+  const sharp = await loadSharp();
+  const vnode = buildTerminalCoverVnode(repo);
+  const svg = await satori(vnode, { width: VIEWPORT_W, height: VIEWPORT_H, fonts });
+  const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: VIEWPORT_W } });
+  const pngBuf = resvg.render().asPng();
+  const label = `${repoThumbSlug(repo.name)}.git`;
+  return renderFramedThumbnails(sharp, pngBuf, label, outPath, outSmPath);
 }
 
 async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedTheme = null) {
@@ -454,20 +506,11 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedThem
     await page.waitForTimeout(forcedTheme ? 1400 : 1100);
 
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
-    const [webpBuf, webpSmBuf] = await Promise.all([
-      sharp(pngBuf)
-        .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
-        .webp({ quality: 95, smartSubsample: false, effort: 6 })
-        .toBuffer(),
-      sharp(pngBuf)
-        .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
-        .webp({ quality: 92, smartSubsample: false, effort: 6 })
-        .toBuffer(),
-    ]);
-
-    fs.writeFileSync(outPath, webpBuf);
-    fs.writeFileSync(outSmPath, webpSmBuf);
-    return webpBuf.length;
+    let label = 'project.web';
+    try {
+      label = new URL(url).hostname.replace(/^www\./, '');
+    } catch {}
+    return await renderFramedThumbnails(sharp, pngBuf, label, outPath, outSmPath);
   } finally {
     await context.close();
   }

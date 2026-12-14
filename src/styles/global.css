@@ -230,29 +230,29 @@ body.is-quiet .hud-btn:hover {
 
 @keyframes chaos-hud-brand-shake {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  14% { transform: translate3d(-10px, 5px, 0) rotate(-9deg) scale(1.09); }
-  30% { transform: translate3d(11px, -6px, 0) rotate(8deg) scale(0.95); }
-  48% { transform: translate3d(-8px, 7px, 0) rotate(-6.5deg) scale(1.06); }
-  66% { transform: translate3d(7px, -4px, 0) rotate(5deg) scale(0.98); }
-  84% { transform: translate3d(-3px, 2px, 0) rotate(-2deg) scale(1.02); }
+  14% { transform: translate3d(5px, 6px, 0) rotate(-4.5deg) scale(1.03); }
+  30% { transform: translate3d(10px, 2px, 0) rotate(5deg) scale(0.97); }
+  48% { transform: translate3d(3px, 7px, 0) rotate(-3.5deg) scale(1.02); }
+  66% { transform: translate3d(7px, 3px, 0) rotate(3deg) scale(0.99); }
+  84% { transform: translate3d(2px, 2px, 0) rotate(-1.5deg) scale(1.01); }
 }
 
 @keyframes chaos-hud-lang-shake {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  16% { transform: translate3d(9px, -6px, 0) rotate(8.5deg) scale(1.08); }
-  34% { transform: translate3d(-10px, 7px, 0) rotate(-9deg) scale(0.94); }
-  52% { transform: translate3d(8px, -5px, 0) rotate(6deg) scale(1.05); }
-  72% { transform: translate3d(-5px, 3px, 0) rotate(-4deg) scale(0.99); }
-  88% { transform: translate3d(2px, -1px, 0) rotate(1.5deg) scale(1.01); }
+  16% { transform: translate3d(-5px, 5px, 0) rotate(5deg) scale(1.03); }
+  34% { transform: translate3d(-10px, 8px, 0) rotate(-5.5deg) scale(0.97); }
+  52% { transform: translate3d(-4px, 3px, 0) rotate(4deg) scale(1.02); }
+  72% { transform: translate3d(-6px, 4px, 0) rotate(-2.5deg) scale(0.99); }
+  88% { transform: translate3d(-2px, 1px, 0) rotate(1deg) scale(1.01); }
 }
 
 @keyframes chaos-hud-cv-shake {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  15% { transform: translate3d(-8px, -8px, 0) rotate(-12deg) scale(1.12); }
-  32% { transform: translate3d(9px, 8px, 0) rotate(11deg) scale(0.92); }
-  50% { transform: translate3d(-7px, -5px, 0) rotate(-7deg) scale(1.07); }
-  70% { transform: translate3d(5px, 4px, 0) rotate(5deg) scale(0.98); }
-  86% { transform: translate3d(-2px, -1px, 0) rotate(-2deg) scale(1.02); }
+  15% { transform: translate3d(-6px, 4px, 0) rotate(-6deg) scale(1.04); }
+  32% { transform: translate3d(-2px, 8px, 0) rotate(5.5deg) scale(0.96); }
+  50% { transform: translate3d(-5px, 3px, 0) rotate(-4deg) scale(1.03); }
+  70% { transform: translate3d(-2px, 4px, 0) rotate(3deg) scale(0.99); }
+  86% { transform: translate3d(-1px, 1px, 0) rotate(-1.5deg) scale(1.01); }
 }
 
 html.is-chaos-quake .hud-brand {
