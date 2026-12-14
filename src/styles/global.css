@@ -171,7 +171,15 @@ body.is-quiet .hud-btn:hover {
   border-radius: 999px;
   padding: 6px 15px;
   box-shadow: 3px 3px 0 #111114;
-  transition: background-color 0.45s ease;
+  transition:
+    background-color 0.45s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section-tag[data-magnetic] {
+  cursor: default;
+  will-change: transform;
 }
 
 .clay-card {

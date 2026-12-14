@@ -211,22 +211,8 @@
       }
       const reactions: ReactionParticle[] = [];
 
-      interface AvoidRect {
-        left: number;
-        top: number;
-        right: number;
-        bottom: number;
-        cx: number;
-        cy: number;
-        cr: number;
-      }
-
       const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn, .hud-brand';
       const EXCLUDED_OBSTACLE_SEL = '[inert], [hidden], #contact, footer, .clay-row, [data-work-row]';
-
-      let interactiveRects: AvoidRect[] = [];
-      let lastRectRefresh = 0;
-      let rectsDirty = true;
 
       const promoteCursorTopLayer = () => {
         if (!canvas || typeof canvas.showPopover !== 'function') return;
@@ -243,7 +229,6 @@
       promoteCursorTopLayer();
 
       const dialogObserver = new MutationObserver((mutations) => {
-        rectsDirty = true;
         for (const m of mutations) {
           if (m.type === 'attributes' && m.attributeName === 'open') {
             const target = m.target as HTMLDialogElement;
@@ -258,75 +243,8 @@
         attributeFilter: ['open'],
         subtree: true,
       });
-      window.addEventListener('scroll', () => { rectsDirty = true; }, { passive: true });
-      window.addEventListener('resize', () => { rectsDirty = true; }, { passive: true });
-      document.addEventListener('pointerover', () => { rectsDirty = true; }, { passive: true });
-      document.addEventListener('transitionend', () => { rectsDirty = true; }, { passive: true });
 
-      const refreshInteractiveRects = (now: number, force = false) => {
-        const minInterval = isVisible && !isRoaming ? 110 : 500;
-        if (!force && !rectsDirty && now - lastRectRefresh < minInterval) return;
-        if (!force && now - lastRectRefresh < 64) return;
-        lastRectRefresh = now;
-        rectsDirty = false;
-        const openDialog = document.querySelector<HTMLDialogElement>('dialog[open]');
-        const root: ParentNode = openDialog || document;
-        const nodes = root.querySelectorAll<HTMLElement>(INTERACTIVE_SEL);
-        const list: AvoidRect[] = [];
-        for (let i = 0; i < nodes.length; i++) {
-          const el = nodes[i];
-          if (el.hidden || el.closest(EXCLUDED_OBSTACLE_SEL)) continue;
-          const r = el.getBoundingClientRect();
-          if (r.width < 2 || r.height < 2) continue;
-          if (r.bottom < -120 || r.top > height + 120 || r.right < -120 || r.left > width + 120) continue;
-          list.push({
-            left: r.left,
-            top: r.top,
-            right: r.right,
-            bottom: r.bottom,
-            cx: (r.left + r.right) * 0.5,
-            cy: (r.top + r.bottom) * 0.5,
-            cr: Math.min(10, r.width * 0.35, r.height * 0.35),
-          });
-        }
-        interactiveRects = list;
-      };
-
-      // Rounded-rectangle SDF helper for C1-smooth corner normals
-      const rectSdf = (px: number, py: number, r: AvoidRect) => {
-        const cr = r.cr;
-        const il = r.left + cr;
-        const ir = r.right - cr;
-        const it = r.top + cr;
-        const ib = r.bottom - cr;
-        const cx = Math.max(il, Math.min(px, ir));
-        const cy = Math.max(it, Math.min(py, ib));
-        const dx = px - cx;
-        const dy = py - cy;
-        const rawDist = Math.hypot(dx, dy);
-        if (rawDist > 0.001) {
-          const nx = dx / rawDist;
-          const ny = dy / rawDist;
-          return {
-            dist: rawDist - cr,
-            nx,
-            ny,
-            tx: cx + nx * cr,
-            ty: cy + ny * cr,
-          };
-        }
-        const dL = px - r.left;
-        const dR = r.right - px;
-        const dT = py - r.top;
-        const dB = r.bottom - py;
-        const m = Math.min(dL, dR, dT, dB);
-        if (m === dL) return { dist: -m, nx: -1, ny: 0, tx: r.left, ty: py };
-        if (m === dR) return { dist: -m, nx: 1, ny: 0, tx: r.right, ty: py };
-        if (m === dT) return { dist: -m, nx: 0, ny: -1, tx: px, ty: r.top };
-        return { dist: -m, nx: 0, ny: 1, tx: px, ty: r.bottom };
-      };
-
-      // Unified 2D Signed Distance Field over interactive buttons AND all 4 viewport borders
+      // Unified 2D Signed Distance Field over all 4 viewport borders
       const sampleObstacleField = (px: number, py: number, clearance: number) => {
         let minDist = Infinity;
         let totalOverlap = 0;
@@ -335,25 +253,7 @@
         let threatY = py;
         let normX = 0;
         let normY = 0;
-        let hitKind: 'none' | 'button' | 'edge' = 'none';
-
-        for (let i = 0; i < interactiveRects.length; i++) {
-          const s = rectSdf(px, py, interactiveRects[i]);
-          if (s.dist < clearance + 14) {
-            nearCount += 1;
-          }
-          if (s.dist < clearance) {
-            totalOverlap += clearance - s.dist;
-          }
-          if (s.dist < minDist) {
-            minDist = s.dist;
-            threatX = s.tx;
-            threatY = s.ty;
-            normX = s.nx;
-            normY = s.ny;
-            hitKind = s.dist < clearance ? 'button' : hitKind;
-          }
-        }
+        let hitKind: 'none' | 'edge' = 'none';
 
         const clampedX = Math.max(0, Math.min(width, px));
         const clampedY = Math.max(0, Math.min(height, py));
@@ -394,7 +294,7 @@
         };
       };
 
-      // Iterative projection against rounded buttons + viewport borders
+      // Iterative projection against viewport borders
       const pushOutOfObstacles = (x: number, y: number, clearance: number) => {
         let px = x;
         let py = y;
@@ -405,73 +305,43 @@
         let threatY = y;
         let minThreatDist = Infinity;
 
-        for (let pass = 0; pass < 5; pass++) {
-          let moved = false;
-          for (let i = 0; i < interactiveRects.length; i++) {
-            const s = rectSdf(px, py, interactiveRects[i]);
-            if (s.dist < clearance) {
-              hit = true;
-              if (s.dist < minThreatDist) {
-                minThreatDist = s.dist;
-                threatX = s.tx;
-                threatY = s.ty;
-              }
-              const push = clearance - s.dist + 0.4;
-              px += s.nx * push;
-              py += s.ny * push;
-              normX += s.nx;
-              normY += s.ny;
-              moved = true;
-            }
+        if (px < clearance) {
+          hit = true;
+          minThreatDist = px;
+          threatX = 0;
+          threatY = Math.max(0, Math.min(height, py));
+          px = clearance;
+          normX += 1;
+        } else if (px > width - clearance) {
+          const dR = width - px;
+          hit = true;
+          if (dR < minThreatDist) {
+            minThreatDist = dR;
+            threatX = width;
+            threatY = Math.max(0, Math.min(height, py));
           }
+          px = width - clearance;
+          normX -= 1;
+        }
 
-          if (px < clearance) {
-            hit = true;
-            if (px < minThreatDist) {
-              minThreatDist = px;
-              threatX = 0;
-              threatY = Math.max(0, Math.min(height, py));
-            }
-            px = clearance;
-            normX += 1;
-            moved = true;
-          } else if (px > width - clearance) {
-            const dR = width - px;
-            hit = true;
-            if (dR < minThreatDist) {
-              minThreatDist = dR;
-              threatX = width;
-              threatY = Math.max(0, Math.min(height, py));
-            }
-            px = width - clearance;
-            normX -= 1;
-            moved = true;
+        if (py < clearance) {
+          hit = true;
+          if (py < minThreatDist) {
+            minThreatDist = py;
+            threatX = Math.max(0, Math.min(width, px));
+            threatY = 0;
           }
-
-          if (py < clearance) {
-            hit = true;
-            if (py < minThreatDist) {
-              minThreatDist = py;
-              threatX = Math.max(0, Math.min(width, px));
-              threatY = 0;
-            }
-            py = clearance;
-            normY += 1;
-            moved = true;
-          } else if (py > height - clearance) {
-            const dB = height - py;
-            hit = true;
-            if (dB < minThreatDist) {
-              minThreatDist = dB;
-              threatX = Math.max(0, Math.min(width, px));
-              threatY = height;
-            }
-            py = height - clearance;
-            normY -= 1;
-            moved = true;
+          py = clearance;
+          normY += 1;
+        } else if (py > height - clearance) {
+          const dB = height - py;
+          hit = true;
+          if (dB < minThreatDist) {
+            threatX = Math.max(0, Math.min(width, px));
+            threatY = height;
           }
-
-          if (!moved) break;
+          py = height - clearance;
+          normY -= 1;
         }
 
         const nLen = Math.hypot(normX, normY);
@@ -699,7 +569,6 @@
           if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
           const now = performance.now();
           pressBoost = 1;
-          refreshInteractiveRects(now, true);
           bursts.push({
             x: e.clientX,
             y: e.clientY,
@@ -722,9 +591,6 @@
         },
         { passive: true },
       );
-
-      window.addEventListener('scroll', () => refreshInteractiveRects(performance.now(), true), { passive: true });
-      window.addEventListener('resize', () => refreshInteractiveRects(performance.now(), true), { passive: true });
 
       document.addEventListener('visibilitychange', () => {
         running = !document.hidden;
@@ -946,8 +812,6 @@
         }
 
         if (!isVisible) return;
-
-        refreshInteractiveRects(now);
 
         // Organic autonomous roaming when pointer leaves the window
         if (isRoaming) {

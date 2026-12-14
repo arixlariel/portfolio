@@ -292,16 +292,11 @@
   let lastSyncNow = performance.now();
   let scrollVel = 0;
   let quakeEnergy = 0;
-  let quakeDecay = 3.4;
   let running = !document.hidden;
 
-  window.addEventListener('studio:chaos-quake', (e: Event) => {
+  window.addEventListener('studio:chaos-quake', () => {
     if (reducedMotion) return;
-    const detail = (e as CustomEvent<{ intensity?: number; decay?: number }>).detail;
-    const intensity =
-      typeof detail?.intensity === 'number' ? Math.max(0.05, Math.min(1, detail.intensity)) : 0.62;
-    quakeDecay = typeof detail?.decay === 'number' ? Math.max(1.5, Math.min(12, detail.decay)) : 3.4;
-    quakeEnergy = Math.max(quakeEnergy, intensity);
+    quakeEnergy = 0.62;
     if (canvas) canvas.dataset.quake = '1';
   });
 
@@ -387,7 +382,7 @@
       const targetVel = Math.min(1, delta / 55);
       scrollVel = Math.max(scrollVel * Math.exp(-9 * dt), targetVel);
       if (quakeEnergy > 0.004) {
-        quakeEnergy *= Math.exp(-quakeDecay * dt);
+        quakeEnergy *= Math.exp(-3.4 * dt);
       } else {
         quakeEnergy = 0;
       }

@@ -196,31 +196,16 @@ async function main() {
       assert.ok(orbitDist >= 26, `Expected psychedelic eye to orbit pointer (>=26px away), got ${orbitDist.toFixed(1)}px`);
       await maybeShot(page, 'desktop-cursor-orbit');
 
-      // Move directly over CV button and verify eye flees away from the clickable rect
-      const cvBtnBox = await page.locator('.hud-cv-btn').boundingBox();
-      assert.ok(cvBtnBox, 'Expected .hud-cv-btn boundingBox');
-      await page.mouse.move(cvBtnBox.x + cvBtnBox.width / 2, cvBtnBox.y + cvBtnBox.height / 2, { steps: 8 });
-      await page.waitForFunction(
-        () => document.getElementById('psychedelic-cursor')?.dataset.dodging === '1',
-        undefined,
-        { timeout: 6000 },
-      );
-      const dodgeMetrics = await page.evaluate(() => {
-        const c = document.getElementById('psychedelic-cursor');
-        return {
-          eyeX: Number(c?.dataset.eyeX ?? NaN),
-          eyeY: Number(c?.dataset.eyeY ?? NaN),
-          dodging: c?.dataset.dodging || '0',
-        };
-      });
-      assert.equal(dodgeMetrics.dodging, '1', 'Expected psychedelic eye to dodge when hovering clickable CV button');
-      const insideCvBtn =
-        dodgeMetrics.eyeX >= cvBtnBox.x &&
-        dodgeMetrics.eyeX <= cvBtnBox.x + cvBtnBox.width &&
-        dodgeMetrics.eyeY >= cvBtnBox.y &&
-        dodgeMetrics.eyeY <= cvBtnBox.y + cvBtnBox.height;
-      assert.equal(insideCvBtn, false, 'Psychedelic eye center must not sit on top of clickable CV button');
-      await maybeShot(page, 'desktop-cursor-dodge');
+      // Button collision disabled: hovering a centered button away from viewport borders must NOT trigger dodging
+      const chaosBtn = page.locator('[data-chaos-shuffle]');
+      await chaosBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const chaosBtnBox = await chaosBtn.boundingBox();
+      assert.ok(chaosBtnBox, 'Expected [data-chaos-shuffle] boundingBox');
+      await page.mouse.move(chaosBtnBox.x + chaosBtnBox.width / 2, chaosBtnBox.y + chaosBtnBox.height / 2, { steps: 8 });
+      await page.waitForTimeout(160);
+      const btnDodging = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.dodging || '0');
+      assert.equal(btnDodging, '0', 'Psychedelic alien must NOT collide with clickable buttons');
+      await page.evaluate(() => window.scrollTo(0, 0));
 
       // Screen-edge collision behaves like a button + anti-loop stability check
       await page.mouse.move(14, 360, { steps: 6 });
@@ -395,6 +380,32 @@ async function main() {
 
       const knockedCount = await page.locator('[data-work-row].is-knocked').count();
       assert.ok(knockedCount >= 1, `Expected overlapping rows to be knocked out, got ${knockedCount}`);
+      const koCentering = await page.evaluate(() => {
+        const card = document.getElementById('knockout-card');
+        if (!card) return null;
+        const cTop = card.offsetTop;
+        const cBottom = cTop + card.offsetHeight;
+        let aboveBottom = null;
+        let belowTop = null;
+        document.querySelectorAll('[data-work-row]').forEach((el) => {
+          if (el.classList.contains('is-knocked')) return;
+          const rTop = el.offsetTop;
+          const rBottom = rTop + el.offsetHeight;
+          if (rBottom <= cTop) {
+            aboveBottom = aboveBottom === null ? rBottom : Math.max(aboveBottom, rBottom);
+          } else if (rTop >= cBottom) {
+            belowTop = belowTop === null ? rTop : Math.min(belowTop, rTop);
+          }
+        });
+        if (aboveBottom === null || belowTop === null) return { skipped: true };
+        return { skipped: false, topGap: cTop - aboveBottom, bottomGap: belowTop - cBottom };
+      });
+      if (koCentering && !koCentering.skipped) {
+        assert.ok(
+          Math.abs(koCentering.topGap - koCentering.bottomGap) <= 2,
+          `Knockout Card must be centered between upper/lower rows (topGap=${koCentering.topGap}, bottomGap=${koCentering.bottomGap})`,
+        );
+      }
       await maybeShot(page, 'desktop-knockout');
 
       // Clicking outside Knockout Card must dismiss it and return all rows
@@ -460,6 +471,34 @@ async function main() {
       assert.ok(
         highlightOrder.indexOf('AutoCAD') < highlightOrder.indexOf('Microsoft Project'),
         `Expected AutoCAD before Microsoft Project, got: ${highlightOrder.join(', ')}`,
+      );
+      assert.ok(
+        highlightOrder.includes('WebGL · Vercel · Resend'),
+        `Expected "WebGL · Vercel · Resend" in highlights, got: ${highlightOrder.join(', ')}`,
+      );
+      assert.ok(
+        !highlightOrder.includes('Languages') && !highlightOrder.includes('Idiomas'),
+        `Highlight ribbons must not contain Languages/Idiomas, got: ${highlightOrder.join(', ')}`,
+      );
+      const langDetailsText = await page.locator('#quickies [data-cv-lang-details]').allTextContents();
+      assert.ok(
+        langDetailsText.some((t) => t.includes('Mother tongue')),
+        `Expected "Mother tongue" in languages details, got: ${langDetailsText.join(', ')}`,
+      );
+      assert.equal(
+        langDetailsText.some((t) => /mother language/i.test(t)),
+        false,
+        'Must not contain "Mother language"',
+      );
+      assert.equal(
+        await page.locator('#works-heading[data-magnetic]').count(),
+        1,
+        '01 // PROJECTS tag must have data-magnetic',
+      );
+      assert.equal(
+        await page.locator('#quickies [data-i18n="quickiesTag"][data-magnetic]').count(),
+        1,
+        '02 // GOODIES tag must have data-magnetic',
       );
       const expSerials = await page.locator('#quickies [data-cv-exp-idx] .stub-serial').allTextContents();
       assert.deepEqual(expSerials.map((s) => s.trim()), ['EXP·05', 'EXP·04', 'EXP·03', 'EXP·02', 'EXP·01'], 'Experience serials must count down from newest (05) to oldest (01)');

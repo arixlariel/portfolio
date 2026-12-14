@@ -13,7 +13,7 @@
     { "kind": "tech" },
     { "kind": "tech" },
     { "kind": "tech" },
-    { "kind": "soft" },
+    { "kind": "tech" },
     { "kind": "soft" },
     { "kind": "soft" },
     { "kind": "soft" },
@@ -35,7 +35,7 @@
         "IA",
         "AutoCAD",
         "Microsoft Project",
-        "Idiomas",
+        "WebGL · Vercel · Resend",
         "Permiso B",
         "Coche propio",
         "Don de gentes",
@@ -144,7 +144,7 @@
         "AI",
         "AutoCAD",
         "Microsoft Project",
-        "Languages",
+        "WebGL · Vercel · Resend",
         "Driver's License B",
         "Own Car",
         "People Person",
@@ -156,7 +156,7 @@
         {
           "name": "Spanish",
           "level": "Native",
-          "details": "Mother language",
+          "details": "Mother tongue",
           "percent": 100
         },
         {

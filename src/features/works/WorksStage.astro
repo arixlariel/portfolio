@@ -27,7 +27,7 @@ const serializedRepos = repos.map((repo, idx) => ({
 <section id="works" class="works-section" aria-labelledby="works-heading">
   <div class="studio-shell">
     <div class="works-head">
-      <h2 id="works-heading" class="section-tag">
+      <h2 id="works-heading" class="section-tag" data-magnetic>
         <span data-i18n="worksTag">01 // PROYECTOS</span>
       </h2>
     </div>
@@ -168,23 +168,9 @@ const serializedRepos = repos.map((repo, idx) => ({
   }
 
   .clay-row.is-knocked {
-    animation: ko-row-eject 0.56s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+    transform: translate3d(-118vw, 18px, 0) rotate(-7deg) !important;
+    opacity: 0;
     pointer-events: none;
-  }
-
-  @keyframes ko-row-eject {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-      opacity: 1;
-    }
-    18% {
-      transform: translate3d(14px, -3px, 0) scale(1.012) rotate(0.9deg);
-      opacity: 1;
-    }
-    100% {
-      transform: translate3d(-118vw, 20px, 0) scale(0.96) rotate(-7.5deg);
-      opacity: 0;
-    }
   }
 
   .clay-row.is-receded {
@@ -289,42 +275,17 @@ const serializedRepos = repos.map((repo, idx) => ({
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    transform-origin: 42% 54%;
-    transform: translate3d(115vw, 18px, 0) rotate(5deg) scale(0.92, 1.04);
+    transform: translate3d(115vw, 0, 0) rotate(3deg);
     will-change: transform, opacity;
     transition:
-      transform 0.34s cubic-bezier(0.4, 0, 1, 1),
-      opacity 0.24s ease;
+      transform 0.62s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.35s ease;
   }
 
   .knockout-card.is-open {
     opacity: 1;
     pointer-events: auto;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
-    animation: ko-card-slam 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  @keyframes ko-card-slam {
-    0% {
-      opacity: 0;
-      transform: translate3d(96vw, 18px, 0) rotate(5deg) scale(0.92, 1.04);
-    }
-    52% {
-      opacity: 1;
-      transform: translate3d(-16px, -6px, 0) rotate(-1.6deg) scale(0.985, 1.02);
-    }
-    74% {
-      opacity: 1;
-      transform: translate3d(5px, 3px, 0) rotate(0.6deg) scale(1.016, 0.982);
-    }
-    88% {
-      opacity: 1;
-      transform: translate3d(-2px, -1px, 0) rotate(-0.2deg) scale(0.997, 1.004);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
-    }
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
 
   .ko-topbar {
@@ -380,17 +341,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     overflow: hidden;
     background: #111114;
     box-shadow: 6px 6px 0 #111114;
-    opacity: 0;
-    transform: translate3d(0, -14px, 0) rotate(-2.4deg) scale(0.94);
-    transition:
-      transform 0.52s cubic-bezier(0.34, 1.48, 0.64, 1),
-      opacity 0.28s ease;
-  }
-
-  .knockout-card.is-open .ko-media {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    transition-delay: 95ms;
   }
 
   .ko-media img {
@@ -408,17 +358,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     line-height: 1.02;
     letter-spacing: -0.035em;
     margin: 0 0 14px;
-    opacity: 0;
-    transform: translate3d(18px, 0, 0);
-    transition:
-      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.26s ease;
-  }
-
-  .knockout-card.is-open .ko-title {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    transition-delay: 140ms;
   }
 
   .ko-desc {
@@ -426,17 +365,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     line-height: 1.65;
     color: #2A2A32;
     margin: 0 0 20px;
-    opacity: 0;
-    transform: translate3d(14px, 0, 0);
-    transition:
-      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.26s ease;
-  }
-
-  .knockout-card.is-open .ko-desc {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    transition-delay: 185ms;
   }
 
   .ko-stack {
@@ -444,17 +372,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 26px;
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.97);
-    transition:
-      transform 0.42s cubic-bezier(0.34, 1.4, 0.64, 1),
-      opacity 0.24s ease;
-  }
-
-  .knockout-card.is-open .ko-stack {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition-delay: 225ms;
   }
 
   .ko-stack :global(.ko-pill) {
@@ -481,40 +398,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.95);
-    transition:
-      transform 0.44s cubic-bezier(0.34, 1.45, 0.64, 1),
-      opacity 0.24s ease;
-  }
-
-  .knockout-card.is-open .ko-actions {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition-delay: 265ms;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .clay-row.is-knocked {
-      animation: none;
-      transform: translate3d(-118vw, 0, 0);
-      opacity: 0;
-    }
-    .knockout-card,
-    .knockout-card.is-open {
-      animation: none;
-      transition: opacity 0.15s ease;
-      transform: none;
-    }
-    .ko-media,
-    .ko-title,
-    .ko-desc,
-    .ko-stack,
-    .ko-actions {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
   }
 
   @media (max-width: 1100px) {
@@ -620,10 +503,37 @@ const serializedRepos = repos.map((repo, idx) => ({
       cardTop = Math.max(0, totalHeight - cardHeight);
     }
 
+    const pad = 14;
+    let aboveBottom: number | null = null;
+    let belowTop: number | null = null;
+
+    rows.forEach((row) => {
+      const rTop = row.offsetTop;
+      const rBottom = rTop + row.offsetHeight;
+      if (rBottom <= cardTop - pad) {
+        aboveBottom = aboveBottom === null ? rBottom : Math.max(aboveBottom, rBottom);
+      } else if (rTop >= cardTop + cardHeight + pad) {
+        belowTop = belowTop === null ? rTop : Math.min(belowTop, rTop);
+      }
+    });
+
+    if (aboveBottom !== null && belowTop !== null) {
+      cardTop = Math.round(aboveBottom + (belowTop - aboveBottom - cardHeight) / 2);
+    } else if (aboveBottom === null && belowTop !== null) {
+      const space = belowTop - cardHeight;
+      if (space > 0) {
+        cardTop = Math.min(24, Math.round(space * 0.5));
+      }
+    } else if (aboveBottom !== null && belowTop === null) {
+      const space = totalHeight - aboveBottom - cardHeight;
+      if (space > 0) {
+        cardTop = Math.round(aboveBottom + Math.max(20, space * 0.5));
+      }
+    }
+
     koCard.style.top = `${cardTop}px`;
     stage.style.minHeight = `${Math.max(totalHeight, cardTop + cardHeight + 16)}px`;
 
-    const pad = 14;
     const koTop = cardTop - pad;
     const koBottom = cardTop + cardHeight + pad;
 
@@ -645,8 +555,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     });
   }
 
-  let koQuakeTimer: number | undefined;
-
   function openKnockoutCard(idx: number) {
     const item = works[idx];
     const clickedRow = rows[idx];
@@ -662,22 +570,10 @@ const serializedRepos = repos.map((repo, idx) => ({
     requestAnimationFrame(() => {
       koCard.classList.add('is-open');
     });
-
-    if (koQuakeTimer !== undefined) window.clearTimeout(koQuakeTimer);
-    koQuakeTimer = window.setTimeout(() => {
-      koQuakeTimer = undefined;
-      window.dispatchEvent(
-        new CustomEvent('studio:chaos-quake', { detail: { intensity: 0.24, decay: 6.2 } }),
-      );
-    }, 180);
   }
 
   function closeKnockoutCard() {
     if (activeIndex === -1 || !koCard || !stage) return;
-    if (koQuakeTimer !== undefined) {
-      window.clearTimeout(koQuakeTimer);
-      koQuakeTimer = undefined;
-    }
     const triggerRow = rows[activeIndex];
     activeIndex = -1;
 
