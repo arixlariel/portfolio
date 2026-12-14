@@ -31,18 +31,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Chromium for live repository screenshots & E2E
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium for E2E verification
         run: npx playwright install --with-deps chromium
 
       - name: Type check
         run: npm run check
 
-      - name: Build Open Graph card, live screenshots, static Astro 5 site, and CV PDFs
+      - name: Build lightweight production bundle (OG card + static Astro 5 site)
         env:
           SITE_URL: ${{ vars.VERCEL_PRODUCTION_URL || 'https://arixlariel.vercel.app' }}
           BASE_PATH: "/"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run build
+        run: npm run build:vercel
 
       - name: Verify build output and Vercel serverless function
         run: |
