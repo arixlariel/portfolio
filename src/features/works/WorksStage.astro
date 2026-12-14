@@ -7,11 +7,13 @@ interface Props {
 
 const { repos } = Astro.props;
 
+const stripTrailingPeriod = (text: string) => text.trim().replace(/\.+$/, '');
+
 const serializedRepos = repos.map((repo, idx) => ({
   index: String(repos.length - idx).padStart(2, '0'),
   name: repo.name,
-  description: repo.description,
-  descriptionEs: repo.descriptionEs,
+  description: stripTrailingPeriod(repo.description || ''),
+  descriptionEs: stripTrailingPeriod(repo.descriptionEs || ''),
   htmlUrl: repo.htmlUrl,
   homepage: repo.homepage,
   thumbUrl: repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl,
@@ -53,10 +55,10 @@ const serializedRepos = repos.map((repo, idx) => ({
               <span
                 class="row-desc"
                 data-i18n={repo.description ? undefined : 'cardFallbackDesc'}
-                data-desc-en={repo.description || undefined}
-                data-desc-es={repo.descriptionEs || undefined}
+                data-desc-en={repo.description ? stripTrailingPeriod(repo.description) : undefined}
+                data-desc-es={repo.descriptionEs ? stripTrailingPeriod(repo.descriptionEs) : undefined}
               >
-                {repo.description || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.'}
+                {repo.description ? stripTrailingPeriod(repo.description) : 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub'}
               </span>
               <span class="row-meta">
                 <span class="row-arrow" aria-hidden="true">→</span>
@@ -220,10 +222,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     font-size: 0.92rem;
     line-height: 1.45;
     color: var(--ink-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .row-meta {
@@ -554,10 +552,22 @@ const serializedRepos = repos.map((repo, idx) => ({
   const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-row]'));
   let activeIndex = -1;
 
+  function stripTrailingPeriod(text: string): string {
+    return text.trim().replace(/\.+$/, '');
+  }
+
+  function withPreviewPeriod(text: string): string {
+    const clean = text.trim();
+    if (!clean) return clean;
+    return /[.!?]$/.test(clean) ? clean : `${clean}.`;
+  }
+
   function getRepoDesc(item: WorkItem, lang = getActiveLang()): string {
-    return lang === 'es'
-      ? item.descriptionEs || item.description || STUDIO_I18N[lang].cardFallbackDesc
-      : item.description || item.descriptionEs || STUDIO_I18N[lang].cardFallbackDesc;
+    const raw =
+      lang === 'es'
+        ? item.descriptionEs || item.description || STUDIO_I18N[lang].cardFallbackDesc
+        : item.description || item.descriptionEs || STUDIO_I18N[lang].cardFallbackDesc;
+    return withPreviewPeriod(raw);
   }
 
   function updateRowDescriptions(lang = getActiveLang()) {
@@ -567,7 +577,7 @@ const serializedRepos = repos.map((repo, idx) => ({
       const enDesc = descEl.getAttribute('data-desc-en');
       const esDesc = descEl.getAttribute('data-desc-es');
       if (!enDesc && !esDesc) return;
-      descEl.textContent = lang === 'es' ? esDesc || enDesc || '' : enDesc || esDesc || '';
+      descEl.textContent = stripTrailingPeriod(lang === 'es' ? esDesc || enDesc || '' : enDesc || esDesc || '');
     });
   }
 

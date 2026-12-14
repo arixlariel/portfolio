@@ -367,12 +367,32 @@ async function main() {
       assert.equal(rowDodging, '0', 'Psychedelic alien must NOT collide with project rows');
       await maybeShot(page, 'desktop-works');
 
+      const rowDescChecks = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll('[data-work-row] .row-desc')).map((el) => {
+          const text = (el.textContent || '').trim();
+          const esText = (el.getAttribute('data-desc-es') || '').trim();
+          return {
+            text,
+            esText,
+            clipped: el.scrollHeight > el.clientHeight + 1,
+          };
+        });
+      });
+      for (const item of rowDescChecks) {
+        assert.ok(!item.clipped, `Row description must fit completely without clamping: "${item.text.slice(0, 40)}"`);
+        assert.ok(!item.text.endsWith('.'), `Row description must not end with a period: "${item.text}"`);
+        assert.ok(!item.esText.includes('¡') && !item.esText.endsWith('.'), `ES row description must not contain ¡ or trailing period: "${item.esText}"`);
+      }
+
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
       const targetRow = page.locator('[data-work-row]').filter({ hasText: new RegExp(firstEmbedSlug, 'i') }).first();
       await targetRow.scrollIntoViewIfNeeded();
       await targetRow.click();
       await page.waitForSelector('#knockout-card.is-open', { timeout: 4000 });
       await page.waitForTimeout(350);
+
+      const koDescText = await page.locator('#ko-desc').innerText();
+      assert.ok(/[.!?]$/.test(koDescText.trim()), `Knockout preview description must end with punctuation: "${koDescText}"`);
 
       const knockedCount = await page.locator('[data-work-row].is-knocked').count();
       assert.ok(knockedCount >= 1, `Expected overlapping rows to be knocked out, got ${knockedCount}`);
