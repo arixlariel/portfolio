@@ -584,9 +584,9 @@ async function main() {
       assert.equal(chaosEffects.clayQuake, '1', 'Chaos button must shake WebGL2 3D clay sculpture');
       await maybeShot(page, 'desktop-quickies');
 
-      // Profile description must not end with a trailing period (ES)
-      const aboutEs = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
-      assert.ok(aboutEs.length > 20 && !aboutEs.endsWith('.'), `Profile description (ES) must not end with a period: ${aboutEs}`);
+      // Profile description must end with a period
+      const aboutText = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
+      assert.ok(aboutText.length > 20 && aboutText.endsWith('.'), `Profile description must end with a period: ${aboutText}`);
 
       // Wait for chaos quake animation to settle before measuring pinboard geometry
       await page.waitForFunction(
