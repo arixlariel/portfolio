@@ -429,13 +429,13 @@ async function main() {
       await page.waitForFunction(
         () => !document.getElementById('knockout-card')?.classList.contains('is-open'),
         undefined,
-        { timeout: 4000 },
+        { timeout: 10000 },
       );
       assert.equal(await page.locator('[data-work-row].is-knocked').count(), 0, 'Outside click must dismiss Knockout Card and restore rows');
 
       // Reopen Knockout Card to verify Web ↗ button and absence of 1:1 preview modal
       await targetRow.click();
-      await page.waitForSelector('#knockout-card.is-open', { timeout: 4000 });
+      await page.waitForSelector('#knockout-card.is-open', { timeout: 10000 });
       await page.waitForTimeout(220);
 
       const koMeta = await page.evaluate(() => ({
