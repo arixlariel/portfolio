@@ -346,23 +346,34 @@ function buildPortfolioOgCard({ username, displayName, repoCount, liveCount, lan
 async function main() {
   fs.mkdirSync(publicDir, { recursive: true });
 
-  const fonts = loadFonts();
   const summary = await fetchGitHubSummary();
   const avatarDataUri = await prepareAvatarAndFavicons(summary.avatarUrl);
+  const sharp = await loadSharp();
+  const outPath = path.join(publicDir, 'og.png');
+  const selfThumbPath = path.join(publicDir, 'thumbs', 'portfolio.webp');
 
+  if (sharp && fs.existsSync(selfThumbPath)) {
+    const pngBuffer = await sharp(selfThumbPath)
+      .resize(OG_WIDTH, OG_HEIGHT, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+      .png({ palette: true, quality: 92, compressionLevel: 9, effort: 9 })
+      .toBuffer();
+    fs.writeFileSync(outPath, pngBuffer);
+    console.log(`[og] Generado public/og.png desde portfolio.webp (${Math.round(pngBuffer.length / 1024)} KB) + favicons de avatar + avatar.webp`);
+    return;
+  }
+
+  const fonts = loadFonts();
   const vnode = buildPortfolioOgCard({ ...summary, avatarDataUri });
   const svg = await satori(vnode, { width: OG_WIDTH, height: OG_HEIGHT, fonts });
   const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: OG_WIDTH } });
   let pngBuffer = resvg.render().asPng();
 
-  const sharp = await loadSharp();
   if (sharp) {
     pngBuffer = await sharp(pngBuffer)
       .png({ palette: true, quality: 92, compressionLevel: 9, effort: 9 })
       .toBuffer();
   }
 
-  const outPath = path.join(publicDir, 'og.png');
   fs.writeFileSync(outPath, pngBuffer);
   console.log(`[og] Generado public/og.png (${Math.round(pngBuffer.length / 1024)} KB) + favicons de avatar + avatar.webp`);
 }

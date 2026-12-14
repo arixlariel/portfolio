@@ -14,7 +14,7 @@ export const siteConfig = {
   githubUserId: 252066933,
   username: 'arixlariel',
   displayName: 'Ariel Bustillo León',
-  title: 'Ariel Bustillo León',
+  title: 'Ariel Bustillo León | Interactive Portfolio',
   defaultBio: 'Ingeniería y plataformas web open source',
   description:
     'Portafolio interactivo de ingeniería y plataformas web open source de Ariel Bustillo León.',

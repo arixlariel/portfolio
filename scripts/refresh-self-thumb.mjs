@@ -21,6 +21,8 @@ const OUT_W = 1600;
 const OUT_H = 900;
 const OUT_SM_W = 800;
 const OUT_SM_H = 450;
+const OG_W = 1200;
+const OG_H = 630;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -97,7 +99,7 @@ async function main() {
     await page.waitForTimeout(900);
 
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
-    const [webpBuf, webpSmBuf] = await Promise.all([
+    const [webpBuf, webpSmBuf, ogPngBuf] = await Promise.all([
       sharp(pngBuf)
         .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
         .webp({ quality: 95, smartSubsample: false, effort: 6 })
@@ -106,6 +108,10 @@ async function main() {
         .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
         .webp({ quality: 92, smartSubsample: false, effort: 6 })
         .toBuffer(),
+      sharp(pngBuf)
+        .resize(OG_W, OG_H, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+        .png({ palette: true, quality: 92, compressionLevel: 9, effort: 9 })
+        .toBuffer(),
     ]);
 
     for (const dir of [distThumbsDir, publicThumbsDir]) {
@@ -113,8 +119,13 @@ async function main() {
       fs.writeFileSync(path.join(dir, 'portfolio.webp'), webpBuf);
       fs.writeFileSync(path.join(dir, 'portfolio-sm.webp'), webpSmBuf);
     }
+    for (const rootOut of [distDir, path.join(rootDir, 'public')]) {
+      fs.writeFileSync(path.join(rootOut, 'og.png'), ogPngBuf);
+    }
     await context.close();
-    console.log(`[self-thumb] OK (${VIEWPORT_W}x${VIEWPORT_H}) -> portfolio.webp (${Math.round(webpBuf.length / 1024)} KB)`);
+    console.log(
+      `[self-thumb] OK (${VIEWPORT_W}x${VIEWPORT_H}) -> portfolio.webp (${Math.round(webpBuf.length / 1024)} KB), og.png (${Math.round(ogPngBuf.length / 1024)} KB)`,
+    );
   } finally {
     if (browser) await browser.close();
     server.close();
