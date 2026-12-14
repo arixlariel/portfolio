@@ -45,7 +45,7 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
     margin: 0;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(3.2rem, 8.8vw, 9.2rem);
+    font-size: clamp(2.1rem, 8.8vw, 9.2rem);
     line-height: 0.94;
     letter-spacing: -0.045em;
     text-transform: uppercase;
@@ -53,6 +53,12 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
     flex-direction: column;
     gap: 0.16em;
     text-shadow: 0 2px 18px rgba(250, 249, 245, 0.72);
+  }
+
+  @media (max-width: 640px) {
+    .hero-title {
+      font-size: clamp(2.1rem, 11vw, 3.2rem);
+    }
   }
 
   .hero-title-accent {

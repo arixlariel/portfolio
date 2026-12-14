@@ -35,17 +35,33 @@ const initialCloneIndices = [0, 1, 2];
       </div>
 
       <div class="quickies-head-actions">
-        <button type="button" data-chaos-shuffle class="clay-btn chaos-btn" data-i18n="quickiesShuffle">
-          ⚡ Agitar caos
+        <button type="button" data-chaos-shuffle class="clay-btn chaos-btn">
+          <svg class="clay-btn-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+            <path
+              d="M9.4 1.5 3.6 8.8h4.2L6.6 14.5l5.8-7.3H8.2l1.2-5.7Z"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span data-i18n="quickiesShuffle">Agitar caos</span>
         </button>
         <button
           type="button"
           data-ribbons-toggle
-          class="clay-btn"
+          data-paused="false"
+          class="clay-btn ribbons-toggle-btn"
           aria-label="Pausar cintas en movimiento"
           title="Pausar cintas"
         >
-          ⏸
+          <svg class="clay-btn-icon icon-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <rect x="3.5" y="2.5" width="3.2" height="11" rx="1" />
+            <rect x="9.3" y="2.5" width="3.2" height="11" rx="1" />
+          </svg>
+          <svg class="clay-btn-icon icon-play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M4.2 2.7a.8.8 0 0 1 1.22-.68l7.9 4.8a.8.8 0 0 1 0 1.36l-7.9 4.8a.8.8 0 0 1-1.22-.68V2.7Z" />
+          </svg>
         </button>
       </div>
     </div>
@@ -385,6 +401,29 @@ const initialCloneIndices = [0, 1, 2];
 
   .chaos-btn {
     background: var(--accent);
+  }
+
+  .quickies-head-actions .clay-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .clay-btn-icon {
+    flex-shrink: 0;
+  }
+
+  .ribbons-toggle-btn .icon-play {
+    display: none;
+  }
+
+  .ribbons-toggle-btn[data-paused='true'] .icon-pause {
+    display: none;
+  }
+
+  .ribbons-toggle-btn[data-paused='true'] .icon-play {
+    display: block;
   }
 
   /* Counter-scrolling draggable infinite kinetic ribbons */
@@ -1213,7 +1252,7 @@ const initialCloneIndices = [0, 1, 2];
     const dict = STUDIO_I18N[getActiveLang()];
     const paused = ribbonsWrap.classList.contains('is-paused');
     const label = paused ? dict.quickiesPlayRibbons : dict.quickiesPauseRibbons;
-    ribbonsToggle.textContent = paused ? '▶' : '⏸';
+    ribbonsToggle.setAttribute('data-paused', paused ? 'true' : 'false');
     ribbonsToggle.setAttribute('aria-label', label);
     ribbonsToggle.setAttribute('title', label);
   }

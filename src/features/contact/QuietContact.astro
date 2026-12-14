@@ -474,6 +474,22 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   }
 
   @media (max-width: 720px) {
+    .quiet-foot {
+      gap: 12px 14px;
+    }
+    .quiet-foot a {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .quiet-foot .quiet-pdf-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      gap: 6px;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
     .quiet-sig {
       margin-left: 0;
       width: 100%;

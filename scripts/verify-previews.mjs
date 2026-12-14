@@ -854,11 +854,19 @@ async function main() {
         const brand = document.querySelector('.hud-brand')?.getBoundingClientRect();
         const lang = document.querySelector('[data-lang-toggle]')?.getBoundingClientRect();
         const cv = document.querySelector('.hud-cv-btn')?.getBoundingClientRect();
+        const heroAccent = document.querySelector('.hero-title-accent')?.getBoundingClientRect();
+        const chaosBtn = document.querySelector('[data-chaos-shuffle]');
+        const toggleBtn = document.querySelector('[data-ribbons-toggle]');
         return {
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           brand,
           lang,
           cv,
+          heroAccent,
+          chaosHasSvg: Boolean(chaosBtn?.querySelector('svg')),
+          chaosText: chaosBtn?.textContent?.trim() || '',
+          toggleHasSvg: Boolean(toggleBtn?.querySelector('svg')),
+          toggleText: toggleBtn?.textContent?.trim() || '',
           vw: window.innerWidth,
         };
       });
@@ -867,6 +875,14 @@ async function main() {
       assert.equal(Boolean(mobHud.cv), false, 'Mobile HUD must not render CV button');
       assert.ok(mobHud.brand.right < mobHud.lang.left, 'Mobile brand and ES/EN must not overlap');
       assert.ok(mobHud.lang.right <= mobHud.vw, 'Mobile ES/EN toggle must stay inside viewport');
+      assert.ok(
+        mobHud.heroAccent && mobHud.heroAccent.left >= 0 && mobHud.heroAccent.right <= mobHud.vw,
+        `Mobile BUSTILLO hero title must fit inside 390px viewport, got right=${mobHud.heroAccent?.right} vs vw=${mobHud.vw}`,
+      );
+      assert.equal(mobHud.chaosHasSvg, true, 'Chaos button must render custom SVG icon');
+      assert.equal(mobHud.chaosText.includes('⚡'), false, 'Chaos button must not contain ⚡ emoji');
+      assert.equal(mobHud.toggleHasSvg, true, 'Pause/play button must render custom SVG icon');
+      assert.equal(/[⏸▶]/.test(mobHud.toggleText), false, 'Pause/play button must not contain emoji characters');
       await maybeShot(page, 'mobile-hero');
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
       await page.waitForTimeout(260);
@@ -881,13 +897,23 @@ async function main() {
       const mobContact = await page.evaluate(() => {
         const form = document.getElementById('contact-form');
         const r = form?.getBoundingClientRect();
+        const footLinks = Array.from(document.querySelectorAll('.quiet-foot a')).map((el) => el.getBoundingClientRect());
+        const pdfBtn = document.querySelector('.quiet-pdf-btn')?.getBoundingClientRect();
         return {
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           inViewportX: r ? r.left >= 0 && r.right <= window.innerWidth + 1 : false,
+          footSameRow: Boolean(
+            footLinks.length >= 2 &&
+              pdfBtn &&
+              Math.abs(pdfBtn.top - footLinks[0].top) < 12 &&
+              Math.abs(pdfBtn.top - footLinks[1].top) < 12 &&
+              pdfBtn.right <= window.innerWidth,
+          ),
         };
       });
       assert.equal(mobContact.overflowX, false, 'Mobile 390px #contact must have zero horizontal overflow');
       assert.equal(mobContact.inViewportX, true, 'Mobile 390px #contact-form must stay inside viewport');
+      assert.equal(mobContact.footSameRow, true, 'Mobile 390px PDF button must sit on same row as GitHub and LinkedIn');
       await maybeShot(page, 'mobile-contact-quiet');
 
       assert.equal(pageErrors.length, 0, `Unexpected mobile pageerrors: ${pageErrors.join(' | ')}`);
