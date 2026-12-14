@@ -42,4 +42,4 @@
 - Promote `#psychedelic-cursor` via `popover="manual"` (`showPopover()` re-triggered on `<dialog[open]>`) so the alien stays in the top-layer above `CvDialog`.
 - Cache `:root` CSS variables (`--accent`, `--quiet-progress`) and `ResizeObserver` layout metrics in `ClayStage.astro`, cap WebGL2 DPR at `1.0`, and avoid triple raymarching on normal scroll to prevent 60fps style recalculation/layout thrashing.
 - Capture repo preview screenshots in `scripts/generate-repo-thumbs.mjs` at `deviceScaleFactor: 2` and downscale via Lanczos3 to `1280×720` (`quality: 88`) for crisp HiDPI rendering in Knockout Card.
-- Project list rows (`.row-desc`) must never use `-webkit-line-clamp` or trailing periods (and Spanish copy must avoid `¡`), while Knockout Card previews (`#ko-desc`) always enforce terminal punctuation (`.`, `!`, or `?`).
+- Project descriptions in both list rows (`.row-desc`) and Knockout Card previews (`#ko-desc`) must never use `-webkit-line-clamp` or trailing periods (and Spanish copy must avoid `¡`).

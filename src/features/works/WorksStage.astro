@@ -556,18 +556,12 @@ const serializedRepos = repos.map((repo, idx) => ({
     return text.trim().replace(/\.+$/, '');
   }
 
-  function withPreviewPeriod(text: string): string {
-    const clean = text.trim();
-    if (!clean) return clean;
-    return /[.!?]$/.test(clean) ? clean : `${clean}.`;
-  }
-
   function getRepoDesc(item: WorkItem, lang = getActiveLang()): string {
     const raw =
       lang === 'es'
         ? item.descriptionEs || item.description || STUDIO_I18N[lang].cardFallbackDesc
         : item.description || item.descriptionEs || STUDIO_I18N[lang].cardFallbackDesc;
-    return withPreviewPeriod(raw);
+    return stripTrailingPeriod(raw);
   }
 
   function updateRowDescriptions(lang = getActiveLang()) {

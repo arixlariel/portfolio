@@ -392,7 +392,7 @@ async function main() {
       await page.waitForTimeout(350);
 
       const koDescText = await page.locator('#ko-desc').innerText();
-      assert.ok(/[.!?]$/.test(koDescText.trim()), `Knockout preview description must end with punctuation: "${koDescText}"`);
+      assert.ok(!koDescText.trim().endsWith('.'), `Knockout preview description must not end with a period: "${koDescText}"`);
 
       const knockedCount = await page.locator('[data-work-row].is-knocked').count();
       assert.ok(knockedCount >= 1, `Expected overlapping rows to be knocked out, got ${knockedCount}`);
