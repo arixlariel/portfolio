@@ -309,10 +309,6 @@
     { passive: true },
   );
 
-  document.addEventListener('visibilitychange', () => {
-    running = !document.hidden;
-  });
-
   interface StudioScrollState {
     scroll: number;
     dark: number;
@@ -443,32 +439,61 @@
     }
   }
 
-  if (!gl || reducedMotion) {
-    window.addEventListener('scroll', () => syncThemeState(performance.now()), { passive: true });
-  }
-  syncThemeState(performance.now());
+  let rafId = 0;
+  let lastTickNow = performance.now();
 
-  const tick = (now: number) => {
-    requestAnimationFrame(tick);
-    if (!running) return;
+  const renderWebGL = (now: number, dt: number) => {
+    if (!gl || !canvas) return;
+    const smooth = reducedMotion ? 1 : 1 - Math.exp(-4.0 * dt);
+    cmx += (mx - cmx) * smooth;
+    cmy += (my - cmy) * smooth;
 
-    syncThemeState(now);
-
-    if (gl && canvas) {
-      cmx += (mx - cmx) * 0.06;
-      cmy += (my - cmy) * 0.06;
-
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, reducedMotion ? 0 : now * 0.001);
-      gl.uniform1f(uScroll, cScroll);
-      gl.uniform1f(uScrollVel, scrollVel);
-      gl.uniform1f(uDark, cDark);
-      gl.uniform2f(uMouse, cmx, cmy);
-      gl.uniform1f(uReduced, reducedMotion ? 1.0 : 0.0);
-      gl.uniform1f(uQuake, quakeEnergy);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, reducedMotion ? 0 : now * 0.001);
+    gl.uniform1f(uScroll, cScroll);
+    gl.uniform1f(uScrollVel, scrollVel);
+    gl.uniform1f(uDark, cDark);
+    gl.uniform2f(uMouse, cmx, cmy);
+    gl.uniform1f(uReduced, reducedMotion ? 1.0 : 0.0);
+    gl.uniform1f(uQuake, quakeEnergy);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
-  requestAnimationFrame(tick);
+  if (!gl || reducedMotion) {
+    const onStaticUpdate = () => {
+      const now = performance.now();
+      syncThemeState(now);
+      if (gl) renderWebGL(now, 0.016);
+    };
+    window.addEventListener('scroll', onStaticUpdate, { passive: true });
+    window.addEventListener('resize', onStaticUpdate, { passive: true });
+  }
+  syncThemeState(performance.now());
+  if (reducedMotion && gl) renderWebGL(performance.now(), 0.016);
+
+  const tick = (now: number) => {
+    if (!running || reducedMotion) {
+      rafId = 0;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTickNow) * 0.001));
+    lastTickNow = now;
+
+    syncThemeState(now);
+    if (gl && canvas) renderWebGL(now, dt);
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+    if (running && !reducedMotion && !rafId) {
+      lastTickNow = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  if (running && !reducedMotion) {
+    rafId = requestAnimationFrame(tick);
+  }
 </script>
