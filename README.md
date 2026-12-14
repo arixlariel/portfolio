@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/og.png" alt="Ariel Bustillo León — Studio Tactile Clay 3D Portfolio" width="100%" />
+<img src="public/thumbs/portfolio.webp" alt="Ariel Bustillo León — Studio Tactile Clay 3D Portfolio" width="100%" />
 
 # Portfolio — Ariel Bustillo León (`@arixlariel`)
 

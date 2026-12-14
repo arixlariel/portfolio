@@ -153,7 +153,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactTag: '03 // CONTACT',
     contactStatementLead: 'Less noise, ',
     contactStatementEm: 'more building',
-    contactStatementTail: ": one email and we're on.",
+    contactStatementTail: ": one email and\nwe're on.",
     contactEmailAria: `Copy email ${cvData.email}`,
     contactCopyHint: 'Click to copy',
     contactFormEmailLabel: 'Your email',
