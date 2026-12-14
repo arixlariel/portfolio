@@ -826,14 +826,13 @@
           targetY += (roamY - targetY) * roamAlpha;
         }
 
-        // Compute visual head size (larger across states + overdrive boost)
+        // Compute visual head size (consistent across button hovers; scales on dodge/press/overdrive)
         const headR =
           20 +
-          hoverStrength * 8.5 +
           dodgeStrength * 4.5 +
           pressBoost * 5.2 +
           superAmt * 6.5;
-        const baseOrbitR = 48 + Math.sin(t * 2.1) * 4.5 + hoverStrength * 5 + superAmt * 8;
+        const baseOrbitR = 48 + Math.sin(t * 2.1) * 4.5 + superAmt * 8;
         // Fixed physical collision clearance decoupled from dodge/startle inflation (prevents self-expanding bounce loops)
         const physClearance = 34;
         const hystClearance = physClearance + 8;
@@ -1104,7 +1103,7 @@
         // 1. Chromatic split ghost tentacle tail
         const splitOffset = Math.min(
           13,
-          2.8 + speed * 0.25 + hoverStrength * 2.5 + dodgeStrength * 2.5 + superAmt * 4,
+          2.8 + speed * 0.25 + dodgeStrength * 2.5 + superAmt * 4,
         );
         const tailLayers = [
           { col: pal.tailA, ox: -splitOffset, oy: -splitOffset * 0.45 },
@@ -1118,7 +1117,7 @@
             const p = trail[i];
             const ratio = 1 - i / TRAIL_LEN;
             const r =
-              (3.4 + ratio * (14.5 + hoverStrength * 5.5 + dodgeStrength * 3 + superAmt * 4)) *
+              (3.4 + ratio * (14.5 + dodgeStrength * 3 + superAmt * 4)) *
               (1 + pressBoost * 0.24);
             ctx.beginPath();
             ctx.arc(p.x + layer.ox * ratio, p.y + layer.oy * ratio, r, 0, Math.PI * 2);
@@ -1142,8 +1141,8 @@
           }
         }
 
-        // 3. Orbiting hypnotic satellite dots (hover / dodge / overdrive)
-        const satStrength = Math.max(hoverStrength, dodgeStrength, superAmt);
+        // 3. Orbiting hypnotic satellite dots (dodge / overdrive only)
+        const satStrength = Math.max(dodgeStrength, superAmt);
         if (satStrength > 0.05) {
           const orbitCount = superAmt > 0.3 ? 5 : 3;
           const satColors = [pal.tailB, pal.tailA, pal.tailC, pal.spark, pal.body];

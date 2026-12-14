@@ -207,7 +207,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
                                   {targetUrl.replace(/^https?:\/\//, '')}
                                 </a>
                                 <p class="print-project-desc print-project-desc-rich">
-                                  {repo.description || loc.printLabels.fallbackDesc}
+                                  {(lang === 'es' ? repo.descriptionEs || repo.description : repo.description || repo.descriptionEs) || loc.printLabels.fallbackDesc}
                                 </p>
                               </div>
 

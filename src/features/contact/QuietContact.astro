@@ -12,7 +12,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         </span>
 
         <p class="quiet-statement">
-          <span data-i18n="contactStatementLead">Menos ruido, </span><em data-i18n="contactStatementEm">más producto</em><span data-i18n="contactStatementTail">: escríbeme si quieres que construyamos algo juntos.</span>
+          <span data-i18n="contactStatementLead">Menos caos, </span><em data-i18n="contactStatementEm">más enfoque</em><span data-i18n="contactStatementTail">: mi bandeja está abierta.</span>
         </p>
 
         <div class="quiet-email-wrap">
@@ -313,11 +313,11 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     color: #FF94A8;
   }
 
-  .quiet-input:is(:user-invalid, .is-invalid) {
+  .quiet-input.is-invalid {
     border-bottom-color: #FF94A8;
   }
 
-  .quiet-input:is(:user-invalid, .is-invalid) + .quiet-error {
+  .quiet-input.is-invalid + .quiet-error {
     display: block;
   }
 
@@ -500,16 +500,10 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
       return el.validity.valid;
     };
 
-    const dirty = new WeakSet<HTMLInputElement | HTMLTextAreaElement>();
+    let hasSubmitted = false;
     for (const field of fields) {
-      field.addEventListener('blur', () => {
-        if (field.value.length > 0 || dirty.has(field)) {
-          dirty.add(field);
-          linkError(field, !isFieldValid(field));
-        }
-      });
       field.addEventListener('input', () => {
-        if (dirty.has(field) || field.classList.contains('is-invalid')) {
+        if (hasSubmitted || field.classList.contains('is-invalid')) {
           linkError(field, !isFieldValid(field));
         }
       });
@@ -522,11 +516,11 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      hasSubmitted = true;
       const dict = STUDIO_I18N[getActiveLang()];
 
       let firstInvalid: HTMLInputElement | HTMLTextAreaElement | null = null;
       for (const field of fields) {
-        dirty.add(field);
         const valid = isFieldValid(field);
         linkError(field, !valid);
         if (!valid && !firstInvalid) firstInvalid = field;
@@ -561,8 +555,8 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
 
         if (res.ok) {
           form.reset();
+          hasSubmitted = false;
           for (const field of fields) {
-            dirty.delete(field);
             linkError(field, false);
           }
           if (statusEl) {

@@ -11,6 +11,7 @@ const serializedRepos = repos.map((repo, idx) => ({
   index: String(repos.length - idx).padStart(2, '0'),
   name: repo.name,
   description: repo.description,
+  descriptionEs: repo.descriptionEs,
   htmlUrl: repo.htmlUrl,
   homepage: repo.homepage,
   thumbUrl: repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl,
@@ -49,7 +50,12 @@ const serializedRepos = repos.map((repo, idx) => ({
               <span class="row-title-wrap">
                 <span class="clay-name">{repo.name}</span>
               </span>
-              <span class="row-desc" data-i18n={repo.description ? undefined : 'cardFallbackDesc'}>
+              <span
+                class="row-desc"
+                data-i18n={repo.description ? undefined : 'cardFallbackDesc'}
+                data-desc-en={repo.description || undefined}
+                data-desc-es={repo.descriptionEs || undefined}
+              >
                 {repo.description || 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.'}
               </span>
               <span class="row-meta">
@@ -431,6 +437,7 @@ const serializedRepos = repos.map((repo, idx) => ({
     index: string;
     name: string;
     description: string;
+    descriptionEs: string;
     htmlUrl: string;
     homepage: string | null;
     thumbUrl: string;
@@ -457,11 +464,29 @@ const serializedRepos = repos.map((repo, idx) => ({
   const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-row]'));
   let activeIndex = -1;
 
+  function getRepoDesc(item: WorkItem, lang = getActiveLang()): string {
+    return lang === 'es'
+      ? item.descriptionEs || item.description || STUDIO_I18N[lang].cardFallbackDesc
+      : item.description || item.descriptionEs || STUDIO_I18N[lang].cardFallbackDesc;
+  }
+
+  function updateRowDescriptions(lang = getActiveLang()) {
+    rows.forEach((row) => {
+      const descEl = row.querySelector<HTMLElement>('.row-desc');
+      if (!descEl) return;
+      const enDesc = descEl.getAttribute('data-desc-en');
+      const esDesc = descEl.getAttribute('data-desc-es');
+      if (!enDesc && !esDesc) return;
+      descEl.textContent = lang === 'es' ? esDesc || enDesc || '' : enDesc || esDesc || '';
+    });
+  }
+
   function updateKnockoutContent(item: WorkItem) {
-    const dict = STUDIO_I18N[getActiveLang()];
+    const lang = getActiveLang();
+    const dict = STUDIO_I18N[lang];
     if (koIndex) koIndex.textContent = `${dict.koProjectPrefix} // ${item.index}`;
     if (koTitle) koTitle.textContent = item.name;
-    if (koDesc) koDesc.textContent = item.description || dict.cardFallbackDesc;
+    if (koDesc) koDesc.textContent = getRepoDesc(item, lang);
     if (koImg) {
       koImg.src = item.thumbUrl;
       koImg.alt = item.name;
@@ -639,7 +664,10 @@ const serializedRepos = repos.map((repo, idx) => ({
     }
   });
 
+  updateRowDescriptions(getActiveLang());
+
   window.addEventListener('studio:langchange', () => {
+    updateRowDescriptions(getActiveLang());
     if (activeIndex !== -1 && works[activeIndex]) {
       updateKnockoutContent(works[activeIndex]);
     }

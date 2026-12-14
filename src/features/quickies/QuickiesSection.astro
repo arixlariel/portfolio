@@ -5,20 +5,13 @@ import { withBase } from '@/config/site';
 const loc = cvData.locales.es;
 const highlightMeta = cvData.highlightMeta;
 
-const splitAt = Math.ceil(loc.highlights.length / 2);
-const ribbonA = loc.highlights.slice(0, splitAt).map((label, i) => ({
-  idx: i,
+const highlightItems = loc.highlights.map((label, idx) => ({
+  idx,
   label,
-  meta: highlightMeta[i] || { kind: 'tech' },
+  meta: highlightMeta[idx] || { kind: 'tech', ribbon: idx < 6 ? 'a' : 'b' },
 }));
-const ribbonB = loc.highlights.slice(splitAt).map((label, i) => {
-  const idx = splitAt + i;
-  return {
-    idx,
-    label,
-    meta: highlightMeta[idx] || { kind: 'tech' },
-  };
-});
+const ribbonA = highlightItems.filter((item) => item.meta.ribbon !== 'b');
+const ribbonB = highlightItems.filter((item) => item.meta.ribbon === 'b');
 
 const expRotations = ['-2.6deg', '2.1deg', '-1.8deg', '2.8deg', '-2.2deg'];
 const expTints = ['#FFFDF4', '#FFF6B8', '#E2FCD6', '#D8F8FF', '#FFE3F1'];
@@ -483,6 +476,14 @@ const initialCloneIndices = [0, 1, 2];
 
   .k-sticker-tech {
     background: #B8FF2C;
+  }
+
+  .k-sticker-webgl {
+    background: #D4BBFF;
+  }
+
+  .k-sticker-vercel {
+    background: #FF9F68;
   }
 
   .k-sticker-soft {

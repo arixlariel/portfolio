@@ -1,5 +1,6 @@
 import { getLanguageColor, siteConfig, withBase } from '@/config/site';
 import previewManifestRaw from '@/data/preview-manifest.json';
+import repoTranslationsRaw from '@/data/repo-translations.json';
 
 export type PreviewCapabilityMode = 'iframe' | 'blocked' | 'unavailable';
 
@@ -38,6 +39,7 @@ export interface PortfolioRepo {
   thumbAuroraUrl?: string;
   thumbAuroraSmallUrl?: string;
   description: string;
+  descriptionEs: string;
   htmlUrl: string;
   homepage: string | null;
   homepageHost: string | null;
@@ -148,6 +150,47 @@ export function isGitHubHostedWeb(url?: string | null): boolean {
   } catch {
     return false;
   }
+}
+
+interface RepoTranslationEntry {
+  source?: string;
+  en?: string;
+  es?: string;
+}
+
+const REPO_TRANSLATIONS: Record<string, RepoTranslationEntry> =
+  (repoTranslationsRaw as Record<string, RepoTranslationEntry>) || {};
+
+async function translateEnToEs(text: string): Promise<string> {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return '';
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(trimmed)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return trimmed;
+    const data = (await res.json()) as unknown;
+    const first = Array.isArray(data) ? data[0] : null;
+    const translated = Array.isArray(first)
+      ? first.map((seg) => (Array.isArray(seg) ? String(seg[0] || '') : '')).join('').trim()
+      : '';
+    return translated || trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
+async function resolveRepoDescriptions(
+  slug: string,
+  rawDesc: string,
+): Promise<{ en: string; es: string }> {
+  const clean = String(rawDesc || '').trim();
+  if (!clean) return { en: '', es: '' };
+  const cached = REPO_TRANSLATIONS[slug];
+  if (cached && cached.source === clean && cached.en && cached.es) {
+    return { en: cached.en, es: cached.es };
+  }
+  const es = await translateEnToEs(clean);
+  return { en: clean, es };
 }
 
 const PREVIEW_MANIFEST_ENTRIES: Record<string, PreviewManifestEntry> =
@@ -378,7 +421,8 @@ export async function fetchPortfolioData(): Promise<{
         thumbSmallUrl: withBase(`/thumbs/${slug}-sm.webp`),
         thumbAuroraUrl: undefined,
         thumbAuroraSmallUrl: undefined,
-        description: '',
+        description: REPO_TRANSLATIONS[slug]?.en || '',
+        descriptionEs: REPO_TRANSLATIONS[slug]?.es || '',
         htmlUrl: `${siteConfig.githubUrl}/${nameStr}`,
         homepage,
         homepageHost: formatHomepageHost(homepage),
@@ -419,6 +463,10 @@ export async function fetchPortfolioData(): Promise<{
       const pinnedOrder = pinnedOrderMap.get(nameStr.toLowerCase()) ?? -1;
       const pinned = pinnedOrder >= 0;
       const preview = resolveRepoPreview(nameStr, homepage, isSelfPortfolio);
+      const { en: description, es: descriptionEs } = await resolveRepoDescriptions(
+        slug,
+        String(r.description || ''),
+      );
       const nowIso = new Date().toISOString();
 
       return {
@@ -429,7 +477,8 @@ export async function fetchPortfolioData(): Promise<{
         thumbSmallUrl: withBase(`/thumbs/${slug}-sm.webp`),
         thumbAuroraUrl: undefined,
         thumbAuroraSmallUrl: undefined,
-        description: String(r.description || '').trim(),
+        description,
+        descriptionEs,
         htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${nameStr}`),
         homepage,
         homepageHost: formatHomepageHost(homepage),

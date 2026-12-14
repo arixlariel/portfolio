@@ -291,16 +291,12 @@ async function main() {
         return { brand, lang, cv, thumbBgEs, overflowX, vw: window.innerWidth };
       });
       assert.equal(hudMetrics.overflowX, false, 'Desktop must have zero horizontal overflow');
-      assert.ok(hudMetrics.lang && hudMetrics.cv && hudMetrics.brand, 'Expected all HUD controls to render');
+      assert.ok(hudMetrics.lang && hudMetrics.brand, 'Expected HUD brand and lang toggle to render');
+      assert.equal(Boolean(hudMetrics.cv), false, 'HUD must not render CV button');
       assert.ok(hudMetrics.lang.height >= 38, `Expected ES/EN height >= 38px, got ${hudMetrics.lang.height}`);
       assert.ok(hudMetrics.lang.width >= 96, `Expected ES/EN width >= 96px, got ${hudMetrics.lang.width}`);
-      assert.ok(
-        Math.abs(hudMetrics.lang.height - hudMetrics.cv.height) <= 2,
-        `Expected ES/EN height (${hudMetrics.lang.height}) to match CV height (${hudMetrics.cv.height})`,
-      );
       assert.ok(hudMetrics.brand.right < hudMetrics.lang.left, 'Brand and ES/EN controls must not overlap');
-      assert.ok(hudMetrics.lang.right < hudMetrics.cv.left, 'ES/EN and CV controls must not overlap');
-      assert.ok(hudMetrics.cv.right <= hudMetrics.vw, 'CV button must stay inside viewport');
+      assert.ok(hudMetrics.lang.right <= hudMetrics.vw, 'ES/EN toggle must stay inside viewport');
 
       // Toggle ES -> EN at top and capture + assert thumb color changes and liquid-glass brand DOM stays intact
       await page.locator('[data-lang-toggle]').click();
@@ -457,7 +453,7 @@ async function main() {
       );
       const midScrollColor = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.bodyColor || '');
       assert.notEqual(midScrollColor, orbitMetrics.bodyColor, 'Cursor colors must shift smoothly with scroll');
-      assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 13, 'Goodies must render all 13 highlights');
+      assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Goodies must render all 14 highlights');
       assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Goodies must render all 3 languages');
       assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Goodies must render all 5 experience items');
       assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Goodies must render all 5 education items');
@@ -473,8 +469,8 @@ async function main() {
         `Expected AutoCAD before Microsoft Project, got: ${highlightOrder.join(', ')}`,
       );
       assert.ok(
-        highlightOrder.includes('WebGL · Vercel · Resend'),
-        `Expected "WebGL · Vercel · Resend" in highlights, got: ${highlightOrder.join(', ')}`,
+        highlightOrder.includes('WebGL') && highlightOrder.includes('Vercel'),
+        `Expected "WebGL" and "Vercel" in highlights, got: ${highlightOrder.join(', ')}`,
       );
       assert.ok(
         !highlightOrder.includes('Languages') && !highlightOrder.includes('Idiomas'),
@@ -660,9 +656,28 @@ async function main() {
       assert.equal(/\d{4}/.test(footerSig), false, 'Footer signature must not contain a 4-digit year');
 
       // Contact statement copy + editorial inline contact form (required subject + /api/contact + mailto fallback)
+      assert.equal(await page.locator('.hud-actions .hud-cv-btn').count(), 0, 'HUD must not render CV button');
+      const ribbonCheck = await page.evaluate(() => {
+        const bStickers = Array.from(document.querySelectorAll('.ribbon-b [data-cv-highlight-idx]'));
+        const allLabels = Array.from(document.querySelectorAll('[data-cv-highlight-idx] [data-cv-highlight-label]')).map((el) => el.textContent?.trim());
+        const webgl = bStickers.find((el) => el.textContent?.trim() === 'WebGL');
+        const vercel = bStickers.find((el) => el.textContent?.trim() === 'Vercel');
+        return {
+          hasResend: allLabels.some((t) => /resend/i.test(t || '')),
+          hasWebglInB: Boolean(webgl),
+          hasVercelInB: Boolean(vercel),
+          webglBg: webgl ? getComputedStyle(webgl).backgroundColor : '',
+          vercelBg: vercel ? getComputedStyle(vercel).backgroundColor : '',
+        };
+      });
+      assert.equal(ribbonCheck.hasResend, false, 'Ribbons must not contain Resend');
+      assert.equal(ribbonCheck.hasWebglInB, true, 'Bottom ribbon (.ribbon-b) must contain WebGL');
+      assert.equal(ribbonCheck.hasVercelInB, true, 'Bottom ribbon (.ribbon-b) must contain Vercel');
+      assert.notEqual(ribbonCheck.webglBg, ribbonCheck.vercelBg, 'WebGL and Vercel pills must have distinct colors');
+
       const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEnInit.includes('Less noise, more product'),
+        contactStatementEnInit.includes('Less chaos, more focus') && contactStatementEnInit.includes('my inbox is open'),
         `Expected default EN contact statement, got: ${contactStatementEnInit}`,
       );
       const contactLayoutDesktop = await page.evaluate(() => {
@@ -699,6 +714,16 @@ async function main() {
           body: JSON.stringify({ ok: true }),
         });
       });
+
+      // 0) Typing and clearing email + blurring must NOT show validation errors before submit
+      await page.fill('#contact-email', 'abc');
+      await page.fill('#contact-email', '');
+      await page.locator('#contact-email').blur();
+      assert.equal(
+        await page.locator('#contact-email.is-invalid').count(),
+        0,
+        'Clearing email before submit must NOT show validation error',
+      );
 
       await page.fill('#contact-email', 'hello@example.com');
       await page.fill('#contact-message', 'Hola Ariel, quiero proponerte un proyecto web.');
@@ -767,9 +792,11 @@ async function main() {
       await page.waitForTimeout(180);
       const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEs.includes('Menos ruido, más producto'),
+        contactStatementEs.includes('Menos caos, más enfoque') && contactStatementEs.includes('mi bandeja está abierta'),
         `Expected updated ES contact statement, got: ${contactStatementEs}`,
       );
+      const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-desc').textContent())?.trim() || '';
+      assert.ok(firstRowDescEs.length > 0, 'Spanish repo description must be populated');
       const quickiesEsMetrics = await page.evaluate(() => {
         const heading = document.getElementById('quickies-heading')?.getBoundingClientRect();
         const actions = document.querySelector('.quickies-head-actions')?.getBoundingClientRect();
@@ -800,7 +827,7 @@ async function main() {
       assert.equal(topLayerAndSelect.cursorDisplay, 'block', 'Psychedelic cursor must stay visible above CV Dialog');
       assert.equal(topLayerAndSelect.bodyUserSelect, 'none', 'Studio text must be non-selectable (user-select: none)');
       assert.equal(topLayerAndSelect.inputUserSelect, 'text', 'Contact inputs must remain selectable');
-      assert.equal(await page.locator('#cv-dialog [data-cv-highlight-idx]').count(), 13, 'CV Dialog must render all 13 highlights');
+      assert.equal(await page.locator('#cv-dialog [data-cv-highlight-idx]').count(), 14, 'CV Dialog must render all 14 highlights');
       assert.equal(await page.locator('#cv-dialog [data-cv-lang-idx]').count(), 3, 'CV Dialog must render all 3 languages');
       await page.locator('[data-close-cv-dialog]').click();
       await page.waitForTimeout(220);
@@ -832,10 +859,10 @@ async function main() {
         };
       });
       assert.equal(mobHud.overflowX, false, 'Mobile 390px must have zero horizontal overflow');
-      assert.ok(mobHud.brand && mobHud.lang && mobHud.cv, 'Expected all mobile HUD buttons');
+      assert.ok(mobHud.brand && mobHud.lang, 'Expected mobile HUD brand and lang toggle');
+      assert.equal(Boolean(mobHud.cv), false, 'Mobile HUD must not render CV button');
       assert.ok(mobHud.brand.right < mobHud.lang.left, 'Mobile brand and ES/EN must not overlap');
-      assert.ok(mobHud.lang.right < mobHud.cv.left, 'Mobile ES/EN and CV must not overlap');
-      assert.ok(mobHud.cv.right <= mobHud.vw, 'Mobile CV button must stay inside viewport');
+      assert.ok(mobHud.lang.right <= mobHud.vw, 'Mobile ES/EN toggle must stay inside viewport');
       await maybeShot(page, 'mobile-hero');
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
       await page.waitForTimeout(260);
