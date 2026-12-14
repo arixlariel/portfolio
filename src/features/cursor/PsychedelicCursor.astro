@@ -218,6 +218,7 @@
         bottom: number;
         cx: number;
         cy: number;
+        cr: number;
       }
 
       const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn, .hud-brand';
@@ -259,10 +260,13 @@
       });
       window.addEventListener('scroll', () => { rectsDirty = true; }, { passive: true });
       window.addEventListener('resize', () => { rectsDirty = true; }, { passive: true });
+      document.addEventListener('pointerover', () => { rectsDirty = true; }, { passive: true });
+      document.addEventListener('transitionend', () => { rectsDirty = true; }, { passive: true });
 
       const refreshInteractiveRects = (now: number, force = false) => {
-        if (!force && !rectsDirty && now - lastRectRefresh < 650) return;
-        if (!force && now - lastRectRefresh < 120) return;
+        const minInterval = isVisible && !isRoaming ? 110 : 500;
+        if (!force && !rectsDirty && now - lastRectRefresh < minInterval) return;
+        if (!force && now - lastRectRefresh < 64) return;
         lastRectRefresh = now;
         rectsDirty = false;
         const openDialog = document.querySelector<HTMLDialogElement>('dialog[open]');
@@ -282,15 +286,51 @@
             bottom: r.bottom,
             cx: (r.left + r.right) * 0.5,
             cy: (r.top + r.bottom) * 0.5,
+            cr: Math.min(10, r.width * 0.35, r.height * 0.35),
           });
         }
         interactiveRects = list;
+      };
+
+      // Rounded-rectangle SDF helper for C1-smooth corner normals
+      const rectSdf = (px: number, py: number, r: AvoidRect) => {
+        const cr = r.cr;
+        const il = r.left + cr;
+        const ir = r.right - cr;
+        const it = r.top + cr;
+        const ib = r.bottom - cr;
+        const cx = Math.max(il, Math.min(px, ir));
+        const cy = Math.max(it, Math.min(py, ib));
+        const dx = px - cx;
+        const dy = py - cy;
+        const rawDist = Math.hypot(dx, dy);
+        if (rawDist > 0.001) {
+          const nx = dx / rawDist;
+          const ny = dy / rawDist;
+          return {
+            dist: rawDist - cr,
+            nx,
+            ny,
+            tx: cx + nx * cr,
+            ty: cy + ny * cr,
+          };
+        }
+        const dL = px - r.left;
+        const dR = r.right - px;
+        const dT = py - r.top;
+        const dB = r.bottom - py;
+        const m = Math.min(dL, dR, dT, dB);
+        if (m === dL) return { dist: -m, nx: -1, ny: 0, tx: r.left, ty: py };
+        if (m === dR) return { dist: -m, nx: 1, ny: 0, tx: r.right, ty: py };
+        if (m === dT) return { dist: -m, nx: 0, ny: -1, tx: px, ty: r.top };
+        return { dist: -m, nx: 0, ny: 1, tx: px, ty: r.bottom };
       };
 
       // Unified 2D Signed Distance Field over interactive buttons AND all 4 viewport borders
       const sampleObstacleField = (px: number, py: number, clearance: number) => {
         let minDist = Infinity;
         let totalOverlap = 0;
+        let nearCount = 0;
         let threatX = px;
         let threatY = py;
         let normX = 0;
@@ -298,41 +338,20 @@
         let hitKind: 'none' | 'button' | 'edge' = 'none';
 
         for (let i = 0; i < interactiveRects.length; i++) {
-          const r = interactiveRects[i];
-          const cx = Math.max(r.left, Math.min(px, r.right));
-          const cy = Math.max(r.top, Math.min(py, r.bottom));
-          let dx = px - cx;
-          let dy = py - cy;
-          let dist = Math.hypot(dx, dy);
-          let nx = 0;
-          let ny = 0;
-
-          if (dist < 0.001) {
-            const dL = px - r.left;
-            const dR = r.right - px;
-            const dT = py - r.top;
-            const dB = r.bottom - py;
-            const m = Math.min(dL, dR, dT, dB);
-            dist = -m;
-            if (m === dL) nx = -1;
-            else if (m === dR) nx = 1;
-            else if (m === dT) ny = -1;
-            else ny = 1;
-          } else {
-            nx = dx / dist;
-            ny = dy / dist;
+          const s = rectSdf(px, py, interactiveRects[i]);
+          if (s.dist < clearance + 14) {
+            nearCount += 1;
           }
-
-          if (dist < clearance) {
-            totalOverlap += clearance - dist;
+          if (s.dist < clearance) {
+            totalOverlap += clearance - s.dist;
           }
-          if (dist < minDist) {
-            minDist = dist;
-            threatX = cx;
-            threatY = cy;
-            normX = nx;
-            normY = ny;
-            hitKind = dist < clearance ? 'button' : hitKind;
+          if (s.dist < minDist) {
+            minDist = s.dist;
+            threatX = s.tx;
+            threatY = s.ty;
+            normX = s.nx;
+            normY = s.ny;
+            hitKind = s.dist < clearance ? 'button' : hitKind;
           }
         }
 
@@ -346,6 +365,9 @@
         ];
         for (let wi = 0; wi < walls.length; wi++) {
           const [wDist, wnx, wny, wtx, wty] = walls[wi];
+          if (wDist < clearance + 10) {
+            nearCount += 1;
+          }
           if (wDist < clearance) {
             totalOverlap += clearance - wDist;
           }
@@ -363,6 +385,7 @@
           minDist,
           overlap: Math.max(0, clearance - minDist),
           totalOverlap,
+          nearCount,
           threatX,
           threatY,
           normX,
@@ -371,7 +394,7 @@
         };
       };
 
-      // Iterative projection against buttons + viewport borders so chained obstacles push cleanly without jitter
+      // Iterative projection against rounded buttons + viewport borders
       const pushOutOfObstacles = (x: number, y: number, clearance: number) => {
         let px = x;
         let py = y;
@@ -382,52 +405,22 @@
         let threatY = y;
         let minThreatDist = Infinity;
 
-        for (let pass = 0; pass < 4; pass++) {
+        for (let pass = 0; pass < 5; pass++) {
           let moved = false;
           for (let i = 0; i < interactiveRects.length; i++) {
-            const r = interactiveRects[i];
-            const cx = Math.max(r.left, Math.min(px, r.right));
-            const cy = Math.max(r.top, Math.min(py, r.bottom));
-            let dx = px - cx;
-            let dy = py - cy;
-            let dist = Math.hypot(dx, dy);
-
-            if (dist < clearance) {
+            const s = rectSdf(px, py, interactiveRects[i]);
+            if (s.dist < clearance) {
               hit = true;
-              if (dist < minThreatDist) {
-                minThreatDist = dist;
-                threatX = cx;
-                threatY = cy;
+              if (s.dist < minThreatDist) {
+                minThreatDist = s.dist;
+                threatX = s.tx;
+                threatY = s.ty;
               }
-              if (dist < 0.001) {
-                const dL = px - r.left;
-                const dR = r.right - px;
-                const dT = py - r.top;
-                const dB = r.bottom - py;
-                const m = Math.min(dL, dR, dT, dB);
-                if (m === dL) {
-                  dx = -1;
-                  dy = 0;
-                } else if (m === dR) {
-                  dx = 1;
-                  dy = 0;
-                } else if (m === dT) {
-                  dx = 0;
-                  dy = -1;
-                } else {
-                  dx = 0;
-                  dy = 1;
-                }
-                dist = 0;
-              } else {
-                dx /= dist;
-                dy /= dist;
-              }
-              const push = clearance - dist + 0.5;
-              px += dx * push;
-              py += dy * push;
-              normX += dx;
-              normY += dy;
+              const push = clearance - s.dist + 0.4;
+              px += s.nx * push;
+              py += s.ny * push;
+              normX += s.nx;
+              normY += s.ny;
               moved = true;
             }
           }
@@ -496,8 +489,8 @@
         baseR: number,
         clearance: number,
       ) => {
-        const candidateRadii = [baseR, baseR + 24, baseR + 52, baseR + 86, baseR + 124];
-        const angleSteps = 28;
+        const candidateRadii = [baseR, baseR + 28, baseR + 60, baseR + 98, baseR + 140, baseR + 184];
+        const angleSteps = 36;
         let bestScore = Infinity;
         let bestX = Math.max(clearance, Math.min(width - clearance, anchorX + Math.cos(prefAngle) * baseR));
         let bestY = Math.max(clearance, Math.min(height - clearance, anchorY + Math.sin(prefAngle) * baseR));
@@ -512,13 +505,14 @@
             const cy = anchorY + Math.sin(a) * rad;
             const ev = sampleObstacleField(cx, cy, clearance);
             const angDist = Math.abs(shortestAngleDiff(prefAngle, a));
-            const score = ev.totalOverlap * 180 + angDist * 14 + (rad - baseR) * 0.55;
+            const pinchPenalty = ev.nearCount >= 2 ? (ev.nearCount - 1) * 900 : 0;
+            const score = ev.totalOverlap * 240 + pinchPenalty + angDist * 14 + (rad - baseR) * 0.5;
             if (score < bestScore) {
               bestScore = score;
               bestX = cx;
               bestY = cy;
               bestAngle = a;
-              if (ev.totalOverlap === 0) foundClear = true;
+              if (ev.totalOverlap === 0 && ev.nearCount <= 1) foundClear = true;
             }
           }
           if (foundClear && ri >= 1) break;
@@ -1109,7 +1103,7 @@
         goalX = safeGoal.x;
         goalY = safeGoal.y;
 
-        // 2. Sub-stepped obstacle-wrapping steering around buttons and screen borders
+        // 2. Smooth tangential obstacle-wrapping ("rodeo") around rounded buttons & borders
         const prevX = trail[0].x;
         const prevY = trail[0].y;
         let hxPos = prevX;
@@ -1134,44 +1128,60 @@
             const uy = rdy / rDist;
             const moveLen = Math.min(stepLen, rDist);
 
-            const propX = hxPos + ux * moveLen;
-            const propY = hyPos + uy * moveLen;
-            const resolved = pushOutOfObstacles(propX, propY, physClearance);
+            // Look ahead slightly along the desired path for smooth preemptive steering
+            const lookDist = Math.min(rDist, 18);
+            const ahead = sampleObstacleField(hxPos + ux * lookDist, hyPos + uy * lookDist, physClearance + 8);
+            const current = sampleObstacleField(hxPos, hyPos, physClearance + 8);
 
-            if (!resolved.hit) {
-              hxPos = resolved.x;
-              hyPos = resolved.y;
-            } else {
+            let steerX = ux;
+            let steerY = uy;
+
+            if (current.nearCount >= 2 && current.overlap > 0) {
+              // Pinched between two buttons: steer out toward the nearest wide-open pocket
+              const escape = findClearPocket(hxPos, hyPos, Math.atan2(uy, ux), baseOrbitR + 18, hystClearance);
+              const edx = escape.x - hxPos;
+              const edy = escape.y - hyPos;
+              const eLen = Math.hypot(edx, edy);
+              if (eLen > 0.5) {
+                steerX = edx / eLen;
+                steerY = edy / eLen;
+              }
               pathWrapping = true;
-              threatLookX = resolved.threatX;
-              threatLookY = resolved.threatY;
-              const t1x = -resolved.normY;
-              const t1y = resolved.normX;
-              const t2x = resolved.normY;
-              const t2y = -resolved.normX;
-              const dot1 = t1x * ux + t1y * uy;
-              const dot2 = t2x * ux + t2y * uy;
+              threatLookX = current.threatX;
+              threatLookY = current.threatY;
+            } else if (ahead.overlap > 0 || current.overlap > 0) {
+              const obs = current.overlap > ahead.overlap ? current : ahead;
+              pathWrapping = true;
+              threatLookX = obs.threatX;
+              threatLookY = obs.threatY;
 
-              const canFlipSide = !wasWrapping && now - steerClearSince > 180;
-              const bias = canFlipSide ? 0.24 : 0.65;
-              const score1 = dot1 + (steerSide === 1 ? bias : 0);
-              const score2 = dot2 + (steerSide === -1 ? bias : 0);
-              let tx = t1x;
-              let ty = t1y;
-              if (score2 > score1) {
-                steerSide = -1;
-                tx = t2x;
-                ty = t2y;
-              } else {
-                steerSide = 1;
+              const t1x = -obs.normY;
+              const t1y = obs.normX;
+              const t2x = obs.normY;
+              const t2y = -obs.normX;
+
+              // Lock wrap direction when entering an obstacle so we never flip mid-rodeo
+              if (!wasWrapping && now - steerClearSince > 150) {
+                const d1 = t1x * ux + t1y * uy;
+                const d2 = t2x * ux + t2y * uy;
+                steerSide = d2 > d1 + 0.04 ? -1 : 1;
               }
 
-              const slideX = resolved.x + tx * moveLen * 0.92;
-              const slideY = resolved.y + ty * moveLen * 0.92;
-              const afterSlide = pushOutOfObstacles(slideX, slideY, physClearance);
-              hxPos = afterSlide.x;
-              hyPos = afterSlide.y;
+              const tx = steerSide === 1 ? t1x : t2x;
+              const ty = steerSide === 1 ? t1y : t2y;
+              const repelWeight = Math.min(0.65, obs.overlap / physClearance + 0.16);
+              const sx = tx + obs.normX * repelWeight;
+              const sy = ty + obs.normY * repelWeight;
+              const sLen = Math.hypot(sx, sy);
+              if (sLen > 0.001) {
+                steerX = sx / sLen;
+                steerY = sy / sLen;
+              }
             }
+
+            const resolved = pushOutOfObstacles(hxPos + steerX * moveLen, hyPos + steerY * moveLen, physClearance);
+            hxPos = resolved.x;
+            hyPos = resolved.y;
           }
         }
 

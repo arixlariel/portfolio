@@ -17,7 +17,6 @@ export interface StudioDictionary {
   koProjectPrefix: string;
   koOpenWeb: string;
   koOpenRepo: string;
-  koPreviewBtn: string;
   cardFallbackDesc: string;
   quickiesTag: string;
   quickiesTitle: string;
@@ -56,16 +55,6 @@ export interface StudioDictionary {
   cvDialogDownload: string;
   cvDialogPrint: string;
   cvDialogCloseAria: string;
-  previewDesktop: string;
-  previewMobile: string;
-  previewOpenTab: string;
-  previewCloseAria: string;
-  previewReloadAria: string;
-  previewLoading: string;
-  previewSlowHint: string;
-  previewErrorTitle: string;
-  previewErrorDesc: string;
-  previewRetry: string;
   toastEmailCopied: string;
   toastLangSwitched: string;
   cvLocation: string;
@@ -80,7 +69,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
   es: {
     hudNavAria: 'Navegación principal',
     brandLabel: 'arixlariel',
-    langToggleAria: 'ES / EN — Cambiar idioma',
+    langToggleAria: 'EN / ES — Cambiar idioma',
     langToggleTitle: 'Cambiar idioma',
     cvBtn: 'CV',
     cvBtnAria: 'Abrir dossier CV',
@@ -88,9 +77,8 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     worksTag: '01 // PROYECTOS',
     koBack: '← Volver',
     koProjectPrefix: 'PROYECTO',
-    koOpenWeb: 'Abrir Web ↗',
+    koOpenWeb: 'Web ↗',
     koOpenRepo: 'Repositorio ↗',
-    koPreviewBtn: 'Vista previa 1:1',
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub.',
     quickiesTag: '02 // GOODIES',
     quickiesTitle: 'Sobre mí, sin rodeos.',
@@ -129,17 +117,6 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     cvDialogDownload: 'PDF',
     cvDialogPrint: 'Imprimir',
     cvDialogCloseAria: 'Cerrar dossier CV',
-    previewDesktop: 'Desktop',
-    previewMobile: 'Mobile 390px',
-    previewOpenTab: 'Abrir en pestaña nueva',
-    previewCloseAria: 'Cerrar vista previa',
-    previewReloadAria: 'Recargar vista previa',
-    previewLoading: 'Cargando vista previa interactiva…',
-    previewSlowHint: 'La carga está tardando más de lo habitual.',
-    previewErrorTitle: 'No se pudo cargar la vista previa interactiva',
-    previewErrorDesc:
-      'El sitio tardó demasiado en responder, estás sin conexión o su servidor restringe la inserción.',
-    previewRetry: 'Reintentar',
     toastEmailCopied: 'Correo copiado al portapapeles',
     toastLangSwitched: 'Idioma cambiado a Español',
     cvLocation: cvData.locales.es.location,
@@ -152,7 +129,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
   en: {
     hudNavAria: 'Main navigation',
     brandLabel: 'arixlariel',
-    langToggleAria: 'ES / EN — Switch language',
+    langToggleAria: 'EN / ES — Switch language',
     langToggleTitle: 'Switch language',
     cvBtn: 'CV',
     cvBtnAria: 'Open CV dossier',
@@ -160,9 +137,8 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     worksTag: '01 // PROJECTS',
     koBack: '← Back',
     koProjectPrefix: 'PROJECT',
-    koOpenWeb: 'Open Web ↗',
+    koOpenWeb: 'Web ↗',
     koOpenRepo: 'Repository ↗',
-    koPreviewBtn: 'Live Preview 1:1',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub.',
     quickiesTag: '02 // GOODIES',
     quickiesTitle: 'About me, fast.',
@@ -201,17 +177,6 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     cvDialogDownload: 'PDF',
     cvDialogPrint: 'Print',
     cvDialogCloseAria: 'Close CV dossier',
-    previewDesktop: 'Desktop',
-    previewMobile: 'Mobile 390px',
-    previewOpenTab: 'Open in new tab',
-    previewCloseAria: 'Close preview',
-    previewReloadAria: 'Reload preview',
-    previewLoading: 'Loading interactive preview…',
-    previewSlowHint: 'Loading is taking longer than usual.',
-    previewErrorTitle: 'Could not load interactive preview',
-    previewErrorDesc:
-      'The site took too long to respond, you are offline, or its server restricts embedding.',
-    previewRetry: 'Retry',
     toastEmailCopied: 'Email copied to clipboard',
     toastLangSwitched: 'Language switched to English',
     cvLocation: cvData.locales.en.location,

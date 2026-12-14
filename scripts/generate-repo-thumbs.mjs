@@ -28,10 +28,10 @@ const GITHUB_USER_ID = 252066933;
 const FALLBACK_USERNAME = 'arixlariel';
 const VIEWPORT_W = 1440;
 const VIEWPORT_H = 810;
-const OUT_W = 640;
-const OUT_H = 360;
-const OUT_SM_W = 320;
-const OUT_SM_H = 180;
+const OUT_W = 1280;
+const OUT_H = 720;
+const OUT_SM_W = 640;
+const OUT_SM_H = 360;
 const CONCURRENCY = 4;
 
 const LANGUAGE_COLORS = {
@@ -430,7 +430,7 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedThem
   const sharp = await loadSharp();
   const context = await browser.newContext({
     viewport: { width: VIEWPORT_W, height: VIEWPORT_H },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
     colorScheme: 'dark',
     locale: 'es-ES',
     ignoreHTTPSErrors: true,
@@ -456,12 +456,12 @@ async function captureWebScreenshot(browser, url, outPath, outSmPath, forcedThem
     const pngBuf = await page.screenshot({ type: 'png', fullPage: false });
     const [webpBuf, webpSmBuf] = await Promise.all([
       sharp(pngBuf)
-        .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top' })
-        .webp({ quality: 75, effort: 6 })
+        .resize(OUT_W, OUT_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
+        .webp({ quality: 88, effort: 6 })
         .toBuffer(),
       sharp(pngBuf)
-        .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top' })
-        .webp({ quality: 74, effort: 6 })
+        .resize(OUT_SM_W, OUT_SM_H, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
+        .webp({ quality: 84, effort: 6 })
         .toBuffer(),
     ]);
 

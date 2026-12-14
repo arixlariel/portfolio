@@ -21,7 +21,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     percent: Math.round(l.percent),
     color: l.color,
   })),
-  preview: repo.preview,
 }));
 ---
 
@@ -86,20 +85,8 @@ const serializedRepos = repos.map((repo, idx) => ({
                 class="clay-btn clay-btn-primary"
                 data-i18n="koOpenWeb"
               >
-                Abrir Web ↗
+                Web ↗
               </a>
-              <button
-                id="ko-preview"
-                type="button"
-                class="clay-btn clay-btn-dark"
-                data-preview-btn
-                data-preview-name=""
-                data-preview-url=""
-                data-preview-thumb=""
-                hidden
-              >
-                <span data-i18n="koPreviewBtn">Vista previa 1:1</span>
-              </button>
               <a
                 id="ko-repo"
                 href="#"
@@ -450,12 +437,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     isSelfPortfolio: boolean;
     stars: number;
     languages: Array<{ name: string; percent: number; color: string }>;
-    preview: {
-      available: boolean;
-      mode: string;
-      url: string | null;
-      minHeight?: number;
-    };
   }
 
   const dataEl = document.getElementById('works-data');
@@ -469,7 +450,6 @@ const serializedRepos = repos.map((repo, idx) => ({
   const koStack = document.getElementById('ko-stack');
   const koWeb = document.getElementById('ko-web') as HTMLAnchorElement | null;
   const koRepo = document.getElementById('ko-repo') as HTMLAnchorElement | null;
-  const koPreview = document.getElementById('ko-preview') as HTMLButtonElement | null;
   const hoverPreview = document.getElementById('clay-preview');
   const hoverPreviewImg = document.getElementById('clay-preview-img') as HTMLImageElement | null;
 
@@ -509,21 +489,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     }
     if (koRepo) {
       koRepo.href = item.htmlUrl;
-    }
-    if (koPreview) {
-      if (item.preview?.available && item.preview.url) {
-        koPreview.hidden = false;
-        koPreview.setAttribute('data-preview-name', item.name);
-        koPreview.setAttribute('data-preview-url', item.preview.url);
-        koPreview.setAttribute('data-preview-thumb', item.thumbUrl);
-        if (item.preview.minHeight) {
-          koPreview.setAttribute('data-preview-min-height', String(item.preview.minHeight));
-        } else {
-          koPreview.removeAttribute('data-preview-min-height');
-        }
-      } else {
-        koPreview.hidden = true;
-      }
     }
   }
 
@@ -629,8 +594,7 @@ const serializedRepos = repos.map((repo, idx) => ({
   document.addEventListener('click', (e) => {
     if (
       activeIndex === -1 ||
-      document.querySelector('dialog[open]') ||
-      document.documentElement.classList.contains('is-preview-open')
+      document.querySelector('dialog[open]')
     ) {
       return;
     }
@@ -643,7 +607,7 @@ const serializedRepos = repos.map((repo, idx) => ({
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && activeIndex !== -1 && !document.documentElement.classList.contains('is-preview-open')) {
+    if (e.key === 'Escape' && activeIndex !== -1 && !document.querySelector('dialog[open]')) {
       closeKnockoutCard();
     }
   });

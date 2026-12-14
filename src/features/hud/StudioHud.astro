@@ -35,13 +35,13 @@
       data-lang-toggle
       data-i18n-aria="langToggleAria"
       data-i18n-title="langToggleTitle"
-      aria-label="ES / EN — Cambiar idioma"
-      title="Cambiar idioma"
+      aria-label="EN / ES — Switch language"
+      title="Switch language"
       class="clay-btn hud-btn lang-slider"
     >
       <span class="lang-slider-thumb" aria-hidden="true"></span>
-      <span class="lang-slider-opt" data-lang-opt="es">ES</span>
       <span class="lang-slider-opt" data-lang-opt="en">EN</span>
+      <span class="lang-slider-opt" data-lang-opt="es">ES</span>
     </button>
     <button
       type="button"
@@ -323,7 +323,7 @@
     letter-spacing: 0.04em;
   }
 
-  /* Properly proportioned ES / EN Switch with side-dependent thumb colors */
+  /* Properly proportioned EN / ES Switch with side-dependent thumb colors */
   .lang-slider {
     position: relative;
     display: grid;
@@ -349,7 +349,7 @@
     width: calc(50% - 3px);
     border-radius: 999px;
     border: 1.5px solid #111114;
-    background: #ffd600;
+    background: #1e4bff;
     transform: translateX(0);
     transition:
       transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -357,14 +357,14 @@
       border-color 0.28s ease;
   }
 
-  :global(html[data-lang='es']) .lang-slider-thumb {
+  :global(html[data-lang='en']) .lang-slider-thumb {
     transform: translateX(0);
-    background: #ffd600;
+    background: #1e4bff;
   }
 
-  :global(html[data-lang='en']) .lang-slider-thumb {
+  :global(html[data-lang='es']) .lang-slider-thumb {
     transform: translateX(100%);
-    background: #1e4bff;
+    background: #ffd600;
   }
 
   .lang-slider-opt {
@@ -410,14 +410,16 @@
     color: rgba(244, 244, 246, 0.84);
   }
 
-  :global(html[data-lang='es'] body.is-quiet) .lang-slider-thumb {
-    background: #ffe066;
-    border-color: rgba(255, 224, 102, 0.9);
-  }
-
   :global(html[data-lang='en'] body.is-quiet) .lang-slider-thumb {
+    transform: translateX(0);
     background: #255bff;
     border-color: rgba(140, 178, 255, 0.65);
+  }
+
+  :global(html[data-lang='es'] body.is-quiet) .lang-slider-thumb {
+    transform: translateX(100%);
+    background: #ffe066;
+    border-color: rgba(255, 224, 102, 0.9);
   }
 
   :global(html[data-lang='es'] body.is-quiet) .lang-slider-opt[data-lang-opt='es'] {
