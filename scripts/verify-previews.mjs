@@ -691,7 +691,7 @@ async function main() {
 
       const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEnInit.includes('Less chaos, more focus: my inbox is open.') && !contactStatementEnInit.includes('Say hi!'),
+        contactStatementEnInit.includes("Less noise, more building: one email and we're on.") && !contactStatementEnInit.includes('Say hi!'),
         `Expected default EN contact statement without Say hi!, got: ${contactStatementEnInit}`,
       );
       const contactLayoutDesktop = await page.evaluate(() => {
@@ -806,7 +806,7 @@ async function main() {
       await page.waitForTimeout(180);
       const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEs.includes('Menos caos, más enfoque: mi bandeja está abierta.') && !contactStatementEs.includes('¡Di hola!'),
+        contactStatementEs.includes('Menos ruido, más proyectos: un correo y empezamos.') && !contactStatementEs.includes('¡Di hola!'),
         `Expected updated ES contact statement without ¡Di hola!, got: ${contactStatementEs}`,
       );
       const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-desc').textContent())?.trim() || '';
