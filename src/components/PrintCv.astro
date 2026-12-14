@@ -38,7 +38,6 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
                     <span class="print-greeting">{loc.printLabels.greeting}</span>
                     <span class="print-name-gradient">{cvData.fullName}</span>
                   </h1>
-                  <p class="print-degree">{loc.subtitle}</p>
                   <p class="print-location">{loc.location}</p>
                 </div>
               </div>
@@ -90,7 +89,7 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
               </div>
             </section>
 
-            <!-- 03 // Educación y Certificaciones -->
+            <!-- 03 // Educación -->
             <section class="print-card print-card-compact">
               <div class="print-section-head">
                 <span class="print-section-pill">
@@ -355,8 +354,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
 
     .print-header-left {
       display: flex;
-      align-items: flex-start;
-      gap: 3.4mm;
+      align-items: center;
+      gap: 3.6mm;
       min-width: 0;
     }
 
@@ -370,6 +369,9 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
     }
 
     .print-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 1.3mm;
       min-width: 0;
     }
 
@@ -377,8 +379,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
       font-size: 16.5pt;
       font-weight: 800;
-      line-height: 1;
-      margin: -0.3mm 0 0;
+      line-height: 1.05;
+      margin: 0;
       letter-spacing: -0.025em;
     }
 
@@ -390,16 +392,10 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       color: #1e4bff;
     }
 
-    .print-degree {
-      font-size: 8.6pt;
-      font-weight: 600;
-      color: #334155;
-      margin: 0.35mm 0 0.45mm;
-    }
-
     .print-location {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 6.9pt;
+      font-size: 7.4pt;
+      line-height: 1.2;
       color: #475569;
       margin: 0;
     }

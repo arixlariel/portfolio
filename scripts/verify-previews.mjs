@@ -660,7 +660,7 @@ async function main() {
       assert.equal(await page.locator('[data-open-cv-dialog]').count(), 0, 'Dossier CV button must be removed');
       const pdfBtnVisible = await page.locator('.quiet-pdf-btn').isVisible();
       assert.equal(pdfBtnVisible, true, 'Footer PDF download button must be visible');
-      assert.equal((await page.locator('[data-pdf-lang-badge]').textContent())?.trim(), 'EN', 'PDF badge must reflect EN');
+      assert.equal(await page.locator('[data-pdf-lang-badge]').count(), 0, 'PDF button must not show language badge');
 
       // Clicking brand logo must scroll to top without adding #top to URL hash
       await page.locator('.hud-brand').click();
@@ -691,8 +691,8 @@ async function main() {
 
       const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEnInit.includes('Less chaos, more focus') && contactStatementEnInit.includes('Say hi!'),
-        `Expected default EN contact statement with Say hi!, got: ${contactStatementEnInit}`,
+        contactStatementEnInit.includes('Less chaos, more focus: my inbox is open.') && !contactStatementEnInit.includes('Say hi!'),
+        `Expected default EN contact statement without Say hi!, got: ${contactStatementEnInit}`,
       );
       const contactLayoutDesktop = await page.evaluate(() => {
         const form = document.getElementById('contact-form');
@@ -806,10 +806,9 @@ async function main() {
       await page.waitForTimeout(180);
       const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEs.includes('Menos caos, más enfoque') && contactStatementEs.includes('¡Di hola!'),
-        `Expected updated ES contact statement with ¡Di hola!, got: ${contactStatementEs}`,
+        contactStatementEs.includes('Menos caos, más enfoque: mi bandeja está abierta.') && !contactStatementEs.includes('¡Di hola!'),
+        `Expected updated ES contact statement without ¡Di hola!, got: ${contactStatementEs}`,
       );
-      assert.equal((await page.locator('[data-pdf-lang-badge]').textContent())?.trim(), 'ES', 'PDF badge must switch to ES');
       const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-desc').textContent())?.trim() || '';
       assert.ok(firstRowDescEs.length > 0, 'Spanish repo description must be populated');
       const quickiesEsMetrics = await page.evaluate(() => {

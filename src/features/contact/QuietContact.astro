@@ -12,7 +12,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         </span>
 
         <p class="quiet-statement">
-          <span data-i18n="contactStatementLead">Menos caos, </span><em data-i18n="contactStatementEm">más enfoque</em><span data-i18n="contactStatementTail">: mi bandeja está abierta. ¡Di hola!</span>
+          <span data-i18n="contactStatementLead">Menos caos, </span><em data-i18n="contactStatementEm">más enfoque</em><span data-i18n="contactStatementTail">: mi bandeja está abierta.</span>
         </p>
 
         <div class="quiet-email-wrap">
@@ -142,7 +142,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
           />
         </svg>
         <span data-i18n="contactPdfBtn">Descargar PDF</span>
-        <span class="quiet-pdf-lang" data-pdf-lang-badge>EN</span>
       </button>
       <span class="quiet-sig">ARIEL BUSTILLO LEÓN</span>
     </footer>
@@ -187,10 +186,10 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   .quiet-statement {
     font-family: var(--font-serif);
     font-weight: 400;
-    font-size: clamp(2.15rem, 4.6vw, 4.35rem);
-    line-height: 1.08;
+    font-size: clamp(2.45rem, 5.3vw, 5.1rem);
+    line-height: 1.04;
     margin: 0 0 clamp(32px, 4.5vh, 52px);
-    max-width: 19ch;
+    max-width: 17ch;
     color: #F4F4F6;
   }
 
@@ -460,23 +459,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     outline-offset: 3px;
   }
 
-  .quiet-pdf-lang {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: rgba(244, 244, 246, 0.16);
-    font-size: 0.65rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.06em;
-  }
-
-  .quiet-foot .quiet-pdf-btn:hover .quiet-pdf-lang {
-    background: rgba(8, 8, 10, 0.14);
-  }
-
   .quiet-sig {
     margin-left: auto;
   }
@@ -503,13 +485,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
   import { copyToClipboard } from '@/utils/clipboard';
   import { downloadCvPdf } from '@/utils/print';
-
-  const syncPdfBadge = () => {
-    const badge = document.querySelector<HTMLElement>('[data-pdf-lang-badge]');
-    if (badge) badge.textContent = getActiveLang().toUpperCase();
-  };
-  syncPdfBadge();
-  window.addEventListener('studio:langchange', syncPdfBadge);
 
   document.addEventListener('click', async (e) => {
     const target = e.target as Element | null;
