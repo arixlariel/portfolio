@@ -875,6 +875,10 @@ async function main() {
         const lang = document.querySelector('[data-lang-toggle]')?.getBoundingClientRect();
         const cv = document.querySelector('.hud-cv-btn')?.getBoundingClientRect();
         const heroAccent = document.querySelector('.hero-title-accent')?.getBoundingClientRect();
+        const heroSpans = [...document.querySelectorAll('.hero-title span')].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+        });
         const chaosBtn = document.querySelector('[data-chaos-shuffle]');
         const toggleBtn = document.querySelector('[data-ribbons-toggle]');
         return {
@@ -883,6 +887,7 @@ async function main() {
           lang,
           cv,
           heroAccent,
+          heroSpans,
           chaosHasSvg: Boolean(chaosBtn?.querySelector('svg')),
           chaosText: chaosBtn?.textContent?.trim() || '',
           toggleHasSvg: Boolean(toggleBtn?.querySelector('svg')),
@@ -891,6 +896,11 @@ async function main() {
         };
       });
       assert.equal(mobHud.overflowX, false, 'Mobile 390px must have zero horizontal overflow');
+      assert.ok(mobHud.heroSpans.length >= 2, 'Expected hero title lines');
+      for (const span of mobHud.heroSpans) {
+        assert.ok(span.left >= 0 && span.right <= mobHud.vw, `Hero title line overflowed mobile viewport: right=${span.right} vw=${mobHud.vw}`);
+        assert.ok(span.scrollWidth <= span.clientWidth + 1, `Hero title line clipped horizontally: scrollWidth=${span.scrollWidth} clientWidth=${span.clientWidth}`);
+      }
       assert.ok(mobHud.brand && mobHud.lang, 'Expected mobile HUD brand and lang toggle');
       assert.equal(Boolean(mobHud.cv), false, 'Mobile HUD must not render CV button');
       assert.ok(mobHud.brand.right < mobHud.lang.left, 'Mobile brand and ES/EN must not overlap');
