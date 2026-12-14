@@ -148,7 +148,7 @@ export async function POST(request: Request): Promise<Response> {
         from: fromAddress,
         to: [toAddress],
         reply_to: email,
-        subject: `[Portfolio] ${subject}`,
+        subject,
         text: `De: ${email}\nAsunto: ${subject}\n\n${message}`,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #111114; line-height: 1.6; max-width: 600px;">

@@ -45,7 +45,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         <div class="quiet-field">
           <label for="contact-email" class="quiet-label">
             <span data-i18n="contactFormEmailLabel">Tu correo</span>
-            <span aria-hidden="true">*</span>
           </label>
           <input
             id="contact-email"
@@ -68,7 +67,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         <div class="quiet-field">
           <label for="contact-subject" class="quiet-label">
             <span data-i18n="contactFormSubjectLabel">Asunto</span>
-            <span aria-hidden="true">*</span>
           </label>
           <input
             id="contact-subject"
@@ -85,14 +83,13 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             class="quiet-input"
           />
           <span id="contact-subject-error" class="quiet-error" data-i18n="contactFormSubjectError">
-            El asunto es obligatorio (mínimo 2 caracteres).
+            El asunto es obligatorio.
           </span>
         </div>
 
         <div class="quiet-field">
           <label for="contact-message" class="quiet-label">
             <span data-i18n="contactFormMessageLabel">Mensaje</span>
-            <span aria-hidden="true">*</span>
           </label>
           <textarea
             id="contact-message"
@@ -108,7 +105,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             class="quiet-input quiet-textarea"
           ></textarea>
           <span id="contact-message-error" class="quiet-error" data-i18n="contactFormMessageError">
-            Escribe un mensaje breve (mínimo 5 caracteres).
+            Escribe un mensaje breve.
           </span>
         </div>
 

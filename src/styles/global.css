@@ -193,13 +193,14 @@ body.is-quiet .hud-btn:hover {
 
 /* Studio Toast */
 .studio-toast {
+  --qp: var(--quiet-progress, 0);
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%) translateY(8px);
-  background: #111114;
-  color: #FFFFFF;
-  border: 2.5px solid #111114;
+  background: color-mix(in oklab, #FFFFFF, rgba(16, 16, 20, 0.88) calc(var(--qp) * 100%));
+  color: color-mix(in oklab, #111114, #F4F4F6 calc(var(--qp) * 100%));
+  border: 2.5px solid color-mix(in oklab, #111114, rgba(244, 244, 246, 0.34) calc(var(--qp) * 100%));
   border-radius: 999px;
   padding: 10px 22px;
   max-width: min(92vw, 540px);
@@ -211,15 +212,15 @@ body.is-quiet .hud-btn:hover {
   z-index: 120;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 4px 4px 0 var(--accent);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-body.is-quiet .studio-toast {
-  background: #F4F4F6;
-  color: #08080A;
-  border-color: #F4F4F6;
-  box-shadow: none;
+  backdrop-filter: blur(8px);
+  box-shadow: 4px 4px 0 color-mix(in oklab, var(--accent), rgba(0, 0, 0, 0) calc(var(--qp) * 100%));
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .studio-toast.is-visible {
