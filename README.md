@@ -12,13 +12,11 @@
 
 ## Decisiones e ingeniería
 
-Este portfolio está diseñado como un sistema de producción con restricciones de rendimiento, despliegue sin navegador en Vercel y degradación progresiva:
-
 | Problema | Solución implementada | Archivo clave |
 | :--- | :--- | :--- |
-| **3D interactivo sin cargar megabytes de runtime** | Raymarching SDF procedural en **WebGL2 puro** (cel-shading + Fresnel) con DPR acotado, pausa en `document.hidden` y soporte `prefers-reduced-motion` | [`ClayStage.astro`](src/features/webgl-clay/ClayStage.astro) |
-| **Física fluida en CI / hardware modesto (2–3 fps)** | Suavizado exponencial dependiente de `dt` (`1 - exp(-k * dt)`), lectura de `getCoalescedEvents()` y promoción al *top-layer* vía `popover="manual"` sobre `<dialog>` | [`PsychedelicCursor.astro`](src/features/cursor/PsychedelicCursor.astro) |
-| **Vercel sin librerías de Chromium ni Playwright** | GitHub Actions ([`sync-github.yml`](.github/workflows/sync-github.yml)) pre-genera traducciones EN/ES, miniaturas WebP `1280×720` y PDFs A4 (`cv-es.pdf` / `cv-en.pdf`); Vercel ejecuta `build:vercel` en ~2 s | [`vercel.json`](vercel.json) |
+| **3D interactivo sin sobrecarga en runtime** | Raymarching SDF procedural en **WebGL2 puro** (cel-shading + Fresnel) con DPR acotado, pausa en `document.hidden` y soporte `prefers-reduced-motion` | [`ClayStage.astro`](src/features/webgl-clay/ClayStage.astro) |
+| **Física fluida según hardware** | Suavizado exponencial dependiente de `dt` (`1 - exp(-k * dt)`), lectura de `getCoalescedEvents()` y promoción al *top-layer* vía `popover="manual"` sobre `<dialog>` | [`PsychedelicCursor.astro`](src/features/cursor/PsychedelicCursor.astro) |
+| **Vercel sin Chromium ni Playwright** | GitHub Actions ([`sync-github.yml`](.github/workflows/sync-github.yml)) pre-genera traducciones EN/ES, miniaturas WebP `1280×720` y PDFs A4 (`cv-es.pdf` / `cv-en.pdf`); Vercel ejecuta `build:vercel` en ~2 s | [`vercel.json`](vercel.json) |
 | **Transiciones cromáticas de scroll sin repaints caros** | Progreso continuo compartido (`window.__studioScroll` + `--quiet-progress` en CSS) y caras superpuestas en lugar de animar `linear-gradient` | [`global.css`](src/styles/global.css) |
 | **Contacto editorial sin dependencias ni spam** | Serverless Function nativa con Resend API, asunto obligatorio, honeypot, rate limit, allowlist CORS y respaldo automático `mailto:` | [`api/contact.ts`](api/contact.ts) |
 | **Sincronización bilingüe y CV como única fuente** | Repositorios en vivo desde GitHub API + caché EN/ES (`repo-translations.json`) y currículum unificado (`cv.json`) para web y PDFs A4 | [`src/utils/github.ts`](src/utils/github.ts) |
