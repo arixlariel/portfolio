@@ -18,16 +18,16 @@ export interface StudioDictionary {
   koOpenWeb: string;
   koOpenRepo: string;
   cardFallbackDesc: string;
-  quickiesTag: string;
-  quickiesTitle: string;
-  quickiesShuffle: string;
-  quickiesPauseRibbons: string;
-  quickiesPlayRibbons: string;
-  quickiesProfileTitle: string;
-  quickiesStackTitle: string;
-  quickiesLanguagesTitle: string;
-  quickiesExperienceTitle: string;
-  quickiesEducationTitle: string;
+  goodiesTag: string;
+  goodiesTitle: string;
+  goodiesShuffle: string;
+  goodiesPauseRibbons: string;
+  goodiesPlayRibbons: string;
+  goodiesProfileTitle: string;
+  goodiesStackTitle: string;
+  goodiesLanguagesTitle: string;
+  goodiesExperienceTitle: string;
+  goodiesEducationTitle: string;
   contactTag: string;
   contactStatementLead: string;
   contactStatementEm: string;
@@ -80,16 +80,16 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     koOpenWeb: 'Web ↗',
     koOpenRepo: 'Repositorio ↗',
     cardFallbackDesc: 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub',
-    quickiesTag: '02 // GOODIES',
-    quickiesTitle: 'Sobre mí, sin rodeos.',
-    quickiesShuffle: 'Agitar caos',
-    quickiesPauseRibbons: 'Pausar cintas en movimiento',
-    quickiesPlayRibbons: 'Reanudar cintas en movimiento',
-    quickiesProfileTitle: 'Perfil',
-    quickiesStackTitle: 'Competencias & Señales',
-    quickiesLanguagesTitle: 'Idiomas',
-    quickiesExperienceTitle: 'Experiencia',
-    quickiesEducationTitle: 'Educación',
+    goodiesTag: '02 // GOODIES',
+    goodiesTitle: 'Sobre mí, sin rodeos.',
+    goodiesShuffle: 'Agitar caos',
+    goodiesPauseRibbons: 'Pausar cintas en movimiento',
+    goodiesPlayRibbons: 'Reanudar cintas en movimiento',
+    goodiesProfileTitle: 'Perfil',
+    goodiesStackTitle: 'Competencias & Señales',
+    goodiesLanguagesTitle: 'Idiomas',
+    goodiesExperienceTitle: 'Experiencia',
+    goodiesEducationTitle: 'Educación',
     contactTag: '03 // CONTACTO',
     contactStatementLead: 'Menos ruido, ',
     contactStatementEm: 'más proyectos',
@@ -140,16 +140,16 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     koOpenWeb: 'Web ↗',
     koOpenRepo: 'Repository ↗',
     cardFallbackDesc: 'Repository in development — explore the source code and progress directly on GitHub',
-    quickiesTag: '02 // GOODIES',
-    quickiesTitle: 'About me, fast.',
-    quickiesShuffle: 'Shake chaos',
-    quickiesPauseRibbons: 'Pause moving ribbons',
-    quickiesPlayRibbons: 'Resume moving ribbons',
-    quickiesProfileTitle: 'Profile',
-    quickiesStackTitle: 'Skills & Signals',
-    quickiesLanguagesTitle: 'Languages',
-    quickiesExperienceTitle: 'Experience',
-    quickiesEducationTitle: 'Education',
+    goodiesTag: '02 // GOODIES',
+    goodiesTitle: 'About me, fast.',
+    goodiesShuffle: 'Shake chaos',
+    goodiesPauseRibbons: 'Pause moving ribbons',
+    goodiesPlayRibbons: 'Resume moving ribbons',
+    goodiesProfileTitle: 'Profile',
+    goodiesStackTitle: 'Skills & Signals',
+    goodiesLanguagesTitle: 'Languages',
+    goodiesExperienceTitle: 'Experience',
+    goodiesEducationTitle: 'Education',
     contactTag: '03 // CONTACT',
     contactStatementLead: 'Less noise, ',
     contactStatementEm: 'more building',

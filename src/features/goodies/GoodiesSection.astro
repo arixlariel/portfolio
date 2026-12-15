@@ -24,17 +24,17 @@ const eduPins = ['#1E4BFF', '#FF2E5B', '#7B2FFF', '#00B894', '#FFB703'];
 const initialCloneIndices = [0, 1, 2];
 ---
 
-<section id="quickies" class="quickies-section" aria-labelledby="quickies-heading">
+<section id="goodies" class="goodies-section" aria-labelledby="goodies-heading">
   <div class="studio-shell">
-    <div class="quickies-head">
-      <div class="quickies-head-left">
-        <span class="section-tag" data-i18n="quickiesTag" data-magnetic>02 // GOODIES</span>
-        <h2 id="quickies-heading" class="quickies-title" data-i18n="quickiesTitle">
+    <div class="goodies-head">
+      <div class="goodies-head-left">
+        <span class="section-tag" data-i18n="goodiesTag" data-magnetic>02 // GOODIES</span>
+        <h2 id="goodies-heading" class="goodies-title" data-i18n="goodiesTitle">
           Sobre mí, sin rodeos.
         </h2>
       </div>
 
-      <div class="quickies-head-actions">
+      <div class="goodies-head-actions">
         <button type="button" data-chaos-shuffle class="clay-btn chaos-btn">
           <svg class="clay-btn-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
             <path
@@ -45,7 +45,7 @@ const initialCloneIndices = [0, 1, 2];
               stroke-linejoin="round"
             />
           </svg>
-          <span data-i18n="quickiesShuffle">Agitar caos</span>
+          <span data-i18n="goodiesShuffle">Agitar caos</span>
         </button>
         <button
           type="button"
@@ -149,7 +149,7 @@ const initialCloneIndices = [0, 1, 2];
               class="chaos-avatar"
             />
             <div class="chaos-id">
-              <span class="chaos-kicker" data-i18n="quickiesProfileTitle">Perfil</span>
+              <span class="chaos-kicker" data-i18n="goodiesProfileTitle">Perfil</span>
               <strong class="chaos-loc" data-i18n="cvLocation">{loc.location}</strong>
             </div>
           </div>
@@ -158,7 +158,7 @@ const initialCloneIndices = [0, 1, 2];
 
         <article class="chaos-card chaos-langs" data-chaos-card style="--rot: 1.9deg; --dy: 10px;">
           <div class="chaos-langs-head">
-            <h3 class="chaos-subhead chaos-subhead-dark" data-i18n="quickiesLanguagesTitle">Idiomas</h3>
+            <h3 class="chaos-subhead chaos-subhead-dark" data-i18n="goodiesLanguagesTitle">Idiomas</h3>
           </div>
           <div class="chaos-eq-grid">
             {loc.languages.map((lang, idx) => (
@@ -288,7 +288,7 @@ const initialCloneIndices = [0, 1, 2];
             <div class="cluster-label-wrap">
               <h3 class="cluster-tag cluster-tag-exp">
                 <span class="tag-tack" aria-hidden="true"></span>
-                <span data-i18n="quickiesExperienceTitle">Experiencia</span>
+                <span data-i18n="goodiesExperienceTitle">Experiencia</span>
               </h3>
             </div>
             <div class="pin-wall">
@@ -318,7 +318,7 @@ const initialCloneIndices = [0, 1, 2];
             <div class="cluster-label-wrap">
               <h3 class="cluster-tag cluster-tag-edu">
                 <span class="tag-tack" aria-hidden="true"></span>
-                <span data-i18n="quickiesEducationTitle">Educación</span>
+                <span data-i18n="goodiesEducationTitle">Educación</span>
               </h3>
             </div>
             <div class="pin-wall pin-wall-edu">
@@ -347,13 +347,13 @@ const initialCloneIndices = [0, 1, 2];
 </section>
 
 <style>
-  .quickies-section {
+  .goodies-section {
     padding-top: clamp(68px, 9vh, 114px);
     padding-bottom: clamp(110px, 14vh, 170px);
     overflow-x: clip;
   }
 
-  .quickies-head {
+  .goodies-head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -363,18 +363,18 @@ const initialCloneIndices = [0, 1, 2];
   }
 
   @media (min-width: 960px) {
-    .quickies-head {
+    .goodies-head {
       flex-wrap: nowrap;
       gap: 24px;
     }
 
-    .quickies-head-actions {
+    .goodies-head-actions {
       flex-wrap: nowrap;
       flex-shrink: 0;
     }
   }
 
-  .quickies-head-left {
+  .goodies-head-left {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -382,14 +382,14 @@ const initialCloneIndices = [0, 1, 2];
     min-width: 0;
   }
 
-  .quickies-head-actions {
+  .goodies-head-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
 
-  .quickies-title {
+  .goodies-title {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 800;
@@ -402,7 +402,7 @@ const initialCloneIndices = [0, 1, 2];
     background: var(--accent);
   }
 
-  .quickies-head-actions .clay-btn {
+  .goodies-head-actions .clay-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1002,7 +1002,7 @@ const initialCloneIndices = [0, 1, 2];
   }
 
   /* Extreme Chaos Quake Animations (bounded inside viewport) */
-  .quickies-section {
+  .goodies-section {
     overflow-x: clip;
   }
 
@@ -1049,27 +1049,27 @@ const initialCloneIndices = [0, 1, 2];
     100% { transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--rot, 0deg)) scale(1); }
   }
 
-  .quickies-section.is-chaos-shaken .chaos-card {
+  .goodies-section.is-chaos-shaken .chaos-card {
     animation: chaos-card-fling 0.76s cubic-bezier(0.34, 1.56, 0.64, 1) var(--chaos-delay, 0ms);
   }
 
-  .quickies-section.is-chaos-shaken .pinboard-frame {
+  .goodies-section.is-chaos-shaken .pinboard-frame {
     animation: chaos-board-quake 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .quickies-section.is-chaos-shaken .quickies-title {
+  .goodies-section.is-chaos-shaken .goodies-title {
     animation: chaos-heading-jolt 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .quickies-section.is-chaos-shaken .quickies-head-actions .clay-btn {
+  .goodies-section.is-chaos-shaken .goodies-head-actions .clay-btn {
     animation: chaos-btn-pop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .quickies-section.is-chaos-shaken .ribbon-a {
+  .goodies-section.is-chaos-shaken .ribbon-a {
     animation: chaos-ribbon-surge-a 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .quickies-section.is-chaos-shaken .ribbon-b {
+  .goodies-section.is-chaos-shaken .ribbon-b {
     animation: chaos-ribbon-surge-b 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
@@ -1209,12 +1209,12 @@ const initialCloneIndices = [0, 1, 2];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .quickies-section.is-chaos-shaken .chaos-card,
-    .quickies-section.is-chaos-shaken .pinboard-frame,
-    .quickies-section.is-chaos-shaken .quickies-title,
-    .quickies-section.is-chaos-shaken .quickies-head-actions .clay-btn,
-    .quickies-section.is-chaos-shaken .ribbon-a,
-    .quickies-section.is-chaos-shaken .ribbon-b {
+    .goodies-section.is-chaos-shaken .chaos-card,
+    .goodies-section.is-chaos-shaken .pinboard-frame,
+    .goodies-section.is-chaos-shaken .goodies-title,
+    .goodies-section.is-chaos-shaken .goodies-head-actions .clay-btn,
+    .goodies-section.is-chaos-shaken .ribbon-a,
+    .goodies-section.is-chaos-shaken .ribbon-b {
       animation: none;
     }
     .ribbon-band {
@@ -1242,7 +1242,7 @@ const initialCloneIndices = [0, 1, 2];
 <script>
   import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
 
-  const section = document.getElementById('quickies');
+  const section = document.getElementById('goodies');
   const board = document.getElementById('chaos-board');
   const ribbonsWrap = document.querySelector<HTMLElement>('.kinetic-ribbons');
   const ribbonsToggle = document.querySelector<HTMLButtonElement>('[data-ribbons-toggle]');
@@ -1254,7 +1254,7 @@ const initialCloneIndices = [0, 1, 2];
     if (!ribbonsToggle || !ribbonsWrap) return;
     const dict = STUDIO_I18N[getActiveLang()];
     const paused = ribbonsWrap.classList.contains('is-paused');
-    const label = paused ? dict.quickiesPlayRibbons : dict.quickiesPauseRibbons;
+    const label = paused ? dict.goodiesPlayRibbons : dict.goodiesPauseRibbons;
     ribbonsToggle.setAttribute('data-paused', paused ? 'true' : 'false');
     ribbonsToggle.setAttribute('aria-label', label);
     ribbonsToggle.setAttribute('title', label);

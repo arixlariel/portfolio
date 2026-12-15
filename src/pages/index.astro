@@ -5,7 +5,7 @@ import { getFullUrl, siteConfig } from '@/config/site';
 import QuietContact from '@/features/contact/QuietContact.astro';
 import HeroSection from '@/features/hero/HeroSection.astro';
 import StudioHud from '@/features/hud/StudioHud.astro';
-import QuickiesSection from '@/features/quickies/QuickiesSection.astro';
+import GoodiesSection from '@/features/goodies/GoodiesSection.astro';
 import WorksStage from '@/features/works/WorksStage.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { fetchPortfolioData } from '@/utils/github';
@@ -111,7 +111,7 @@ const schemaData = {
   <StudioHud />
   <HeroSection profile={profile} />
   <WorksStage repos={repos} />
-  <QuickiesSection />
+  <GoodiesSection />
   <QuietContact />
   <PrintCv slot="print-cv" repos={repos} />
 </BaseLayout>

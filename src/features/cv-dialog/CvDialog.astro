@@ -34,7 +34,7 @@ const loc = cvData.locales.es;
     <p class="cv-about" data-i18n="cvAbout">{loc.about}</p>
 
     <div class="cv-chips-wrap">
-      <h3 class="cv-col-title" data-i18n="quickiesStackTitle">Competencias &amp; Señales</h3>
+      <h3 class="cv-col-title" data-i18n="goodiesStackTitle">Competencias &amp; Señales</h3>
       <div class="cv-chips">
         {loc.highlights.map((label, idx) => (
           <span class="cv-chip" data-cv-highlight-idx={idx}>
@@ -46,7 +46,7 @@ const loc = cvData.locales.es;
 
     <div class="cv-grid">
       <div>
-        <h3 class="cv-col-title" data-i18n="quickiesExperienceTitle">Experiencia</h3>
+        <h3 class="cv-col-title" data-i18n="goodiesExperienceTitle">Experiencia</h3>
         <ul class="cv-list">
           {loc.experience.map((item, idx) => (
             <li data-cv-exp-idx={idx}>
@@ -60,7 +60,7 @@ const loc = cvData.locales.es;
       </div>
 
       <div>
-        <h3 class="cv-col-title" data-i18n="quickiesEducationTitle">Educación</h3>
+        <h3 class="cv-col-title" data-i18n="goodiesEducationTitle">Educación</h3>
         <ul class="cv-list">
           {loc.education.map((item, idx) => (
             <li data-cv-edu-idx={idx}>
@@ -75,7 +75,7 @@ const loc = cvData.locales.es;
     </div>
 
     <div class="cv-langs-wrap">
-      <h3 class="cv-col-title" data-i18n="quickiesLanguagesTitle">Idiomas</h3>
+      <h3 class="cv-col-title" data-i18n="goodiesLanguagesTitle">Idiomas</h3>
       <div class="cv-langs-grid">
         {loc.languages.map((lang, idx) => (
           <div class="cv-lang-card" data-cv-lang-idx={idx}>

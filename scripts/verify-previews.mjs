@@ -3,7 +3,7 @@
  * Suite E2E Playwright para verificar el Studio Portfolio:
  *  - Verifica dist/preview-manifest.json
  *  - Verifica Knockout Card (entrada derecha, expulsión izquierda, regreso con ← Volver, botón Web ↗ sin PreviewModal 1:1)
- *  - Verifica sección Quickies (#quickies) y traducción EN/ES (EN por defecto, sin VHDL)
+ *  - Verifica sección Goodies (#goodies) y traducción EN/ES (EN por defecto, sin VHDL)
  *  - Verifica fundido a negro silencioso en Contact (#contact -> body.is-quiet)
  *  - Verifica CV Dialog nativo (<dialog closedby="any">) y cursor alien
  */
@@ -154,7 +154,7 @@ async function main() {
   try {
     browser = await launchBrowser();
 
-    // 1. DESKTOP (1440x900): Full Studio Flow (Knockout, Preview 1:1, Quickies, Quiet Contact, ES/EN, CV Dialog, Offline+Retry)
+    // 1. DESKTOP (1440x900): Full Studio Flow (Knockout, Preview 1:1, Goodies, Quiet Contact, ES/EN, CV Dialog, Offline+Retry)
     {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const routeState = await setupDeterministicRoutes(context, embeddableEntries);
@@ -460,8 +460,8 @@ async function main() {
       const remainingKnocked = await page.locator('[data-work-row].is-knocked').count();
       assert.equal(remainingKnocked, 0, 'All knocked rows must return after clicking Back');
 
-      // Quickies section check (corkboard pinboard, draggable infinite ribbons, shuffle & pause controls)
-      await page.locator('#quickies').scrollIntoViewIfNeeded();
+      // Goodies section check (corkboard pinboard, draggable infinite ribbons, shuffle & pause controls)
+      await page.locator('#goodies').scrollIntoViewIfNeeded();
       await page.mouse.move(480, 320);
       await page.waitForFunction(
         (prev) => {
@@ -473,17 +473,17 @@ async function main() {
       );
       const midScrollColor = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.bodyColor || '');
       assert.notEqual(midScrollColor, orbitMetrics.bodyColor, 'Cursor colors must shift smoothly with scroll');
-      assert.equal(await page.locator('#quickies [data-cv-highlight-idx]').count(), 14, 'Goodies must render all 14 highlights');
-      assert.equal(await page.locator('#quickies [data-cv-lang-idx]').count(), 3, 'Goodies must render all 3 languages');
-      assert.equal(await page.locator('#quickies [data-cv-exp-idx]').count(), 5, 'Goodies must render all 5 experience items');
-      assert.equal(await page.locator('#quickies [data-cv-edu-idx]').count(), 5, 'Goodies must render all 5 education items');
+      assert.equal(await page.locator('#goodies [data-cv-highlight-idx]').count(), 14, 'Goodies must render all 14 highlights');
+      assert.equal(await page.locator('#goodies [data-cv-lang-idx]').count(), 3, 'Goodies must render all 3 languages');
+      assert.equal(await page.locator('#goodies [data-cv-exp-idx]').count(), 5, 'Goodies must render all 5 experience items');
+      assert.equal(await page.locator('#goodies [data-cv-edu-idx]').count(), 5, 'Goodies must render all 5 education items');
       assert.equal(await page.locator('[data-pinboard] .pushpin').count(), 10, 'Pinboard must render 10 pushpins for Experience + Education notes');
-      assert.equal(await page.locator('#quickies [data-print-cv]').count(), 0, 'Download PDF button must not appear inside Goodies header');
-      const goodiesTag = await page.locator('#quickies [data-i18n="quickiesTag"]').textContent();
+      assert.equal(await page.locator('#goodies [data-print-cv]').count(), 0, 'Download PDF button must not appear inside Goodies header');
+      const goodiesTag = await page.locator('#goodies [data-i18n="goodiesTag"]').textContent();
       assert.equal(goodiesTag?.trim(), '02 // GOODIES', 'Section tag must be renamed to "02 // GOODIES"');
-      const eduTitleEnInit = await page.locator('#quickies [data-i18n="quickiesEducationTitle"]').textContent();
+      const eduTitleEnInit = await page.locator('#goodies [data-i18n="goodiesEducationTitle"]').textContent();
       assert.equal(eduTitleEnInit?.trim(), 'Education', 'Default language must be English ("Education")');
-      const highlightOrder = await page.locator('#quickies [data-cv-highlight-idx] [data-cv-highlight-label]').allTextContents();
+      const highlightOrder = await page.locator('#goodies [data-cv-highlight-idx] [data-cv-highlight-label]').allTextContents();
       assert.ok(
         highlightOrder.indexOf('AutoCAD') < highlightOrder.indexOf('Microsoft Project'),
         `Expected AutoCAD before Microsoft Project, got: ${highlightOrder.join(', ')}`,
@@ -496,7 +496,7 @@ async function main() {
         !highlightOrder.includes('Languages') && !highlightOrder.includes('Idiomas'),
         `Highlight ribbons must not contain Languages/Idiomas, got: ${highlightOrder.join(', ')}`,
       );
-      const langDetailsText = await page.locator('#quickies [data-cv-lang-details]').allTextContents();
+      const langDetailsText = await page.locator('#goodies [data-cv-lang-details]').allTextContents();
       assert.ok(
         langDetailsText.some((t) => t.includes('Mother tongue')),
         `Expected "Mother tongue" in languages details, got: ${langDetailsText.join(', ')}`,
@@ -512,13 +512,13 @@ async function main() {
         '01 // PROJECTS tag must have data-magnetic',
       );
       assert.equal(
-        await page.locator('#quickies [data-i18n="quickiesTag"][data-magnetic]').count(),
+        await page.locator('#goodies [data-i18n="goodiesTag"][data-magnetic]').count(),
         1,
         '02 // GOODIES tag must have data-magnetic',
       );
-      const expSerials = await page.locator('#quickies [data-cv-exp-idx] .stub-serial').allTextContents();
+      const expSerials = await page.locator('#goodies [data-cv-exp-idx] .stub-serial').allTextContents();
       assert.deepEqual(expSerials.map((s) => s.trim()), ['EXP·05', 'EXP·04', 'EXP·03', 'EXP·02', 'EXP·01'], 'Experience serials must count down from newest (05) to oldest (01)');
-      const eduSerials = await page.locator('#quickies [data-cv-edu-idx] .stub-serial').allTextContents();
+      const eduSerials = await page.locator('#goodies [data-cv-edu-idx] .stub-serial').allTextContents();
       assert.deepEqual(eduSerials.map((s) => s.trim()), ['EDU·05', 'EDU·04', 'EDU·03', 'EDU·02', 'EDU·01'], 'Education serials must count down from newest (05) to oldest (01)');
 
       // Infinite ribbon coverage + manual pointer drag/scrub check
@@ -559,7 +559,7 @@ async function main() {
 
       const chaosEffects = await page.evaluate(() => {
         const btn = document.querySelector('[data-chaos-shuffle]');
-        const firstNote = document.querySelector('#quickies [data-cv-exp-idx="0"]');
+        const firstNote = document.querySelector('#goodies [data-cv-exp-idx="0"]');
         if (!(btn instanceof HTMLElement)) return null;
         const rot0 = firstNote instanceof HTMLElement ? firstNote.style.getPropertyValue('--rot') : '';
         btn.click();
@@ -569,7 +569,7 @@ async function main() {
         return {
           shuffled: document.getElementById('chaos-board')?.getAttribute('data-shuffled') || '0',
           hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
-          sectionShaken: document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
+          sectionShaken: document.getElementById('goodies')?.classList.contains('is-chaos-shaken'),
           boostedBands: document.querySelectorAll('[data-ribbon-band][data-ribbon-boost="1"]').length,
           clayQuake: document.getElementById('clay-canvas')?.dataset.quake || '0',
           rotChangedTwice: rot0 !== rot1 && rot1 !== rot2,
@@ -582,15 +582,15 @@ async function main() {
       assert.equal(chaosEffects.sectionShaken, true, 'Chaos button must quake Goodies section/pinboard');
       assert.equal(chaosEffects.boostedBands, 2, 'Chaos button must hyper-boost both kinetic ribbons');
       assert.equal(chaosEffects.clayQuake, '1', 'Chaos button must shake WebGL2 3D clay sculpture');
-      await maybeShot(page, 'desktop-quickies');
+      await maybeShot(page, 'desktop-goodies');
 
       // Profile description must end with a period
-      const aboutText = (await page.locator('#quickies .chaos-about').textContent())?.trim() || '';
+      const aboutText = (await page.locator('#goodies .chaos-about').textContent())?.trim() || '';
       assert.ok(aboutText.length > 20 && aboutText.endsWith('.'), `Profile description must end with a period: ${aboutText}`);
 
       // Wait for chaos quake animation to settle before measuring pinboard geometry
       await page.waitForFunction(
-        () => !document.getElementById('quickies')?.classList.contains('is-chaos-shaken'),
+        () => !document.getElementById('goodies')?.classList.contains('is-chaos-shaken'),
         undefined,
         { timeout: 3000 },
       );
@@ -821,7 +821,7 @@ async function main() {
       );
       await page.unroute('**/api/contact');
 
-      // EN -> ES switch check + single-line Quickies header in Spanish
+      // EN -> ES switch check + single-line Goodies header in Spanish
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(180);
       const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
@@ -831,18 +831,18 @@ async function main() {
       );
       const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-desc').textContent())?.trim() || '';
       assert.ok(firstRowDescEs.length > 0, 'Spanish repo description must be populated');
-      const quickiesEsMetrics = await page.evaluate(() => {
-        const heading = document.getElementById('quickies-heading')?.getBoundingClientRect();
-        const actions = document.querySelector('.quickies-head-actions')?.getBoundingClientRect();
+      const goodiesEsMetrics = await page.evaluate(() => {
+        const heading = document.getElementById('goodies-heading')?.getBoundingClientRect();
+        const actions = document.querySelector('.goodies-head-actions')?.getBoundingClientRect();
         return {
-          headingText: document.getElementById('quickies-heading')?.textContent?.trim() || '',
-          eduTitle: document.querySelector('#quickies [data-i18n="quickiesEducationTitle"]')?.textContent?.trim() || '',
+          headingText: document.getElementById('goodies-heading')?.textContent?.trim() || '',
+          eduTitle: document.querySelector('#goodies [data-i18n="goodiesEducationTitle"]')?.textContent?.trim() || '',
           sameRow: Boolean(heading && actions && actions.top < heading.bottom && heading.right <= actions.left + 2),
         };
       });
-      assert.equal(quickiesEsMetrics.headingText, 'Sobre mí, sin rodeos.');
-      assert.equal(quickiesEsMetrics.eduTitle, 'Educación', 'Education section title in ES must be "Educación"');
-      assert.equal(quickiesEsMetrics.sameRow, true, 'Spanish Quickies heading and actions must stay on a single row on desktop');
+      assert.equal(goodiesEsMetrics.headingText, 'Sobre mí, sin rodeos.');
+      assert.equal(goodiesEsMetrics.eduTitle, 'Educación', 'Education section title in ES must be "Educación"');
+      assert.equal(goodiesEsMetrics.sameRow, true, 'Spanish Goodies heading and actions must stay on a single row on desktop');
 
       // Cartoon anger emote inside Knockout Card + non-selectable body text
       assert.equal(await page.locator('#knockout-card .ko-anger-emote').count(), 1, 'Knockout Card must include comic anger emote');
@@ -858,7 +858,7 @@ async function main() {
 
       assert.equal(pageErrors.length, 0, `Unexpected desktop pageerrors: ${pageErrors.join(' | ')}`);
       await context.close();
-      console.log('[verify-previews] PASS Desktop (1440x900) — Knockout, Quickies, Quiet Contact, EN/ES, CV Dialog');
+      console.log('[verify-previews] PASS Desktop (1440x900) — Knockout, Goodies, Quiet Contact, EN/ES, CV Dialog');
     }
 
     // 2. MOBILE (390x844): Responsive layout

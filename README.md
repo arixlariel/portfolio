@@ -28,7 +28,7 @@ Este portfolio está diseñado como un sistema de producción con restricciones 
 ## Superficie funcional
 
 - **`01 // PROYECTOS`** — Lista ordenada por `created_at` descendente en GitHub con tarjetas *Knockout* que expulsan filas solapadas, muestran la descripción completa en EN/ES y conducen a la web o repositorio ([`WorksStage.astro`](src/features/works/WorksStage.astro)).
-- **`02 // GOODIES`** — Cintas cinéticas infinitas arrastrables + tablón kraft/corcho con máscara SVG desacoplada que deja ver el shader 3D con notas de Experiencia y Educación ([`QuickiesSection.astro`](src/features/quickies/QuickiesSection.astro)).
+- **`02 // GOODIES`** — Cintas cinéticas infinitas arrastrables + tablón kraft/corcho con máscara SVG desacoplada que deja ver el shader 3D con notas de Experiencia y Educación ([`GoodiesSection.astro`](src/features/goodies/GoodiesSection.astro)).
 - **`#contact`** — Cierre nocturno en `Instrument Serif` con copia de correo en 1 clic, formulario inline validado, integración con Resend y descarga directa de CV en Español o Inglés según selector ([`QuietContact.astro`](src/features/contact/QuietContact.astro)).
 
 ---
