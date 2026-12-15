@@ -290,7 +290,6 @@ const serializedRepos = repos.map((repo, idx) => ({
     pointer-events: none;
     transform: translate3d(115vw, 0, 0) rotate(5deg);
     will-change: transform, opacity;
-    transition: opacity 0.24s ease;
   }
 
   .knockout-card.is-open {
@@ -298,6 +297,30 @@ const serializedRepos = repos.map((repo, idx) => ({
     pointer-events: auto;
     transform: translate3d(0, 0, 0) rotate(0deg);
     animation: ko-cartoon-slam 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .knockout-card.is-closing {
+    opacity: 1;
+    pointer-events: none;
+    animation: ko-cartoon-exit 0.44s cubic-bezier(0.32, 0, 0.67, 0.25) forwards;
+  }
+
+  @keyframes ko-cartoon-exit {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+    }
+    22% {
+      opacity: 1;
+      transform: translate3d(-12px, 0, 0) rotate(-1.4deg) scale(1.02, 0.98);
+    }
+    78% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(115vw, 0, 0) rotate(5deg) scale(0.94, 1.06);
+    }
   }
 
   @keyframes ko-cartoon-slam {
@@ -551,6 +574,7 @@ const serializedRepos = repos.map((repo, idx) => ({
   const works: WorkItem[] = dataEl?.textContent ? JSON.parse(dataEl.textContent) : [];
   const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-row]'));
   let activeIndex = -1;
+  let closeTimer = 0;
 
   function stripTrailingPeriod(text: string): string {
     return text.trim().replace(/\.+$/, '');
@@ -681,6 +705,8 @@ const serializedRepos = repos.map((repo, idx) => ({
     const clickedRow = rows[idx];
     if (!item || !clickedRow || !stage || !koCard) return;
 
+    window.clearTimeout(closeTimer);
+    koCard.classList.remove('is-closing');
     const wasOpen = activeIndex !== -1 && koCard.classList.contains('is-open');
     if (wasOpen) {
       koCard.classList.remove('is-open');
@@ -704,7 +730,20 @@ const serializedRepos = repos.map((repo, idx) => ({
     const triggerRow = rows[activeIndex];
     activeIndex = -1;
 
+    window.clearTimeout(closeTimer);
     koCard.classList.remove('is-open');
+    koCard.classList.add('is-closing');
+    const finishClose = () => {
+      koCard.classList.remove('is-closing');
+    };
+    koCard.addEventListener(
+      'animationend',
+      (e) => {
+        if (e.animationName === 'ko-cartoon-exit') finishClose();
+      },
+      { once: true },
+    );
+    closeTimer = window.setTimeout(finishClose, 480);
     koCard.setAttribute('aria-hidden', 'true');
     koCard.inert = true;
     stage.style.minHeight = '';
