@@ -246,12 +246,15 @@ async function main() {
           );
         }
       });
-      await page.waitForFunction(
-        () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'superstar',
+      const superHandle = await page.waitForFunction(
+        () => {
+          const mode = document.getElementById('psychedelic-cursor')?.dataset.specialMode;
+          return mode === 'superstar' ? mode : null;
+        },
         undefined,
         { timeout: 6000 },
       );
-      const superMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
+      const superMode = await superHandle.jsonValue();
       assert.equal(superMode, 'superstar', '5 rapid clicks must trigger superstar transformation');
       await maybeShot(page, 'desktop-cursor-superstar');
 
@@ -269,12 +272,15 @@ async function main() {
           );
         }
       });
-      await page.waitForFunction(
-        () => document.getElementById('psychedelic-cursor')?.dataset.specialMode === 'dizzy',
+      const dizzyHandle = await page.waitForFunction(
+        () => {
+          const mode = document.getElementById('psychedelic-cursor')?.dataset.specialMode;
+          return mode === 'dizzy' ? mode : null;
+        },
         undefined,
         { timeout: 6000 },
       );
-      const dizzyMode = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.specialMode);
+      const dizzyMode = await dizzyHandle.jsonValue();
       assert.equal(dizzyMode, 'dizzy', 'Vigorous mouse shake must trigger dizzy spiral transformation');
       await maybeShot(page, 'desktop-cursor-dizzy');
 
