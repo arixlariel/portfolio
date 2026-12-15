@@ -27,6 +27,7 @@
   let uQuake: WebGLUniformLocation | null = null;
   let uAlienSuper: WebGLUniformLocation | null = null;
   let uAlienDizzy: WebGLUniformLocation | null = null;
+  let uSpin: WebGLUniformLocation | null = null;
 
   if (canvas) {
     try {
@@ -53,6 +54,7 @@
         uniform float uQuake;
         uniform float uAlienSuper;
         uniform float uAlienDizzy;
+        uniform vec2 uSpin;
         out vec4 outColor;
 
         mat2 rot(float a) {
@@ -100,8 +102,8 @@
             p += vec3(sin(uTime * 4.4), cos(uTime * 3.9), 0.0) * 0.14 * dizzyFx;
           }
 
-          p.xz *= rot(uTime * (0.28 + superFx * 1.15) + uScroll * 4.8 + uMouse.x * 0.9);
-          p.xy *= rot(uTime * (0.18 + superFx * 0.65) + uMouse.y * 0.6);
+          p.xz *= rot(uSpin.x + uScroll * 4.8 + uMouse.x * 0.9);
+          p.xy *= rot(uSpin.y + uMouse.y * 0.6);
 
           // Helical twist driven by scroll + chaos quake burst; relaxes smoothly to zero at #contact or reduced motion
           vec3 pt = p - vec3(0.0, 0.1, 0.0);
@@ -311,6 +313,7 @@
         uQuake = gl.getUniformLocation(prog, 'uQuake');
         uAlienSuper = gl.getUniformLocation(prog, 'uAlienSuper');
         uAlienDizzy = gl.getUniformLocation(prog, 'uAlienDizzy');
+        uSpin = gl.getUniformLocation(prog, 'uSpin');
 
         const resize = () => {
           if (!gl || !canvas) return;
@@ -495,12 +498,25 @@
 
   let rafId = 0;
   let lastTickNow = performance.now();
+  let cAlienSuper = 0;
+  let cAlienDizzy = 0;
+  let spinXZ = 0;
+  let spinXY = 0;
 
   const renderWebGL = (now: number, dt: number) => {
     if (!gl || !canvas) return;
     const smooth = reducedMotion ? 1 : 1 - Math.exp(-4.0 * dt);
     cmx += (mx - cmx) * smooth;
     cmy += (my - cmy) * smooth;
+
+    const alienSmooth = reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
+    cAlienSuper += (scrollState.alienSuper - cAlienSuper) * alienSmooth;
+    cAlienDizzy += (scrollState.alienDizzy - cAlienDizzy) * alienSmooth;
+    if (!reducedMotion) {
+      const quietMask = 1 - cDark;
+      spinXZ += dt * (0.28 + cAlienSuper * 1.15 * quietMask);
+      spinXY += dt * (0.18 + cAlienSuper * 0.65 * quietMask);
+    }
 
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uTime, reducedMotion ? 0 : now * 0.001);
@@ -510,8 +526,9 @@
     gl.uniform2f(uMouse, cmx, cmy);
     gl.uniform1f(uReduced, reducedMotion ? 1.0 : 0.0);
     gl.uniform1f(uQuake, quakeEnergy);
-    gl.uniform1f(uAlienSuper, scrollState.alienSuper);
-    gl.uniform1f(uAlienDizzy, scrollState.alienDizzy);
+    gl.uniform1f(uAlienSuper, cAlienSuper);
+    gl.uniform1f(uAlienDizzy, cAlienDizzy);
+    gl.uniform2f(uSpin, spinXZ, spinXY);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
