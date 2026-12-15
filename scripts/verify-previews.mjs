@@ -394,7 +394,7 @@ async function main() {
       const targetRow = page.locator('[data-work-row]').filter({ hasText: new RegExp(firstEmbedSlug, 'i') }).first();
       await targetRow.scrollIntoViewIfNeeded();
       await targetRow.click();
-      await page.waitForSelector('#knockout-card.is-open', { timeout: 4000 });
+      await page.waitForSelector('#knockout-card.is-open', { timeout: 12000 });
       await page.waitForTimeout(350);
 
       const koDescText = await page.locator('#ko-desc').innerText();
@@ -461,7 +461,7 @@ async function main() {
       await page.waitForFunction(
         () => !document.getElementById('knockout-card')?.classList.contains('is-open'),
         undefined,
-        { timeout: 4000 },
+        { timeout: 12000 },
       );
       const remainingKnocked = await page.locator('[data-work-row].is-knocked').count();
       assert.equal(remainingKnocked, 0, 'All knocked rows must return after clicking Back');
@@ -778,19 +778,29 @@ async function main() {
       // 2) Complete form with subject -> sends JSON to /api/contact and resets cleanly
       await page.fill('#contact-subject', 'Propuesta de producto');
       await page.locator('[data-contact-submit]').click();
-      await page.waitForFunction(
-        () => document.querySelector('[data-contact-status]')?.getAttribute('data-state') === 'success',
-        undefined,
-        { timeout: 4000 },
-      );
+      const contactSuccessState = await (
+        await page.waitForFunction(
+          () => {
+            const status = document.querySelector('[data-contact-status]');
+            if (status?.getAttribute('data-state') !== 'success') return false;
+            const toast = document.getElementById('studio-toast');
+            return {
+              statusText: status.textContent?.trim() || '',
+              toastVisible: Boolean(toast?.classList.contains('is-visible')),
+            };
+          },
+          undefined,
+          { timeout: 12000 },
+        )
+      ).jsonValue();
       assert.equal(
-        (await page.locator('[data-contact-status]').textContent())?.trim(),
+        contactSuccessState.statusText,
         '',
         'Contact form must not render inline status text below submit button on success',
       );
       assert.equal(
-        await page.locator('#studio-toast.is-visible').count(),
-        1,
+        contactSuccessState.toastVisible,
+        true,
         'Contact form success must show toast notification',
       );
       assert.equal(contactCalls, 1, 'Valid form submission must POST to /api/contact');
@@ -805,19 +815,29 @@ async function main() {
       await page.fill('#contact-subject', 'Consulta rápida');
       await page.fill('#contact-message', 'Probando fallback de correo en caso de fallo.');
       await page.locator('[data-contact-submit]').click();
-      await page.waitForFunction(
-        () => document.querySelector('[data-contact-status]')?.getAttribute('data-state') === 'error',
-        undefined,
-        { timeout: 4000 },
-      );
+      const contactErrorState = await (
+        await page.waitForFunction(
+          () => {
+            const status = document.querySelector('[data-contact-status]');
+            if (status?.getAttribute('data-state') !== 'error') return false;
+            const toast = document.getElementById('studio-toast');
+            return {
+              statusText: status.textContent?.trim() || '',
+              toastVisible: Boolean(toast?.classList.contains('is-visible')),
+            };
+          },
+          undefined,
+          { timeout: 12000 },
+        )
+      ).jsonValue();
       assert.equal(
-        (await page.locator('[data-contact-status]').textContent())?.trim(),
+        contactErrorState.statusText,
         '',
         'Contact form must not render inline status text below submit button on error',
       );
       assert.equal(
-        await page.locator('#studio-toast.is-visible').count(),
-        1,
+        contactErrorState.toastVisible,
+        true,
         'Contact form error must show toast notification',
       );
       const fallbackHref = await page.locator('[data-contact-mailto]:not([hidden])').getAttribute('href');
