@@ -6,18 +6,13 @@
 
 **Web de estudio en WebGL2 puro (sin Three.js) con pipeline automatizado GitHub → Vercel**
 
-[![Live on Vercel](https://img.shields.io/badge/Live-arixlariel.vercel.app-111114?style=flat-square&logo=vercel)](https://arixlariel.vercel.app)
-[![Astro 5](https://img.shields.io/badge/Astro-5-FF5D01?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
-[![WebGL2](https://img.shields.io/badge/WebGL2-Procedural%20SDF-1E4BFF?style=flat-square)](#decisiones-de-ingeniería)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
-
 </div>
 
 ---
 
-## Decisiones de ingeniería
+## Decisiones e ingeniería
 
-Este portfolio está diseñado como un sistema de producción con restricciones reales de rendimiento, despliegue sin navegador en Vercel y degradación progresiva:
+Este portfolio está diseñado como un sistema de producción con restricciones de rendimiento, despliegue sin navegador en Vercel y degradación progresiva:
 
 | Problema | Solución implementada | Archivo clave |
 | :--- | :--- | :--- |
@@ -32,9 +27,9 @@ Este portfolio está diseñado como un sistema de producción con restricciones 
 
 ## Superficie funcional
 
-- **`01 // PROYECTOS`** — Lista ordenada por `created_at` descendente en GitHub con tarjetas *Knockout* que expulsan filas solapadas, muestran la descripción completa en EN/ES y abren vista previa 1:1 o repositorio ([`WorksStage.astro`](src/features/works/WorksStage.astro)).
-- **`02 // GOODIES`** — Cintas cinéticas infinitas arrastrables + tablón kraft/corcho con máscara SVG desacoplada que deja ver el shader 3D real y notas de Experiencia y Educación ([`QuickiesSection.astro`](src/features/quickies/QuickiesSection.astro)).
-- **`#contact`** — Cierre nocturno en `Instrument Serif` con copia de correo en 1 clic, formulario inline validado y descarga directa de CV en Español o Inglés ([`QuietContact.astro`](src/features/contact/QuietContact.astro)).
+- **`01 // PROYECTOS`** — Lista ordenada por `created_at` descendente en GitHub con tarjetas *Knockout* que expulsan filas solapadas, muestran la descripción completa en EN/ES y conducen a la web o repositorio ([`WorksStage.astro`](src/features/works/WorksStage.astro)).
+- **`02 // GOODIES`** — Cintas cinéticas infinitas arrastrables + tablón kraft/corcho con máscara SVG desacoplada que deja ver el shader 3D con notas de Experiencia y Educación ([`QuickiesSection.astro`](src/features/quickies/QuickiesSection.astro)).
+- **`#contact`** — Cierre nocturno en `Instrument Serif` con copia de correo en 1 clic, formulario inline validado, integración con Resend y descarga directa de CV en Español o Inglés según selector ([`QuietContact.astro`](src/features/contact/QuietContact.astro)).
 
 ---
 
@@ -54,10 +49,10 @@ npm run test:e2e      # Suite Playwright E2E (Desktop 1440×900, Mobile 390×844
 
 | Variable | Obligatoria | Propósito |
 | :--- | :---: | :--- |
-| `RESEND_API_KEY` | Sí | Envío de correos desde `/api/contact`. |
-| `RESEND_FROM` | Recomendada | Remitente verificado en Resend (por defecto `Portfolio <onboarding@resend.dev>`). |
-| `CONTACT_TO` | No | Buzón destino (por defecto `arielbustilloleon@gmail.com`). |
-| `GITHUB_TOKEN` | Recomendada | Evita límites de tasa de GitHub API durante el build en Vercel. |
+| `RESEND_API_KEY` | Sí | Envío de correos desde `/api/contact` |
+| `RESEND_FROM` | Recomendada | Remitente verificado en Resend (por defecto, `Portfolio <onboarding@resend.dev>`) |
+| `CONTACT_TO` | No | Buzón destino (por defecto `arielbustilloleon@gmail.com`) |
+| `GITHUB_TOKEN` | Recomendada | Evita límites de tasa de GitHub API durante el build en Vercel |
 
 ---
 
