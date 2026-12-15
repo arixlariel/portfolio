@@ -55,6 +55,8 @@
     scroll: number;
     dark: number;
     vel: number;
+    alienSuper?: number;
+    alienDizzy?: number;
   }
 
   const PALETTE_STOPS: readonly CursorPalette[] = [
@@ -697,8 +699,13 @@
             nextBlinkAt = now + 260;
           }
         }
-        superAmt += ((specialMode === 'superstar' ? 1 : 0) - superAmt) * 0.14;
-        dizzyAmt += ((specialMode === 'dizzy' ? 1 : 0) - dizzyAmt) * 0.14;
+        const modeAlpha = 1 - Math.exp(-9 * dt);
+        superAmt += ((specialMode === 'superstar' ? 1 : 0) - superAmt) * modeAlpha;
+        dizzyAmt += ((specialMode === 'dizzy' ? 1 : 0) - dizzyAmt) * modeAlpha;
+        if (shared) {
+          shared.alienSuper = superAmt;
+          shared.alienDizzy = dizzyAmt;
+        }
 
         if (specialMode !== 'none' && isVisible && now - lastSpecialEmoteAt > 560) {
           lastSpecialEmoteAt = now;

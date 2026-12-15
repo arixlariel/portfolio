@@ -302,7 +302,7 @@ const serializedRepos = repos.map((repo, idx) => ({
   .knockout-card.is-closing {
     opacity: 1;
     pointer-events: none;
-    animation: ko-cartoon-exit 0.44s cubic-bezier(0.32, 0, 0.67, 0.25) forwards;
+    animation: ko-cartoon-exit 0.24s cubic-bezier(0.32, 0, 0.67, 0.25) forwards;
   }
 
   @keyframes ko-cartoon-exit {
@@ -743,7 +743,7 @@ const serializedRepos = repos.map((repo, idx) => ({
       },
       { once: true },
     );
-    closeTimer = window.setTimeout(finishClose, 480);
+    closeTimer = window.setTimeout(finishClose, 260);
     koCard.setAttribute('aria-hidden', 'true');
     koCard.inert = true;
     stage.style.minHeight = '';
@@ -751,7 +751,7 @@ const serializedRepos = repos.map((repo, idx) => ({
     let returnStep = 0;
     rows.forEach((row) => {
       if (row.classList.contains('is-knocked')) {
-        row.style.transitionDelay = `${returnStep * 34}ms`;
+        row.style.transitionDelay = `${returnStep * 18}ms`;
         returnStep += 1;
       } else {
         row.style.transitionDelay = '0ms';
@@ -768,7 +768,7 @@ const serializedRepos = repos.map((repo, idx) => ({
 
   rows.forEach((row, idx) => {
     row.addEventListener('pointerenter', () => {
-      if (activeIndex !== -1 || !hoverPreview || !hoverPreviewImg) return;
+      if (activeIndex !== -1 || koCard?.classList.contains('is-closing') || !hoverPreview || !hoverPreviewImg) return;
       const thumb = row.getAttribute('data-thumb');
       if (thumb) {
         hoverPreviewImg.src = thumb;
