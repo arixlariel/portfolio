@@ -41,8 +41,8 @@ jobs:
 
       - name: Commit and push updated GitHub sync artifacts if changed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "arixlariel"
+          git config user.email "arielbustilloleon@gmail.com"
           git add src/data/repo-translations.json src/data/preview-manifest.json public/thumbs public/cv-es.pdf public/cv-en.pdf
           if git diff --cached --quiet; then
             echo "No GitHub repository updates detected."
