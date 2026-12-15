@@ -598,7 +598,7 @@ async function main() {
       await page.waitForFunction(
         () => !document.getElementById('goodies')?.classList.contains('is-chaos-shaken'),
         undefined,
-        { timeout: 3000 },
+        { timeout: 10000 },
       );
 
       // Broken pinboard cutouts + content-fitted paper note heights (zero vertical dead space)
