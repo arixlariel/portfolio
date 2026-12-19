@@ -1,0 +1,103 @@
+<span class="leon" aria-hidden="true">
+<svg viewBox="0 0 495 72" aria-hidden="true" fill-rule="evenodd" stroke="#111114" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="leon-chrome" x2="0" y2="1">
+      <stop stop-color="#fff" />
+      <stop offset=".17" stop-color="#8cbfff" />
+      <stop offset=".37" stop-color="#fff" />
+      <stop offset=".45" stop-color="#ddeaff" />
+      <stop offset=".48" stop-color="#26334b" />
+      <stop offset=".59" stop-color="#6381ad" />
+      <stop offset=".78" stop-color="#fff" />
+      <stop offset="1" stop-color="#c8d6ed" />
+    </linearGradient>
+    <linearGradient id="leon-fire">
+      <stop stop-color="#ffdb13" />
+      <stop offset="1" stop-color="#ff3824" />
+    </linearGradient>
+    <path id="leon-letters" clip-rule="evenodd" d="
+      M0 0H35V51H101V72H0Z
+      M109 0H216V18H143V27H213V44H143V54H217V72H109Z
+      M224 36Q224 -2 292 -2T360 36T292 74T224 36ZM260 36Q260 53 292 53T324 36T292 19T260 36Z
+      M368 72V0H405L461 39V0H495V72H459L402 33V72Z" />
+    <clipPath id="leon-mask"><use href="#leon-letters" /></clipPath>
+    <path id="leon-flame" d="M0 0C48 4 52 -22 88 -22C67 -13 67 5 88 1C126 -7 148 -40 195 -24C144 -24 164 5 111 15C153 21 161 2 186 14C155 13 153 38 101 32C74 29 85 48 111 49C74 61 47 29 0 42Z" />
+    <path id="leon-glint" d="M0 -21Q2 -2 17 0Q2 2 0 21Q-2 2 -17 0Q-2 -2 0 -21" />
+    <path id="leon-accent" d="M269 -8C300 -17 281 -34 321 -36Q303 -24 316 -22Q324 -33 349 -31Q334 -26 326 -9Z" />
+    <mask id="leon-outline" maskContentUnits="objectBoundingBox" mask-type="alpha">
+      <g transform="scale(0.001941748 0.007692308) translate(10 46)" fill="white" stroke="white" stroke-width="8" stroke-linejoin="round">
+        <use href="#leon-letters" />
+        <use href="#leon-letters" x="3" y="6" />
+        <use href="#leon-accent" />
+      </g>
+    </mask>
+  </defs>
+  <use href="#leon-letters" x="3" y="6" fill="#ffb611" stroke-width="4" />
+  <use href="#leon-letters" fill="url(#leon-chrome)" />
+  <g fill="url(#leon-fire)" stroke="#c53d0c" stroke-width="4">
+    <use href="#leon-accent" stroke="#000" stroke-width="4" />
+    <g clip-path="url(#leon-mask)">
+      {[-25, 92, 214, 341].map(x => (
+        <use href="#leon-flame" transform={`translate(${x} 76) rotate(-14) scale(.8 .69)`} stroke-width="5.4" />
+      ))}
+    </g>
+  </g>
+  <use href="#leon-letters" fill="none" stroke-width="4" />
+  <g class="glints" fill="white" stroke-width="2">
+    <g transform="translate(27 3) scale(.8)"><use href="#leon-glint" /></g>
+    <g transform="translate(353 51) scale(.65)"><use href="#leon-glint" /></g>
+    <g transform="translate(492 21) scale(.95)"><use href="#leon-glint" /></g>
+  </g>
+</svg>
+</span>
+
+<style>
+  .leon {
+    position: relative;
+    padding-inline: .091em;
+    margin-inline: -.091em;
+  }
+  .leon::before {
+    content: "";
+    position: absolute;
+    inset: -63.889% 0 -16.667%;
+    mask: url(#leon-outline);
+    background: rgb(255 253 247 / 68%);
+    backdrop-filter: saturate(180%) brightness(1.6);
+  }
+  svg {
+    position: relative;
+    display: block;
+    overflow: visible;
+    width: 4.48em;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glints use {
+      animation: shimmer 3.8s ease-in-out infinite alternate;
+    }
+    .glints g:nth-child(2) use { animation-delay: -2.5s; }
+    .glints g:nth-child(3) use { animation-delay: -5s; }
+  }
+  @keyframes shimmer {
+    from { transform: translate(-1px, 2px) rotate(-5deg) scale(.93); }
+    to { transform: translate(1px, -2px) rotate(5deg) scale(1.05); }
+  }
+  @media (forced-colors: active) {
+    .leon {
+    position: relative;
+    padding-inline: .091em;
+    margin-inline: -.091em;
+  }
+  .leon::before {
+    content: "";
+    position: absolute;
+    inset: -63.889% 0 -16.667%;
+    mask: url(#leon-outline);
+    background: rgb(255 253 247 / 68%);
+    backdrop-filter: saturate(180%) brightness(1.6);
+  }
+  svg {
+    position: relative; display: none; }
+  }
+</style>

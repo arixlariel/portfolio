@@ -6,8 +6,10 @@ import { pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 
 async function loadContactHandler() {
-  const tsSource = fs.readFileSync(path.resolve(process.cwd(), 'api/contact.ts'), 'utf8');
-  const { code } = await esbuild.transform(tsSource, { loader: 'ts', format: 'esm' });
+  const { outputFiles } = await esbuild.build({
+    entryPoints: ['api/contact.ts'], bundle: true, write: false, format: 'esm', platform: 'node',
+  });
+  const code = outputFiles[0].text;
   const tmpPath = path.join('/tmp', `contact-test-${Date.now()}-${Math.random().toString(16).slice(2)}.mjs`);
   fs.writeFileSync(tmpPath, code);
   try {
@@ -88,5 +90,23 @@ test('api/contact.ts escapes HTML in email body and rejects CRLF email injection
     globalThis.fetch = origFetch;
     if (origKey === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = origKey;
+  }
+});
+
+test('contact validates field boundaries before delivery', async t => {
+  const { POST } = await loadContactHandler();
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'test' }));
+  const cases = [
+    ['subject', 'x'], ['subject', 'a'.repeat(81)], ['message', 'abcd'],
+    ['message', 'a'.repeat(4001)], ['email', 'a'.repeat(249) + '@b.com'],
+  ];
+  for (const [i, [field, value]] of cases.entries()) {
+    const response = await POST(new Request('https://arixlariel.vercel.app/api/contact', {
+      method: 'POST',
+      headers: { 'x-real-ip': '198.51.100.' + (20 + i) },
+      body: JSON.stringify({ email: 'a@b.com', subject: '', message: 'Hello', [field]: value }),
+    }));
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, 'invalid_' + field);
   }
 });

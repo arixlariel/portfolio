@@ -354,7 +354,7 @@ async function main() {
 
   if (sharp && fs.existsSync(selfThumbPath)) {
     const pngBuffer = await sharp(selfThumbPath)
-      .resize(OG_WIDTH, OG_HEIGHT, { fit: 'cover', position: 'top', kernel: sharp.kernel.lanczos3 })
+      .resize(OG_WIDTH, OG_HEIGHT, { fit: 'contain', background: '#faf9f5', kernel: sharp.kernel.lanczos3 })
       .png({ palette: true, quality: 92, compressionLevel: 9, effort: 9 })
       .toBuffer();
     fs.writeFileSync(outPath, pngBuffer);

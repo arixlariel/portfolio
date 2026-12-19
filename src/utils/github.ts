@@ -373,7 +373,14 @@ async function fetchPinnedRepoNames(login: string): Promise<string[]> {
   }
 }
 
-export async function fetchPortfolioData(): Promise<{
+let snapshot: ReturnType<typeof loadPortfolioData> | undefined;
+
+export function fetchPortfolioData() {
+  if (import.meta.env.DEV) return loadPortfolioData();
+  return snapshot ??= loadPortfolioData();
+}
+
+async function loadPortfolioData(): Promise<{
   profile: GitHubProfile;
   repos: PortfolioRepo[];
 }> {

@@ -1,6 +1,11 @@
 ---
+import Leon from './Leon.astro';
+import { pageLanguage, STUDIO_I18N } from '@/features/i18n/studio-i18n';
 import type { GitHubProfile } from '@/utils/github';
 import { siteConfig } from '@/config/site';
+
+const lang = pageLanguage(Astro.url.pathname);
+const copy = STUDIO_I18N[lang];
 
 interface Props {
   profile: GitHubProfile;
@@ -11,22 +16,49 @@ const displayName = profile.name || siteConfig.displayName;
 const nameParts = displayName.trim().split(/\s+/);
 const firstLine = nameParts.slice(0, 2).join(' ');
 const secondLine = nameParts.slice(2).join(' ') || profile.login;
+const showLeon = secondLine.normalize().toUpperCase() === 'LEÓN';
 ---
 
 <section class="hero">
   <div class="studio-shell hero-inner">
     <h1 class="hero-title">
       <span>{firstLine}</span>
-      <span class="hero-title-accent">{secondLine}</span>
+      <span class="hero-title-accent">
+        {showLeon ? <><b class="sr-only">{secondLine}</b><Leon /></> : secondLine}
+      </span>
     </h1>
     <div class="hero-foot">
-      <span data-i18n="heroMeta">INGENIERÍA INFORMÁTICA · FUNDADOR GDGoC</span>
+      <span data-i18n="heroMeta">{copy.heroMeta}</span>
+      <button type="button" class="scroll-cue">{lang === 'es' ? 'EXPLORAR' : 'EXPLORE'} <span aria-hidden="true">↓</span></button>
     </div>
   </div>
 </section>
 
+<script>
+  document.querySelector('.scroll-cue')?.addEventListener('click', () => {
+    const works = document.getElementById('works');
+    works?.focus({ preventScroll: true });
+    works?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  });
+</script>
+
 <style>
+  .hero-title > span:first-child {
+    -webkit-text-stroke: 0.065em #fffdf7;
+    paint-order: stroke fill;
+  }
+  .hero-foot > span { flex: 1; text-wrap: balance; }
+  .scroll-cue { cursor: pointer; min-height: 40px; font: inherit; }
+  .scroll-cue span { display: inline-block; font-size: 1rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-cue span { animation: nudge 1.8s ease-in-out 3; }
+  }
+  @keyframes nudge { 50% { transform: translateY(5px); } }
+
   .hero {
+    position: relative;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -56,25 +88,20 @@ const secondLine = nameParts.slice(2).join(' ') || profile.login;
   }
 
   @media (max-width: 640px) {
+    .scroll-cue { display: none; }
     .hero-title {
       font-size: clamp(2rem, 9.7vw, 3.1rem);
     }
   }
 
   .hero-title-accent {
-    color: #FFFDF7;
-    text-shadow:
-      -2px -2px 0 #111114,
-      2px -2px 0 #111114,
-      -2px 2px 0 #111114,
-      2px 2px 0 #111114,
-      0 -2px 0 #111114,
-      0 2px 0 #111114,
-      -2px 0 0 #111114,
-      2px 0 0 #111114,
-      4px 4px 0 #FF007A,
-      8px 8px 0 #00E5FF,
-      11px 11px 0 #111114;
+    display: flex;
+    align-items: center;
+    min-height: .94em;
+  }
+
+  @media (forced-colors: active) {
+    .hero-title-accent b { position: static; width: auto; height: auto; clip-path: none; }
   }
 
   .hero-foot {

@@ -10,6 +10,12 @@ import WorksStage from '@/features/works/WorksStage.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { fetchPortfolioData } from '@/utils/github';
 
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'es' } }];
+}
+
+const es = Astro.params.lang === 'es';
+const description = es ? siteConfig.description : 'Interactive portfolio of engineering and open-source web platforms by Ariel Bustillo León.';
 const { profile, repos } = await fetchPortfolioData();
 
 const ownerDisplayName = profile.name || siteConfig.displayName;
@@ -26,7 +32,7 @@ const knowsAbout = [
   'Astro',
 ];
 
-const baseUrl = getFullUrl('/');
+const baseUrl = getFullUrl(es ? '/es/' : '/');
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -36,17 +42,17 @@ const schemaData = {
       '@id': `${baseUrl}#website`,
       name: ownerDisplayName,
       url: baseUrl,
-      description: siteConfig.description,
-      inLanguage: 'es-ES',
+      description,
+      inLanguage: es ? 'es-ES' : 'en-US',
       publisher: { '@id': `${baseUrl}#person` },
     },
     {
       '@type': 'ProfilePage',
       '@id': `${baseUrl}#profile`,
       name: ownerDisplayName,
-      description: siteConfig.description,
+      description,
       url: baseUrl,
-      inLanguage: 'es-ES',
+      inLanguage: es ? 'es-ES' : 'en-US',
       isPartOf: { '@id': `${baseUrl}#website` },
       dateModified: repos[0]?.pushedAt,
       mainEntity: { '@id': `${baseUrl}#person` },
@@ -57,7 +63,7 @@ const schemaData = {
       name: ownerDisplayName,
       alternateName: profile.login,
       identifier: profile.login,
-      jobTitle: 'Estudiante de Ingeniería Informática · Fundador y Organizador en GDGoC UHU',
+      jobTitle: es ? 'Estudiante de Ingeniería Informática · Fundador y Organizador en GDGoC UHU' : 'Computer Engineering student · GDGoC UHU founder and organizer',
       affiliation: {
         '@type': 'CollegeOrUniversity',
         name: 'Universidad de Huelva',
@@ -89,7 +95,7 @@ const schemaData = {
         item: {
           '@type': 'SoftwareSourceCode',
           name: r.name,
-          description: r.description || `Repositorio ${r.name} de ${ownerDisplayName}`,
+          description: (es && r.descriptionEs) || r.description || `Repositorio ${r.name} de ${ownerDisplayName}`,
           codeRepository: r.htmlUrl,
           programmingLanguage: r.primaryLanguage || undefined,
           keywords: r.topics.length ? r.topics.join(', ') : undefined,
@@ -105,7 +111,7 @@ const schemaData = {
 
 <BaseLayout
   title={`${ownerDisplayName} | Portfolio`}
-  description={siteConfig.description}
+  description={description}
   schemaData={schemaData}
 >
   <StudioHud />

@@ -1,46 +1,50 @@
-<header class="hud-bar" data-i18n-aria="hudNavAria" aria-label="Navegación principal">
+---
+import DownloadIcon from '@/components/DownloadIcon.astro';
+import { pageLanguage, STUDIO_I18N } from '@/features/i18n/studio-i18n';
+
+const lang = pageLanguage(Astro.url.pathname);
+const copy = STUDIO_I18N[lang];
+const dotRadius = 0.85;
+const dotPosition = (size: number, count: number, index: number) => {
+  const edge = 1.5 + 2.5 / 2;
+  const pitch = (size - 2 * edge + 2 * dotRadius) / (count + 1);
+  return (edge - dotRadius + (index + 1) * pitch).toFixed(3);
+};
+---
+<header class="hud-bar" data-i18n-aria="hudNavAria" aria-label={copy.hudNavAria}>
   <a href="#top" class="hud-brand" aria-label="arixlariel">
     <span class="hud-brand-surface" aria-hidden="true">
       <span class="hud-brand-chrome"></span>
       <span class="hud-brand-obsidian"></span>
     </span>
-    <span class="hud-brand-star hud-brand-star--tl" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-        <path
-          d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z"
-          fill="currentColor"
-          stroke-width="1.4"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </span>
-    <span class="hud-brand-text" data-i18n="brandLabel">arixlariel</span>
-    <span class="hud-brand-star hud-brand-star--br" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none">
-        <path
-          d="M12 1.5L14.2 9.8L22.5 12L14.2 14.2L12 22.5L9.8 14.2L1.5 12L9.8 9.8L12 1.5Z"
-          fill="currentColor"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </span>
+    <span class="hud-brand-text" data-i18n="brandLabel">{copy.brandLabel}</span>
   </a>
 
   <div class="hud-actions">
-    <button
-      type="button"
-      role="switch"
-      aria-checked="true"
+    <a class="hud-cv-btn" href={`/cv-${lang}.pdf`} download aria-label={copy.contactPdfBtn}>
+      <svg class="sheet" viewBox="0 0 58 42" aria-hidden="true">
+        <path d="M5 1.5H48L56.5 10V37Q56.5 40.5 53 40.5H5Q1.5 40.5 1.5 37V5Q1.5 1.5 5 1.5Z" />
+        <g fill="currentColor" opacity=".23" stroke="none">
+          {Array.from({ length: 7 }, (_, row) =>
+            Array.from({ length: row < 2 ? 8 : 10 }, (_, col) => (
+              <circle cx={dotPosition(58, 10, col)} cy={dotPosition(42, 7, row)} r={dotRadius} />
+            ))
+          )}
+        </g>
+        <path class="fold" d="M48 1.5V7Q48 10 51 10H56.5Z" />
+      </svg>
+      <DownloadIcon /><span>CV</span>
+    </a>
+    <a href={lang === 'en' ? '/es/' : '/'} hreflang={lang === 'en' ? 'es' : 'en'}
       data-lang-toggle
       data-i18n-aria="langToggleAria"
-      aria-label="EN / ES — Switch language"
+      aria-label={copy.langToggleAria}
       class="clay-btn hud-btn lang-slider"
     >
       <span class="lang-slider-thumb" aria-hidden="true"></span>
       <span class="lang-slider-opt" data-lang-opt="en">EN</span>
       <span class="lang-slider-opt" data-lang-opt="es">ES</span>
-    </button>
+    </a>
   </div>
 </header>
 
@@ -204,37 +208,6 @@
       0 1px 8px rgba(0, 0, 0, calc(0.72 * var(--qp)));
   }
 
-  .hud-brand-star {
-    position: absolute;
-    z-index: 5;
-    display: inline-flex;
-    color: #ffffff;
-    pointer-events: none;
-    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .hud-brand-star path {
-    stroke: color-mix(in oklab, #111114, rgba(244, 244, 246, 0.85) calc(var(--qp) * 100%));
-  }
-
-  .hud-brand-star--tl {
-    top: -7px;
-    left: -6px;
-    @media (prefers-reduced-motion: no-preference) {
-      animation: y2k-star-twinkle 3.2s ease-in-out infinite;
-    }
-  }
-
-  .hud-brand-star--br {
-    bottom: -6px;
-    right: -5px;
-    color: #e6f7ff;
-    @media (prefers-reduced-motion: no-preference) {
-      animation: y2k-star-twinkle 3.2s ease-in-out 1.4s infinite;
-    }
-  }
-
   .hud-brand:hover {
     transform: translate(-2px, -2px) rotate(-1.2deg) scale(1.03);
     border-radius: 14px 32px 12px 30px / 28px 16px 28px 14px;
@@ -244,14 +217,6 @@
 
   .hud-brand:hover .hud-brand-surface::after {
     transform: translateX(36%) skewX(-16deg);
-  }
-
-  .hud-brand:hover .hud-brand-star--tl {
-    transform: rotate(35deg) scale(1.22);
-  }
-
-  .hud-brand:hover .hud-brand-star--br {
-    transform: rotate(-35deg) scale(1.24);
   }
 
   .hud-brand:active {
@@ -286,18 +251,6 @@
     }
   }
 
-  @keyframes y2k-star-twinkle {
-    0%,
-    100% {
-      transform: scale(0.92) rotate(0deg);
-      opacity: 0.85;
-    }
-    50% {
-      transform: scale(1.12) rotate(14deg);
-      opacity: 1;
-    }
-  }
-
   .hud-actions {
     display: flex;
     align-items: center;
@@ -305,10 +258,42 @@
   }
 
   .hud-cv-btn {
-    height: 40px;
-    padding: 0 18px;
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 58px;
+    height: 42px;
+    padding: 0 4px 0 0;
+    color: color-mix(in srgb, #111114, #fffdf7 calc(var(--quiet-progress, 0) * 100%));
+    font: 800 14px/1 var(--font-mono);
+    text-decoration: none;
+    transition: transform 160ms ease;
+  }
+  .hud-cv-btn :global(svg:not(.sheet)) {
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+  .sheet {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    fill: color-mix(in srgb, #ffedc7, #191920 calc(var(--quiet-progress, 0) * 100%));
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+    filter: drop-shadow(3px 3px 0 #111114);
+  }
+  .fold { fill: #ff3d7f; }
+  .hud-cv-btn:is(:hover, :focus-visible) { transform: translate(-1px, -2px); }
+  .hud-cv-btn:active { transform: translate(2px, 2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .hud-cv-btn { transition: none; }
   }
 
   /* Properly proportioned EN / ES Switch with side-dependent thumb colors */
@@ -418,10 +403,26 @@
     color: #ffffff;
   }
 
+  @media (max-width: 960px) {
+    .hud-bar::before {
+      content: '';
+      position: absolute;
+      inset: -20px 0 -25px;
+      z-index: -1;
+      background: linear-gradient(#0d0b0e 72%, transparent);
+      opacity: var(--quiet-progress, 0);
+    }
+  }
+
+  @media (max-width: 350px) {
+    .hud-bar { padding-inline: 12px; }
+    .hud-actions { gap: 6px; }
+  }
+
   @media (max-width: 480px) {
     .hud-brand {
       height: 40px;
-      padding: 0 18px;
+      padding: 0 10px;
       font-size: 0.9rem;
     }
 

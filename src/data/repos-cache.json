@@ -34,16 +34,17 @@
     "fork": false,
     "stargazers_count": 0,
     "forks_count": 0,
-    "language": "Astro",
+    "language": "HTML",
     "languages_map": {
-      "Astro": 216672,
-      "JavaScript": 108654,
-      "TypeScript": 44033,
-      "CSS": 7449
+      "HTML": 576943,
+      "Astro": 221156,
+      "JavaScript": 111508,
+      "TypeScript": 44375,
+      "CSS": 7448
     },
     "topics": [],
-    "pushed_at": "2026-12-14T10:17:22Z",
-    "updated_at": "2026-12-13T23:29:43Z",
+    "pushed_at": "2026-12-19T10:06:26Z",
+    "updated_at": "2026-12-15T02:26:35Z",
     "created_at": "2026-12-01T22:47:20Z"
   },
   {
@@ -190,7 +191,7 @@
       "Astro": 79426
     },
     "topics": [],
-    "pushed_at": "2026-12-05T14:44:23Z",
+    "pushed_at": "2026-12-15T19:10:21Z",
     "updated_at": "2026-12-01T23:10:14Z",
     "created_at": "2026-10-27T18:20:24Z"
   },

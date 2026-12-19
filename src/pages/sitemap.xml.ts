@@ -13,6 +13,7 @@ export const GET: APIRoute = () => {
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>${getFullUrl('/es/')}</loc></url>
 </urlset>`;
 
   return new Response(xml, {

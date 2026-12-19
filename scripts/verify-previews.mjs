@@ -102,7 +102,7 @@ const MIME_TYPES = {
 function startDistServer() {
   const server = http.createServer((req, res) => {
     const rawPath = (req.url || '/').split('?')[0];
-    const cleanRel = rawPath === '/' ? '/' : rawPath;
+    const cleanRel = rawPath === '/es/' ? 'es/index.html' : rawPath;
     let target = path.join(distDir, cleanRel === '/' ? 'index.html' : cleanRel);
     if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
       target = path.join(distDir, 'index.html');
@@ -154,6 +154,34 @@ async function main() {
   try {
     browser = await launchBrowser();
 
+    {
+      const context = await browser.newContext({ reducedMotion: 'reduce' });
+      await setupDeterministicRoutes(context, []);
+      const page = await context.newPage();
+      const reports = [];
+      await page.route('**/api/metrics', route => {
+        reports.push(route.request().postDataJSON());
+        return route.fulfill({ status: 204 });
+      });
+      const flush = () => page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+      await page.goto(baseUrl + '?lang=es', { waitUntil: 'networkidle' });
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.equal(await page.locator('#metrics-choice, #metrics-info').count(), 0);
+      await page.locator('.scroll-cue').click();
+      await page.locator('.clay-row').first().click();
+      await page.locator('#ko-back').click();
+      await page.fill('#contact-email', 'private@example.org');
+      await flush();
+      await page.locator('[data-lang-toggle]').click();
+      await page.waitForURL('**/es/');
+      assert.equal(await page.inputValue('#contact-email'), 'private@example.org');
+      assert.equal(await page.locator('#metrics-choice, #metrics-info').count(), 0);
+      await flush();
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.deepEqual(reports, []);
+      await context.close();
+    }
+
     // 1. DESKTOP (1440x900): Full Studio Flow (Knockout, Preview 1:1, Goodies, Quiet Contact, ES/EN, CV Dialog, Offline+Retry)
     {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -198,14 +226,14 @@ async function main() {
 
       // Button collision disabled: hovering a centered button away from viewport borders must NOT trigger dodging
       const chaosBtn = page.locator('[data-chaos-shuffle]');
-      await chaosBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await chaosBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       const chaosBtnBox = await chaosBtn.boundingBox();
       assert.ok(chaosBtnBox, 'Expected [data-chaos-shuffle] boundingBox');
       await page.mouse.move(chaosBtnBox.x + chaosBtnBox.width / 2, chaosBtnBox.y + chaosBtnBox.height / 2, { steps: 8 });
-      await page.waitForTimeout(160);
+      await page.waitForFunction(() => document.querySelector('#psychedelic-cursor').dataset.reaction === 'chaos', undefined, { timeout: 15000 });
       const btnDodging = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.dodging || '0');
       assert.equal(btnDodging, '0', 'Psychedelic alien must NOT collide with clickable buttons');
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
       // Screen-edge collision behaves like a button + anti-loop stability check
       await page.mouse.move(14, 360, { steps: 6 });
@@ -230,6 +258,24 @@ async function main() {
         edgeSettledBounces - edgeInitial.bounceCount <= 1,
         `Alien must not enter infinite bounce loop near screen edge (delta=${edgeSettledBounces - edgeInitial.bounceCount})`,
       );
+
+      await page.mouse.move(8, 765);
+      await page.waitForFunction(() => {
+        const eye = document.getElementById('psychedelic-cursor').dataset;
+        return eye.motionMode === 'perched' && Number(eye.eyeY) > 680 && Number(eye.eyeX) >= 34;
+      }, undefined, { timeout: 15000 });
+      const spiralMode = await page.evaluate(() => {
+        for (let i = 0; i <= 150; i++) {
+          const t = i * 0.19;
+          const radius = 15 - i * 0.08;
+          document.body.dispatchEvent(new PointerEvent('pointermove', {
+            pointerType: 'mouse', bubbles: true,
+            clientX: 560 + radius * Math.cos(t), clientY: 450 + radius * Math.sin(t),
+          }));
+        }
+        return document.getElementById('psychedelic-cursor').dataset.specialMode;
+      });
+      assert.equal(spiralMode, 'dizzy');
 
       // Rapid multi-click -> Super-Star transformation check
       // Dispatch rapid mouse pointerdown bursts in-page so slow Linux software WebGL frames cannot stretch CDP RTTs past the 1500ms window
@@ -259,9 +305,9 @@ async function main() {
       await maybeShot(page, 'desktop-cursor-superstar');
 
       // Vigorous mouse shake -> Dizzy spiral-eye transformation check
-      // Dispatch rapid mouse PointerEvents in-page so slow Linux software WebGL frames cannot stretch inter-move CDP RTTs past the 1150ms shake window
+      // Dispatch rapid mouse PointerEvents in-page so slow Linux software WebGL frames cannot stretch inter-move CDP RTTs past the 1400ms shake window
       await page.evaluate(() => {
-        for (let si = 0; si < 9; si++) {
+        for (let si = 0; si < 10; si++) {
           document.body.dispatchEvent(
             new PointerEvent('pointermove', {
               pointerType: 'mouse',
@@ -298,28 +344,48 @@ async function main() {
       });
       assert.equal(hudMetrics.overflowX, false, 'Desktop must have zero horizontal overflow');
       assert.ok(hudMetrics.lang && hudMetrics.brand, 'Expected HUD brand and lang toggle to render');
-      assert.equal(Boolean(hudMetrics.cv), false, 'HUD must not render CV button');
+      assert.equal(Boolean(hudMetrics.cv), true, 'HUD must render CV button');
       assert.ok(hudMetrics.lang.height >= 38, `Expected ES/EN height >= 38px, got ${hudMetrics.lang.height}`);
       assert.ok(hudMetrics.lang.width >= 96, `Expected ES/EN width >= 96px, got ${hudMetrics.lang.width}`);
       assert.ok(hudMetrics.brand.right < hudMetrics.lang.left, 'Brand and ES/EN controls must not overlap');
       assert.ok(hudMetrics.lang.right <= hudMetrics.vw, 'ES/EN toggle must stay inside viewport');
 
-      // Toggle ES -> EN at top and capture + assert thumb color changes and liquid-glass brand DOM stays intact
+      // Toggle EN -> ES at top and capture + assert thumb color changes and liquid-glass brand DOM stays intact
       await page.locator('[data-lang-toggle]').click();
-      await page.waitForTimeout(340);
+      await page.waitForURL('**/es/');
+      assert.equal(await page.locator('.hud-cv-btn').getAttribute('href'), '/cv-es.pdf');
+      await page.waitForFunction(() => {
+        const thumb = document.querySelector('.lang-slider-thumb');
+        return thumb && getComputedStyle(thumb).backgroundColor === 'rgb(255, 214, 0)';
+      }, undefined, { timeout: 15000 });
+      await page.mouse.move(720, 210);
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.lang-slider')).transform === 'none',
+        undefined, { timeout: 10000 });
       const hudEnMetrics = await page.evaluate(() => {
         const thumb = document.querySelector('.lang-slider-thumb');
         return {
           thumbBgEn: thumb ? getComputedStyle(thumb).backgroundColor : '',
           brandHasSurface: Boolean(document.querySelector('.hud-brand .hud-brand-surface')),
           brandStars: document.querySelectorAll('.hud-brand .hud-brand-star').length,
+          glitter: getComputedStyle(document.querySelector('.hud-brand-surface'), '::before').backgroundImage,
+          labelCenters: ['.hud-brand-text', '.hud-cv-btn span', '.lang-slider-opt'].map(selector => {
+            const rect = document.querySelector(selector).getBoundingClientRect();
+            return rect.top + rect.height / 2;
+          }),
+          foldGap: document.querySelector('.hud-cv-btn span').getBoundingClientRect().top -
+            document.querySelector('.hud-cv-btn .fold').getBoundingClientRect().bottom,
         };
       });
       assert.notEqual(hudEnMetrics.thumbBgEn, hudMetrics.thumbBgEs, 'ES/EN slider thumb must change color per side');
       assert.equal(hudEnMetrics.brandHasSurface, true, 'Brand liquid-glass surface must survive i18n switch');
-      assert.equal(hudEnMetrics.brandStars, 2, 'Brand Y2K chrome stars must survive i18n switch');
+      assert.equal(hudEnMetrics.brandStars, 0, 'Brand must keep its outer edges free of stars');
+      assert.match(hudEnMetrics.glitter, /radial-gradient/, 'Brand must retain its internal glitter');
+      assert.ok(Math.max(...hudEnMetrics.labelCenters) - Math.min(...hudEnMetrics.labelCenters) <= 0.6);
+      assert.ok(hudEnMetrics.foldGap >= 4, 'CV text must clear the paper fold');
+      assert.equal(await page.locator('.hero-title-accent #leon-mask').count(), 1);
+      assert.equal(await page.locator('.board-clip').count(), 1);
       await maybeShot(page, 'desktop-hero-en');
-      // Switch back to ES for remaining flow
+      // Switch back to EN for remaining flow
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(260);
 
@@ -395,6 +461,7 @@ async function main() {
       await targetRow.scrollIntoViewIfNeeded();
       await targetRow.click();
       await page.waitForSelector('#knockout-card.is-open', { timeout: 12000 });
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'ko-back');
       await page.waitForTimeout(350);
 
       const koDescText = await page.locator('#ko-desc').innerText();
@@ -571,8 +638,17 @@ async function main() {
         btn.click();
         const rot1 = firstNote instanceof HTMLElement ? firstNote.style.getPropertyValue('--rot') : '';
         btn.click();
+        const controls = document.querySelectorAll('.hud-brand, .hud-cv-btn, .lang-slider, .goodies-head-actions button');
+        const shakes = [...controls].flatMap(el => el.getAnimations().filter(a => a.animationName?.startsWith('chaos-')));
+        window.chaosResults = Promise.all(shakes.map(a => a.finished.then(() => 'finished', () => 'cancelled')));
         const rot2 = firstNote instanceof HTMLElement ? firstNote.style.getPropertyValue('--rot') : '';
         return {
+          brandTiming: document.querySelector('.hud-brand').getAnimations()
+            .find(a => a.animationName === 'chaos-hud-brand-shake')?.effect.getComputedTiming(),
+          cvTiming: document.querySelector('.hud-cv-btn').getAnimations()
+            .find(a => a.animationName === 'chaos-hud-cv-shake')?.effect.getComputedTiming(),
+          popSteps: btn.getAnimations().find(a => a.animationName?.includes('chaos-btn-pop'))?.effect.getKeyframes().length,
+          pauseAnimations: document.querySelector('[data-ribbons-toggle]').getAnimations().filter(a => a.animationName).length,
           shuffled: document.getElementById('chaos-board')?.getAttribute('data-shuffled') || '0',
           hudQuake: document.documentElement.classList.contains('is-chaos-quake'),
           sectionShaken: document.getElementById('goodies')?.classList.contains('is-chaos-shaken'),
@@ -582,6 +658,12 @@ async function main() {
         };
       });
       assert.ok(chaosEffects, 'Expected [data-chaos-shuffle] button');
+      assert.equal(chaosEffects.brandTiming.delay, 20);
+      assert.equal(chaosEffects.brandTiming.duration, 640);
+      assert.equal(chaosEffects.cvTiming.delay, 80);
+      assert.equal(chaosEffects.cvTiming.duration, 700);
+      assert.equal(chaosEffects.popSteps, 5, 'Chaos must use the production shake sequence');
+      assert.equal(chaosEffects.pauseAnimations, 1, 'Both controls must shake together');
       assert.equal(chaosEffects.shuffled, '2', 'Chaos shuffle button must update board state on each click');
       assert.equal(chaosEffects.rotChangedTwice, true, 'Chaos shuffle must change card resting rotation on every click');
       assert.equal(chaosEffects.hudQuake, true, 'Chaos button must shake HUD header buttons via html.is-chaos-quake');
@@ -600,6 +682,16 @@ async function main() {
         undefined,
         { timeout: 10000 },
       );
+
+      assert.deepEqual(await page.evaluate(() => window.chaosResults), Array(5).fill('finished'));
+      await page.mouse.move(1, 1);
+      await page.waitForFunction(() => [...document.querySelectorAll('.goodies-head-actions button')].every(
+        button => getComputedStyle(button).transform === 'none',
+      ), undefined, { timeout: 15000 });
+      const chaosRest = await chaosBtn.boundingBox();
+      const pauseRest = await page.locator('[data-ribbons-toggle]').boundingBox();
+      assert.equal(chaosRest.y, pauseRest.y, 'Goodies controls must align after a shuffle');
+      assert.equal(chaosRest.height, pauseRest.height);
 
       // Broken pinboard cutouts + content-fitted paper note heights (zero vertical dead space)
       const pinboardChecks = await page.evaluate(() => {
@@ -652,11 +744,18 @@ async function main() {
 
       // Capture full pinboard view and verify cursor does NOT dodge cards
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(320);
+      await page.mouse.move(720, 450);
+      await page.waitForFunction(() => {
+        const eye = document.querySelector('#psychedelic-cursor').dataset;
+        return eye.motionMode === 'orbit' && eye.dodging === '0' && Math.abs(Number(eye.eyeX) - 720) < 100;
+      }, undefined, { timeout: 15000 });
       const firstCardBox = await page.locator('[data-pinboard] [data-cv-exp-idx="0"]').boundingBox();
       if (firstCardBox) {
         await page.mouse.move(firstCardBox.x + firstCardBox.width / 2, firstCardBox.y + firstCardBox.height / 2, { steps: 4 });
-        await page.waitForTimeout(160);
+        await page.waitForFunction(({ x, y, width, height }) => {
+          const eye = document.querySelector('#psychedelic-cursor').dataset;
+          return Math.hypot(Number(eye.eyeX) - x - width / 2, Number(eye.eyeY) - y - height / 2) < 100;
+        }, firstCardBox, { timeout: 15000 });
         const cardDodging = await page.evaluate(() => document.getElementById('psychedelic-cursor')?.dataset.dodging || '0');
         assert.equal(cardDodging, '0', 'Psychedelic eye must NOT dodge pinned cards');
       }
@@ -681,11 +780,11 @@ async function main() {
       assert.equal(footerSig, 'ARIEL BUSTILLO LEÓN', `Footer signature must not include year, got: ${footerSig}`);
       assert.equal(/\d{4}/.test(footerSig), false, 'Footer signature must not contain a 4-digit year');
 
-      // Contact statement copy + editorial inline contact form (required subject + /api/contact + mailto fallback)
-      assert.equal(await page.locator('.hud-actions .hud-cv-btn').count(), 0, 'HUD must not render CV button');
+      // Contact statement copy + editorial inline contact form (optional subject + /api/contact + mailto fallback)
+      assert.equal(await page.locator('.hud-actions .hud-cv-btn').count(), 1, 'HUD must render CV button');
       assert.equal(await page.locator('[data-open-cv-dialog]').count(), 0, 'Dossier CV button must be removed');
-      const pdfBtnVisible = await page.locator('.quiet-pdf-btn').isVisible();
-      assert.equal(pdfBtnVisible, true, 'Footer PDF download button must be visible');
+      assert.equal(await page.locator('.quiet-foot button, .quiet-foot [download]').count(), 0);
+      assert.ok(await page.locator('.hud-cv-btn[download]').isVisible());
       assert.equal(await page.locator('[data-pdf-lang-badge]').count(), 0, 'PDF button must not show language badge');
 
       // Clicking brand logo must scroll to top without adding #top to URL hash
@@ -717,7 +816,7 @@ async function main() {
 
       const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
-        contactStatementEnInit.includes("Less noise, more building: one email and we're on.") && !contactStatementEnInit.includes('Say hi!'),
+        contactStatementEnInit.includes("Less noise, more building: one email and we’re off.") && !contactStatementEnInit.includes('Say hi!'),
         `Expected default EN contact statement without Say hi!, got: ${contactStatementEnInit}`,
       );
       const contactLayoutDesktop = await page.evaluate(() => {
@@ -734,7 +833,7 @@ async function main() {
       assert.equal(contactLayoutDesktop.inViewportX, true, 'Desktop #contact-form must stay within viewport');
       await maybeShot(page, 'desktop-contact-quiet');
 
-      // 1) Missing required subject must block submit and flag aria-invalid="true"
+      // 1) Generate a subject from the message when omitted
       let contactCalls = 0;
       let capturedPayload = null;
       let contactFailNext = false;
@@ -765,15 +864,50 @@ async function main() {
         'Clearing email before submit must NOT show validation error',
       );
 
+      const submit = page.locator('[data-contact-submit]');
+      const shortFields = [['subject', 80], ['message', 4000]];
+      for (const [field, max] of shortFields) {
+        const input = page.locator(`#contact-${field}`);
+        const error = page.locator(`#contact-${field}-error`);
+        assert.equal(await input.getAttribute('maxlength'), String(max));
+        await input.fill('x');
+        assert.ok(await error.isHidden());
+        await input.evaluate((el, limit) => {
+          el.value = 'x'.repeat(limit + 1);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }, max);
+        assert.ok(await error.locator('[data-i18n$="Long"]').isVisible());
+        await input.fill('x');
+        assert.ok(await error.isHidden());
+      }
+      await submit.click();
+      assert.ok(await page.locator('#contact-email-error').isHidden());
+      for (const [field, max] of shortFields) {
+        const input = page.locator(`#contact-${field}`);
+        const error = page.locator(`#contact-${field}-error`);
+        assert.ok(await error.locator('[data-i18n$="Short"]').isVisible());
+        await input.fill('');
+        assert.ok(await error.isHidden());
+        await input.fill('x');
+        assert.ok(await error.isHidden());
+        await input.fill('x'.repeat(max));
+        assert.ok(await error.isHidden());
+        await input.fill('');
+      }
+      await submit.click();
+      assert.equal(await page.locator('.quiet-input.is-invalid').count(), 0);
+      assert.ok(await page.locator('#contact-email').evaluate(el => el === document.activeElement));
+      assert.equal(contactCalls, 0);
+      await page.fill('#contact-subject', '');
       await page.fill('#contact-email', 'hello@example.com');
       await page.fill('#contact-message', 'Hola Ariel, quiero proponerte un proyecto web.');
       await page.locator('[data-contact-submit]').click();
-      assert.equal(contactCalls, 0, 'Submitting without required subject must NOT call /api/contact');
-      assert.equal(
-        await page.locator('#contact-subject').getAttribute('aria-invalid'),
-        'true',
-        'Empty required subject must be flagged aria-invalid="true"',
-      );
+      await page.waitForSelector('[data-contact-status][data-state="success"]', { timeout: 15000 });
+      assert.equal(contactCalls, 1);
+      assert.equal(capturedPayload.subject, 'Portfolio · Proyecto');
+      assert.equal(await page.locator('#contact-subject').getAttribute('aria-invalid'), 'false');
+      await page.fill('#contact-email', 'hello@example.com');
+      await page.fill('#contact-message', 'Hola Ariel, quiero proponerte un proyecto web.');
 
       // 2) Complete form with subject -> sends JSON to /api/contact and resets cleanly
       await page.fill('#contact-subject', 'Propuesta de producto');
@@ -803,7 +937,7 @@ async function main() {
         true,
         'Contact form success must show toast notification',
       );
-      assert.equal(contactCalls, 1, 'Valid form submission must POST to /api/contact');
+      assert.equal(contactCalls, 2, 'Valid form submission must POST to /api/contact');
       assert.equal(capturedPayload?.email, 'hello@example.com');
       assert.equal(capturedPayload?.subject, 'Propuesta de producto');
       assert.equal(capturedPayload?.message, 'Hola Ariel, quiero proponerte un proyecto web.');
@@ -850,6 +984,14 @@ async function main() {
       // EN -> ES switch check + single-line Goodies header in Spanish
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(180);
+      assert.equal(await page.locator('[data-i18n="contactFormSubjectLabel"]').textContent(), 'Asunto');
+      assert.equal(await page.locator('[data-i18n="contactStatementTail"]').textContent(), ': un correo\ny empezamos.');
+      const cvButton = page.locator('.hud-cv-btn');
+      await cvButton.hover();
+      assert.equal((await cvButton.innerText()).trim(), 'CV');
+      assert.ok(await cvButton.evaluate(button =>
+        getComputedStyle(button.querySelector('svg:not(.sheet) path')).stroke === getComputedStyle(button).color
+      ));
       const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
       assert.ok(
         contactStatementEs.includes('Menos ruido, más proyectos: un correo y empezamos.') && !contactStatementEs.includes('¡Di hola!'),
@@ -928,7 +1070,13 @@ async function main() {
         assert.ok(span.scrollWidth <= span.clientWidth + 1, `Hero title line clipped horizontally: scrollWidth=${span.scrollWidth} clientWidth=${span.clientWidth}`);
       }
       assert.ok(mobHud.brand && mobHud.lang, 'Expected mobile HUD brand and lang toggle');
-      assert.equal(Boolean(mobHud.cv), false, 'Mobile HUD must not render CV button');
+      assert.equal(Boolean(mobHud.cv), true, 'Mobile HUD must render CV button');
+      assert.ok(mobHud.brand.right < mobHud.cv.left && mobHud.cv.right < mobHud.lang.left);
+      assert.ok(await page.locator('.row-summary').first().isVisible());
+      assert.ok(await page.locator('.row-summary').evaluateAll(labels => labels.every(label =>
+        label.scrollWidth <= label.clientWidth && label.getBoundingClientRect().right <
+          label.parentElement.querySelector('.row-arrow').getBoundingClientRect().left
+      )));
       assert.ok(mobHud.brand.right < mobHud.lang.left, 'Mobile brand and ES/EN must not overlap');
       assert.ok(mobHud.lang.right <= mobHud.vw, 'Mobile ES/EN toggle must stay inside viewport');
       assert.equal(mobHud.chaosHasSvg, true, 'Chaos button must render custom SVG icon');
@@ -950,22 +1098,20 @@ async function main() {
         const form = document.getElementById('contact-form');
         const r = form?.getBoundingClientRect();
         const footLinks = Array.from(document.querySelectorAll('.quiet-foot a')).map((el) => el.getBoundingClientRect());
-        const pdfBtn = document.querySelector('.quiet-pdf-btn')?.getBoundingClientRect();
         return {
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           inViewportX: r ? r.left >= 0 && r.right <= window.innerWidth + 1 : false,
           footSameRow: Boolean(
             footLinks.length >= 2 &&
-              pdfBtn &&
-              Math.abs(pdfBtn.top - footLinks[0].top) < 12 &&
-              Math.abs(pdfBtn.top - footLinks[1].top) < 12 &&
-              pdfBtn.right <= window.innerWidth,
+              Math.abs(footLinks[0].top - footLinks[1].top) < 12 &&
+              footLinks[0].right <= footLinks[1].left &&
+              footLinks[1].right <= window.innerWidth,
           ),
         };
       });
       assert.equal(mobContact.overflowX, false, 'Mobile 390px #contact must have zero horizontal overflow');
       assert.equal(mobContact.inViewportX, true, 'Mobile 390px #contact-form must stay inside viewport');
-      assert.equal(mobContact.footSameRow, true, 'Mobile 390px PDF button must sit on same row as GitHub and LinkedIn');
+      assert.equal(mobContact.footSameRow, true, 'Mobile 390px GitHub and LinkedIn must share a row');
       await maybeShot(page, 'mobile-contact-quiet');
 
       assert.equal(pageErrors.length, 0, `Unexpected mobile pageerrors: ${pageErrors.join(' | ')}`);

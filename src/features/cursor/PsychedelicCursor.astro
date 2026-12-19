@@ -31,6 +31,9 @@
 </style>
 
 <script>
+  import { shakeDetector, spiralDetector } from './spiral';
+  import { cursorPhysics } from './physics';
+  import { cursorShapes } from './shapes';
   const canvas = document.getElementById('psychedelic-cursor') as HTMLCanvasElement | null;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,14 +52,6 @@
     pupil: Rgba;
     catchlight: Rgba;
     spark: Rgba;
-  }
-
-  interface StudioScrollState {
-    scroll: number;
-    dark: number;
-    vel: number;
-    alienSuper?: number;
-    alienDizzy?: number;
   }
 
   const PALETTE_STOPS: readonly CursorPalette[] = [
@@ -164,12 +159,6 @@
     };
   }
 
-  function shortestAngleDiff(from: number, to: number): number {
-    let diff = (to - from + Math.PI) % (Math.PI * 2);
-    if (diff < 0) diff += Math.PI * 2;
-    return diff - Math.PI;
-  }
-
   if (canvas && finePointer && !reducedMotion) {
     const ctx = canvas.getContext('2d');
     if (ctx) {
@@ -177,9 +166,11 @@
       let height = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+      let physics = cursorPhysics(width, height);
       const resize = () => {
         width = window.innerWidth;
         height = window.innerHeight;
+        physics = cursorPhysics(width, height);
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
@@ -213,8 +204,13 @@
       }
       const reactions: ReactionParticle[] = [];
 
-      const INTERACTIVE_SEL = 'button, [role="button"], [role="switch"], .clay-btn';
-      const EXCLUDED_OBSTACLE_SEL = '[inert], [hidden], #contact, footer, .clay-row, [data-work-row]';
+      const reactionControls = new Map([
+        ['.hud-cv-btn', 'cv'], ['[data-lang-toggle]', 'language'],
+        ['[data-ribbons-toggle]', 'pause'], ['[data-chaos-shuffle]', 'chaos'],
+        ['[data-copy-email]', 'copy'], ['[data-contact-submit]', 'send'],
+      ]);
+      const INTERACTIVE_SEL = '.hud-cv-btn, button, [role="button"], [role="switch"], .clay-btn';
+      const EXCLUDED_OBSTACLE_SEL = '[inert], [hidden], .clay-row, [data-work-row]';
 
       const promoteCursorTopLayer = () => {
         if (!canvas || typeof canvas.showPopover !== 'function') return;
@@ -246,160 +242,8 @@
         subtree: true,
       });
 
-      // Unified 2D Signed Distance Field over all 4 viewport borders
-      const sampleObstacleField = (px: number, py: number, clearance: number) => {
-        let minDist = Infinity;
-        let totalOverlap = 0;
-        let nearCount = 0;
-        let threatX = px;
-        let threatY = py;
-        let normX = 0;
-        let normY = 0;
-        let hitKind: 'none' | 'edge' = 'none';
-
-        const clampedX = Math.max(0, Math.min(width, px));
-        const clampedY = Math.max(0, Math.min(height, py));
-        const walls: ReadonlyArray<readonly [number, number, number, number, number]> = [
-          [px, 1, 0, 0, clampedY],
-          [width - px, -1, 0, width, clampedY],
-          [py, 0, 1, clampedX, 0],
-          [height - py, 0, -1, clampedX, height],
-        ];
-        for (let wi = 0; wi < walls.length; wi++) {
-          const [wDist, wnx, wny, wtx, wty] = walls[wi];
-          if (wDist < clearance + 10) {
-            nearCount += 1;
-          }
-          if (wDist < clearance) {
-            totalOverlap += clearance - wDist;
-          }
-          if (wDist < minDist) {
-            minDist = wDist;
-            threatX = wtx;
-            threatY = wty;
-            normX = wnx;
-            normY = wny;
-            if (wDist < clearance) hitKind = 'edge';
-          }
-        }
-
-        return {
-          minDist,
-          overlap: Math.max(0, clearance - minDist),
-          totalOverlap,
-          nearCount,
-          threatX,
-          threatY,
-          normX,
-          normY,
-          hitKind,
-        };
-      };
-
-      // Iterative projection against viewport borders
-      const pushOutOfObstacles = (x: number, y: number, clearance: number) => {
-        let px = x;
-        let py = y;
-        let hit = false;
-        let normX = 0;
-        let normY = 0;
-        let threatX = x;
-        let threatY = y;
-        let minThreatDist = Infinity;
-
-        if (px < clearance) {
-          hit = true;
-          minThreatDist = px;
-          threatX = 0;
-          threatY = Math.max(0, Math.min(height, py));
-          px = clearance;
-          normX += 1;
-        } else if (px > width - clearance) {
-          const dR = width - px;
-          hit = true;
-          if (dR < minThreatDist) {
-            minThreatDist = dR;
-            threatX = width;
-            threatY = Math.max(0, Math.min(height, py));
-          }
-          px = width - clearance;
-          normX -= 1;
-        }
-
-        if (py < clearance) {
-          hit = true;
-          if (py < minThreatDist) {
-            minThreatDist = py;
-            threatX = Math.max(0, Math.min(width, px));
-            threatY = 0;
-          }
-          py = clearance;
-          normY += 1;
-        } else if (py > height - clearance) {
-          const dB = height - py;
-          hit = true;
-          if (dB < minThreatDist) {
-            threatX = Math.max(0, Math.min(width, px));
-            threatY = height;
-          }
-          py = height - clearance;
-          normY -= 1;
-        }
-
-        const nLen = Math.hypot(normX, normY);
-        if (nLen > 0.001) {
-          normX /= nLen;
-          normY /= nLen;
-        }
-        return { x: px, y: py, hit, normX, normY, threatX, threatY };
-      };
-
-      const findClearPocket = (
-        anchorX: number,
-        anchorY: number,
-        prefAngle: number,
-        baseR: number,
-        clearance: number,
-      ) => {
-        const candidateRadii = [baseR, baseR + 28, baseR + 60, baseR + 98, baseR + 140, baseR + 184];
-        const angleSteps = 36;
-        let bestScore = Infinity;
-        let bestX = Math.max(clearance, Math.min(width - clearance, anchorX + Math.cos(prefAngle) * baseR));
-        let bestY = Math.max(clearance, Math.min(height - clearance, anchorY + Math.sin(prefAngle) * baseR));
-        let bestAngle = prefAngle;
-        let foundClear = false;
-
-        for (let ri = 0; ri < candidateRadii.length; ri++) {
-          const rad = candidateRadii[ri];
-          for (let ai = 0; ai < angleSteps; ai++) {
-            const a = prefAngle + (ai / angleSteps) * Math.PI * 2;
-            const cx = anchorX + Math.cos(a) * rad;
-            const cy = anchorY + Math.sin(a) * rad;
-            const ev = sampleObstacleField(cx, cy, clearance);
-            const angDist = Math.abs(shortestAngleDiff(prefAngle, a));
-            const pinchPenalty = ev.nearCount >= 2 ? (ev.nearCount - 1) * 900 : 0;
-            const score = ev.totalOverlap * 240 + pinchPenalty + angDist * 14 + (rad - baseR) * 0.5;
-            if (score < bestScore) {
-              bestScore = score;
-              bestX = cx;
-              bestY = cy;
-              bestAngle = a;
-              if (ev.totalOverlap === 0 && ev.nearCount <= 1) foundClear = true;
-            }
-          }
-          if (foundClear && ri >= 1) break;
-        }
-
-        const safe = pushOutOfObstacles(bestX, bestY, clearance);
-        return { x: safe.x, y: safe.y, angle: bestAngle, clear: foundClear };
-      };
-
       let targetX = -240;
       let targetY = -240;
-      let lastPtrX = -240;
-      let lastPtrY = -240;
-      let prevPtrDx = 0;
-      let prevPtrDy = 0;
       let hasEntered = false;
       let isVisible = false;
       let isRoaming = false;
@@ -419,10 +263,7 @@
       let lastReactionAt = 0;
       let bounceCount = 0;
       const recentBounces: Array<{ at: number; px: number; py: number }> = [];
-      let steerSide = 1;
-      let steerClearSince = 0;
       let wasBlocked = false;
-      let wasWrapping = false;
       let vx = 0;
       let vy = 0;
       let lastTickNow = performance.now();
@@ -442,7 +283,8 @@
       let dizzyAmt = 0;
       let lastSpecialEmoteAt = 0;
       const clickTimes: number[] = [];
-      const shakeFlips: number[] = [];
+      const spiral = spiralDetector();
+      const shake = shakeDetector();
 
       const spawnDodgeReactions = (
         originX: number,
@@ -499,46 +341,29 @@
           const now = performance.now();
           const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
           const samples = coalesced.length > 0 ? coalesced : [e];
+          let dizzy = false;
           for (let i = 0; i < samples.length; i++) {
             const sample = samples[i];
             const sxPtr = sample.clientX;
             const syPtr = sample.clientY;
+            if (shake(sxPtr, syPtr, sample.timeStamp)) dizzy = true;
+            if (spiral(sxPtr, syPtr, sample.timeStamp)) dizzy = true;
             if (!hasEntered) {
               hasEntered = true;
-              lastPtrX = sxPtr;
-              lastPtrY = syPtr;
               const sx = Math.max(40, Math.min(width - 40, sxPtr + Math.cos(orbitAngle) * 50));
               const sy = Math.max(40, Math.min(height - 40, syPtr + Math.sin(orbitAngle) * 50));
               for (const node of trail) {
                 node.x = sx;
                 node.y = sy;
               }
-            } else {
-              // Detect vigorous mouse shaking via rapid direction reversals across coalesced samples
-              const mdx = sxPtr - lastPtrX;
-              const mdy = syPtr - lastPtrY;
-              const mDist = Math.hypot(mdx, mdy);
-              if (mDist > 16) {
-                const reversedX = prevPtrDx * mdx < -140;
-                const reversedY = prevPtrDy * mdy < -140;
-                if (reversedX || reversedY) {
-                  shakeFlips.push(now);
-                  while (shakeFlips.length > 0 && now - shakeFlips[0] > 1150) shakeFlips.shift();
-                  if (shakeFlips.length >= 5) {
-                    specialMode = 'dizzy';
-                    specialUntil = now + 2800;
-                    canvas.dataset.specialMode = 'dizzy';
-                    shakeFlips.length = 0;
-                    lastSpecialEmoteAt = now;
-                    spawnEmoteBurst(trail[0].x, trail[0].y, 26, 'dizzy', now);
-                  }
-                }
-                prevPtrDx = mdx;
-                prevPtrDy = mdy;
-                lastPtrX = sxPtr;
-                lastPtrY = syPtr;
-              }
             }
+          }
+          if (dizzy) {
+            specialMode = 'dizzy';
+            specialUntil = now + 2800;
+            canvas.dataset.specialMode = 'dizzy';
+            lastSpecialEmoteAt = now;
+            spawnEmoteBurst(trail[0].x, trail[0].y, 26, 'dizzy', now);
           }
           targetX = e.clientX;
           targetY = e.clientY;
@@ -550,6 +375,20 @@
         },
         { passive: true },
       );
+
+      document.addEventListener('pointerover', (event) => {
+        if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+        const control = event.target.closest(INTERACTIVE_SEL);
+        if (!control || control.matches(':disabled') || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
+        for (const [selector, name] of reactionControls) {
+          if (!control.matches(selector)) continue;
+          canvas.dataset.reaction = name;
+          startleBoost = 1;
+          const { x, y } = trail[0];
+          spawnDodgeReactions(x, y, Math.atan2(y - event.clientY, x - event.clientX), 20, performance.now());
+          break;
+        }
+      });
 
       document.addEventListener('pointerleave', () => {
         if (hasEntered) {
@@ -599,72 +438,7 @@
         if (running) lastTickNow = performance.now();
       });
 
-      function traceWeirdBlob(
-        cx: number,
-        cy: number,
-        radius: number,
-        t: number,
-        stretch: number,
-        angle: number,
-        lobes: number,
-        amp: number,
-        spikyBlend = 0,
-      ) {
-        const steps = 40;
-        ctx!.save();
-        ctx!.translate(cx, cy);
-        ctx!.rotate(angle);
-        ctx!.scale(1 + stretch, Math.max(0.62, 1 - stretch * 0.4));
-        ctx!.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const a = (i / steps) * Math.PI * 2;
-          const organicWobble =
-            Math.sin(a * lobes + t * 3.8) * amp +
-            Math.cos(a * (lobes + 2) - t * 2.6) * (amp * 0.55);
-          const starSpike = Math.pow(Math.abs(Math.cos(a * 3.5 + t * 4.5)), 2.2) * 0.42 - 0.12;
-          const r = radius * (1 + organicWobble * (1 - spikyBlend * 0.5) + starSpike * spikyBlend);
-          const px = Math.cos(a) * r;
-          const py = Math.sin(a) * r;
-          if (i === 0) ctx!.moveTo(px, py);
-          else ctx!.lineTo(px, py);
-        }
-        ctx!.closePath();
-        ctx!.restore();
-      }
-
-      const drawStar4 = (x: number, y: number, r: number, rot: number) => {
-        ctx!.save();
-        ctx!.translate(x, y);
-        ctx!.rotate(rot);
-        ctx!.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4;
-          const rad = i % 2 === 0 ? r : r * 0.34;
-          const px = Math.cos(a) * rad;
-          const py = Math.sin(a) * rad;
-          if (i === 0) ctx!.moveTo(px, py);
-          else ctx!.lineTo(px, py);
-        }
-        ctx!.closePath();
-        ctx!.restore();
-      };
-
-      const drawStar5 = (x: number, y: number, r: number, rot: number) => {
-        ctx!.save();
-        ctx!.translate(x, y);
-        ctx!.rotate(rot);
-        ctx!.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const a = (i * Math.PI) / 5 - Math.PI * 0.5;
-          const rad = i % 2 === 0 ? r : r * 0.45;
-          const px = Math.cos(a) * rad;
-          const py = Math.sin(a) * rad;
-          if (i === 0) ctx!.moveTo(px, py);
-          else ctx!.lineTo(px, py);
-        }
-        ctx!.closePath();
-        ctx!.restore();
-      };
+      const { traceWeirdBlob, drawStar4, drawStar5 } = cursorShapes(ctx);
 
       const tick = (now: number) => {
         requestAnimationFrame(tick);
@@ -679,7 +453,7 @@
         const t = now * 0.001;
 
         // Read continuous scroll & dark progress from ClayStage
-        const shared = (window as Window & { __studioScroll?: StudioScrollState }).__studioScroll;
+        const shared = window.__studioScroll;
         const rawScroll = shared ? shared.scroll : 0;
         const rawDark = shared ? shared.dark : document.body.classList.contains('is-quiet') ? 1 : 0;
         const colorAlpha = 1 - Math.exp(-8 * dt);
@@ -854,7 +628,7 @@
 
         const enterPerched = (tx: number, ty: number) => {
           const prefAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
-          const pocket = findClearPocket(targetX, targetY, prefAngle, baseOrbitR, hystClearance);
+          const pocket = physics.findClearPocket(targetX, targetY, prefAngle, baseOrbitR, hystClearance);
           motionMode = 'perched';
           perchX = pocket.x;
           perchY = pocket.y;
@@ -867,8 +641,8 @@
           }
         };
 
-        // 1. Loop-free collision state machine (orbit <-> perched) treating buttons & screen walls identically
-        const pointerField = sampleObstacleField(targetX, targetY, physClearance);
+        // 1. Loop-free collision state machine (orbit <-> perched)
+        const pointerField = physics.sampleObstacleField(targetX, targetY, physClearance);
         const pointerNearObstacle = pointerField.minDist < physClearance + 6;
         const pointerInWideOpen = pointerField.minDist > baseOrbitR + hystClearance;
 
@@ -883,13 +657,12 @@
             recentBounces.length = 0;
           } else {
             const ptrMoved = Math.hypot(targetX - perchPtrX, targetY - perchPtrY);
-            const perchCheck = sampleObstacleField(perchX, perchY, physClearance - 1);
+            const perchCheck = physics.sampleObstacleField(perchX, perchY, physClearance - 1);
             if (ptrMoved > 1.2 || perchCheck.overlap > 0) {
               const prefAngle = Math.atan2(trail[0].y - targetY, trail[0].x - targetX);
-              const pocket = findClearPocket(targetX, targetY, prefAngle, baseOrbitR, hystClearance);
-              const glideAlpha = 1 - Math.exp(-16 * dt);
-              perchX += (pocket.x - perchX) * glideAlpha;
-              perchY += (pocket.y - perchY) * glideAlpha;
+              const pocket = physics.findClearPocket(targetX, targetY, prefAngle, baseOrbitR, hystClearance);
+              perchX = pocket.x;
+              perchY = pocket.y;
               if (ptrMoved > 14 && pointerField.hitKind !== 'none' && !document.elementFromPoint(targetX, targetY)?.closest('.hud-brand') && now - lastReactionAt > 900) {
                 triggerOneShotReaction(trail[0].x, trail[0].y, pointerField.threatX, pointerField.threatY);
               }
@@ -898,7 +671,7 @@
             }
             const bobX = Math.sin(t * 2.1) * 2.2;
             const bobY = Math.cos(t * 1.7) * 2.2;
-            const safeBob = pushOutOfObstacles(perchX + bobX, perchY + bobY, physClearance);
+            const safeBob = physics.pushOutOfObstacles(perchX + bobX, perchY + bobY, physClearance);
             goalX = safeBob.x;
             goalY = safeBob.y;
             isDodging = true;
@@ -918,20 +691,20 @@
             const candAngle = orbitAngle + orbitStep;
             const candX = targetX + Math.cos(candAngle) * baseOrbitR;
             const candY = targetY + Math.sin(candAngle) * baseOrbitR;
-            const candField = sampleObstacleField(candX, candY, physClearance);
+            const candField = physics.sampleObstacleField(candX, candY, physClearance);
 
             if (candField.overlap === 0) {
               orbitAngle = candAngle;
               goalX = candX;
               goalY = candY;
             } else {
-              // Contact with a button or screen wall: test if opposite orbital arc has clear room
+              // Contact with a screen wall: test if opposite orbital arc has clear room
               const revAngle = orbitAngle - orbitDir * 0.34;
               const revX = targetX + Math.cos(revAngle) * baseOrbitR;
               const revY = targetY + Math.sin(revAngle) * baseOrbitR;
-              const revField = sampleObstacleField(revX, revY, physClearance + 4);
+              const revField = physics.sampleObstacleField(revX, revY, physClearance + 4);
               const revAheadAngle = orbitAngle - orbitDir * 0.78;
-              const revAheadField = sampleObstacleField(
+              const revAheadField = physics.sampleObstacleField(
                 targetX + Math.cos(revAheadAngle) * baseOrbitR,
                 targetY + Math.sin(revAheadAngle) * baseOrbitR,
                 physClearance + 2,
@@ -959,7 +732,7 @@
                 threatLookX = candField.threatX;
                 threatLookY = candField.threatY;
               } else {
-                // Pinched between walls/buttons -> perch calmly in nearest clear pocket (zero ping-pong loops)
+                // Pinched between walls -> perch calmly in nearest clear pocket (zero ping-pong loops)
                 enterPerched(candField.threatX, candField.threatY);
                 goalX = perchX;
                 goalY = perchY;
@@ -969,104 +742,12 @@
           }
         }
 
-        const safeGoal = pushOutOfObstacles(goalX, goalY, physClearance);
-        goalX = safeGoal.x;
-        goalY = safeGoal.y;
-
-        // 2. Smooth tangential obstacle-wrapping ("rodeo") around rounded buttons & borders
         const prevX = trail[0].x;
         const prevY = trail[0].y;
-        let hxPos = prevX;
-        let hyPos = prevY;
-        const toGoalX = goalX - hxPos;
-        const toGoalY = goalY - hyPos;
-        const distToGoal = Math.hypot(toGoalX, toGoalY);
-        let pathWrapping = false;
-
-        if (distToGoal > 0.25) {
-          const easeAlpha = 1 - Math.exp(-(isDodging ? 14 : 11) * dt);
-          const totalStep = Math.min(distToGoal, Math.max(distToGoal * easeAlpha, Math.min(distToGoal, 14)), 44);
-          const subSteps = Math.max(1, Math.min(4, Math.ceil(totalStep / 11)));
-          const stepLen = totalStep / subSteps;
-
-          for (let s = 0; s < subSteps; s++) {
-            const rdx = goalX - hxPos;
-            const rdy = goalY - hyPos;
-            const rDist = Math.hypot(rdx, rdy);
-            if (rDist < 0.2) break;
-            const ux = rdx / rDist;
-            const uy = rdy / rDist;
-            const moveLen = Math.min(stepLen, rDist);
-
-            // Look ahead slightly along the desired path for smooth preemptive steering
-            const lookDist = Math.min(rDist, 18);
-            const ahead = sampleObstacleField(hxPos + ux * lookDist, hyPos + uy * lookDist, physClearance + 8);
-            const current = sampleObstacleField(hxPos, hyPos, physClearance + 8);
-
-            let steerX = ux;
-            let steerY = uy;
-
-            if (current.nearCount >= 2 && current.overlap > 0) {
-              // Pinched between two buttons: steer out toward the nearest wide-open pocket
-              const escape = findClearPocket(hxPos, hyPos, Math.atan2(uy, ux), baseOrbitR + 18, hystClearance);
-              const edx = escape.x - hxPos;
-              const edy = escape.y - hyPos;
-              const eLen = Math.hypot(edx, edy);
-              if (eLen > 0.5) {
-                steerX = edx / eLen;
-                steerY = edy / eLen;
-              }
-              pathWrapping = true;
-              threatLookX = current.threatX;
-              threatLookY = current.threatY;
-            } else if (ahead.overlap > 0 || current.overlap > 0) {
-              const obs = current.overlap > ahead.overlap ? current : ahead;
-              pathWrapping = true;
-              threatLookX = obs.threatX;
-              threatLookY = obs.threatY;
-
-              const t1x = -obs.normY;
-              const t1y = obs.normX;
-              const t2x = obs.normY;
-              const t2y = -obs.normX;
-
-              // Lock wrap direction when entering an obstacle so we never flip mid-rodeo
-              if (!wasWrapping && now - steerClearSince > 150) {
-                const d1 = t1x * ux + t1y * uy;
-                const d2 = t2x * ux + t2y * uy;
-                steerSide = d2 > d1 + 0.04 ? -1 : 1;
-              }
-
-              const tx = steerSide === 1 ? t1x : t2x;
-              const ty = steerSide === 1 ? t1y : t2y;
-              const repelWeight = Math.min(0.65, obs.overlap / physClearance + 0.16);
-              const sx = tx + obs.normX * repelWeight;
-              const sy = ty + obs.normY * repelWeight;
-              const sLen = Math.hypot(sx, sy);
-              if (sLen > 0.001) {
-                steerX = sx / sLen;
-                steerY = sy / sLen;
-              }
-            }
-
-            const resolved = pushOutOfObstacles(hxPos + steerX * moveLen, hyPos + steerY * moveLen, physClearance);
-            hxPos = resolved.x;
-            hyPos = resolved.y;
-          }
-        }
-
-        if (pathWrapping) {
-          isDodging = true;
-          steerClearSince = now;
-          if (!wasWrapping && !wasBlocked) {
-            triggerOneShotReaction(hxPos, hyPos, threatLookX, threatLookY);
-          }
-        }
-        wasWrapping = pathWrapping;
+        const next = physics.followGoal(prevX, prevY, goalX, goalY, physClearance, dt, isDodging);
         wasBlocked = isDodging;
-
-        trail[0].x = hxPos;
-        trail[0].y = hyPos;
+        trail[0].x = next.x;
+        trail[0].y = next.y;
 
         vx = vx * 0.72 + (trail[0].x - prevX) * 0.28;
         vy = vy * 0.72 + (trail[0].y - prevY) * 0.28;
@@ -1089,18 +770,16 @@
           n.y += Math.sin(perp) * wiggle;
         }
 
-        hoverStrength += (targetHover - hoverStrength) * 0.16;
+        hoverStrength += (targetHover - hoverStrength) * (1 - Math.exp(-11 * dt));
         dodgeStrength += ((isDodging ? 1 : 0) - dodgeStrength) * 0.18;
         startleBoost *= 0.88;
         pressBoost *= 0.86;
 
         const head = trail[0];
 
-        // Expose lightweight telemetry for deterministic Playwright E2E checks
         canvas.dataset.eyeX = String(Math.round(head.x));
         canvas.dataset.eyeY = String(Math.round(head.y));
         canvas.dataset.dodging = dodgeStrength > 0.25 || isDodging ? '1' : '0';
-        canvas.dataset.wrapping = pathWrapping ? '1' : '0';
         canvas.dataset.orbitDir = String(orbitDir);
         canvas.dataset.motionMode = motionMode;
         canvas.dataset.bounceCount = String(bounceCount);

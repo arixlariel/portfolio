@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "arixlariel"
           git config user.email "arielbustilloleon@gmail.com"
-          git add src/data/repo-translations.json src/data/preview-manifest.json public/thumbs public/cv-es.pdf public/cv-en.pdf
+          git add src/data/repos-cache.json public/preview-manifest.json public/og.png src/data/repo-translations.json src/data/preview-manifest.json public/thumbs public/cv-es.pdf public/cv-en.pdf
           if git diff --cached --quiet; then
             echo "No GitHub repository updates detected."
             exit 0

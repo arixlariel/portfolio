@@ -1,0 +1,40 @@
+name: Sync English README
+on:
+  push:
+    branches: [main]
+    paths: [README.md]
+permissions:
+  contents: write
+concurrency:
+  group: readme-sync
+  cancel-in-progress: true
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate reviewed translations
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import runpy
+          module = runpy.run_path('scripts/sync-readme.py')
+          sync = module['sync']
+          spanish = module['previous_source']()
+          english = Path('README.en.md').read_text()
+          assert sync(spanish, english, spanish, str) == english
+          PYTHON
+      - name: Translate changed text locally
+        run: |
+          if git diff --quiet "$(git log -1 --format=%H -- README.en.md)" HEAD -- README.md; then exit 0; fi
+          python -m pip install argostranslate==1.9.6
+          python scripts/sync-readme.py
+          git add README.en.md
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "docs: sync English README"
+          git push

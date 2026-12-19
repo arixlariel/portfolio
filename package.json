@@ -15,7 +15,8 @@
     "build:vercel": "node scripts/generate-og-images.mjs && astro build",
     "preview": "astro preview",
     "test:previews": "node scripts/verify-previews.mjs",
-    "test:e2e": "node scripts/verify-previews.mjs"
+    "test:e2e": "node scripts/verify-previews.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/studio.test.mjs tests/breaker/contact-security.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.7",

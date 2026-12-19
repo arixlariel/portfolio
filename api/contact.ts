@@ -1,8 +1,7 @@
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_MAX_REQUESTS = 3;
-const ipHits = new Map<string, number[]>();
+import { isRateLimited } from '../src/features/contact/rate-limit.js';
+import { contactSubject } from '../src/features/contact/subject.js';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 interface ContactPayload {
   email?: unknown;
   subject?: unknown;
@@ -59,24 +58,6 @@ function buildCorsHeaders(request: Request): Record<string, string> {
   return headers;
 }
 
-function isRateLimited(ip: string, now: number): boolean {
-  if (ipHits.size > 200) {
-    for (const [key, timestamps] of ipHits) {
-      const valid = timestamps.filter((ts) => now - ts < RATE_WINDOW_MS);
-      if (valid.length === 0) ipHits.delete(key);
-      else ipHits.set(key, valid);
-    }
-  }
-  const recent = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    ipHits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  ipHits.set(ip, recent);
-  return false;
-}
-
 export async function OPTIONS(request: Request): Promise<Response> {
   return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
 }
@@ -96,7 +77,7 @@ export async function POST(request: Request): Promise<Response> {
   const realIp = request.headers.get('x-real-ip') || request.headers.get('x-vercel-forwarded-for') || '';
   const forwarded = request.headers.get('x-forwarded-for') || '';
   const clientIp = realIp.split(',')[0]?.trim() || forwarded.split(',')[0]?.trim() || 'unknown';
-  if (isRateLimited(clientIp, Date.now())) {
+  if (await isRateLimited(clientIp, Date.now())) {
     return new Response(JSON.stringify({ ok: false, error: 'rate_limited' }), { status: 429, headers });
   }
 
@@ -107,6 +88,9 @@ export async function POST(request: Request): Promise<Response> {
       return new Response(JSON.stringify({ ok: false, error: 'payload_too_large' }), { status: 413, headers });
     }
     body = JSON.parse(rawText) as ContactPayload;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ ok: false, error: 'invalid_json' }), { status: 400, headers });
+    }
   } catch {
     return new Response(JSON.stringify({ ok: false, error: 'invalid_json' }), { status: 400, headers });
   }
@@ -118,13 +102,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const email = typeof body.email === 'string' ? body.email.trim() : '';
-  const subject = typeof body.subject === 'string' ? body.subject.replace(/[\r\n]+/g, ' ').trim() : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
 
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
     return new Response(JSON.stringify({ ok: false, error: 'invalid_email' }), { status: 400, headers });
   }
-  if (!subject || subject.length < 2 || subject.length > 140) {
+  const subject = contactSubject(typeof body.subject === 'string' ? body.subject : '', message);
+  if (!subject || subject.length < 2 || subject.length > 80) {
     return new Response(JSON.stringify({ ok: false, error: 'invalid_subject' }), { status: 400, headers });
   }
   if (!message || message.length < 5 || message.length > 4000) {

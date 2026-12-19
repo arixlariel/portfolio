@@ -2,7 +2,7 @@
 
 ## Stack
 - **Framework:** Astro 5 (static output, root path `/` hosted on **Vercel** project `portfolio`, `vercel.json`)
-- **API / Contact:** Vercel Serverless Function (`api/contact.ts`, zero external deps) calling Resend API with required `subject`, honeypot trap, rate limit, and CORS allowlist
+- **API / Contact:** Vercel Serverless Function (`api/contact.ts`, zero external deps) calling Resend API with optional `subject`, honeypot trap, rate limit, and CORS allowlist
 - **Styling:** Tailwind CSS 4 (`@tailwindcss/vite`) + custom tactile clay tokens (`src/styles/global.css`)
 - **3D / Graphics:** Pure WebGL2 procedural SDF raymarching shader (`src/features/webgl-clay/ClayStage.astro`, zero external 3D libs, DPR capped at `1.5`, pauses on `document.hidden`, respects `prefers-reduced-motion`)
 - **Data & Assets:** Live GitHub API sync (`src/utils/github.ts`), EN/ES repo description cache (`src/data/repo-translations.json`, `scripts/sync-repo-translations.mjs`, `.github/workflows/sync-github.yml`), CV SSOT (`src/data/cv.json`), Playwright automated repo thumbnails + 1:1 embed probe (`scripts/generate-repo-thumbs.mjs`), Satori/Resvg OG card (`scripts/generate-og-images.mjs`), automated 2-page A4 ES/EN CV PDFs (`scripts/generate-cv-pdfs.mjs`)
@@ -12,7 +12,8 @@
 - `npm run check` — Fast TypeScript check (`astro sync && tsc --noEmit`)
 - `npm run build` — Full production pipeline (OG + avatar/favicons -> repo thumbs + preview manifest -> `astro build` -> self thumb -> ES/EN CV PDFs)
 - `npm run build:vercel` — Vercel build command (`generate-og-images` + `astro build`, reusing tracked `public/thumbs/*.webp` and `public/cv-*.pdf` without Chromium)
-- `npm run test:e2e` (alias `npm run test:previews`) — Playwright E2E suite verifying Knockout Card (`Web ↗`), Goodies, Quiet Contact + form validation/submission, EN/ES i18n, and CV Dialog across Desktop and Mobile
+- `npm run test:unit` — cursor physics, localized excerpts, subject generation, rate limits and API validation.
+- `npm run test:e2e` (alias `npm run test:previews`) — Playwright E2E suite verifying Knockout Card (`Web ↗`), Goodies, Quiet Contact + form validation/submission, EN/ES i18n, and CV download links across Desktop and Mobile
 
 ## Feature Map
 - `webgl-clay` → `src/features/webgl-clay/ClayStage.astro` → Scroll page top-to-bottom to observe disruptive multi-stop gradient + 3D sculpture color morph, `uQuake` 3D tremor + chromatic burst on `studio:chaos-quake` (`canvas.dataset.quake`), smooth interpolated `--accent`, continuous `--quiet-progress` (`0..1`), shared `window.__studioScroll` (`scroll`, `dark`, `vel`, `quake`), dynamic `theme-color`, and fade-to-black (`uDark`) at `#contact`
@@ -21,20 +22,21 @@
 - `hero` → `src/features/hero/HeroSection.astro` → Full-viewport widescreen hero wired to live GitHub profile + EN/ES copy
 - `works` → `src/features/works/WorksStage.astro` → Widescreen GitHub project list sorted by GitHub `created_at` desc (`src/utils/github.ts`) and numbered newest-first (`N`→`01`) matching the pinboard; magnetic `01 // PROJECTS` tag (`[data-magnetic]`); click any row to slide Knockout Card in from right centered between upper/lower non-knocked rows, eject overlapping rows left (re-layouts on resize), dismiss on outside click / `Escape` / `← Back`, and open external `Web ↗` / `Repository ↗` links
 - `goodies` → `src/features/goodies/GoodiesSection.astro` → `02 // GOODIES` chaotic zine collage + dual gapless infinite draggable/scrubbable kinetic highlight ribbons + extreme `Agitar caos` quake + broken kraft/cork pinboard with decoupled SVG `<mask>` cutouts revealing the live 3D background + content-fitted (`align-items: flex-start`) Experience & Education (`Educación`) notes numbered newest-first (`05`→`01`)
-- `contact` → `src/features/contact/QuietContact.astro` + `api/contact.ts` → Quiet nocturnal `#contact` section with `Instrument Serif` ("Menos caos, más enfoque: mi bandeja está abierta. ¡Di hola!" / "Less chaos, more focus: my inbox is open. Say hi!"), 1-click email copy + toast, minimalist inline email form (email, **required subject**, message, honeypot, submit-gated `.is-invalid` + live `aria-invalid`/`aria-describedby` sync) posting to `/api/contact` (Vercel + Resend) with automatic `mailto:` fallback, links, styled language-aware PDF download button (`ES`/`EN`), and yearless signature (`ARIEL BUSTILLO LEÓN`)
-- `i18n` → `src/features/i18n/studio-i18n.ts` → EN/ES dictionary and DOM translator (`data-i18n`, `data-i18n-aria`, `data-i18n-title`, `data-i18n-placeholder`) persisted via `localStorage` and `?lang=es|en`
-- `print-cv` → `src/components/PrintCv.astro` → 2-page white-paper print-ready A4 layout powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)
+- `contact` → `QuietContact.astro` and `api/contact.ts` share `subject.ts` category generation for empty subjects. Local throttling is always active. Optional Upstash REST counters use expiring HMAC keys. Keep URL/token pairs together in priority order (`CONTACT_REDIS_REST_*`, `UPSTASH_REDIS_REST_*`, Vercel `KV_REST_API_*`).
+- `i18n` → `src/pages/[...lang].astro` builds English at `/` and Spanish at `/es/` with the same repository snapshot. Render localized HTML, canonical, hreflang, schema, sitemap and CV links at build time. Ignore deprecated `?lang=` parameters. Keep both page structures aligned for `switch.ts`, which patches localized nodes in place and preserves form values and scroll.
+- `print-cv` → `src/components/PrintCv.astro` → 2-page warm-paper print-ready A4 layout powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)
 
 ## Design Direction & Human Preferences
 - **Aesthetic ("Studio Tactile Clay 3D"):** Warm cream canvas (`#FAF9F5`) + solid off-white surfaces (`#FFFDF7`), deep ink (`#111114`), `3px` borders with `6px` hard offset shadows, and bold pop accents (`#FFD600`, `#1E4BFF`, `#FF3D7F`, `#FF6B7A`).
 - **Typography:** `Syne` (display), `Space Grotesk` (body), `Instrument Serif` (quiet editorial finale), `JetBrains Mono` (metadata/indices). Ensure `clamp()` minimums never overflow narrow mobile viewports.
 - **Arc & Motion:** Playful, tactile chaos upfront (magnetic tags, infinite ribbons, quake, orbiting alien mascot) fading continuously (`--quiet-progress` / `uDark`) into a serene nocturnal `#contact` section. Prefer pure WebGL2/Canvas 2D over heavy external 3D libs, using `dt`-based smoothing and respecting `prefers-reduced-motion`.
 - **Copy & Tone (EN/ES):** Bilingual parity (`EN` default, `ES` faithful natural copy with **no `¡`**). Unclamped project descriptions without trailing periods; profile/about bio keeps a trailing period; yearless signature (`ARIEL BUSTILLO LEÓN`).
-- **Ordering & Previews:** Projects and Experience/Education notes numbered newest-first (`N`→`01`), with deterministic `repos-cache.json` fallback. Repo previews are unframed, crisp HiDPI `1280×720` (`?v=2` cache-busted) and OG crops anchor top-first to avoid clipping HUD controls.
+- **Ordering & Previews:** Projects and Experience/Education notes numbered newest-first (`N`→`01`), with deterministic `repos-cache.json` fallback. Repo previews are unframed, crisp HiDPI `1280×720` (`?v=2` cache-busted) and OG cards fit the complete hero within 1200×630.
 - **Quality Bar:** `LIGHTHOUSE_STRICT=1` (100/100 across all 4 categories), zero-dependency serverless `/api/contact` with `mailto:` fallback, and tracked static artifacts for fast `build:vercel` deploys.
 
+
 ## Learned Rules
-- Place `data-i18n` on leaf text elements (never on containers with decorative SVG/span children) because `applyStudioLang` updates `el.textContent`.
+- Share the cursor and shader state through the typed `Window.__studioScroll` contract in `src/features/studio-state.ts`. Keep collision calculations independent of canvas rendering.
 - Keep continuous scroll/quiet progress shared via `window.__studioScroll` (`ClayStage.astro`) so canvas effects interpolate smoothly without discrete theme jumps.
 - Keep progressive gradient interpolation tokens (`--in-oklab` / `--in-oklch` via `@supports`) in `src/styles/global.css` for safe modern gradient interpolation.
 - Never animate `linear-gradient` directly for smooth theme cross-fades; layer day/night faces and drive opacity + `color-mix()` via continuous `--quiet-progress`.
@@ -53,3 +55,6 @@
 - Project descriptions in both list rows (`.row-desc`) and Knockout Card previews (`#ko-desc`) must never use `-webkit-line-clamp` or trailing periods (and Spanish copy must avoid `¡`).
 - Root `legacy-v2.html` preserves the self-contained pre-Studio (`7ee20b1`) site with live GitHub API repo refresh without publishing to `dist/`.
 - `PsychedelicCursor.astro` publishes `alienSuper` & `alienDizzy` (`0..1`) via `window.__studioScroll` to `ClayStage.astro` (`uAlienSuper`, `uAlienDizzy`), and `WorksStage.astro` guards `#hover-preview` while `.knockout-card.is-closing` (`0.24s`).
+
+- CV export requires visible GitHub pinned projects on page two. If the profile lookup fails, rebuild with GitHub access before regenerating PDFs.
+- Keep Chaos cleanup tied to Animation.finished for the current run. A fixed timer cuts off staggered HUD and card animations.

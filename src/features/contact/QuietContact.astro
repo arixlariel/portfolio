@@ -1,5 +1,9 @@
 ---
+import { pageLanguage, STUDIO_I18N } from '@/features/i18n/studio-i18n';
 import cvData from '@/data/cv.json';
+
+const lang = pageLanguage(Astro.url.pathname);
+const copy = STUDIO_I18N[lang];
 const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contact').trim();
 ---
 
@@ -7,12 +11,10 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   <div class="studio-shell contact-inner">
     <div class="contact-grid">
       <div class="contact-body">
-        <span id="contact-heading" class="quiet-kicker" data-i18n="contactTag">
-          03 // CONTACTO
-        </span>
+        <span id="contact-heading" class="quiet-kicker" data-i18n="contactTag">{copy.contactTag}</span>
 
         <p class="quiet-statement">
-          <span data-i18n="contactStatementLead">Menos ruido, </span><em data-i18n="contactStatementEm">más proyectos</em><span data-i18n="contactStatementTail">: un correo y empezamos.</span>
+          <span data-i18n="contactStatementLead">{copy.contactStatementLead}</span><em data-i18n="contactStatementEm">{copy.contactStatementEm}</em><span data-i18n="contactStatementTail">{copy.contactStatementTail}</span>
         </p>
 
         <div class="quiet-email-wrap">
@@ -21,11 +23,11 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             class="quiet-email"
             data-copy-email={cvData.email}
             data-i18n-aria="contactEmailAria"
-            aria-label={`Copiar correo ${cvData.email}`}
+            aria-label={copy.contactEmailAria}
           >
             {cvData.email}
           </button>
-          <span class="quiet-copy-hint" data-i18n="contactCopyHint">Clic para copiar</span>
+          <span class="quiet-copy-hint" data-i18n="contactCopyHint">{copy.contactCopyHint}</span>
         </div>
       </div>
 
@@ -44,7 +46,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
 
         <div class="quiet-field">
           <label for="contact-email" class="quiet-label">
-            <span data-i18n="contactFormEmailLabel">Tu correo</span>
+            <span data-i18n="contactFormEmailLabel">{copy.contactFormEmailLabel}</span>
           </label>
           <input
             id="contact-email"
@@ -56,40 +58,38 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             aria-invalid="false"
             data-error="contact-email-error"
             data-i18n-placeholder="contactFormEmailPlaceholder"
-            placeholder="tu@email.com"
+            placeholder={copy.contactFormEmailPlaceholder}
             class="quiet-input"
           />
-          <span id="contact-email-error" class="quiet-error" data-i18n="contactFormEmailError">
-            Introduce un correo electrónico válido.
-          </span>
+          <span id="contact-email-error" class="quiet-error" data-i18n="contactFormEmailError">{copy.contactFormEmailError}</span>
         </div>
 
         <div class="quiet-field">
           <label for="contact-subject" class="quiet-label">
-            <span data-i18n="contactFormSubjectLabel">Asunto</span>
+            <span data-i18n="contactFormSubjectLabel">{copy.contactFormSubjectLabel}</span>
           </label>
           <input
             id="contact-subject"
             name="subject"
             type="text"
-            required
             minlength="2"
-            maxlength="140"
+            maxlength="80"
             autocomplete="off"
             aria-invalid="false"
             data-error="contact-subject-error"
             data-i18n-placeholder="contactFormSubjectPlaceholder"
-            placeholder="Proyecto, colaboración o puesto"
+            placeholder={copy.contactFormSubjectPlaceholder}
             class="quiet-input"
           />
-          <span id="contact-subject-error" class="quiet-error" data-i18n="contactFormSubjectError">
-            El asunto es obligatorio.
+          <span id="contact-subject-error" class="quiet-error">
+            <span data-i18n="contactFormShort">{copy.contactFormShort}</span>
+            <span data-i18n="contactFormLong" hidden>{copy.contactFormLong}</span>
           </span>
         </div>
 
         <div class="quiet-field">
           <label for="contact-message" class="quiet-label">
-            <span data-i18n="contactFormMessageLabel">Mensaje</span>
+            <span data-i18n="contactFormMessageLabel">{copy.contactFormMessageLabel}</span>
           </label>
           <textarea
             id="contact-message"
@@ -101,17 +101,18 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             aria-invalid="false"
             data-error="contact-message-error"
             data-i18n-placeholder="contactFormMessagePlaceholder"
-            placeholder="Cuéntame qué tienes en mente…"
+            placeholder={copy.contactFormMessagePlaceholder}
             class="quiet-input quiet-textarea"
           ></textarea>
-          <span id="contact-message-error" class="quiet-error" data-i18n="contactFormMessageError">
-            Escribe un mensaje breve.
+          <span id="contact-message-error" class="quiet-error">
+            <span data-i18n="contactFormShort">{copy.contactFormShort}</span>
+            <span data-i18n="contactFormLong" hidden>{copy.contactFormLong}</span>
           </span>
         </div>
 
         <div class="quiet-form-foot">
           <button type="submit" class="quiet-submit" data-contact-submit>
-            <span data-contact-submit-label data-i18n="contactFormSubmit">Enviar mensaje →</span>
+            <span data-contact-submit-label data-i18n="contactFormSubmit">{copy.contactFormSubmit}</span>
           </button>
 
           <div class="quiet-feedback" role="status" aria-live="polite" data-contact-status></div>
@@ -121,9 +122,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
             data-contact-mailto
             data-i18n="contactFormMailtoFallback"
             hidden
-          >
-            Abrir en mi app de correo ↗
-          </a>
+          >{copy.contactFormMailtoFallback}</a>
         </div>
       </form>
     </div>
@@ -131,18 +130,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     <footer class="quiet-foot">
       <a href={cvData.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href={cvData.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-      <button type="button" data-print-cv class="quiet-pdf-btn">
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
-          <path
-            d="M8 2.25v7.5m0 0L5 6.75m3 3 3-3M3 12.75h10"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <span data-i18n="contactPdfBtn">Descargar PDF</span>
-      </button>
       <span class="quiet-sig">ARIEL BUSTILLO LEÓN</span>
     </footer>
   </div>
@@ -288,7 +275,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   }
 
   .quiet-input::placeholder {
-    color: rgba(244, 244, 246, 0.52);
+    color: rgba(244, 244, 246, 0.64);
   }
 
   .quiet-input:focus {
@@ -413,8 +400,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     color: rgba(244, 244, 246, 0.72);
   }
 
-  .quiet-foot a,
-  .quiet-foot button {
+  .quiet-foot a {
     color: #F4F4F6;
     text-decoration: none;
     background: transparent;
@@ -432,37 +418,6 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     opacity: 0.68;
   }
 
-  .quiet-foot .quiet-pdf-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    padding: 0 15px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(244, 244, 246, 0.38);
-    background: rgba(244, 244, 246, 0.06);
-    color: #F4F4F6;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-  }
-
-  .quiet-foot .quiet-pdf-btn:hover {
-    opacity: 1;
-    background: #F4F4F6;
-    border-color: #F4F4F6;
-    color: #08080A;
-    transform: translateY(-1px);
-  }
-
-  .quiet-foot .quiet-pdf-btn:focus-visible {
-    outline: 2px solid #FFFFFF;
-    outline-offset: 3px;
-  }
-
   .quiet-sig {
     margin-left: auto;
   }
@@ -478,19 +433,17 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   }
 
   @media (max-width: 720px) {
+    .contact-inner { padding-bottom: 30px; gap: 30px; }
+    .contact-grid { gap: 28px; }
+    .quiet-form { gap: 18px; }
+    .quiet-input { scroll-margin-top: 110px; }
+    .quiet-form:has(.is-invalid) { gap: 14px; }
     .quiet-foot {
+      padding-top: 18px;
       gap: 12px 14px;
     }
     .quiet-foot a {
       font-size: 0.7rem;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-    }
-    .quiet-foot .quiet-pdf-btn {
-      min-height: 32px;
-      padding: 0 11px;
-      gap: 6px;
-      font-size: 0.68rem;
       letter-spacing: 0.05em;
       white-space: nowrap;
     }
@@ -503,6 +456,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
 
 <script>
   import { STUDIO_I18N, getActiveLang } from '@/features/i18n/studio-i18n';
+  import { contactSubject } from './subject';
   import { copyToClipboard } from '@/utils/clipboard';
   import { downloadCvPdf } from '@/utils/print';
 
@@ -552,21 +506,25 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
       else el.removeAttribute('aria-describedby');
     };
 
-    const isFieldValid = (el: HTMLInputElement | HTMLTextAreaElement): boolean => {
-      const val = el.value.trim();
-      if (el === emailInput) return EMAIL_RE.test(val) && val.length <= 254;
-      if (el === subjectInput) return val.length >= 2 && val.length <= 140;
-      if (el === messageInput) return val.length >= 5 && val.length <= 4000;
-      return el.validity.valid;
+    const submittedErrors = new Set<HTMLInputElement | HTMLTextAreaElement>();
+    const validate = (field: HTMLInputElement | HTMLTextAreaElement, submitting = false) => {
+      const value = field.value.trim();
+      const tooLong = field.value.length > field.maxLength;
+      const invalid = field === emailInput ? !EMAIL_RE.test(value) : value.length < field.minLength;
+      if (!value || !invalid || tooLong) submittedErrors.delete(field);
+      else if (submitting) submittedErrors.add(field);
+
+      if (field !== emailInput) {
+        const error = document.getElementById(field.dataset.error!)!;
+        error.children[0].toggleAttribute('hidden', tooLong);
+        error.children[1].toggleAttribute('hidden', !tooLong);
+      }
+      linkError(field, !!value && (tooLong || submittedErrors.has(field)));
+      return !tooLong && (value ? !invalid : !field.required);
     };
 
-    let hasSubmitted = false;
     for (const field of fields) {
-      field.addEventListener('input', () => {
-        if (hasSubmitted || field.classList.contains('is-invalid')) {
-          linkError(field, !isFieldValid(field));
-        }
-      });
+      field.addEventListener('input', () => validate(field));
     }
 
     const buildMailtoHref = (recipient: string, email: string, subject: string, message: string) => {
@@ -576,13 +534,11 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      hasSubmitted = true;
       const dict = STUDIO_I18N[getActiveLang()];
 
       let firstInvalid: HTMLInputElement | HTMLTextAreaElement | null = null;
       for (const field of fields) {
-        const valid = isFieldValid(field);
-        linkError(field, !valid);
+        const valid = validate(field, true);
         if (!valid && !firstInvalid) firstInvalid = field;
       }
 
@@ -592,8 +548,8 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
       }
 
       const email = emailInput!.value.trim();
-      const subject = subjectInput!.value.trim();
       const message = messageInput!.value.trim();
+      const subject = contactSubject(subjectInput!.value, message);
       const company = companyInput?.value.trim() || '';
       const endpoint = form.dataset.endpoint || '/api/contact';
       const recipient = form.dataset.recipient || 'arielbustilloleon@gmail.com';
@@ -615,7 +571,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
 
         if (res.ok) {
           form.reset();
-          hasSubmitted = false;
+          submittedErrors.clear();
           for (const field of fields) {
             linkError(field, false);
           }

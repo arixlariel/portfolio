@@ -1,5 +1,10 @@
 ---
+import { pageLanguage, STUDIO_I18N } from '@/features/i18n/studio-i18n';
+import { projectSummary } from './summary';
 import type { PortfolioRepo } from '@/utils/github';
+
+const lang = pageLanguage(Astro.url.pathname);
+const copy = STUDIO_I18N[lang];
 
 interface Props {
   repos: PortfolioRepo[];
@@ -27,11 +32,11 @@ const serializedRepos = repos.map((repo, idx) => ({
 }));
 ---
 
-<section id="works" class="works-section" aria-labelledby="works-heading">
+<section id="works" tabindex="-1" class="works-section" aria-labelledby="works-heading">
   <div class="studio-shell">
     <div class="works-head">
       <h2 id="works-heading" class="section-tag" data-magnetic>
-        <span data-i18n="worksTag">01 // PROYECTOS</span>
+        <span data-i18n="worksTag">{copy.worksTag}</span>
       </h2>
     </div>
 
@@ -39,11 +44,14 @@ const serializedRepos = repos.map((repo, idx) => ({
       <div id="clay-list" class="clay-list">
         {repos.map((repo, idx) => {
           const num = String(repos.length - idx).padStart(2, '0');
+          const description = stripTrailingPeriod((lang === 'es' && repo.descriptionEs) || repo.description || repo.descriptionEs || copy.cardFallbackDesc);
           const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
           return (
             <button
               type="button"
               class="clay-row"
+              aria-controls="knockout-card"
+              aria-expanded="false"
               data-work-row={idx}
               data-created-at={repo.createdAt}
               data-thumb={thumbSrc}
@@ -52,14 +60,8 @@ const serializedRepos = repos.map((repo, idx) => ({
               <span class="row-title-wrap">
                 <span class="clay-name">{repo.name}</span>
               </span>
-              <span
-                class="row-desc"
-                data-i18n={repo.description ? undefined : 'cardFallbackDesc'}
-                data-desc-en={repo.description ? stripTrailingPeriod(repo.description) : undefined}
-                data-desc-es={repo.descriptionEs ? stripTrailingPeriod(repo.descriptionEs) : undefined}
-              >
-                {repo.description ? stripTrailingPeriod(repo.description) : 'Repositorio en desarrollo — explora el código fuente y avances directamente en GitHub'}
-              </span>
+              <span class="row-desc">{description}</span>
+              <span class="row-summary">{projectSummary(description, lang)}</span>
               <span class="row-meta">
                 <span class="row-arrow" aria-hidden="true">→</span>
               </span>
@@ -79,7 +81,7 @@ const serializedRepos = repos.map((repo, idx) => ({
           <span class="ko-anger-burst">#!?</span>
         </div>
         <div class="ko-topbar">
-          <button id="ko-back" type="button" class="ko-back-btn" data-i18n="koBack">← Volver</button>
+          <button id="ko-back" type="button" class="ko-back-btn" data-i18n="koBack">{copy.koBack}</button>
           <span id="ko-index" class="ko-index">PROYECTO // 01</span>
         </div>
 
@@ -101,9 +103,7 @@ const serializedRepos = repos.map((repo, idx) => ({
                 rel="noopener noreferrer"
                 class="clay-btn clay-btn-primary"
                 data-i18n="koOpenWeb"
-              >
-                Web ↗
-              </a>
+              >{copy.koOpenWeb}</a>
               <a
                 id="ko-repo"
                 href="#"
@@ -111,9 +111,7 @@ const serializedRepos = repos.map((repo, idx) => ({
                 rel="noopener noreferrer"
                 class="clay-btn"
                 data-i18n="koOpenRepo"
-              >
-                Repositorio ↗
-              </a>
+              >{copy.koOpenRepo}</a>
             </div>
           </div>
         </div>
@@ -217,6 +215,8 @@ const serializedRepos = repos.map((repo, idx) => ({
     letter-spacing: -0.03em;
     line-height: 1.05;
   }
+
+  .row-summary { display: none; }
 
   .row-desc {
     font-size: 0.92rem;
@@ -519,14 +519,26 @@ const serializedRepos = repos.map((repo, idx) => ({
 
   @media (max-width: 1100px) {
     .clay-row {
-      grid-template-columns: 44px 1fr auto;
+      grid-template-columns: 32px minmax(0, 1fr) 20px;
+      gap: 4px 10px;
+      padding: 14px 18px;
     }
-    .row-desc {
-      display: none;
+    .row-meta { grid-area: 1 / 3 / 3 / 4; justify-content: center; }
+    .row-desc { display: none; }
+    .row-summary {
+      display: block;
+      color: var(--ink-muted);
+      grid-area: 2 / 2;
+      min-width: 0;
+      white-space: normal;
+      text-wrap: balance;
+      font-size: 0.8rem;
     }
   }
 
   @media (max-width: 860px) {
+    .clay-name { font-size: clamp(0.94rem, 4.65vw, 1.22rem); overflow-wrap: anywhere; }
+    .row-summary { font-size: clamp(0.73rem, 3.25vw, 0.81rem); }
     .ko-content {
       grid-template-columns: 1fr;
     }
@@ -534,9 +546,9 @@ const serializedRepos = repos.map((repo, idx) => ({
       display: none;
     }
     .clay-row {
-      grid-template-columns: 34px 1fr auto;
-      padding: 16px 18px;
-      gap: 12px;
+      grid-template-columns: 22px minmax(0, 1fr) 18px;
+      padding: 12px 14px;
+      gap: 3px 8px;
     }
   }
 </style>
@@ -586,17 +598,6 @@ const serializedRepos = repos.map((repo, idx) => ({
         ? item.descriptionEs || item.description || STUDIO_I18N[lang].cardFallbackDesc
         : item.description || item.descriptionEs || STUDIO_I18N[lang].cardFallbackDesc;
     return stripTrailingPeriod(raw);
-  }
-
-  function updateRowDescriptions(lang = getActiveLang()) {
-    rows.forEach((row) => {
-      const descEl = row.querySelector<HTMLElement>('.row-desc');
-      if (!descEl) return;
-      const enDesc = descEl.getAttribute('data-desc-en');
-      const esDesc = descEl.getAttribute('data-desc-es');
-      if (!enDesc && !esDesc) return;
-      descEl.textContent = stripTrailingPeriod(lang === 'es' ? esDesc || enDesc || '' : enDesc || esDesc || '');
-    });
   }
 
   function updateKnockoutContent(item: WorkItem) {
@@ -713,7 +714,9 @@ const serializedRepos = repos.map((repo, idx) => ({
       void koCard.offsetWidth;
     }
 
+    rows[activeIndex]?.setAttribute('aria-expanded', 'false');
     activeIndex = idx;
+    rows[idx].setAttribute('aria-expanded', 'true');
     hoverPreview?.classList.remove('is-visible');
     updateKnockoutContent(item);
     layoutKnockoutCard(idx);
@@ -721,13 +724,16 @@ const serializedRepos = repos.map((repo, idx) => ({
     koCard.inert = false;
     koCard.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
+      if (activeIndex !== idx) return;
       koCard.classList.add('is-open');
+      document.getElementById('ko-back')?.focus({ preventScroll: true });
     });
   }
 
   function closeKnockoutCard() {
     if (activeIndex === -1 || !koCard || !stage) return;
     const triggerRow = rows[activeIndex];
+    triggerRow?.setAttribute('aria-expanded', 'false');
     activeIndex = -1;
 
     window.clearTimeout(closeTimer);
@@ -744,6 +750,7 @@ const serializedRepos = repos.map((repo, idx) => ({
       { once: true },
     );
     closeTimer = window.setTimeout(finishClose, 260);
+    triggerRow?.focus({ preventScroll: true });
     koCard.setAttribute('aria-hidden', 'true');
     koCard.inert = true;
     stage.style.minHeight = '';
@@ -758,8 +765,6 @@ const serializedRepos = repos.map((repo, idx) => ({
       }
       row.classList.remove('is-knocked', 'is-receded');
     });
-
-    triggerRow?.focus({ preventScroll: true });
   }
 
   const hideHoverPreview = () => {
@@ -767,7 +772,8 @@ const serializedRepos = repos.map((repo, idx) => ({
   };
 
   rows.forEach((row, idx) => {
-    row.addEventListener('pointerenter', () => {
+    row.addEventListener('pointermove', () => {
+      if (hoverPreview?.classList.contains('is-visible')) return;
       if (activeIndex !== -1 || koCard?.classList.contains('is-closing') || !hoverPreview || !hoverPreviewImg) return;
       const thumb = row.getAttribute('data-thumb');
       if (thumb) {
@@ -816,18 +822,15 @@ const serializedRepos = repos.map((repo, idx) => ({
     closeKnockoutCard();
   });
 
+  window.addEventListener('studio:langchange', () => {
+    if (activeIndex < 0) return;
+    updateKnockoutContent(works[activeIndex]);
+    layoutKnockoutCard(activeIndex);
+  });
+
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && activeIndex !== -1 && !document.querySelector('dialog[open]')) {
       closeKnockoutCard();
-    }
-  });
-
-  updateRowDescriptions(getActiveLang());
-
-  window.addEventListener('studio:langchange', () => {
-    updateRowDescriptions(getActiveLang());
-    if (activeIndex !== -1 && works[activeIndex]) {
-      updateKnockoutContent(works[activeIndex]);
     }
   });
 

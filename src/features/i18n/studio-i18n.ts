@@ -2,8 +2,6 @@ import cvData from '@/data/cv.json';
 
 export type PortfolioLang = 'es' | 'en';
 
-export const LANG_STORAGE_KEY = 'arixlariel-portfolio-lang';
-
 export interface StudioDictionary {
   hudNavAria: string;
   brandLabel: string;
@@ -39,10 +37,10 @@ export interface StudioDictionary {
   contactFormEmailError: string;
   contactFormSubjectLabel: string;
   contactFormSubjectPlaceholder: string;
-  contactFormSubjectError: string;
+  contactFormShort: string;
+  contactFormLong: string;
   contactFormMessageLabel: string;
   contactFormMessagePlaceholder: string;
-  contactFormMessageError: string;
   contactFormSubmit: string;
   contactFormSending: string;
   contactFormSuccess: string;
@@ -73,7 +71,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     langToggleTitle: 'Cambiar idioma',
     cvBtn: 'CV',
     cvBtnAria: 'Abrir dossier CV',
-    heroMeta: 'INGENIERÍA INFORMÁTICA · FUNDADOR GDGoC',
+    heroMeta: 'INGENIERÍA INFORMÁTICA · FUNDADOR GOOGLE DEVELOPER GROUP',
     worksTag: '01 // PROYECTOS',
     koBack: '← Volver',
     koProjectPrefix: 'PROYECTO',
@@ -93,7 +91,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactTag: '03 // CONTACTO',
     contactStatementLead: 'Menos ruido, ',
     contactStatementEm: 'más proyectos',
-    contactStatementTail: ': un correo y empezamos.',
+    contactStatementTail: ': un correo\ny empezamos.',
     contactEmailAria: `Copiar correo ${cvData.email}`,
     contactCopyHint: 'Clic para copiar',
     contactFormEmailLabel: 'Tu correo',
@@ -101,10 +99,10 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactFormEmailError: 'Introduce un correo electrónico válido.',
     contactFormSubjectLabel: 'Asunto',
     contactFormSubjectPlaceholder: 'Proyecto, colaboración o puesto',
-    contactFormSubjectError: 'El asunto es obligatorio.',
+    contactFormShort: 'Escribe un poco más.',
+    contactFormLong: 'Escribe un poco menos.',
     contactFormMessageLabel: 'Mensaje',
     contactFormMessagePlaceholder: 'Cuéntame qué tienes en mente…',
-    contactFormMessageError: 'Escribe un mensaje breve.',
     contactFormSubmit: 'Enviar mensaje →',
     contactFormSending: 'Enviando…',
     contactFormSuccess: 'Mensaje enviado. Te responderé pronto.',
@@ -112,7 +110,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactFormRateLimit: 'Demasiados envíos recientes. Espera unos minutos o usa el correo directo.',
     contactFormMailtoFallback: 'Abrir en mi app de correo ↗',
     contactDossierBtn: 'Dossier CV ↗',
-    contactPdfBtn: 'Descargar PDF',
+    contactPdfBtn: 'Descargar CV',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
     cvDialogDownload: 'PDF',
     cvDialogPrint: 'Imprimir',
@@ -133,7 +131,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     langToggleTitle: 'Switch language',
     cvBtn: 'CV',
     cvBtnAria: 'Open CV dossier',
-    heroMeta: 'COMPUTER ENGINEERING · GDGoC FOUNDER',
+    heroMeta: 'COMPUTER ENGINEERING · GOOGLE DEVELOPER GROUP FOUNDER',
     worksTag: '01 // PROJECTS',
     koBack: '← Back',
     koProjectPrefix: 'PROJECT',
@@ -153,7 +151,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactTag: '03 // CONTACT',
     contactStatementLead: 'Less noise, ',
     contactStatementEm: 'more building',
-    contactStatementTail: ": one email and\nwe're on.",
+    contactStatementTail: ": one email\nand we’re off.",
     contactEmailAria: `Copy email ${cvData.email}`,
     contactCopyHint: 'Click to copy',
     contactFormEmailLabel: 'Your email',
@@ -161,10 +159,10 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactFormEmailError: 'Enter a valid email address.',
     contactFormSubjectLabel: 'Subject',
     contactFormSubjectPlaceholder: 'Project, collaboration, or role',
-    contactFormSubjectError: 'Subject is required.',
+    contactFormShort: 'Write a little more.',
+    contactFormLong: 'Write a little less.',
     contactFormMessageLabel: 'Message',
     contactFormMessagePlaceholder: 'Tell me what you have in mind…',
-    contactFormMessageError: 'Write a brief message.',
     contactFormSubmit: 'Send message →',
     contactFormSending: 'Sending…',
     contactFormSuccess: 'Message sent. I will get back to you soon.',
@@ -172,7 +170,7 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     contactFormRateLimit: 'Too many recent messages. Wait a few minutes or use direct email.',
     contactFormMailtoFallback: 'Open in email app ↗',
     contactDossierBtn: 'CV Dossier ↗',
-    contactPdfBtn: 'Download PDF',
+    contactPdfBtn: 'Download CV',
     cvDialogTitle: 'DOSSIER // ARIEL BUSTILLO LEÓN',
     cvDialogDownload: 'PDF',
     cvDialogPrint: 'Print',
@@ -194,93 +192,6 @@ export function getActiveLang(): PortfolioLang {
   return attr === 'es' ? 'es' : 'en';
 }
 
-export function applyStudioLang(lang: PortfolioLang): void {
-  const dict = STUDIO_I18N[lang] || STUDIO_I18N.en;
-  document.documentElement.lang = lang;
-  document.documentElement.setAttribute('data-lang', lang);
-
-  document.querySelectorAll<HTMLElement>('[data-lang-toggle]').forEach((el) => {
-    el.setAttribute('aria-checked', String(lang === 'en'));
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n') as keyof StudioDictionary | null;
-    if (!key) return;
-    const val = dict[key];
-    if (typeof val === 'string') {
-      el.textContent = val;
-    }
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-aria') as keyof StudioDictionary | null;
-    if (!key) return;
-    const val = dict[key];
-    if (typeof val === 'string') {
-      el.setAttribute('aria-label', val);
-    }
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-title') as keyof StudioDictionary | null;
-    if (!key) return;
-    const val = dict[key];
-    if (typeof val === 'string') {
-      el.setAttribute('title', val);
-    }
-  });
-
-  document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-placeholder') as keyof StudioDictionary | null;
-    if (!key) return;
-    const val = dict[key];
-    if (typeof val === 'string') {
-      el.placeholder = val;
-    }
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-cv-highlight-idx]').forEach((el) => {
-    const idx = Number(el.getAttribute('data-cv-highlight-idx'));
-    const label = dict.cvHighlights[idx];
-    const target = el.querySelector<HTMLElement>('[data-cv-highlight-label]') || el;
-    if (typeof label === 'string') target.textContent = label;
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-cv-lang-idx]').forEach((el) => {
-    const idx = Number(el.getAttribute('data-cv-lang-idx'));
-    const entry = dict.cvLanguages[idx];
-    if (!entry) return;
-    const nameEl = el.querySelector<HTMLElement>('[data-cv-lang-name]');
-    const levelEl = el.querySelector<HTMLElement>('[data-cv-lang-level]');
-    const detailsEl = el.querySelector<HTMLElement>('[data-cv-lang-details]');
-    if (nameEl) nameEl.textContent = entry.name;
-    if (levelEl) levelEl.textContent = entry.level;
-    if (detailsEl) detailsEl.textContent = entry.details;
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-cv-exp-idx]').forEach((el) => {
-    const idx = Number(el.getAttribute('data-cv-exp-idx'));
-    const entry = dict.cvExperience[idx];
-    if (!entry) return;
-    const titleEl = el.querySelector<HTMLElement>('[data-cv-item-title]');
-    const instEl = el.querySelector<HTMLElement>('[data-cv-item-inst]');
-    const periodEl = el.querySelector<HTMLElement>('[data-cv-item-period]');
-    if (titleEl) titleEl.textContent = entry.title;
-    if (instEl) instEl.textContent = entry.institution;
-    if (periodEl) periodEl.textContent = entry.period;
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-cv-edu-idx]').forEach((el) => {
-    const idx = Number(el.getAttribute('data-cv-edu-idx'));
-    const entry = dict.cvEducation[idx];
-    if (!entry) return;
-    const titleEl = el.querySelector<HTMLElement>('[data-cv-item-title]');
-    const instEl = el.querySelector<HTMLElement>('[data-cv-item-inst]');
-    const periodEl = el.querySelector<HTMLElement>('[data-cv-item-period]');
-    if (titleEl) titleEl.textContent = entry.title;
-    if (instEl) instEl.textContent = entry.institution;
-    if (periodEl) periodEl.textContent = entry.period;
-  });
-
-  window.dispatchEvent(new CustomEvent('studio:langchange', { detail: { lang } }));
+export function pageLanguage(path: string): PortfolioLang {
+  return /\/es\/?$/.test(path) ? 'es' : 'en';
 }
