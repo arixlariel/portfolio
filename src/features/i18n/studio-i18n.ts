@@ -10,6 +10,7 @@ export interface StudioDictionary {
   cvBtn: string;
   cvBtnAria: string;
   heroMeta: string;
+  heroRole: string;
   worksTag: string;
   koBack: string;
   koProjectPrefix: string;
@@ -29,7 +30,7 @@ export interface StudioDictionary {
   contactTag: string;
   contactStatementLead: string;
   contactStatementEm: string;
-  contactStatementTail: string;
+  contactStatementEmail: string;
   contactEmailAria: string;
   contactCopyHint: string;
   contactFormEmailLabel: string;
@@ -71,7 +72,8 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     langToggleTitle: 'Cambiar idioma',
     cvBtn: 'CV',
     cvBtnAria: 'Abrir dossier CV',
-    heroMeta: 'INGENIERÍA INFORMÁTICA · FUNDADOR GOOGLE DEVELOPER GROUP',
+    heroMeta: 'INGENIERÍA INFORMÁTICA',
+    heroRole: 'FUNDADOR GOOGLE DEVELOPER GROUP',
     worksTag: '01 // PROYECTOS',
     koBack: '← Volver',
     koProjectPrefix: 'PROYECTO',
@@ -89,9 +91,9 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     goodiesExperienceTitle: 'Experiencia',
     goodiesEducationTitle: 'Educación',
     contactTag: '03 // CONTACTO',
-    contactStatementLead: 'Menos ruido, ',
-    contactStatementEm: 'más proyectos',
-    contactStatementTail: ': un correo\ny empezamos.',
+    contactStatementLead: 'Una idea,',
+    contactStatementEm: 'un proyecto,',
+    contactStatementEmail: 'un correo.',
     contactEmailAria: `Copiar correo ${cvData.email}`,
     contactCopyHint: 'Clic para copiar',
     contactFormEmailLabel: 'Tu correo',
@@ -131,7 +133,8 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     langToggleTitle: 'Switch language',
     cvBtn: 'CV',
     cvBtnAria: 'Open CV dossier',
-    heroMeta: 'COMPUTER ENGINEERING · GOOGLE DEVELOPER GROUP FOUNDER',
+    heroMeta: 'COMPUTER ENGINEERING',
+    heroRole: 'GOOGLE DEVELOPER GROUP FOUNDER',
     worksTag: '01 // PROJECTS',
     koBack: '← Back',
     koProjectPrefix: 'PROJECT',
@@ -149,9 +152,9 @@ export const STUDIO_I18N: Record<PortfolioLang, StudioDictionary> = {
     goodiesExperienceTitle: 'Experience',
     goodiesEducationTitle: 'Education',
     contactTag: '03 // CONTACT',
-    contactStatementLead: 'Less noise, ',
-    contactStatementEm: 'more building',
-    contactStatementTail: ": one email\nand we’re off.",
+    contactStatementLead: 'One idea,',
+    contactStatementEm: 'one project,',
+    contactStatementEmail: 'one email.',
     contactEmailAria: `Copy email ${cvData.email}`,
     contactCopyHint: 'Click to copy',
     contactFormEmailLabel: 'Your email',

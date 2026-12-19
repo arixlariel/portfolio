@@ -14,7 +14,9 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
         <span id="contact-heading" class="quiet-kicker" data-i18n="contactTag">{copy.contactTag}</span>
 
         <p class="quiet-statement">
-          <span data-i18n="contactStatementLead">{copy.contactStatementLead}</span><em data-i18n="contactStatementEm">{copy.contactStatementEm}</em><span data-i18n="contactStatementTail">{copy.contactStatementTail}</span>
+          <span data-i18n="contactStatementLead">{copy.contactStatementLead}</span>
+          <em data-i18n="contactStatementEm">{copy.contactStatementEm}</em>
+          <span data-i18n="contactStatementEmail">{copy.contactStatementEmail}</span>
         </p>
 
         <div class="quiet-email-wrap">
@@ -180,13 +182,11 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     color: #F4F4F6;
   }
 
+  .quiet-statement > * { display: block; }
+
   .quiet-statement em {
     font-style: italic;
     color: rgba(244, 244, 246, 0.78);
-  }
-
-  .quiet-statement [data-i18n="contactStatementTail"] {
-    white-space: pre-line;
   }
 
   .quiet-email-wrap {
@@ -433,6 +433,7 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
   }
 
   @media (max-width: 720px) {
+    .quiet-statement { font-size: min(12vw, 2.85rem); }
     .contact-inner { padding-bottom: 30px; gap: 30px; }
     .contact-grid { gap: 28px; }
     .quiet-form { gap: 18px; }

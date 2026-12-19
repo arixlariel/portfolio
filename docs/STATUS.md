@@ -46,3 +46,5 @@ Probar entregas reales de correo solo con autorización.
 - Tarjetas ajustadas al texto en ambos idiomas (124–187 px). El exportador comprueba el borde inferior del contenido.
 - README y CV sincronizados. Vercel sirvió 41e3079 y los PDF coincidieron con Git. Sin impresión física ni envío de correo real.
 - CI usa DPR 0,5 en escritorio con WebGL por software. Verificar el E2E remoto tras cada push.
+- Contacto EN/ES en tres líneas con la segunda en cursiva y color atenuado. Portada adaptable y posición de lectura estable al cambiar de idioma.
+- Verificados 28 diseños, SEO, check, 16 unitarias y E2E. Comprobar CI, sincronización de CV y SHA de producción tras publicar.

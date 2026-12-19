@@ -28,7 +28,11 @@ const showLeon = secondLine.normalize().toUpperCase() === 'LEÓN';
       </span>
     </h1>
     <div class="hero-foot">
-      <span data-i18n="heroMeta">{copy.heroMeta}</span>
+      <span class="hero-meta">
+        <span data-i18n="heroMeta">{copy.heroMeta}</span>
+        <span class="hero-divider" aria-hidden="true"> · </span>
+        <span data-i18n="heroRole">{copy.heroRole}</span>
+      </span>
       <button type="button" class="scroll-cue">{lang === 'es' ? 'EXPLORAR' : 'EXPLORE'} <span aria-hidden="true">↓</span></button>
     </div>
   </div>
@@ -49,7 +53,11 @@ const showLeon = secondLine.normalize().toUpperCase() === 'LEÓN';
     -webkit-text-stroke: 0.065em #fffdf7;
     paint-order: stroke fill;
   }
-  .hero-foot > span { flex: 1; text-wrap: balance; }
+  .hero-meta { flex: 1; container-type: inline-size; }
+  @container (max-width: 60ch) {
+    .hero-divider { display: none; }
+    [data-i18n="heroRole"] { display: block; text-wrap: balance; }
+  }
   .scroll-cue { cursor: pointer; min-height: 40px; font: inherit; }
   .scroll-cue span { display: inline-block; font-size: 1rem; }
   @media (prefers-reduced-motion: no-preference) {

@@ -133,6 +133,20 @@ async function launchBrowser() {
   }
 }
 
+async function checkContactStatement(page, lang) {
+  const expected = lang === 'es'
+    ? ['Una idea,', 'un proyecto,', 'un correo.']
+    : ['One idea,', 'one project,', 'one email.'];
+  const statement = page.locator('.quiet-statement');
+  assert.deepEqual((await statement.innerText()).trim().split('\n'), expected);
+  assert.ok(await statement.evaluate(el => {
+    const style = getComputedStyle(el);
+    const accent = getComputedStyle(el.children[1]);
+    return Math.abs(el.getBoundingClientRect().height - 3 * parseFloat(style.lineHeight)) < 1 &&
+      accent.fontStyle === 'italic' && accent.color !== style.color;
+  }), 'Keep three lines with an italic, accented second line');
+}
+
 async function checkOpenProject(page) {
   await page.waitForFunction(() => {
     const card = document.querySelector('#knockout-card.is-open');
@@ -245,6 +259,8 @@ async function main() {
       await page.keyboard.press('Escape');
       assert.ok(await trigger.evaluate(row => document.activeElement === row));
       assert.equal(await page.locator('[data-work-row][inert]').count(), 0);
+      await page.locator('#contact').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+      await page.waitForFunction(() => window.__studioScroll?.dark === 1, undefined, { timeout: 15000 });
       await context.close();
     }
 
@@ -872,11 +888,7 @@ async function main() {
       assert.equal(ribbonCheck.webglBg, ribbonCheck.vercelBg, 'WebGL and Vercel pills must share the same color');
       assert.notEqual(ribbonCheck.webglBg, ribbonCheck.techBg, 'WebGL/Vercel color must be distinct from tech pills');
 
-      const contactStatementEnInit = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
-      assert.ok(
-        contactStatementEnInit.includes("Less noise, more building: one email and we’re off.") && !contactStatementEnInit.includes('Say hi!'),
-        `Expected default EN contact statement without Say hi!, got: ${contactStatementEnInit}`,
-      );
+      await checkContactStatement(page, 'en');
       const contactLayoutDesktop = await page.evaluate(() => {
         const form = document.getElementById('contact-form');
         const r = form?.getBoundingClientRect();
@@ -1043,18 +1055,13 @@ async function main() {
       await page.locator('[data-lang-toggle]').click();
       await page.waitForTimeout(180);
       assert.equal(await page.locator('[data-i18n="contactFormSubjectLabel"]').textContent(), 'Asunto');
-      assert.equal(await page.locator('[data-i18n="contactStatementTail"]').textContent(), ': un correo\ny empezamos.');
       const cvButton = page.locator('.hud-cv-btn');
       await cvButton.hover();
       assert.equal((await cvButton.innerText()).trim(), 'CV');
       assert.ok(await cvButton.evaluate(button =>
         getComputedStyle(button.querySelector('svg:not(.sheet) path')).stroke === getComputedStyle(button).color
       ));
-      const contactStatementEs = (await page.locator('.quiet-statement').textContent())?.replace(/\s+/g, ' ').trim() || '';
-      assert.ok(
-        contactStatementEs.includes('Menos ruido, más proyectos: un correo y empezamos.') && !contactStatementEs.includes('¡Di hola!'),
-        `Expected updated ES contact statement without ¡Di hola!, got: ${contactStatementEs}`,
-      );
+      await checkContactStatement(page, 'es');
       const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-summary').textContent())?.trim() || '';
       assert.ok(firstRowDescEs.length > 0, 'Spanish repo description must be populated');
       const goodiesEsMetrics = await page.evaluate(() => {
@@ -1143,6 +1150,20 @@ async function main() {
       assert.equal(mobHud.toggleHasSvg, true, 'Pause/play button must render custom SVG icon');
       assert.equal(/[⏸▶]/.test(mobHud.toggleText), false, 'Pause/play button must not contain emoji characters');
       await maybeShot(page, 'mobile-hero');
+      for (const lang of ['es', 'en']) {
+        const contact = page.locator('#contact');
+        await contact.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 140, behavior: 'instant' }));
+        const top = await contact.evaluate(el => el.getBoundingClientRect().top);
+        await page.locator('[data-lang-toggle]').click();
+        await page.waitForFunction(expected => document.documentElement.lang === expected, lang, { timeout: 15000 });
+        assert.ok(Math.abs(await contact.evaluate(el => el.getBoundingClientRect().top) - top) <= 1);
+        assert.ok(await page.evaluate(() => {
+          const degree = document.querySelector('[data-i18n="heroMeta"]').getBoundingClientRect();
+          const role = document.querySelector('[data-i18n="heroRole"]').getBoundingClientRect();
+          return role.top >= degree.bottom;
+        }), 'Keep the role below the degree on mobile');
+        await checkContactStatement(page, lang);
+      }
       await page.locator('[data-work-row]').first().click();
       await checkOpenProject(page);
       await maybeShot(page, 'mobile-knockout');

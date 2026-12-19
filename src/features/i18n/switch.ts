@@ -28,11 +28,12 @@ export function setupLanguageSwitch(toggle: HTMLAnchorElement) {
       if (next.documentElement.lang !== toggle.hreflang || root.dataset.builtSha !== next.documentElement.dataset.builtSha ||
           current.length !== translated.length) throw new Error('Incompatible translation');
 
-      const anchors = document.querySelectorAll('.hero, .clay-row, #goodies, [data-chaos-card], #contact');
+      const anchors = document.querySelectorAll(
+        '.hero, #works, .clay-row:not([inert]), #knockout-card.is-open, #goodies, .cluster-label-wrap, [data-chaos-card], #contact, .quiet-form',
+      );
       const anchor = [...anchors].reverse().find(el => el.getBoundingClientRect().top <= innerHeight / 3);
       const top = anchor?.getBoundingClientRect().top ?? 0;
-      const initialY = scrollY;
-      const atEnd = initialY + innerHeight >= root.scrollHeight - 1;
+      const atEnd = scrollY + root.clientHeight >= root.scrollHeight - 1;
       root.lang = root.dataset.lang = next.documentElement.lang;
       current.forEach((el, i) => {
         const source = translated[i];
@@ -46,7 +47,7 @@ export function setupLanguageSwitch(toggle: HTMLAnchorElement) {
       history.replaceState(history.state, '', url);
       window.dispatchEvent(new Event('studio:langchange'));
       const delta = (anchor?.getBoundingClientRect().top ?? 0) - top;
-      scrollTo({ top: atEnd ? root.scrollHeight : initialY + delta, behavior: 'instant' });
+      scrollBy({ top: atEnd ? root.scrollHeight : delta, behavior: 'instant' });
     } catch {
       location.assign(url);
     } finally {
