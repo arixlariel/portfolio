@@ -36,20 +36,15 @@ export interface PortfolioRepo {
   name: string;
   fullName: string;
   thumbUrl: string;
-  thumbSmallUrl: string;
-  thumbAuroraUrl?: string;
-  thumbAuroraSmallUrl?: string;
   description: string;
   descriptionEs: string;
   htmlUrl: string;
   homepage: string | null;
   homepageHost: string | null;
   preview: RepoPreviewInfo;
-  isSelfPortfolio: boolean;
   pinned: boolean;
   pinnedOrder: number;
   fork: boolean;
-  stars: number;
   forksCount: number;
   primaryLanguage: string | null;
   primaryColor: string;
@@ -433,20 +428,15 @@ async function loadPortfolioData(): Promise<{
         name: nameStr,
         fullName: `${siteConfig.username}/${nameStr}`,
         thumbUrl: withBase(`/thumbs/${slug}.webp?v=2`),
-        thumbSmallUrl: withBase(`/thumbs/${slug}-sm.webp?v=2`),
-        thumbAuroraUrl: undefined,
-        thumbAuroraSmallUrl: undefined,
         description: REPO_TRANSLATIONS[slug]?.en || '',
         descriptionEs: REPO_TRANSLATIONS[slug]?.es || '',
         htmlUrl: `${siteConfig.githubUrl}/${nameStr}`,
         homepage,
         homepageHost: formatHomepageHost(homepage),
         preview: resolveRepoPreview(nameStr, homepage, isSelfPortfolio),
-        isSelfPortfolio,
         pinned: pinnedOrder >= 0,
         pinnedOrder,
         fork: false,
-        stars: 0,
         forksCount: 0,
         primaryLanguage: 'TypeScript',
         primaryColor: getLanguageColor('TypeScript'),
@@ -491,20 +481,15 @@ async function loadPortfolioData(): Promise<{
         name: nameStr,
         fullName: String(r.full_name || `${siteConfig.username}/${nameStr}`),
         thumbUrl: withBase(`/thumbs/${slug}.webp?v=2`),
-        thumbSmallUrl: withBase(`/thumbs/${slug}-sm.webp?v=2`),
-        thumbAuroraUrl: undefined,
-        thumbAuroraSmallUrl: undefined,
         description,
         descriptionEs,
         htmlUrl: String(r.html_url || `${siteConfig.githubUrl}/${nameStr}`),
         homepage,
         homepageHost: formatHomepageHost(homepage),
         preview,
-        isSelfPortfolio,
         pinned,
         pinnedOrder,
         fork: Boolean(r.fork),
-        stars: Number(r.stargazers_count) || 0,
         forksCount: Number(r.forks_count) || 0,
         primaryLanguage,
         primaryColor: getLanguageColor(primaryLanguage),

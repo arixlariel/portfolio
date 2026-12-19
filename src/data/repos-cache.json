@@ -37,13 +37,15 @@
     "language": "HTML",
     "languages_map": {
       "HTML": 576943,
-      "Astro": 221156,
-      "JavaScript": 111508,
-      "TypeScript": 44375,
-      "CSS": 7448
+      "Astro": 199144,
+      "JavaScript": 130451,
+      "TypeScript": 65439,
+      "GLSL": 8167,
+      "CSS": 7220,
+      "Python": 1885
     },
     "topics": [],
-    "pushed_at": "2026-12-19T10:06:26Z",
+    "pushed_at": "2026-12-19T10:12:35Z",
     "updated_at": "2026-12-15T02:26:35Z",
     "created_at": "2026-12-01T22:47:20Z"
   },

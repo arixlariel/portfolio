@@ -80,15 +80,33 @@ async function main() {
     for (const lang of ['es', 'en']) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
+      await page.emulateMedia({ media: 'print' });
       await page.goto(`http://127.0.0.1:${port}/${lang === 'es' ? 'es/' : ''}`, {
         waitUntil: 'networkidle',
       });
-      await page.evaluate(() => document.fonts?.ready);
-      await page.emulateMedia({ media: 'print' });
+      await page.evaluate(async () => {
+        await Promise.all([...document.querySelectorAll('#print-cv-sheet img')].map(img => img.decode()));
+        await document.fonts.ready;
+      });
       const projects = page.locator(`[data-print-lang="${lang}"] .print-cv-page-2 .print-project-item`);
       if (!(await projects.first().isVisible())) {
         throw new Error(`CV ${lang}: faltan los proyectos fijados. Repite el build con acceso a GitHub.`);
       }
+
+      const contentSized = await projects.evaluateAll(cards => cards.every(card => {
+        const body = card.querySelector('.print-project-body');
+        return Math.abs(card.getBoundingClientRect().bottom - body.lastElementChild.getBoundingClientRect().bottom) <= 1;
+      }));
+      if (!contentSized) throw new Error(`CV ${lang}: las tarjetas deben ajustarse al texto.`);
+
+      const pages = page.locator(`[data-print-lang="${lang}"] .print-cv-page`);
+      const fits = await pages.evaluateAll(sheets => sheets.length === 2 && sheets.every(sheet => {
+        const footer = sheet.querySelector('.print-footer').getBoundingClientRect();
+        const body = sheet.querySelector('.print-page-body').getBoundingClientRect();
+        return body.bottom + 8 <= footer.top && footer.bottom <= sheet.getBoundingClientRect().bottom - 35 &&
+          [...sheet.querySelectorAll('*')].every(el => !el.clientWidth || el.scrollWidth <= el.clientWidth + 1);
+      }));
+      if (!fits) throw new Error(`CV ${lang}: revisa el contenido y los márgenes antes de exportar.`);
 
       const pdfBuffer = await page.pdf({
         format: 'A4',

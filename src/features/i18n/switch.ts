@@ -1,11 +1,12 @@
 const labels = [
-  '[data-i18n]', '.row-desc', '.row-summary', '[data-cv-lang-name]', '[data-cv-lang-level]',
+  '[data-i18n]', '.row-summary', '[data-cv-lang-name]', '[data-cv-lang-level]',
   '[data-cv-lang-details]', '[data-cv-item-period]', '[data-cv-item-title]', '[data-cv-item-inst]',
   'script[type="application/ld+json"]',
 ].join(',');
 const attributes = [
   '[data-i18n-aria]', '[data-i18n-placeholder]', '.hud-cv-btn', '[data-print-cv]',
   '.kinetic-ribbons', '[data-ribbon-band]', 'link[rel="canonical"]', 'meta[name="description"]',
+  'meta[property="og:description"]', 'meta[name="twitter:description"]',
   'meta[property^="og:locale"]', 'meta[property="og:url"]', 'meta[name="twitter:url"]',
 ].join(',');
 

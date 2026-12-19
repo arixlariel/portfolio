@@ -18,6 +18,7 @@
 | :--- | :--- | :--- |
 | **3D interactivo sin sobrecarga en runtime** | Raymarching SDF procedural en **WebGL2 puro** (cel-shading + Fresnel) con DPR acotado, pausa en `document.hidden` y soporte `prefers-reduced-motion` | [`ClayStage.astro`](src/features/webgl-clay/ClayStage.astro) |
 | **Física fluida según hardware** | Suavizado exponencial dependiente de `dt` (`1 - exp(-k * dt)`), lectura de `getCoalescedEvents()` y promoción al *top-layer* vía `popover="manual"` sobre `<dialog>` | [`PsychedelicCursor.astro`](src/features/cursor/PsychedelicCursor.astro) |
+| **Dos idiomas sin perder la posición** | Astro genera `/` y `/es/` con metadatos, enlaces `hreflang` y CV propios. El selector cambia el texto y la URL sin perder el scroll ni el formulario | [`switch.ts`](src/features/i18n/switch.ts) |
 | **Vercel sin Chromium ni Playwright** | GitHub Actions ([`sync-github.yml`](.github/workflows/sync-github.yml)) pre-genera traducciones EN/ES, miniaturas WebP `1280×720` y PDFs A4 (`cv-es.pdf` / `cv-en.pdf`); Vercel ejecuta `build:vercel` en ~2 s | [`vercel.json`](vercel.json) |
 | **Transiciones cromáticas de scroll sin repaints caros** | Progreso continuo compartido (`window.__studioScroll` + `--quiet-progress` en CSS) y caras superpuestas en lugar de animar `linear-gradient` | [`global.css`](src/styles/global.css) |
 | **Contacto editorial sin dependencias ni spam** | Serverless Function nativa con Resend API, asunto opcional, honeypot, rate limit, allowlist CORS y respaldo automático `mailto:` | [`api/contact.ts`](api/contact.ts) |
@@ -39,15 +40,18 @@ flowchart LR
   V --> B[Browser · EN / ES]
   B --> G[WebGL2 · Canvas 2D]
   B --> F[POST /api/contact]
+  F --> U[Upstash Redis · opcional]
   F --> R[Resend]
 ```
+
+El [CV](src/components/PrintCv.astro) se regenera en ambos idiomas al actualizar los archivos de origen en `main` y durante la sincronización diaria. La exportación comprueba que las dos páginas A4 conserven sus márgenes y que haya proyectos fijados en la segunda.
 
 ---
 
 ## Superficie funcional
 
-- **`01 // PROYECTOS`** — Lista ordenada por `created_at` descendente en GitHub con tarjetas *Knockout* que expulsan filas solapadas, muestran la descripción completa en EN/ES y conducen a la web o repositorio ([`WorksStage.astro`](src/features/works/WorksStage.astro)).
-- **`02 // GOODIES`** — Cintas cinéticas infinitas arrastrables + tablón kraft/corcho con máscara SVG desacoplada que deja ver el shader 3D con notas de Experiencia y Educación ([`GoodiesSection.astro`](src/features/goodies/GoodiesSection.astro)).
+- **`01 // PROYECTOS`** — Del repositorio más reciente al más antiguo, cada fila muestra el mismo [resumen](src/features/works/summary.ts) en móvil y escritorio. Al abrir una tarjeta *Knockout*, las filas que se solapan se apartan y el scroll centra la tarjeta. Solo ahí aparecen la descripción completa, los lenguajes y los enlaces a la web y al repositorio ([`WorksStage.astro`](src/features/works/WorksStage.astro)).
+- **`02 // GOODIES`** — Cintas cinéticas infinitas arrastrables + tablón kraft/corcho con máscara SVG desacoplada que deja ver el shader 3D con notas de Experiencia y Educación. Al agitar el caos, los cinco botones vuelven a su sitio al terminar sus animaciones ([`GoodiesSection.astro`](src/features/goodies/GoodiesSection.astro)).
 - **`#contact`** — Cierre nocturno en `Instrument Serif` con copia de correo en 1 clic, formulario inline validado, integración con Resend y descarga directa de CV en Español o Inglés según selector ([`QuietContact.astro`](src/features/contact/QuietContact.astro)).
 
 ---
@@ -57,7 +61,9 @@ flowchart LR
 ```bash
 npm run dev           # Servidor local de desarrollo Astro
 npm run check         # Verificación estricta de tipos (astro sync && tsc --noEmit)
+npm run test:unit     # Resúmenes EN/ES, gestos del cursor y validación y límites de contacto
 npm run build         # Pipeline completo: sync GitHub + OG + thumbs Playwright + Astro + PDFs A4
+npm run build:cv      # Regenera los dos PDF A4 con el perfil y los proyectos fijados
 npm run build:vercel  # Build rápido para producción en Vercel (sin Chromium)
 npm run test:e2e      # Suite Playwright E2E (Desktop 1440×900, Mobile 390×844 y Fallback No-WebGL2)
 ```

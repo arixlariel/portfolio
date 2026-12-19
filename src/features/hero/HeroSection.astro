@@ -70,7 +70,7 @@ const showLeon = secondLine.normalize().toUpperCase() === 'LEÓN';
   .hero-inner {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: clamp(12px, 2.4vw, 32px);
   }
 
   .hero-title {
@@ -105,7 +105,6 @@ const showLeon = secondLine.normalize().toUpperCase() === 'LEÓN';
   }
 
   .hero-foot {
-    margin-top: 18px;
     padding-top: 16px;
     border-top: 2.5px solid #111114;
     display: flex;

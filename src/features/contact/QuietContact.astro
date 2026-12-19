@@ -440,16 +440,16 @@ const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contac
     .quiet-form:has(.is-invalid) { gap: 14px; }
     .quiet-foot {
       padding-top: 18px;
-      gap: 12px 14px;
+      gap: 12px clamp(8px, 3vw, 14px);
+      font-size: 0.7rem;
     }
     .quiet-foot a {
-      font-size: 0.7rem;
+      font-size: inherit;
       letter-spacing: 0.05em;
       white-space: nowrap;
     }
     .quiet-sig {
-      margin-left: 0;
-      width: 100%;
+      white-space: nowrap;
     }
   }
 </style>

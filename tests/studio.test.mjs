@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cursorPhysics, shortestAngleDiff } from '../src/features/cursor/physics.ts';
 import { contactSubject } from '../src/features/contact/subject.ts';
-import { projectSummary } from '../src/features/works/summary.ts';
+import { projectDescription, projectSummary } from '../src/features/works/summary.ts';
 import { shakeDetector, spiralDetector } from '../src/features/cursor/spiral.ts';
 import { existsSync } from 'node:fs';
 
@@ -25,11 +25,18 @@ test('generated subjects use a category without exposing message contents', () =
   assert.equal(contactSubject('New\r\nproject', 'Job'), 'New project');
 });
 
+test('full descriptions end with a single period', () => {
+  for (const ending of ['', '.', '!', '...', '…', '!! ']) {
+    assert.equal(projectDescription('Version 2.0' + ending), 'Version 2.0.');
+  }
+  assert.equal(projectDescription('  '), '');
+});
+
 test('project summaries follow the localized source', () => {
   assert.equal(projectSummary('DR8P — Juego 3D. Texto'), 'Juego 3D');
   assert.equal(projectSummary('DR8P — 3D game. Text'), '3D game');
   assert.equal(projectSummary('Version 2.0'), 'Version 2.0');
-  assert.equal(projectSummary('Este es... mi portafolio online!', 'es'), 'Directo de un meteorito!');
+  assert.equal(projectSummary('Este es... mi portafolio online!', 'es'), 'Salido de un meteorito!');
   assert.equal(projectSummary('This is... my online portfolio!'), 'Straight out of a meteor!');
 });
 

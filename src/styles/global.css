@@ -263,44 +263,10 @@ html.is-chaos-quake .hud-cv-btn {
   animation-composition: add;
 }
 
-@media (max-width: 767px) {
-  dialog.preview-dialog {
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .preview-panel {
-    border-radius: 0;
-    border: 0;
-  }
-
-  .preview-stage-outer[data-viewport-mode='mobile'] {
-    padding: 0;
-  }
-
-  .preview-frame-shell[data-viewport-mode='mobile'] {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .preview-frame-shell[data-viewport-mode='mobile'] .preview-device-bar {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .preview-spinner,
-  .is-spinning,
-  .preview-progress-bar,
   html.is-chaos-quake .hud-brand,
   html.is-chaos-quake .lang-slider,
   html.is-chaos-quake .hud-cv-btn {

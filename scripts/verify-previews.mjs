@@ -133,6 +133,39 @@ async function launchBrowser() {
   }
 }
 
+async function checkOpenProject(page) {
+  await page.waitForFunction(() => {
+    const card = document.querySelector('#knockout-card.is-open');
+    if (!card || card.getAnimations().some(animation => animation.playState === 'running')) return false;
+    const rect = card.getBoundingClientRect();
+    const hud = document.querySelector('.hud-bar').getBoundingClientRect();
+    const back = document.getElementById('ko-back').getBoundingClientRect();
+    const expectedTop = Math.max((innerHeight - rect.height) / 2, hud.bottom + 32);
+    const heading = document.getElementById('works-heading').getBoundingClientRect();
+    const clear = heading.bottom <= 1 || heading.top >= hud.bottom;
+    const aligned = Math.abs(rect.top - expectedTop) <= 2 ||
+      (rect.top > expectedTop && Math.abs(heading.top - hud.bottom - 10) <= 2);
+    return clear && aligned && back.top > hud.bottom && back.bottom <= innerHeight;
+  }, undefined, { timeout: 15000 });
+  const { full, summary, visible } = await page.evaluate(() => {
+    const row = document.querySelector('[data-work-row][aria-expanded="true"]');
+    const item = JSON.parse(document.getElementById('works-data').textContent)[row.dataset.workRow];
+    return {
+      full: document.documentElement.lang === 'es'
+        ? item.descriptionEs || item.description
+        : item.description || item.descriptionEs,
+      summary: row.querySelector('.row-summary').textContent,
+      visible: document.getElementById('ko-desc').innerText,
+    };
+  });
+  assert.ok(visible && summary);
+  assert.equal(visible, full);
+  assert.notEqual(summary, full);
+  assert.match(visible, /[^.!?…]\.$/u);
+  assert.doesNotMatch(await page.locator('#ko-stack').innerText(), /%/);
+  assert.equal(await page.locator('.is-knocked:not([inert])').count(), 0);
+}
+
 async function maybeShot(page, name) {
   if (!captureDir) return;
   fs.mkdirSync(captureDir, { recursive: true });
@@ -177,8 +210,41 @@ async function main() {
       assert.equal(await page.inputValue('#contact-email'), 'private@example.org');
       assert.equal(await page.locator('#metrics-choice, #metrics-info').count(), 0);
       await flush();
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+        assert.equal(await page.locator(selector).getAttribute('content'), description);
+      }
       await page.reload({ waitUntil: 'networkidle' });
       assert.deepEqual(reports, []);
+      await context.close();
+    }
+
+    {
+      const context = await browser.newContext({
+        viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+      });
+      await setupDeterministicRoutes(context, []);
+      const page = await context.newPage();
+      await page.goto(baseUrl + 'es/', { waitUntil: 'networkidle' });
+      assert.ok(await page.evaluate(() => {
+        const board = document.querySelector('[data-pinboard]').getBoundingClientRect();
+        const clip = document.querySelector('.board-clip').getBoundingClientRect();
+        const label = document.querySelector('.cluster-tag-exp').getBoundingClientRect();
+        return board.right - clip.right > board.width * 0.24 && clip.bottom + 4 < label.top;
+      }), 'Keep the mobile clip clear of the torn edge and experience label');
+      const longest = await page.locator('#works-data').evaluate(el => {
+        const lengths = JSON.parse(el.textContent).map(item => (item.descriptionEs || item.description).length);
+        return lengths.indexOf(Math.max(...lengths));
+      });
+      const trigger = page.locator('[data-work-row]').nth(longest);
+      await trigger.tap();
+      await checkOpenProject(page);
+      await maybeShot(page, 'mobile-small-project');
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.locator('.is-knocked:focus').count(), 0);
+      await page.keyboard.press('Escape');
+      assert.ok(await trigger.evaluate(row => document.activeElement === row));
+      assert.equal(await page.locator('[data-work-row][inert]').count(), 0);
       await context.close();
     }
 
@@ -440,20 +506,21 @@ async function main() {
       await maybeShot(page, 'desktop-works');
 
       const rowDescChecks = await page.evaluate(() => {
-        return Array.from(document.querySelectorAll('[data-work-row] .row-desc')).map((el) => {
+        const items = JSON.parse(document.getElementById('works-data').textContent);
+        return Array.from(document.querySelectorAll('[data-work-row] .row-summary')).map((el, i) => {
           const text = (el.textContent || '').trim();
-          const esText = (el.getAttribute('data-desc-es') || '').trim();
+          const esText = items[i].descriptionEs;
           return {
             text,
             esText,
-            clipped: el.scrollHeight > el.clientHeight + 1,
+            clipped: !el.clientHeight || el.scrollHeight > el.clientHeight + 1,
           };
         });
       });
       for (const item of rowDescChecks) {
         assert.ok(!item.clipped, `Row description must fit completely without clamping: "${item.text.slice(0, 40)}"`);
         assert.ok(!item.text.endsWith('.'), `Row description must not end with a period: "${item.text}"`);
-        assert.ok(!item.esText.includes('¡') && !item.esText.endsWith('.'), `ES row description must not contain ¡ or trailing period: "${item.esText}"`);
+        assert.ok(!item.esText.includes('¡') && (!item.esText || /[^.!?…]\.$/u.test(item.esText)), `Invalid ES full description: "${item.esText}"`);
       }
 
       const firstEmbedSlug = embeddableEntries.find((e) => e.slug !== 'dr8p')?.slug || embeddableEntries[0].slug;
@@ -462,10 +529,7 @@ async function main() {
       await targetRow.click();
       await page.waitForSelector('#knockout-card.is-open', { timeout: 12000 });
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'ko-back');
-      await page.waitForTimeout(350);
-
-      const koDescText = await page.locator('#ko-desc').innerText();
-      assert.ok(!koDescText.trim().endsWith('.'), `Knockout preview description must not end with a period: "${koDescText}"`);
+      await checkOpenProject(page);
 
       const knockedCount = await page.locator('[data-work-row].is-knocked').count();
       assert.ok(knockedCount >= 1, `Expected overlapping rows to be knocked out, got ${knockedCount}`);
@@ -997,7 +1061,7 @@ async function main() {
         contactStatementEs.includes('Menos ruido, más proyectos: un correo y empezamos.') && !contactStatementEs.includes('¡Di hola!'),
         `Expected updated ES contact statement without ¡Di hola!, got: ${contactStatementEs}`,
       );
-      const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-desc').textContent())?.trim() || '';
+      const firstRowDescEs = (await page.locator('[data-work-row="0"] .row-summary').textContent())?.trim() || '';
       assert.ok(firstRowDescEs.length > 0, 'Spanish repo description must be populated');
       const goodiesEsMetrics = await page.evaluate(() => {
         const heading = document.getElementById('goodies-heading')?.getBoundingClientRect();
@@ -1054,7 +1118,7 @@ async function main() {
           brand,
           lang,
           cv,
-          heroAccent,
+          titleGap: document.querySelector('.hero-foot').getBoundingClientRect().top - heroAccent.bottom,
           heroSpans,
           chaosHasSvg: Boolean(chaosBtn?.querySelector('svg')),
           chaosText: chaosBtn?.textContent?.trim() || '',
@@ -1064,6 +1128,7 @@ async function main() {
         };
       });
       assert.equal(mobHud.overflowX, false, 'Mobile 390px must have zero horizontal overflow');
+      assert.ok(mobHud.titleGap >= 8 && mobHud.titleGap <= 16, 'Keep the mobile hero rule close to the title');
       assert.ok(mobHud.heroSpans.length >= 2, 'Expected hero title lines');
       for (const span of mobHud.heroSpans) {
         assert.ok(span.left >= 0 && span.right <= mobHud.vw, `Hero title line overflowed mobile viewport: right=${span.right} vw=${mobHud.vw}`);
@@ -1084,6 +1149,10 @@ async function main() {
       assert.equal(mobHud.toggleHasSvg, true, 'Pause/play button must render custom SVG icon');
       assert.equal(/[⏸▶]/.test(mobHud.toggleText), false, 'Pause/play button must not contain emoji characters');
       await maybeShot(page, 'mobile-hero');
+      await page.locator('[data-work-row]').first().click();
+      await checkOpenProject(page);
+      await maybeShot(page, 'mobile-knockout');
+      await page.locator('#ko-back').click();
       await page.locator('[data-pinboard]').scrollIntoViewIfNeeded();
       await page.waitForTimeout(260);
       await maybeShot(page, 'mobile-pinboard');
@@ -1098,6 +1167,7 @@ async function main() {
         const form = document.getElementById('contact-form');
         const r = form?.getBoundingClientRect();
         const footLinks = Array.from(document.querySelectorAll('.quiet-foot a')).map((el) => el.getBoundingClientRect());
+        const signature = document.querySelector('.quiet-sig').getBoundingClientRect();
         return {
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           inViewportX: r ? r.left >= 0 && r.right <= window.innerWidth + 1 : false,
@@ -1105,13 +1175,15 @@ async function main() {
             footLinks.length >= 2 &&
               Math.abs(footLinks[0].top - footLinks[1].top) < 12 &&
               footLinks[0].right <= footLinks[1].left &&
-              footLinks[1].right <= window.innerWidth,
+              footLinks[1].right < signature.left &&
+              Math.abs(signature.top - footLinks[0].top) < 3 &&
+              signature.right <= window.innerWidth,
           ),
         };
       });
       assert.equal(mobContact.overflowX, false, 'Mobile 390px #contact must have zero horizontal overflow');
       assert.equal(mobContact.inViewportX, true, 'Mobile 390px #contact-form must stay inside viewport');
-      assert.equal(mobContact.footSameRow, true, 'Mobile 390px GitHub and LinkedIn must share a row');
+      assert.equal(mobContact.footSameRow, true, 'Mobile 390px GitHub, LinkedIn and signature must share a row');
       await maybeShot(page, 'mobile-contact-quiet');
 
       assert.equal(pageErrors.length, 0, `Unexpected mobile pageerrors: ${pageErrors.join(' | ')}`);

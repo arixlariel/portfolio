@@ -786,6 +786,11 @@
         canvas.dataset.specialMode = specialMode;
         canvas.dataset.bodyColor = rgbaCss(pal.body);
 
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.scale(1.1, 1.1);
+        ctx.translate(-head.x, -head.y);
+
         // 1. Chromatic split ghost tentacle tail
         const splitOffset = Math.min(
           13,
@@ -984,6 +989,7 @@
           }
           ctx.restore();
         }
+        ctx.restore();
       };
 
       requestAnimationFrame(tick);

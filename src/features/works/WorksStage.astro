@@ -1,6 +1,6 @@
 ---
 import { pageLanguage, STUDIO_I18N } from '@/features/i18n/studio-i18n';
-import { projectSummary } from './summary';
+import { projectDescription, projectSummary } from './summary';
 import type { PortfolioRepo } from '@/utils/github';
 
 const lang = pageLanguage(Astro.url.pathname);
@@ -17,16 +17,13 @@ const stripTrailingPeriod = (text: string) => text.trim().replace(/\.+$/, '');
 const serializedRepos = repos.map((repo, idx) => ({
   index: String(repos.length - idx).padStart(2, '0'),
   name: repo.name,
-  description: stripTrailingPeriod(repo.description || ''),
-  descriptionEs: stripTrailingPeriod(repo.descriptionEs || ''),
+  description: projectDescription(repo.description),
+  descriptionEs: projectDescription(repo.descriptionEs),
   htmlUrl: repo.htmlUrl,
   homepage: repo.homepage,
-  thumbUrl: repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl,
-  isSelfPortfolio: repo.isSelfPortfolio,
-  stars: repo.stars,
+  thumbUrl: repo.thumbUrl,
   languages: repo.languages.slice(0, 4).map((l) => ({
     name: l.name,
-    percent: Math.round(l.percent),
     color: l.color,
   })),
 }));
@@ -45,7 +42,6 @@ const serializedRepos = repos.map((repo, idx) => ({
         {repos.map((repo, idx) => {
           const num = String(repos.length - idx).padStart(2, '0');
           const description = stripTrailingPeriod((lang === 'es' && repo.descriptionEs) || repo.description || repo.descriptionEs || copy.cardFallbackDesc);
-          const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
           return (
             <button
               type="button"
@@ -54,13 +50,11 @@ const serializedRepos = repos.map((repo, idx) => ({
               aria-expanded="false"
               data-work-row={idx}
               data-created-at={repo.createdAt}
-              data-thumb={thumbSrc}
             >
               <span class="row-idx">{num}</span>
               <span class="row-title-wrap">
                 <span class="clay-name">{repo.name}</span>
               </span>
-              <span class="row-desc">{description}</span>
               <span class="row-summary">{projectSummary(description, lang)}</span>
               <span class="row-meta">
                 <span class="row-arrow" aria-hidden="true">→</span>
@@ -216,9 +210,7 @@ const serializedRepos = repos.map((repo, idx) => ({
     line-height: 1.05;
   }
 
-  .row-summary { display: none; }
-
-  .row-desc {
+  .row-summary {
     font-size: 0.92rem;
     line-height: 1.45;
     color: var(--ink-muted);
@@ -524,16 +516,18 @@ const serializedRepos = repos.map((repo, idx) => ({
       padding: 14px 18px;
     }
     .row-meta { grid-area: 1 / 3 / 3 / 4; justify-content: center; }
-    .row-desc { display: none; }
     .row-summary {
-      display: block;
-      color: var(--ink-muted);
       grid-area: 2 / 2;
       min-width: 0;
       white-space: normal;
       text-wrap: balance;
       font-size: 0.8rem;
     }
+  }
+
+  @media (max-width: 360px) {
+    .ko-topbar { padding-inline: 12px; gap: 6px; font-size: 0.7rem; }
+    .ko-back-btn { padding-inline: 12px; white-space: nowrap; }
   }
 
   @media (max-width: 860px) {
@@ -564,9 +558,7 @@ const serializedRepos = repos.map((repo, idx) => ({
     htmlUrl: string;
     homepage: string | null;
     thumbUrl: string;
-    isSelfPortfolio: boolean;
-    stars: number;
-    languages: Array<{ name: string; percent: number; color: string }>;
+    languages: Array<{ name: string; color: string }>;
   }
 
   const dataEl = document.getElementById('works-data');
@@ -588,16 +580,10 @@ const serializedRepos = repos.map((repo, idx) => ({
   let activeIndex = -1;
   let closeTimer = 0;
 
-  function stripTrailingPeriod(text: string): string {
-    return text.trim().replace(/\.+$/, '');
-  }
-
   function getRepoDesc(item: WorkItem, lang = getActiveLang()): string {
-    const raw =
-      lang === 'es'
+    return lang === 'es'
         ? item.descriptionEs || item.description || STUDIO_I18N[lang].cardFallbackDesc
         : item.description || item.descriptionEs || STUDIO_I18N[lang].cardFallbackDesc;
-    return stripTrailingPeriod(raw);
   }
 
   function updateKnockoutContent(item: WorkItem) {
@@ -619,7 +605,7 @@ const serializedRepos = repos.map((repo, idx) => ({
         dot.className = 'ko-dot';
         dot.style.backgroundColor = lang.color;
         pill.appendChild(dot);
-        pill.appendChild(document.createTextNode(`${lang.name} ${lang.percent}%`));
+        pill.appendChild(document.createTextNode(lang.name));
         koStack.appendChild(pill);
       }
     }
@@ -690,6 +676,7 @@ const serializedRepos = repos.map((repo, idx) => ({
       const overlaps = rBottom > koTop && rTop < koBottom;
 
       row.classList.remove('is-knocked', 'is-receded');
+      row.inert = overlaps;
       if (overlaps) {
         row.style.transitionDelay = `${knockStep * 42}ms`;
         row.classList.add('is-knocked');
@@ -725,8 +712,20 @@ const serializedRepos = repos.map((repo, idx) => ({
     koCard.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
       if (activeIndex !== idx) return;
+      const cardTop = stage.getBoundingClientRect().top + koCard.offsetTop;
+      const hudBottom = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom ?? 0;
+      const centeredTop = (window.innerHeight - koCard.offsetHeight) / 2;
+      let distance = cardTop - Math.max(centeredTop, hudBottom + 32);
+      const heading = document.getElementById('works-heading')?.getBoundingClientRect();
+      if (heading && heading.bottom - distance > 0) {
+        distance = Math.min(distance, heading.top - hudBottom - 10);
+      }
+      window.scrollBy({
+        top: distance,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
       koCard.classList.add('is-open');
-      document.getElementById('ko-back')?.focus({ preventScroll: true });
+      koBack?.focus({ preventScroll: true });
     });
   }
 
@@ -750,13 +749,11 @@ const serializedRepos = repos.map((repo, idx) => ({
       { once: true },
     );
     closeTimer = window.setTimeout(finishClose, 260);
-    triggerRow?.focus({ preventScroll: true });
-    koCard.setAttribute('aria-hidden', 'true');
-    koCard.inert = true;
     stage.style.minHeight = '';
 
     let returnStep = 0;
     rows.forEach((row) => {
+      row.inert = false;
       if (row.classList.contains('is-knocked')) {
         row.style.transitionDelay = `${returnStep * 18}ms`;
         returnStep += 1;
@@ -765,6 +762,9 @@ const serializedRepos = repos.map((repo, idx) => ({
       }
       row.classList.remove('is-knocked', 'is-receded');
     });
+    triggerRow?.focus({ preventScroll: true });
+    koCard.setAttribute('aria-hidden', 'true');
+    koCard.inert = true;
   }
 
   const hideHoverPreview = () => {
@@ -775,7 +775,7 @@ const serializedRepos = repos.map((repo, idx) => ({
     row.addEventListener('pointermove', () => {
       if (hoverPreview?.classList.contains('is-visible')) return;
       if (activeIndex !== -1 || koCard?.classList.contains('is-closing') || !hoverPreview || !hoverPreviewImg) return;
-      const thumb = row.getAttribute('data-thumb');
+      const thumb = works[idx]?.thumbUrl;
       if (thumb) {
         hoverPreviewImg.src = thumb;
         hoverPreviewImg.alt = works[idx]?.name || '';

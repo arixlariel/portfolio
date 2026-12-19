@@ -855,7 +855,7 @@ const initialCloneIndices = [0, 1, 2];
   .board-clip {
     position: absolute;
     top: -3px;
-    right: 20%;
+    right: calc(20% + 16px);
     width: clamp(36px, 6vw, 72px);
     overflow: visible;
     filter: drop-shadow(2px 3px #111114aa);
@@ -1223,7 +1223,7 @@ const initialCloneIndices = [0, 1, 2];
       left: 0;
     }
     .pinboard-surface {
-      padding: 28px 16px 28px;
+      padding: 34px 16px 28px;
     }
     .pin-wall {
       gap: 24px;

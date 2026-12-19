@@ -1,4 +1,5 @@
 ---
+import { projectDescription } from '@/features/works/summary';
 import cvData from '@/data/cv.json';
 import { getFullUrl, siteConfig, withBase } from '@/config/site';
 import type { PortfolioRepo } from '@/utils/github';
@@ -10,8 +11,6 @@ interface Props {
 const { repos = [] } = Astro.props;
 
 const featuredRepos = repos.filter((r) => r.pinned).slice(0, 6);
-const leftColRepos = featuredRepos.filter((_, idx) => idx % 2 === 0);
-const rightColRepos = featuredRepos.filter((_, idx) => idx % 2 === 1);
 
 const locales = ['es', 'en'] as const;
 const avatarSrc = withBase('/avatar.webp');
@@ -24,19 +23,14 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
     const loc = cvData.locales[lang];
     return (
       <div class="print-cv-locale" data-print-lang={lang}>
-        <!-- ==================== PAGE 1 (CARA 1): PERFIL, COMPETENCIAS, EDUCACIÓN, EXPERIENCIA E IDIOMAS ==================== -->
         <section class="print-cv-page print-cv-page-1">
-          <img class="print-aurora-bg" data-aurora-bg alt="" aria-hidden="true" />
-
           <div class="print-page-body print-page1-body">
-            <!-- Header -->
             <header class="print-header">
               <div class="print-header-left">
                 <img src={avatarSrc} alt={cvData.fullName} class="print-avatar" width="64" height="64" />
                 <div class="print-identity">
                   <p class="print-name">
-                    <span class="print-greeting">{loc.printLabels.greeting}</span>
-                    <span class="print-name-gradient">{cvData.fullName}</span>
+                    <span class="print-full-name">{cvData.fullName}</span>
                   </p>
                   <p class="print-location">{loc.location}</p>
                 </div>
@@ -48,52 +42,38 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
                 </div>
                 <div class="print-contact-item">
                   <span class="print-contact-key">GITHUB</span>
-                  <a href={cvData.githubUrl} class="print-contact-val print-link">github.com/arixlariel</a>
+                  <a href={cvData.githubUrl} class="print-contact-val print-link">{cvData.githubUrl.replace(/^https?:\/\//, '')}</a>
                 </div>
                 <div class="print-contact-item">
                   <span class="print-contact-key">LINKEDIN</span>
-                  <a href={cvData.linkedinUrl} class="print-contact-val print-link">in/ariel-bustillo-leon</a>
+                  <a href={cvData.linkedinUrl} class="print-contact-val print-link">{cvData.linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\//, '')}</a>
                 </div>
               </div>
             </header>
 
-            <!-- 01 // Perfil -->
-            <section class="print-card print-card-compact">
+            <section class="print-card">
               <div class="print-section-head">
                 <span class="print-section-pill">
-                  <span class="print-crosshair">+</span>
                   <span>{loc.printLabels.profile}</span>
                 </span>
               </div>
               <p class="print-about-text">{loc.about}</p>
             </section>
 
-            <!-- 02 // Competencias -->
-            <section class="print-card print-card-compact">
+            <section class="print-card">
               <div class="print-section-head">
                 <span class="print-section-pill">
-                  <span class="print-crosshair">+</span>
                   <span>{loc.printLabels.skills}</span>
                 </span>
               </div>
               <div class="print-chips-wrap">
-                {loc.highlights.map((label, idx) => {
-                  const meta = cvData.highlightMeta[idx] || { kind: 'tech' };
-                  return (
-                    <span class={`print-chip print-chip-${meta.kind}`}>
-                      {meta.showDot && <span class="print-chip-dot"></span>}
-                      <span>{label}</span>
-                    </span>
-                  );
-                })}
+                {loc.highlights.map(label => <span class="print-chip">{label}</span>)}
               </div>
             </section>
 
-            <!-- 03 // Educación -->
-            <section class="print-card print-card-compact">
+            <section class="print-card">
               <div class="print-section-head">
                 <span class="print-section-pill">
-                  <span class="print-crosshair">+</span>
                   <span>{loc.printLabels.education}</span>
                 </span>
               </div>
@@ -113,11 +93,9 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
               </div>
             </section>
 
-            <!-- 04 // Experiencia -->
-            <section class="print-card print-card-compact">
+            <section class="print-card">
               <div class="print-section-head">
                 <span class="print-section-pill">
-                  <span class="print-crosshair">+</span>
                   <span>{loc.printLabels.experience}</span>
                 </span>
               </div>
@@ -137,11 +115,9 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
               </div>
             </section>
 
-            <!-- 05 // Idiomas -->
-            <section class="print-card print-card-compact">
+            <section class="print-card">
               <div class="print-section-head">
                 <span class="print-section-pill">
-                  <span class="print-crosshair">+</span>
                   <span>{loc.printLabels.languages}</span>
                 </span>
               </div>
@@ -151,9 +127,6 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
                     <div class="print-lang-top">
                       <span class="print-lang-name">{item.name}</span>
                       <span class="print-lang-level">{item.level}</span>
-                    </div>
-                    <div class="print-lang-bar-bg">
-                      <div class="print-lang-bar-fill" style={`width: ${item.percent}%;`}></div>
                     </div>
                     <p class="print-lang-details">{item.details}</p>
                   </div>
@@ -168,65 +141,51 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
           </footer>
         </section>
 
-        <!-- ==================== PAGE 2 (CARA 2): PROYECTOS ==================== -->
         <section class="print-cv-page print-cv-page-2">
-          <img class="print-aurora-bg" data-aurora-bg alt="" aria-hidden="true" />
-
           <div class="print-page-body">
-            <!-- 06 // Proyectos (solo repos fijados, máximo 6 en 2x3 dentro de A4) -->
             {featuredRepos.length > 0 && (
               <section class="print-card print-projects-full-card">
                 <div class="print-section-head">
                   <span class="print-section-pill">
-                    <span class="print-crosshair">+</span>
                     <span>{loc.printLabels.projects}</span>
                   </span>
+                  <span class="print-byline">{cvData.fullName}</span>
                 </div>
-                <div class="print-projects-masonry">
-                  {[leftColRepos, rightColRepos].map((colRepos) => (
-                    <div class="print-projects-col">
-                      {colRepos.map((repo) => {
-                        const targetUrl = repo.homepage || repo.htmlUrl;
-                        const thumbSrc = repo.isSelfPortfolio && repo.thumbAuroraUrl ? repo.thumbAuroraUrl : repo.thumbUrl;
-                        return (
-                          <article class="print-project-item print-project-item-rich">
-                            <a href={targetUrl} class="print-project-thumb-link">
-                              <img
-                                src={thumbSrc}
-                                alt={repo.name}
-                                class="print-project-thumb"
-                                width="640"
-                                height="360"
-                              />
+                <div class:list={['print-project-grid', { dense: featuredRepos.length > 4 }]}>
+                  {featuredRepos.map((repo) => {
+                    const targetUrl = repo.homepage || repo.htmlUrl;
+                    return (
+                      <article class="print-project-item">
+                        <a href={targetUrl} class="print-project-thumb-link">
+                          <img
+                            src={repo.thumbUrl}
+                            alt={repo.name}
+                            class="print-project-thumb"
+                            width="640"
+                            height="360"
+                          />
+                        </a>
+                        <div class="print-project-body">
+                          <div>
+                            <a href={targetUrl} class="print-project-name print-link">{repo.name}</a>
+                            <a href={targetUrl} class="print-project-url print-link">
+                              {targetUrl.replace(/^https?:\/\//, '')}
                             </a>
-                            <div class="print-project-body">
-                              <div>
-                                <a href={targetUrl} class="print-project-name print-link">{repo.name}</a>
-                                <a href={targetUrl} class="print-project-url print-link">
-                                  {targetUrl.replace(/^https?:\/\//, '')}
-                                </a>
-                                <p class="print-project-desc print-project-desc-rich">
-                                  {(lang === 'es' ? repo.descriptionEs || repo.description : repo.description || repo.descriptionEs) || loc.printLabels.fallbackDesc}
-                                </p>
-                              </div>
-
-                              {repo.languages.length > 0 && (
-                                <div class="print-project-langs-row">
-                                  {repo.languages.slice(0, 4).map((l) => (
-                                    <span class="print-project-lang-chip">
-                                      <span class="print-project-lang-dot" style={`background-color: ${l.color};`}></span>
-                                      <span>{l.name}</span>
-                                      <span class="print-project-lang-pct">{Math.round(l.percent)}%</span>
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
+                            <p class="print-project-desc">
+                              {projectDescription((lang === 'es' ? repo.descriptionEs || repo.description : repo.description || repo.descriptionEs) || loc.printLabels.fallbackDesc)}
+                            </p>
+                          </div>
+                          {repo.languages.length > 0 && (
+                            <div class="print-project-langs-row">
+                              {repo.languages.slice(0, 4).map((l) => (
+                                <span>{l.name}</span>
+                              ))}
                             </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  ))}
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               </section>
             )}
@@ -255,11 +214,6 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
   }
 
   @media print {
-    :root {
-      --cv-paper: #faf4e6;
-      --cv-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.09' d='M0 0h96v96H0z'/%3E%3C/svg%3E");
-    }
-
     html,
     body {
       width: 210mm !important;
@@ -267,10 +221,10 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       max-width: 210mm !important;
       margin: 0 !important;
       padding: 0 !important;
-      background: var(--cv-paper) !important;
-      color: #f8fafc !important;
+      background: #fff !important;
+      color: #111 !important;
       font-size: 16px !important;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
       -webkit-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
       print-color-adjust: exact !important;
@@ -286,8 +240,8 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       width: 210mm !important;
       margin: 0 !important;
       padding: 0 !important;
-      background: var(--cv-paper) !important;
-      color: #f8fafc !important;
+      background: #fff !important;
+      color: #111 !important;
     }
 
     html[data-lang='en'] #print-cv-sheet [data-print-lang='es'] {
@@ -298,514 +252,110 @@ const portfolioDisplayUrl = siteConfig.siteUrl.replace(/^https?:\/\//, '') + (si
       display: none !important;
     }
 
-    .print-link {
-      text-decoration: none;
-    }
-
     .print-cv-page {
+      --secondary: #414141;
+      --mono: 'JetBrains Mono', monospace;
       width: 210mm;
       height: 296.8mm;
-      padding: 9mm 12mm 8mm;
+      padding: 11mm 12mm 10mm;
       box-sizing: border-box;
-      overflow: hidden;
-      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: var(--cv-paper) var(--cv-grain);
-      color: #111114;
+      color: #111;
+      font-size: 9pt;
+      line-height: 1.32;
     }
 
-    .print-aurora-bg {
-      display: none !important;
-    }
-
-    .print-cv-page-1 {
-      break-after: page;
-      page-break-after: always;
-    }
-
-    .print-cv-page-2 {
-      break-after: auto;
-      page-break-after: auto;
-    }
-
-    .print-page-body {
-      position: relative;
-      z-index: 1;
+    .print-cv-page-1 { break-after: page; }
+    .print-page1-body { display: grid; gap: 6mm; }
+    .print-header, .print-header-left, .print-section-head, .print-timeline-top,
+    .print-lang-top, .print-footer {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 3mm;
     }
 
-    .print-page1-body {
-      flex: 1;
-      justify-content: flex-start;
-      gap: 3.4mm;
-      padding-bottom: 2.2mm;
-    }
-
-    /* Header Page 1 */
-    .print-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4mm;
-      padding: 3.3mm 4mm;
-      border-radius: 3.2mm;
-      background: #f6efdf;
-      border: 0.45mm solid #111114;
-    }
-
-    .print-header-left {
-      display: flex;
-      align-items: center;
-      gap: 3.6mm;
-      min-width: 0;
-    }
-
+    .print-header { padding: 1mm 0 4mm; border-bottom: 1mm solid; margin-bottom: 1.5mm; }
     .print-avatar {
-      width: 14.5mm;
-      height: 14.5mm;
-      border-radius: 3.2mm;
+      width: 18mm;
+      height: 18mm;
       object-fit: cover;
-      border: 0.45mm solid #111114;
-      flex-shrink: 0;
+      border-radius: 1mm;
+      border: .45mm solid;
     }
-
-    .print-identity {
-      display: flex;
-      flex-direction: column;
-      gap: 1.3mm;
-      min-width: 0;
+    .print-avatar, .print-project-thumb { filter: grayscale(1); }
+    .print-name, .print-location, .print-about-text, .print-lang-details, .print-project-desc { margin: 0; }
+    .print-location, .print-contact-key, .print-item-period, .print-byline, .print-footer {
+      font: 600 8pt/1.35 var(--mono);
+      color: var(--secondary);
     }
-
-    .print-name {
-      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-      font-size: 16.5pt;
-      font-weight: 800;
-      line-height: 1.05;
-      margin: 0;
-      letter-spacing: -0.025em;
+    .print-full-name {
+      display: block;
+      font: 23pt/1.15 Georgia, 'Times New Roman', serif;
+      letter-spacing: -.045em;
     }
-
-    .print-greeting {
-      color: #111114;
-    }
-
-    .print-name-gradient {
-      color: #1e4bff;
-    }
-
-    .print-location {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 7.4pt;
-      line-height: 1.2;
-      color: #475569;
-      margin: 0;
-    }
-
-    .print-contact-col {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2mm;
-      flex-shrink: 0;
-      padding-left: 3.8mm;
-      border-left: 0.3mm solid #d8cdb9;
-    }
-
-    .print-contact-item {
-      display: flex;
-      align-items: baseline;
-      gap: 1.8mm;
-      font-size: 7.3pt;
-      line-height: 1.2;
-    }
-
-    .print-contact-key {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 6.1pt;
-      font-weight: 700;
-      color: #1e4bff;
-      width: 13mm;
-      flex-shrink: 0;
-    }
-
-    .print-contact-val {
-      color: #111114;
-      font-weight: 500;
-    }
-
-    /* Clean Print Cards */
-    .print-card {
-      padding: 3mm 4mm;
-      border-radius: 3.2mm;
-      background: rgb(255 254 247 / 62%);
-      border: 0.35mm solid #d8cdb9;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .print-card-compact {
-      padding: 3.1mm 4.2mm;
-    }
-
-    .print-section-head {
-      display: flex;
-      align-items: center;
-      margin-bottom: 2.2mm;
-      padding-bottom: 1.4mm;
-      border-bottom: 0.25mm solid #e2e8f0;
-    }
-
-    .print-section-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 1.3mm;
-      padding: 0.65mm 2.3mm;
-      border-radius: 999px;
-      background: #f1f5f9;
-      border: 0.3mm solid #111114;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 7.3pt;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      color: #111114;
-    }
-
-    .print-crosshair {
-      color: #1e4bff;
-      font-weight: 800;
-    }
-
-    .print-about-text {
-      margin: 0;
-      font-size: 8.8pt;
-      line-height: 1.48;
-      color: #1e293b;
-    }
-
-    /* Highlights / Skills */
-    .print-chips-wrap {
+    .print-contact-col { display: grid; gap: 1mm; }
+    .print-contact-item { display: flex; align-items: baseline; font-size: 8.5pt; }
+    .print-contact-key { width: 16mm; font-size: 7.5pt; }
+    .print-link { color: inherit; text-decoration: none; }
+    .print-card { break-inside: avoid; }
+    .print-section-head { margin-bottom: 2.4mm; }
+    .print-section-head::after { content: ''; flex: 1; border-top: .2mm solid #555; }
+    .print-section-pill { font: 700 10pt var(--mono); }
+    .print-about-text { font-size: 10pt; line-height: 1.38; }
+    .print-chips-wrap, .print-project-langs-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-evenly;
-      gap: 1.7mm 1.8mm;
-    }
-
-    .print-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 1.2mm;
-      padding: 0.9mm 2.4mm;
-      border-radius: 999px;
-      font-size: 7.7pt;
+      gap: 1.4mm;
+      font-size: 8.4pt;
       font-weight: 600;
-      border: 0.3mm solid #334155;
-      background-color: #f8fafc;
-      color: #111114;
-      print-color-adjust: exact !important;
-      -webkit-print-color-adjust: exact !important;
     }
+    .print-chip { padding: .3mm 1mm .3mm 0; }
+    .print-chip:not(:last-child)::after { content: ' /'; color: #777; }
+    .print-timeline { display: grid; gap: 3mm; }
+    .print-timeline-item { display: flex; gap: 2.5mm; }
+    .print-timeline-dot { width: 1.6mm; height: 1.6mm; margin-top: 1mm; background: #222; }
+    .print-timeline-content { flex: 1; }
+    .print-timeline-top { align-items: baseline; }
+    .print-item-title { font-size: 10.2pt; }
+    .print-item-period { white-space: nowrap; }
+    .print-item-inst, .print-lang-details { color: var(--secondary); font-size: 9pt; }
+    .print-lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+    .print-lang-item { padding: 0 2mm; border-left: .5mm solid; }
+    .print-lang-name, .print-lang-level { font-weight: 700; }
+    .print-lang-level { color: var(--secondary); }
 
-    .print-chip-lang {
-      border-color: #0284c7;
-      background-color: #e0f2fe;
-      color: #0c4a6e;
-    }
-
-    .print-chip-lang .print-chip-dot {
-      background-color: #0284c7;
-    }
-
-    .print-chip-tech {
-      border-color: #15803d;
-      background-color: #dcfce7;
-      color: #14532d;
-    }
-
-    .print-chip-platform {
-      border-color: #6d28d9;
-      background-color: #ede9fe;
-      color: #3b0764;
-    }
-
-    .print-chip-soft {
-      border-color: #b45309;
-      background-color: #fef3c7;
-      color: #78350f;
-    }
-
-    .print-chip-ready {
-      border-color: #be185d;
-      background-color: #fce7f3;
-      color: #831843;
-    }
-
-    .print-chip-ready .print-chip-dot {
-      background-color: #be185d;
-    }
-
-    .print-chip-dot {
-      width: 1.2mm;
-      height: 1.2mm;
-      border-radius: 999px;
-    }
-
-    /* Timeline */
-    .print-timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 2.1mm;
-    }
-
-    .print-timeline-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 2.4mm;
+    .print-projects-full-card .print-section-head { margin-bottom: 6mm; }
+    .print-byline { order: 1; text-transform: uppercase; }
+    .print-project-grid { display: grid; gap: 6mm; }
+    .print-project-item {
+      display: grid;
+      grid-template-columns: 58mm 1fr;
+      gap: 6mm;
+      padding-top: 5mm;
+      border-top: .4mm solid;
       break-inside: avoid;
     }
-
-    .print-timeline-dot {
-      width: 1.8mm;
-      height: 1.8mm;
-      margin-top: 1.3mm;
-      border-radius: 999px;
-      background: #1e4bff;
-      flex-shrink: 0;
-    }
-
-    .print-timeline-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .print-timeline-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 3.5mm;
-    }
-
-    .print-item-title {
-      font-size: 8.7pt;
-      font-weight: 700;
-      color: #111114;
-      line-height: 1.25;
-    }
-
-    .print-item-period {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 7.3pt;
-      font-weight: 600;
-      color: #c2410c;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .print-item-inst {
-      font-size: 7.8pt;
-      color: #475569;
-      margin-top: 0.3mm;
-      line-height: 1.22;
-    }
-
-    /* Languages */
-    .print-lang-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2.8mm;
-    }
-
-    .print-lang-item {
-      display: flex;
-      flex-direction: column;
-      gap: 1.1mm;
-      padding: 2.3mm 2.8mm;
-      border-radius: 2.4mm;
-      background: #f6efdf;
-      border: 0.25mm solid #d8cdb9;
-    }
-
-    .print-lang-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1.5mm;
-    }
-
-    .print-lang-name {
-      font-size: 8.7pt;
-      font-weight: 700;
-      color: #111114;
-    }
-
-    .print-lang-level {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 7.3pt;
-      font-weight: 700;
-      color: #1e4bff;
-    }
-
-    .print-lang-bar-bg {
-      width: 100%;
-      height: 1.25mm;
-      border-radius: 999px;
-      background: #e2e8f0;
-      overflow: hidden;
-    }
-
-    .print-lang-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #1e4bff, #0ea5e9, #10b981);
-    }
-
-    .print-lang-details {
-      margin: 0;
-      font-size: 7.2pt;
-      line-height: 1.28;
-      color: #475569;
-    }
-
-    /* Page 2 Projects (up to 6 pinned repos in true 2-column Masonry with 16:9 thumbnails) */
-    .print-projects-full-card {
-      padding: 3.4mm 4mm;
-    }
-
-    .print-projects-masonry {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      align-items: start;
-      gap: 2.8mm;
-    }
-
-    .print-projects-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2.8mm;
-      min-width: 0;
-    }
-
-    .print-project-item-rich {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: 2.6mm;
-      background: rgb(255 254 247 / 62%);
-      border: 0.3mm solid #d8cdb9;
-      break-inside: avoid;
-    }
-
-    .print-project-thumb-link {
-      display: block;
-      width: 100%;
-      height: 36mm;
-      overflow: hidden;
-      border-bottom: 0.25mm solid #d8cdb9;
-      background: #f1f5f9;
-    }
-
+    .print-project-thumb-link { position: relative; }
     .print-project-thumb {
-      display: block;
+      position: absolute;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: top;
+      object-fit: contain;
+      object-position: left center;
     }
-
-    .print-project-body {
-      padding: 2.4mm 2.8mm;
-      display: flex;
-      flex-direction: column;
-      gap: 1.8mm;
-    }
-
-    .print-project-name {
-      display: block;
-      font-size: 8.8pt;
-      font-weight: 700;
-      color: #111114;
-    }
-
-    .print-project-url {
-      display: block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 6.6pt;
-      color: #1e4bff;
-      margin-top: 0.4mm;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .print-project-desc-rich {
-      margin: 1.2mm 0 0;
-      font-size: 7.4pt;
-      line-height: 1.35;
-      color: #334155;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .print-project-langs-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      gap: 1.1mm 1.3mm;
-      padding-top: 1.3mm;
-      border-top: 0.2mm solid #e2e8f0;
-    }
-
-    .print-project-lang-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 1mm;
-      padding: 0.45mm 1.6mm;
-      border-radius: 1.3mm;
-      font-size: 6.5pt;
-      font-weight: 600;
-      background: #f6efdf;
-      border: 0.2mm solid #d8cdb9;
-      color: #1e293b;
-    }
-
-    .print-project-lang-dot {
-      width: 1.2mm;
-      height: 1.2mm;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .print-project-lang-pct {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 6pt;
-      color: #475569;
-    }
-
-    /* Footer */
-    .print-footer {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 1.8mm;
-      border-top: 0.25mm solid #d8cdb9;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 7pt;
-      color: #475569;
-    }
-
-    .print-footer-url {
-      color: #1e4bff;
-    }
-
-    .print-page-num {
-      color: #111114;
-      font-weight: 700;
-    }
+    .print-project-body { display: flex; flex-direction: column; gap: 4mm; }
+    .print-project-name { display: block; font: 700 17pt Georgia, 'Times New Roman', serif; letter-spacing: -.03em; }
+    .print-project-url { font: 600 8.5pt var(--mono); color: var(--secondary); overflow-wrap: anywhere; }
+    .print-project-desc { margin-top: 3mm; font-size: 11pt; line-height: 1.45; }
+    .print-project-langs-row { gap: 4mm; font-size: 8pt; color: var(--secondary); }
+    .print-project-grid.dense { gap: 3mm; }
+    .dense .print-project-item { grid-template-columns: 46mm 1fr; padding-top: 3mm; }
+    .dense .print-project-body { gap: 2mm; }
+    .dense .print-project-name { font-size: 12pt; }
+    .dense .print-project-desc { font-size: 8.5pt; margin-top: 1mm; line-height: 1.3; }
+    .print-footer { border-top: .35mm solid; padding-top: 2mm; }
   }
 </style>

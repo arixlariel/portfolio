@@ -1,6 +1,15 @@
 name: Sync GitHub Repositories
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/thumbs/**'
+      - 'public/avatar.webp'
+      - 'scripts/generate-cv-pdfs.mjs'
+      - 'astro.config.mjs'
+      - 'package-lock.json'
   schedule:
     - cron: '15 4 * * *'
   workflow_dispatch:
@@ -37,7 +46,12 @@ jobs:
           SITE_URL: ${{ vars.VERCEL_PRODUCTION_URL || 'https://arixlariel.vercel.app' }}
           BASE_PATH: "/"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run build
+        run: |
+          if [ "${{ github.event_name }}" = push ]; then
+            npm run build:cv
+          else
+            npm run build
+          fi
 
       - name: Commit and push updated GitHub sync artifacts if changed
         run: |

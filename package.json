@@ -12,6 +12,7 @@
     "start": "astro dev",
     "check": "astro sync && tsc --noEmit",
     "build": "node scripts/sync-repo-translations.mjs && node scripts/generate-og-images.mjs && node scripts/generate-repo-thumbs.mjs --skip-self && astro build && node scripts/refresh-self-thumb.mjs && node scripts/generate-cv-pdfs.mjs",
+    "build:cv": "astro build && node scripts/generate-cv-pdfs.mjs",
     "build:vercel": "node scripts/generate-og-images.mjs && astro build",
     "preview": "astro preview",
     "test:previews": "node scripts/verify-previews.mjs",

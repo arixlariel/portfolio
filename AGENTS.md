@@ -24,13 +24,13 @@
 - `goodies` → `src/features/goodies/GoodiesSection.astro` → `02 // GOODIES` chaotic zine collage + dual gapless infinite draggable/scrubbable kinetic highlight ribbons + extreme `Agitar caos` quake + broken kraft/cork pinboard with decoupled SVG `<mask>` cutouts revealing the live 3D background + content-fitted (`align-items: flex-start`) Experience & Education (`Educación`) notes numbered newest-first (`05`→`01`)
 - `contact` → `QuietContact.astro` and `api/contact.ts` share `subject.ts` category generation for empty subjects. Local throttling is always active. Optional Upstash REST counters use expiring HMAC keys. Keep URL/token pairs together in priority order (`CONTACT_REDIS_REST_*`, `UPSTASH_REDIS_REST_*`, Vercel `KV_REST_API_*`).
 - `i18n` → `src/pages/[...lang].astro` builds English at `/` and Spanish at `/es/` with the same repository snapshot. Render localized HTML, canonical, hreflang, schema, sitemap and CV links at build time. Ignore deprecated `?lang=` parameters. Keep both page structures aligned for `switch.ts`, which patches localized nodes in place and preserves form values and scroll.
-- `print-cv` → `src/components/PrintCv.astro` → 2-page warm-paper print-ready A4 layout powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)
+- `print-cv` → `src/components/PrintCv.astro` → 2-page grayscale editorial A4 layout with monochrome images and selectable text powering `scripts/generate-cv-pdfs.mjs` (`public/cv-es.pdf`, `public/cv-en.pdf`)
 
 ## Design Direction & Human Preferences
 - **Aesthetic ("Studio Tactile Clay 3D"):** Warm cream canvas (`#FAF9F5`) + solid off-white surfaces (`#FFFDF7`), deep ink (`#111114`), `3px` borders with `6px` hard offset shadows, and bold pop accents (`#FFD600`, `#1E4BFF`, `#FF3D7F`, `#FF6B7A`).
 - **Typography:** `Syne` (display), `Space Grotesk` (body), `Instrument Serif` (quiet editorial finale), `JetBrains Mono` (metadata/indices). Ensure `clamp()` minimums never overflow narrow mobile viewports.
 - **Arc & Motion:** Playful, tactile chaos upfront (magnetic tags, infinite ribbons, quake, orbiting alien mascot) fading continuously (`--quiet-progress` / `uDark`) into a serene nocturnal `#contact` section. Prefer pure WebGL2/Canvas 2D over heavy external 3D libs, using `dt`-based smoothing and respecting `prefers-reduced-motion`.
-- **Copy & Tone (EN/ES):** Bilingual parity (`EN` default, `ES` faithful natural copy with **no `¡`**). Unclamped project descriptions without trailing periods; profile/about bio keeps a trailing period; yearless signature (`ARIEL BUSTILLO LEÓN`).
+- **Copy & Tone (EN/ES):** Bilingual parity (`EN` default, `ES` faithful natural copy with **no `¡`**). Short row summaries without trailing periods. Full project descriptions end in one period and language badges omit percentages; profile/about bio keeps a trailing period; yearless signature (`ARIEL BUSTILLO LEÓN`).
 - **Ordering & Previews:** Projects and Experience/Education notes numbered newest-first (`N`→`01`), with deterministic `repos-cache.json` fallback. Repo previews are unframed, crisp HiDPI `1280×720` (`?v=2` cache-busted) and OG cards fit the complete hero within 1200×630.
 - **Quality Bar:** `LIGHTHOUSE_STRICT=1` (100/100 across all 4 categories), zero-dependency serverless `/api/contact` with `mailto:` fallback, and tracked static artifacts for fast `build:vercel` deploys.
 
@@ -52,9 +52,9 @@
 - Promote `#psychedelic-cursor` via `popover="manual"` (`showPopover()` re-triggered on `<dialog[open]>`) so the alien stays in the top-layer above `CvDialog`.
 - Cache `:root` CSS variables (`--accent`, `--quiet-progress`) and `ResizeObserver` layout metrics in `ClayStage.astro`, cap WebGL2 DPR at `1.0`, and avoid triple raymarching on normal scroll to prevent 60fps style recalculation/layout thrashing.
 - Capture repo preview screenshots in `scripts/generate-repo-thumbs.mjs` at `deviceScaleFactor: 2` and downscale via Lanczos3 to `1280×720` (`quality: 88`) for crisp HiDPI rendering in Knockout Card.
-- Project descriptions in both list rows (`.row-desc`) and Knockout Card previews (`#ko-desc`) must never use `-webkit-line-clamp` or trailing periods (and Spanish copy must avoid `¡`).
+- Use `projectSummary` for `.row-summary` at every width. Center the card on open while keeping Back and the visible section heading clear of the HUD. Make knocked rows inert until restored. Reserve full descriptions for `#ko-desc`. Neither text may use `-webkit-line-clamp` (and Spanish copy must avoid `¡`).
 - Root `legacy-v2.html` preserves the self-contained pre-Studio (`7ee20b1`) site with live GitHub API repo refresh without publishing to `dist/`.
 - `PsychedelicCursor.astro` publishes `alienSuper` & `alienDizzy` (`0..1`) via `window.__studioScroll` to `ClayStage.astro` (`uAlienSuper`, `uAlienDizzy`), and `WorksStage.astro` guards `#hover-preview` while `.knockout-card.is-closing` (`0.24s`).
 
-- CV export requires visible GitHub pinned projects on page two. If the profile lookup fails, rebuild with GitHub access before regenerating PDFs.
+- Run `npm run build:cv` for two-page A4 ES/EN exports. Changes to CV inputs on main trigger the same task. Let project text determine row height and fit thumbnails inside it. Export requires printable margins and visible GitHub pinned projects on page two. If the profile lookup fails, rebuild with GitHub access before regenerating PDFs.
 - Keep Chaos cleanup tied to Animation.finished for the current run. A fixed timer cuts off staggered HUD and card animations.
