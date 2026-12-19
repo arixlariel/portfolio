@@ -44,4 +44,5 @@ Probar entregas reales de correo solo con autorización.
 - Build de CV verificado, con controles de márgenes, imágenes y proyectos fijados. Regeneración en main configurada en el flujo diario.
 - 16 unitarias, check, E2E, SEO, 252 aperturas y descargas ES/EN correctas.
 - Tarjetas ajustadas al texto en ambos idiomas (124–187 px). El exportador comprueba el borde inferior del contenido.
-- Revisar Actions, el commit automático de PDF y producción tras el push. Sin impresión física ni envío de correo real.
+- README y CV sincronizados. Vercel sirvió 41e3079 y los PDF coincidieron con Git. Sin impresión física ni envío de correo real.
+- CI usa DPR 0,5 en escritorio con WebGL por software. Verificar el E2E remoto tras cada push.

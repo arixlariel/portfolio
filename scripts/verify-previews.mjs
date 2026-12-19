@@ -136,7 +136,7 @@ async function launchBrowser() {
 async function checkOpenProject(page) {
   await page.waitForFunction(() => {
     const card = document.querySelector('#knockout-card.is-open');
-    if (!card || card.getAnimations().some(animation => animation.playState === 'running')) return false;
+    if (!card?.checkVisibility() || card.getAnimations().some(animation => animation.playState === 'running')) return false;
     const rect = card.getBoundingClientRect();
     const hud = document.querySelector('.hud-bar').getBoundingClientRect();
     const back = document.getElementById('ko-back').getBoundingClientRect();
@@ -250,7 +250,10 @@ async function main() {
 
     // 1. DESKTOP (1440x900): Full Studio Flow (Knockout, Preview 1:1, Goodies, Quiet Contact, ES/EN, CV Dialog, Offline+Retry)
     {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const context = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: process.env.GITHUB_ACTIONS === 'true' ? 0.5 : 1,
+      });
       const routeState = await setupDeterministicRoutes(context, embeddableEntries);
       const page = await context.newPage();
       const pageErrors = [];
@@ -564,8 +567,7 @@ async function main() {
 
       // Reopen Knockout Card to verify Web ↗ button and absence of 1:1 preview modal
       await targetRow.click();
-      await page.waitForSelector('#knockout-card.is-open', { timeout: 10000 });
-      await page.waitForTimeout(220);
+      await checkOpenProject(page);
 
       const koMeta = await page.evaluate(() => ({
         webText: document.getElementById('ko-web')?.textContent?.trim() || '',
