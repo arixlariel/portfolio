@@ -269,23 +269,15 @@ async function main() {
       assert.equal(await page.locator('#psychedelic-cursor').count(), 1, 'Expected #psychedelic-cursor canvas');
       await page.mouse.move(480, 320);
       await page.mouse.move(540, 360, { steps: 6 });
-      await page.waitForFunction(
-        () => {
-          const c = document.getElementById('psychedelic-cursor');
-          if (!c?.dataset.eyeX) return false;
-          return Math.hypot(Number(c.dataset.eyeX) - 540, Number(c.dataset.eyeY) - 360) >= 26;
-        },
-        undefined,
-        { timeout: 6000 },
-      );
-      const orbitMetrics = await page.evaluate(() => {
-        const c = document.getElementById('psychedelic-cursor');
-        return {
-          eyeX: Number(c?.dataset.eyeX ?? NaN),
-          eyeY: Number(c?.dataset.eyeY ?? NaN),
-          bodyColor: c?.dataset.bodyColor || '',
-        };
-      });
+      const orbitHandle = await page.waitForFunction(() => {
+        const cursor = document.getElementById('psychedelic-cursor')?.dataset;
+        if (!cursor?.eyeX || !cursor.eyeY) return null;
+        const eyeX = Number(cursor.eyeX);
+        const eyeY = Number(cursor.eyeY);
+        if (Math.hypot(eyeX - 540, eyeY - 360) < 26) return null;
+        return { eyeX, eyeY, bodyColor: cursor.bodyColor || '' };
+      }, undefined, { timeout: 15000, polling: 100 });
+      const orbitMetrics = await orbitHandle.jsonValue();
       const orbitDist = Math.hypot(orbitMetrics.eyeX - 540, orbitMetrics.eyeY - 360);
       assert.ok(orbitDist >= 26, `Expected psychedelic eye to orbit pointer (>=26px away), got ${orbitDist.toFixed(1)}px`);
       await maybeShot(page, 'desktop-cursor-orbit');

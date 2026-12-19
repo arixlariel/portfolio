@@ -77,12 +77,14 @@ async function main() {
   const browser = await launchBrowser();
 
   try {
+    const origin = `http://127.0.0.1:${port}`;
     for (const lang of ['es', 'en']) {
-      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+      await ctx.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const page = await ctx.newPage();
       await page.emulateMedia({ media: 'print' });
-      await page.goto(`http://127.0.0.1:${port}/${lang === 'es' ? 'es/' : ''}`, {
-        waitUntil: 'networkidle',
+      await page.goto(`${origin}/${lang === 'es' ? 'es/' : ''}`, {
+        waitUntil: 'load',
       });
       await page.evaluate(async () => {
         await Promise.all([...document.querySelectorAll('#print-cv-sheet img')].map(img => img.decode()));
