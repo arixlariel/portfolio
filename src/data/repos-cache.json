@@ -3,7 +3,7 @@
     "id": 1504236596,
     "name": "AGNTS",
     "full_name": "arixlariel/AGNTS",
-    "description": "Lienzo agéntico visual: tus sesiones de Claude Code, Codex y Antigravity en tiempo real",
+    "description": "Live local dashboard for Claude Code, Codex and Antigravity agents: a watercolor map and a paper city. Nothing leaves your machine.",
     "html_url": "https://github.com/arixlariel/AGNTS",
     "homepage": null,
     "archived": false,
@@ -13,13 +13,26 @@
     "forks_count": 0,
     "language": "JavaScript",
     "languages_map": {
-      "JavaScript": 612013,
-      "CSS": 17036,
-      "HTML": 856
+      "JavaScript": 851346,
+      "CSS": 24488,
+      "Python": 15072,
+      "HTML": 7499,
+      "Shell": 369
     },
-    "topics": [],
-    "pushed_at": "2026-12-23T11:21:11Z",
-    "updated_at": "2026-12-23T17:41:08Z",
+    "topics": [
+      "agent-dashboard",
+      "ai-agents",
+      "antigravity",
+      "claude-code",
+      "codex",
+      "data-visualization",
+      "local-first",
+      "mcp",
+      "nodejs",
+      "threejs"
+    ],
+    "pushed_at": "2026-12-25T09:26:14Z",
+    "updated_at": "2026-12-25T01:41:35Z",
     "created_at": "2026-12-20T10:29:13Z"
   },
   {
@@ -68,7 +81,7 @@
       "Python": 1885
     },
     "topics": [],
-    "pushed_at": "2026-12-23T11:31:19Z",
+    "pushed_at": "2026-12-24T11:31:44Z",
     "updated_at": "2026-12-15T02:26:35Z",
     "created_at": "2026-12-01T22:47:20Z"
   },
